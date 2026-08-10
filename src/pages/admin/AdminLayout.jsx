@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
-import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown } from 'lucide-react'
+import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown, RefreshCw } from 'lucide-react'
 
 const adminNav = [
   { to: '/admin/usuarios',    icon: Users,          label: 'Usuarios' },
@@ -13,6 +13,7 @@ const adminNav = [
   { to: '/admin/funcions',    icon: Settings,       label: 'Funcionalidades' },
   { to: '/admin/aparencia',   icon: Palette,        label: 'Aparencia' },
   { to: '/admin/actividade',  icon: History,        label: 'Actividade' },
+  { to: '/admin/bggsync',     icon: RefreshCw,      label: 'Sync BGG' },
 ]
 
 export default function AdminLayout() {

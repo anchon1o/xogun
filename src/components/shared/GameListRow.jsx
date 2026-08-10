@@ -3,7 +3,7 @@ import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye } from 'lucide
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 
-export default function GameListRow({ game, userEntry, onSetStatus, onSetVisibility, onEdit, canEdit, onClick }) {
+export default function GameListRow({ game, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
   const [visMenuOpen, setVisMenuOpen] = useState(false)
@@ -56,6 +56,21 @@ export default function GameListRow({ game, userEntry, onSetStatus, onSetVisibil
         <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0">
           <Star size={11} />{Number(game.bgg_rating).toFixed(1)}
         </span>
+      )}
+
+      {/* Contador de veces xogado */}
+      {userEntry && onIncrementPlayed && (
+        <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
+          <button onClick={() => onDecrementPlayed?.(game)} disabled={!userEntry.times_played}
+            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors disabled:opacity-25 disabled:hover:border-xogun-border disabled:hover:text-xogun-muted">
+            −
+          </button>
+          <span className="text-xogun-muted text-[11px] w-4 text-center">{userEntry.times_played || 0}</span>
+          <button onClick={() => onIncrementPlayed?.(game)}
+            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors">
+            +
+          </button>
+        </div>
       )}
 
       {canEdit && onEdit && (

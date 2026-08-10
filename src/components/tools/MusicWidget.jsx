@@ -93,12 +93,38 @@ function EmbedPlaylistDetail({ playlist }) {
   )
 }
 
+function DeletePlaylistModal({ playlist, onConfirm, onCancel }) {
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3 className="font-display text-sm text-xogun-accent">Eliminar playlist</h3>
+          <button onClick={onCancel}><X size={18} className="text-xogun-muted" /></button>
+        </div>
+        <div className="p-4">
+          <p className="text-xogun-text text-sm">
+            Eliminar a playlist "<strong>{playlist.name}</strong>"?
+          </p>
+          <p className="text-xogun-muted text-xs mt-1">Esta acción non se pode desfacer.</p>
+        </div>
+        <div className="modal-footer">
+          <button onClick={onCancel} className="btn-secondary">Cancelar</button>
+          <button onClick={onConfirm} className="btn-primary" style={{ backgroundColor: '#c86e6e', borderColor: '#c86e6e' }}>
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function PlaylistDetail({ playlist, onBack, onDeleted }) {
   const { deletePlaylist } = usePlaylists()
+  const [confirming, setConfirming] = useState(false)
 
   async function handleDelete() {
-    if (!confirm(`Eliminar a playlist "${playlist.name}"?`)) return
     await deletePlaylist(playlist.id)
+    setConfirming(false)
     onDeleted?.()
   }
 
@@ -107,11 +133,15 @@ function PlaylistDetail({ playlist, onBack, onDeleted }) {
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="btn-ghost text-xs">← Volver</button>
         <h3 className="font-medium text-sm flex-1 truncate">{playlist.name}</h3>
-        <button onClick={handleDelete} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={13} /></button>
+        <button onClick={() => setConfirming(true)} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={13} /></button>
       </div>
       {playlist.source_type === 'youtube' || !playlist.source_type
         ? <YoutubePlaylistDetail playlist={playlist} />
         : <EmbedPlaylistDetail playlist={playlist} />}
+
+      {confirming && (
+        <DeletePlaylistModal playlist={playlist} onConfirm={handleDelete} onCancel={() => setConfirming(false)} />
+      )}
     </div>
   )
 }

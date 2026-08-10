@@ -3,7 +3,8 @@ import { useMatches } from '../hooks/useMatches'
 import { useStats } from '../hooks/useStats'
 import { useCollection } from '../hooks/useCollection'
 import { getUnlockedAchievements } from '../lib/achievements'
-import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock } from 'lucide-react'
+import { exportStatsToCSV } from '../lib/exportMatches'
+import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
 
 const MONTH_LABELS = ['Xan', 'Feb', 'Mar', 'Abr', 'Mai', 'Xuñ', 'Xul', 'Ago', 'Set', 'Out', 'Nov', 'Dec']
 
@@ -44,7 +45,12 @@ export default function StatsPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> Estatísticas</h1>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> Estatísticas</h1>
+        <button onClick={() => exportStatsToCSV(stats)} className="btn-ghost flex items-center gap-1.5 text-xs">
+          <Download size={13} /> Exportar CSV
+        </button>
+      </div>
 
       {/* Main stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

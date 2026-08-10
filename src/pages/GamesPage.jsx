@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Plus, Shuffle, LayoutGrid, List, Library, BookOpen, ListChecks, GitCompare } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Plus, Shuffle, LayoutGrid, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
@@ -12,6 +12,9 @@ import BggImport from '../components/collection/BggImport'
 import GameListsPanel from '../components/collection/GameListsPanel'
 import GameCompareModal from '../components/collection/GameCompareModal'
 import { useToast } from '../contexts/ToastContext'
+import { exportCollectionToCSV } from '../lib/exportMatches'
+
+const PAGE_SIZE = 60
 
 export default function GamesPage() {
   const { user, profile } = useAuth()
@@ -25,9 +28,15 @@ export default function GamesPage() {
   const [editGame, setEditGame]     = useState(null)
   const [detailGame, setDetailGame] = useState(null)
   const [view, setView]             = useState('grid')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const { games, loading: catalogLoading, refetch } = useGames(filters)
-  const { collection, loading: collectionLoading, addToCollection, removeFromCollection, setVisibility, hasGame, getEntry } = useCollection(user?.id)
+  const {
+    collection, loading: collectionLoading,
+    addToCollection, removeFromCollection, setVisibility,
+    incrementPlayed, decrementPlayed,
+    hasGame, getEntry,
+  } = useCollection(user?.id)
 
   const canEdit = !!user
 
@@ -50,8 +59,16 @@ export default function GamesPage() {
   const displayedGames = mode === 'catalog' ? games : collectionGames
   const loading = mode === 'catalog' ? catalogLoading : collectionLoading
 
+  // Reinicia a paxinación cando cambia o que se está a ver
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [mode, statusFilter, filters, view])
+
+  const visibleGames = displayedGames.slice(0, visibleCount)
+  const hasMore = displayedGames.length > visibleCount
+
   function pickRandom() {
-    if (!displayedGames.length) return
+    if (!displayedGames.length) { toast.info('Non hai xogos entre os que escoller'); return }
     const g = displayedGames[Math.floor(Math.random() * displayedGames.length)]
     setDetailGame(g)
   }
@@ -71,10 +88,25 @@ export default function GamesPage() {
     await setVisibility(game.id, visibility)
   }
 
+  async function handleIncrementPlayed(game) {
+    const { error } = await incrementPlayed(game.id)
+    if (error) toast.error('Non se puido actualizar o contador')
+  }
+
+  async function handleDecrementPlayed(game) {
+    const { error } = await decrementPlayed(game.id)
+    if (error) toast.error('Non se puido actualizar o contador')
+  }
+
   function handleEdit(game) {
     setDetailGame(null)
     setEditGame(game)
     setShowForm(true)
+  }
+
+  function handleExportCSV() {
+    if (collection.length === 0) { toast.info('A túa colección está baleira'); return }
+    exportCollectionToCSV(collection)
   }
 
   const countByStatus = (s) => collection.filter(e => e.status === s).length
@@ -104,6 +136,11 @@ export default function GamesPage() {
             <button onClick={() => setShowCompare(true)} className="btn-ghost flex items-center gap-1.5 text-xs">
               <GitCompare size={13} /> Comparar
             </button>
+            {mode === 'collection' && (
+              <button onClick={handleExportCSV} className="btn-ghost flex items-center gap-1.5 text-xs">
+                <Download size={13} /> Exportar CSV
+              </button>
+            )}
             {user && <button onClick={() => setShowImport(true)} className="btn-secondary text-xs">Importar BGG</button>}
             <button onClick={() => { setEditGame(null); setShowForm(true) }} className="btn-primary flex items-center gap-1.5 text-xs">
               <Plus size={13} /> Engadir xogo
@@ -166,29 +203,51 @@ export default function GamesPage() {
               )}
             </div>
           ) : view === 'grid' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-              {displayedGames.map(game => (
-                <GameCard key={game.id} game={game}
-                  userEntry={hasGame(game.id) ? getEntry(game.id) : null}
-                  onSetStatus={handleSetStatus}
-                  onSetVisibility={handleSetVisibility}
-                  onEdit={handleEdit}
-                  onOpenDetail={setDetailGame}
-                  canEdit={canEdit} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                {visibleGames.map(game => (
+                  <GameCard key={game.id} game={game}
+                    userEntry={hasGame(game.id) ? getEntry(game.id) : null}
+                    onSetStatus={handleSetStatus}
+                    onSetVisibility={handleSetVisibility}
+                    onIncrementPlayed={mode === 'collection' ? handleIncrementPlayed : null}
+                    onDecrementPlayed={mode === 'collection' ? handleDecrementPlayed : null}
+                    onEdit={handleEdit}
+                    onOpenDetail={setDetailGame}
+                    canEdit={canEdit} />
+                ))}
+              </div>
+              {hasMore && (
+                <div className="flex justify-center mt-6">
+                  <button onClick={() => setVisibleCount(c => c + PAGE_SIZE)} className="btn-secondary flex items-center gap-1.5 text-xs">
+                    <ChevronDown size={13} /> Cargar máis ({displayedGames.length - visibleCount} restantes)
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
-            <div className="space-y-2">
-              {displayedGames.map(game => (
-                <GameListRow key={game.id} game={game}
-                  userEntry={hasGame(game.id) ? getEntry(game.id) : null}
-                  onSetStatus={handleSetStatus}
-                  onSetVisibility={handleSetVisibility}
-                  onEdit={handleEdit}
-                  onClick={setDetailGame}
-                  canEdit={canEdit} />
-              ))}
-            </div>
+            <>
+              <div className="space-y-2">
+                {visibleGames.map(game => (
+                  <GameListRow key={game.id} game={game}
+                    userEntry={hasGame(game.id) ? getEntry(game.id) : null}
+                    onSetStatus={handleSetStatus}
+                    onSetVisibility={handleSetVisibility}
+                    onIncrementPlayed={mode === 'collection' ? handleIncrementPlayed : null}
+                    onDecrementPlayed={mode === 'collection' ? handleDecrementPlayed : null}
+                    onEdit={handleEdit}
+                    onClick={setDetailGame}
+                    canEdit={canEdit} />
+                ))}
+              </div>
+              {hasMore && (
+                <div className="flex justify-center mt-6">
+                  <button onClick={() => setVisibleCount(c => c + PAGE_SIZE)} className="btn-secondary flex items-center gap-1.5 text-xs">
+                    <ChevronDown size={13} /> Cargar máis ({displayedGames.length - visibleCount} restantes)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}

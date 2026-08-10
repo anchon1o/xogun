@@ -20,6 +20,7 @@ import SocialGameLauncherWidget from '../components/tools/SocialGameLauncherWidg
 import WavelengthLauncherWidget from '../components/tools/WavelengthLauncherWidget'
 import SessionSetup from '../components/tools/SessionSetup'
 import FullscreenButton from '../components/shared/FullscreenButton'
+import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
 import { Gamepad2, X, ChevronDown, Users, Save, Bookmark } from 'lucide-react'
 
 const ALL_WIDGETS = [
@@ -139,7 +140,11 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
       )}
 
       <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 ${tall ? '' : 'min-h-[420px]'}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {ActiveComponent ? <ActiveComponent /> : <p className="text-xogun-muted text-center py-10 text-sm">Ningunha ferramenta activada. Toca a frecha arriba para elixir.</p>}
+        {ActiveComponent ? (
+          <WidgetErrorBoundary key={widgets[active]?.id} label={widgets[active]?.label}>
+            <ActiveComponent />
+          </WidgetErrorBoundary>
+        ) : <p className="text-xogun-muted text-center py-10 text-sm">Ningunha ferramenta activada. Toca a frecha arriba para elixir.</p>}
       </div>
       {widgets.length > 0 && (
         <div className="flex justify-center gap-2 py-2 bg-xogun-surface border-t border-xogun-border">
@@ -165,7 +170,11 @@ function WidgetCard({ w, onToggle }) {
           <button onClick={() => onToggle(w.id)} className="text-xogun-muted hover:text-xogun-red transition-colors text-lg leading-none">×</button>
         </div>
       </div>
-      <div className="p-4 flex-1 overflow-auto bg-xogun-card"><Component /></div>
+      <div className="p-4 flex-1 overflow-auto bg-xogun-card">
+        <WidgetErrorBoundary label={w.label}>
+          <Component />
+        </WidgetErrorBoundary>
+      </div>
     </div>
   )
 }

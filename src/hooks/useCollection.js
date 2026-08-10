@@ -65,6 +65,12 @@ export function useCollection(userId) {
     return updateEntry(gameId, { times_played: times })
   }
 
+  async function decrementPlayed(gameId) {
+    const entry = collection.find(x => x.game_id === gameId)
+    const times = Math.max(0, (entry?.times_played || 0) - 1)
+    return updateEntry(gameId, { times_played: times })
+  }
+
   async function setVisibility(gameId, visibility) {
     return updateEntry(gameId, { visibility })
   }
@@ -81,5 +87,9 @@ export function useCollection(userId) {
     timesPlayed: collection.reduce((acc, x) => acc + (x.times_played || 0), 0),
   }
 
-  return { collection, loading, stats, refetch: fetch, addToCollection, removeFromCollection, updateEntry, incrementPlayed, setVisibility, getEntry, hasGame }
+  return {
+    collection, loading, stats, refetch: fetch,
+    addToCollection, removeFromCollection, updateEntry,
+    incrementPlayed, decrementPlayed, setVisibility, getEntry, hasGame,
+  }
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye } from 'lucide-react'
+import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye, Repeat } from 'lucide-react'
 import { useAppConfig } from '../../contexts/AppConfigContext'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 
-export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, canEdit, compact = false }) {
+export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false }) {
   const { isFieldVisible } = useAppConfig()
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
@@ -74,6 +74,23 @@ export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility
           )}
         </div>
       </div>
+
+      {/* Contador de veces xogado */}
+      {userEntry && onIncrementPlayed && (
+        <div className="flex items-center justify-center gap-2 mt-2" onClick={e => e.stopPropagation()}>
+          <button onClick={() => onDecrementPlayed?.(game)} disabled={!userEntry.times_played}
+            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors disabled:opacity-25 disabled:hover:border-xogun-border disabled:hover:text-xogun-muted">
+            −
+          </button>
+          <span className="text-xogun-muted text-[11px] flex items-center gap-1 min-w-[28px] justify-center">
+            <Repeat size={10} /> {userEntry.times_played || 0}
+          </span>
+          <button onClick={() => onIncrementPlayed?.(game)}
+            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors">
+            +
+          </button>
+        </div>
+      )}
 
       {/* Status selector */}
       {onSetStatus && (
