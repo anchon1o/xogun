@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Plus, Trash2, Check, RotateCcw } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { useToolState } from '../../hooks/useToolState'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -12,7 +14,7 @@ export default function ObjectiveCounterWidget() {
   const session = useGameSession()
   const hasSession = session?.hasActiveSession
 
-  const [players] = useState(() =>
+  const [savedPlayers] = useState(() =>
     hasSession
       ? playersFromSession(session.players)
       : [
@@ -20,10 +22,11 @@ export default function ObjectiveCounterWidget() {
           { id: 'p2', name: 'Xogador 2', color: PLAYER_COLORS[1] },
         ]
   )
+  const players = hasSession ? playersFromSession(session.players) : savedPlayers
 
-  const [objectives, setObjectives] = useState([])
+  const [objectives, setObjectives] = useToolState('obj.list', [])
   const [newObjective, setNewObjective] = useState('')
-  const [completed, setCompleted] = useState({})
+  const [completed, setCompleted] = useToolState('obj.completed', {})
 
   function addObjective() {
     if (!newObjective.trim()) return
@@ -56,8 +59,8 @@ export default function ObjectiveCounterWidget() {
     return (completed[playerId] || []).length
   }
 
-  function resetAll() {
-    if (!confirm('Reiniciar todos os obxectivos completados?')) return
+  async function resetAll() {
+    if (!(await confirmDialog('Reiniciar todos os obxectivos completados?', { confirmLabel: 'Reiniciar', danger: true }))) return
     setCompleted({})
   }
 

@@ -3,7 +3,7 @@ import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye } from 'lucide
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 
-export default function GameListRow({ game, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
+export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
   const [visMenuOpen, setVisMenuOpen] = useState(false)
@@ -52,9 +52,9 @@ export default function GameListRow({ game, userEntry, onSetStatus, onSetVisibil
         </div>
       </div>
 
-      {game.bgg_rating && (
-        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0">
-          <Star size={11} />{Number(game.bgg_rating).toFixed(1)}
+      {rating?.avg > 0 && (
+        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0" title={`${rating.count} valoración${rating.count !== 1 ? 's' : ''} en Xōgun`}>
+          <Star size={11} />{rating.avg.toFixed(1)}
         </span>
       )}
 

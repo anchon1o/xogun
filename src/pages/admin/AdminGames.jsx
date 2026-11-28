@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { notifyUser } from '../../hooks/useNotifications'
 import { logActivity } from '../../hooks/useActivityLog'
 import { CheckCircle, XCircle } from 'lucide-react'
+import { confirmDialog } from '../../components/shared/ConfirmHost'
 
 export default function AdminGames() {
   const { user } = useAuth()
@@ -23,7 +24,7 @@ export default function AdminGames() {
     refetch()
   }
   async function reject(game) {
-    if (!confirm(`Rexeitar e eliminar "${game.name}"?`)) return
+    if (!(await confirmDialog(`Rexeitar e eliminar "${game.name}"?`, { danger: true }))) return
     logActivity(user.id, { action: 'game_rejected', targetType: 'game', targetName: game.name })
     if (game.added_by) {
       notifyUser(game.added_by, {

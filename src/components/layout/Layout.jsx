@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
-import { Library, Wrench, Shield, LogOut, LogIn, Swords, User, UsersRound, TrendingUp, Calendar as CalendarIcon, Menu, X, ChevronDown } from 'lucide-react'
+import { Library, Wrench, Shield, LogOut, LogIn, Swords, Sparkles, User, UsersRound, TrendingUp, Calendar as CalendarIcon, Menu, X, ChevronDown } from 'lucide-react'
 import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
@@ -22,6 +22,7 @@ export default function Layout() {
     { to: '/catalogo',    icon: Library,  label: 'Xogos' },
     { to: '/ferramentas', icon: Wrench,   label: 'Ferramentas' },
     ...(user ? [
+      { to: '/que-xogamos', icon: Sparkles, label: 'Que xogamos?' },
       { to: '/partidas',  icon: Swords,   label: 'Partidas' },
     ] : []),
   ]
@@ -76,10 +77,7 @@ export default function Layout() {
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
                       <TrendingUp size={13} /> Estatísticas
                     </NavLink>
-                    <NavLink to="/retos" onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <Swords size={13} /> Retos
-                    </NavLink>
+                    {/* Retos retirados do menú (nov 2026); a ruta /retos segue existindo */}
                     <NavLink to="/calendario" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
                       <CalendarIcon size={13} /> Calendario

@@ -4,7 +4,7 @@ import { useAppConfig } from '../../contexts/AppConfigContext'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 
-export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false }) {
+export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false }) {
   const { isFieldVisible } = useAppConfig()
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
@@ -38,6 +38,12 @@ export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility
             {currentStatus.emoji}
           </span>
         )}
+        {userEntry?.loaned_to && (
+          <span className="absolute bottom-1.5 left-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-black/70 text-white truncate"
+            title={`Prestado a ${userEntry.loaned_to}`}>
+            📦 {userEntry.loaned_to}
+          </span>
+        )}
         {canEdit && onEdit && (
           <button onClick={e => { e.stopPropagation(); onEdit(game) }}
             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-sm flex items-center justify-center
@@ -67,9 +73,9 @@ export default function GameCard({ game, userEntry, onSetStatus, onSetVisibility
                 : `${game.min_duration}'`}
             </span>
           )}
-          {isFieldVisible('bgg_rating') && game.bgg_rating && (
-            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent">
-              <Star size={10} />{Number(game.bgg_rating).toFixed(1)}
+          {rating?.avg > 0 && (
+            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent" title={`${rating.count} valoración${rating.count !== 1 ? 's' : ''} en Xōgun`}>
+              <Star size={10} />{rating.avg.toFixed(1)}
             </span>
           )}
         </div>

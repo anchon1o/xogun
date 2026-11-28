@@ -9,6 +9,7 @@ import { useToast } from '../contexts/ToastContext'
 import { useSocialGame, createSocialGame } from '../hooks/useSocialGame'
 import { SOCIAL_PRESETS, buildRolePool, getRoleInfo } from '../lib/socialGamePresets'
 import { UserAvatar } from '../hooks/useAvatars'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 
 const TEAM_COLORS = { good: '#6ec87e', evil: '#c86e6e', neutral: '#c8a96e' }
 
@@ -424,12 +425,12 @@ function RoomScreen({ code }) {
   }
 
   async function handleReset() {
-    if (!confirm('Volver ao lobby? Os roles actuais bórranse.')) return
+    if (!(await confirmDialog('Volver ao lobby? Os roles actuais bórranse.', { confirmLabel: 'Volver' }))) return
     await social.resetToLobby()
   }
 
   async function handleDelete() {
-    if (!confirm('Eliminar esta partida para todos?')) return
+    if (!(await confirmDialog('Eliminar esta partida para todos?', { confirmLabel: 'Eliminar', danger: true }))) return
     await social.deleteGame()
     navigate('/social')
   }

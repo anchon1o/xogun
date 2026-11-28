@@ -22,7 +22,7 @@ const DEFAULTS = {
   visible_game_fields: {
     description: true, min_players: true, max_players: true,
     min_duration: true, max_duration: true, age: true,
-    complexity: true, bgg_rating: true, bgg_id: true,
+    complexity: true, bgg_id: true,
     categories: true, mechanics: true, images: true,
     publisher: true, designer: true,
   },

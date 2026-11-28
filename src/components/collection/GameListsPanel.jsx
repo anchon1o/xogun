@@ -4,6 +4,7 @@ import { useGameLists, useGameListItems } from '../../hooks/useGameLists'
 import { useGames } from '../../hooks/useGames'
 import { VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import GameListRow from '../shared/GameListRow'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 const EMOJI_OPTIONS = ['📋', '🎒', '🚗', '🏕️', '🎉', '🏠', '✈️', '🎯']
 
@@ -80,7 +81,7 @@ function ListDetail({ list, onBack, onDeleted }) {
   const { deleteList } = useGameLists()
 
   async function handleDelete() {
-    if (!confirm(`Eliminar a lista "${list.name}"?`)) return
+    if (!(await confirmDialog(`Eliminar a lista "${list.name}"?`, { confirmLabel: 'Eliminar', danger: true }))) return
     await deleteList(list.id)
     onDeleted?.()
   }

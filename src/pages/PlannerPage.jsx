@@ -1,0 +1,335 @@
+import { useState, useEffect, useMemo } from 'react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
+import { useToast } from '../contexts/ToastContext'
+import { useFriendships } from '../hooks/useFriendships'
+import { useRatingStats } from '../hooks/useGameRating'
+import ImagePreview from '../components/shared/ImagePreview'
+import GameDetail from '../components/collection/GameDetail'
+
+// ── Opcións do plan ──────────────────────────────────────────────────────────
+const TIME_OPTIONS = [
+  { mins: 30,  label: 'Media hora',   hint: 'unha partida rápida' },
+  { mins: 90,  label: 'Un par de horas', hint: 'despois de cear' },
+  { mins: 240, label: 'Unha tarde',   hint: 'unhas 4 horas' },
+  { mins: 480, label: 'Todo o día',   hint: 'excursión, casa rural' },
+]
+const WEIGHT_OPTIONS = [
+  { id: 'any',    label: 'Calquera' },
+  { id: 'light',  label: 'Lixeiros',  test: c => c < 2 },
+  { id: 'medium', label: 'Medios',    test: c => c >= 2 && c <= 3 },
+  { id: 'heavy',  label: 'Densos',    test: c => c > 3 },
+]
+const PREFS_KEY = 'xogun.planner'
+
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREFS_KEY) || 'null') || {} } catch { return {} }
+}
+
+// Duración típica dun xogo (media entre mínimo e máximo)
+function gameMins(g) {
+  if (g.min_duration && g.max_duration) return Math.round((g.min_duration + g.max_duration) / 2)
+  return g.min_duration || g.max_duration || null
+}
+function fitsPlayers(g, n) {
+  return (!g.min_players || g.min_players <= n) && (!g.max_players || g.max_players >= n)
+}
+function playersLabel(g) {
+  if (!g.min_players && !g.max_players) return '?'
+  if (g.min_players === g.max_players) return `${g.min_players}`
+  return `${g.min_players || '?'}–${g.max_players || '?'}`
+}
+function fmtMins(m) {
+  if (!m) return '?'
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60), r = m % 60
+  return r ? `${h} h ${r} min` : `${h} h`
+}
+
+// Programa para unha sesión longa: un xogo "principal" e outros máis curtos ata encher o tempo.
+// Elixe con algo de azar ponderado pola nota para que "Outra proposta" dea variedade.
+function buildProgram(candidates, totalMins, seed) {
+  const timed = candidates.filter(c => c.mins)
+  if (!timed.length) return []
+  let rnd = seed
+  const random = () => { rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280 }
+  const pickWeighted = list => {
+    const weights = list.map(c => Math.pow(c.score, 2))
+    let r = random() * weights.reduce((a, b) => a + b, 0)
+    for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i] }
+    return list[list.length - 1]
+  }
+  const program = []
+  // Deixa un 20 % para explicar regras, recoller e descansar
+  let left = Math.round(totalMins * 0.8)
+  const big = timed.filter(c => c.mins >= totalMins * 0.25 && c.mins <= totalMins * 0.6)
+  if (big.length && totalMins >= 180) { const g = pickWeighted(big); program.push(g); left -= g.mins }
+  let pool = timed.filter(c => !program.includes(c) && c.mins <= left)
+  while (pool.length && program.length < 8) {
+    const g = pickWeighted(pool)
+    program.push(g); left -= g.mins
+    pool = pool.filter(c => c !== g && c.mins <= left)
+  }
+  return program
+}
+
+function GameRow({ item, selected, onToggle, onOpen, extra }) {
+  const g = item.game
+  return (
+    <div className={`card flex items-center gap-3 ${selected ? 'border-xogun-accent' : ''}`}>
+      <button onClick={() => onToggle(g.id)} aria-label={selected ? 'Quitar da selección' : 'Engadir á selección'}
+        className={`w-6 h-6 rounded-md border flex items-center justify-center flex-shrink-0 ${selected ? 'bg-xogun-accent border-xogun-accent text-xogun-bg' : 'border-xogun-border'}`}>
+        {selected && <Check size={14} />}
+      </button>
+      <button onClick={() => onOpen(g)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
+        <ImagePreview src={g.images?.[0]} alt={g.name} size={44} className="rounded-md flex-shrink-0" fallbackIcon="🎲" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium truncate">{g.name}</p>
+          <p className="text-xogun-muted text-xs flex flex-wrap gap-x-3 gap-y-0.5">
+            <span className="flex items-center gap-1"><Users size={11} />{playersLabel(g)}</span>
+            <span className="flex items-center gap-1"><Clock size={11} />{fmtMins(item.mins)}</span>
+            {g.complexity && <span className="flex items-center gap-1"><Gauge size={11} />{Number(g.complexity).toFixed(1)}</span>}
+            {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
+          </p>
+          <p className="text-xogun-muted text-[11px] truncate">Lévao: {item.owners.join(', ')}</p>
+        </div>
+      </button>
+      {extra}
+    </div>
+  )
+}
+
+export default function PlannerPage() {
+  const { user, profile } = useAuth()
+  const toast = useToast()
+  const { friends } = useFriendships(user?.id)
+  const ratingStats = useRatingStats()
+  const saved = loadPrefs()
+
+  const [people, setPeople]       = useState(saved.people || 4)
+  const [mins, setMins]           = useState(saved.mins || 90)
+  const [weight, setWeight]       = useState(saved.weight || 'any')
+  const [ownerIds, setOwnerIds]   = useState(() => new Set(saved.ownerIds?.length ? saved.ownerIds : user ? [user.id] : []))
+  const [games, setGames]         = useState([])
+  const [ownership, setOwnership] = useState([])
+  const [loading, setLoading]     = useState(true)
+  const [selected, setSelected]   = useState(new Set())
+  const [seed, setSeed]           = useState(1)
+  const [detail, setDetail]       = useState(null)
+  const [saving, setSaving]       = useState(false)
+
+  // Xente que pode levar xogos: eu + amizades
+  const members = useMemo(() => {
+    const list = user ? [{ id: user.id, name: profile?.display_name || 'Eu', me: true }] : []
+    for (const f of friends) {
+      const other = f.requester === user?.id ? f.addressee_profile : f.requester_profile
+      if (other) list.push({ id: other.id, name: other.display_name || 'Amizade' })
+    }
+    return list
+  }, [friends, user, profile])
+
+  useEffect(() => {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ people, mins, weight, ownerIds: [...ownerIds] })) } catch { /* nada */ }
+  }, [people, mins, weight, ownerIds])
+
+  useEffect(() => {
+    if (!ownerIds.size) { setOwnership([]); setLoading(false); return }
+    let cancel = false
+    setLoading(true)
+    Promise.all([
+      games.length ? Promise.resolve({ data: games }) : supabase.from('games')
+        .select('id, name, images, min_players, max_players, min_duration, max_duration, complexity, rules_url, videos, guide_setup, guide_turn, guide_end, guide_tips, bgg_id, description, year_published, publisher, designer, artists, age, category_ids, mechanic_ids')
+        .eq('approved', true),
+      supabase.from('user_games').select('user_id, game_id, loaned_to').eq('status', 'owned').in('user_id', [...ownerIds]),
+    ]).then(([g, o]) => {
+      if (cancel) return
+      if (!games.length) setGames(g.data || [])
+      setOwnership(o.data || [])
+      setLoading(false)
+    })
+    return () => { cancel = true }
+  }, [ownerIds]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Xogos dispoñibles (de quen vén) con duración, nota e donos
+  const available = useMemo(() => {
+    const byGame = {}
+    const nameOf = id => members.find(m => m.id === id)?.name || '?'
+    for (const o of ownership.filter(o => !o.loaned_to)) { if (!byGame[o.game_id]) byGame[o.game_id] = []; byGame[o.game_id].push(nameOf(o.user_id)) }
+    const weightTest = WEIGHT_OPTIONS.find(w => w.id === weight)?.test
+    return games
+      .filter(g => byGame[g.id])
+      .filter(g => !weightTest || !g.complexity || weightTest(Number(g.complexity)))
+      .map(g => {
+        const rating = ratingStats[g.id]
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, score: rating?.avg || 6 }
+      })
+  }, [games, ownership, members, weight, ratingStats])
+
+  const n = Math.max(1, Number(people) || 1)
+  const fitsTime = it => !it.mins || it.mins <= mins
+  const byScore = (a, b) => b.score - a.score || (a.mins || 999) - (b.mins || 999)
+  const together = available.filter(it => fitsPlayers(it.game, n) && fitsTime(it)).sort(byScore)
+  const split = n >= 6 ? [Math.ceil(n / 2), Math.floor(n / 2)] : null
+  const splitGames = split ? available.filter(it => fitsPlayers(it.game, split[0]) && fitsPlayers(it.game, split[1]) && fitsTime(it) && !together.includes(it)).sort(byScore) : []
+  const program = mins >= 180 ? buildProgram(together, mins, seed) : []
+  const programMins = program.reduce((a, it) => a + (it.mins || 0), 0)
+  const unknownTime = together.filter(it => !it.mins).length
+
+  function toggleOwner(id) {
+    setOwnerIds(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
+  }
+  function toggleSelected(id) {
+    setSelected(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
+  }
+  function selectProgram() { setSelected(new Set(program.map(it => it.game.id))) }
+
+  const selectedItems = available.filter(it => selected.has(it.game.id))
+  const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${n} persoas`
+
+  async function saveAsList() {
+    if (!selectedItems.length) return
+    setSaving(true)
+    const name = `${planLabel} · ${new Date().toLocaleDateString('gl')}`
+    const { data: list, error } = await supabase.from('game_lists').insert({ user_id: user.id, name }).select().single()
+    if (!error) {
+      await supabase.from('game_list_items').insert(selectedItems.map((it, i) => ({
+        list_id: list.id, game_id: it.game.id, sort_order: i, note: `Lévao: ${it.owners.join(', ')}`,
+      })))
+      toast.success(`Lista «${name}» gardada en Xogos → As miñas listas`)
+    } else toast.error('Non se puido gardar a lista')
+    setSaving(false)
+  }
+
+  async function copyText() {
+    const lines = selectedItems.map(it => `• ${it.game.name} (${playersLabel(it.game)} xog., ${fmtMins(it.mins)}) — leva ${it.owners.join(', ')}`)
+    const text = `🎲 Xogos para ${planLabel}\n${lines.join('\n')}`
+    try { await navigator.clipboard.writeText(text); toast.success('Copiado: pégao no grupo') } catch { toast.error('Non se puido copiar') }
+  }
+
+  return (
+    <div className="space-y-6 pb-24">
+      <div>
+        <h1 className="section-title flex items-center gap-2"><Sparkles size={20} /> Que xogamos?</h1>
+        <p className="section-subtitle">Di cantos sodes, canto tempo tedes e quen leva xogos. Xōgun propón.</p>
+      </div>
+
+      {/* ── O plan ── */}
+      <div className="card space-y-5">
+        <div className="grid sm:grid-cols-[auto_1fr] gap-5">
+          <div>
+            <p className="label">Cantos sodes?</p>
+            <div className="flex items-center gap-2">
+              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => Math.max(1, (Number(p) || 1) - 1))} aria-label="Menos">−</button>
+              <input className="input w-16 text-center text-lg font-display" type="number" min={1} max={30}
+                value={people} onChange={e => setPeople(e.target.value)} />
+              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => (Number(p) || 0) + 1)} aria-label="Máis">+</button>
+            </div>
+          </div>
+          <div>
+            <p className="label">Canto tempo tedes?</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {TIME_OPTIONS.map(t => (
+                <button key={t.mins} onClick={() => setMins(t.mins)}
+                  className={`rounded-lg border px-3 py-2 text-left transition-colors ${mins === t.mins ? 'border-xogun-accent bg-xogun-accent/10' : 'border-xogun-border hover:border-xogun-accent/50'}`}>
+                  <span className="block text-sm font-medium">{t.label}</span>
+                  <span className="block text-[11px] text-xogun-muted">{t.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p className="label">De quen son os xogos que podedes levar?</p>
+          <div className="flex flex-wrap gap-2">
+            {members.map(m => (
+              <button key={m.id} onClick={() => toggleOwner(m.id)}
+                className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${ownerIds.has(m.id) ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+                {ownerIds.has(m.id) && '✓ '}{m.me ? `${m.name} (eu)` : m.name}
+              </button>
+            ))}
+          </div>
+          {members.length <= 1 && <p className="text-xogun-muted text-xs mt-1">Engade amizades en Perfil → Amigos para contar tamén cos seus xogos.</p>}
+        </div>
+
+        <div>
+          <p className="label">Que tipo de xogos?</p>
+          <div className="flex flex-wrap gap-2">
+            {WEIGHT_OPTIONS.map(w => (
+              <button key={w.id} onClick={() => setWeight(w.id)}
+                className={`px-3 py-1.5 rounded-full border text-sm ${weight === w.id ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
+                {w.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {loading ? <p className="text-xogun-muted text-sm">Buscando xogos…</p> : !ownerIds.size ? (
+        <p className="text-xogun-muted text-sm">Escolle polo menos unha persoa que leve xogos.</p>
+      ) : (
+        <>
+          {/* ── Programa para sesións longas ── */}
+          {program.length > 1 && (
+            <section className="space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h2 className="font-display text-lg text-xogun-accent">Proposta de programa</h2>
+                  <p className="text-xogun-muted text-xs">{program.length} xogos · uns {fmtMins(programMins)} de {fmtMins(mins)}, deixando tempo para explicar e descansar</p>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setSeed(s => s + 7)} className="btn-ghost text-xs flex items-center gap-1.5"><Shuffle size={13} /> Outra proposta</button>
+                  <button onClick={selectProgram} className="btn-secondary text-xs">Escoller estes</button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {program.map((it, i) => (
+                  <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail}
+                    extra={<span className="text-xogun-muted text-xs flex-shrink-0">{i === 0 && mins >= 180 && it.mins >= mins * 0.25 ? 'Principal' : `${i + 1}.º`}</span>} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ── Todos xuntos ── */}
+          <section className="space-y-2">
+            <h2 className="font-display text-lg text-xogun-accent">Para xogar os {n} xuntos</h2>
+            {together.length ? (
+              <div className="space-y-2">
+                {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
+              </div>
+            ) : (
+              <p className="text-xogun-muted text-sm">Ningún xogo encaixa con {n} persoas en {fmtMins(mins)}{weight !== 'any' ? ' con ese tipo de xogo' : ''}.</p>
+            )}
+            {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} sen duración na ficha: revísaa por se acaso.</p>}
+          </section>
+
+          {/* ── Dúas mesas ── */}
+          {split && splitGames.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Split size={16} /> Se vos dividides en dúas mesas ({split[0]} e {split[1]})</h2>
+              <div className="space-y-2">
+                {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* ── Barra da selección ── */}
+      {selectedItems.length > 0 && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border">
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
+            <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length} escollido{selectedItems.length > 1 ? 's' : ''}</span>
+            <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">Limpar</button>
+            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> Copiar para o grupo</button>
+            <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> Gardar como lista</button>
+          </div>
+        </div>
+      )}
+
+      {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
+    </div>
+  )
+}

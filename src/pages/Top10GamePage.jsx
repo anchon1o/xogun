@@ -4,6 +4,7 @@ import { Plus, Copy, Share2, LogIn, Play, Trophy, GripVertical } from 'lucide-re
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useTop10Game, createTop10Game } from '../hooks/useTop10Game'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 
 const LAST_CODE_KEY = 'xogun-last-top10-code'
 function saveLastCode(code) { try { localStorage.setItem(LAST_CODE_KEY, code) } catch {} }
@@ -156,7 +157,7 @@ function RoomScreen({ code }) {
   }
 
   async function handleDelete() {
-    if (!confirm('Rematar e eliminar esta partida para todos?')) return
+    if (!(await confirmDialog('Rematar e eliminar esta partida para todos?', { confirmLabel: 'Eliminar', danger: true }))) return
     await t.deleteGame()
     navigate('/top10')
   }

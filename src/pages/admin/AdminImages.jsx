@@ -1,27 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Search, Check, ImageOff, Zap, Loader2 } from 'lucide-react'
+import { Search, Check, ImageOff } from 'lucide-react'
 import ImagePreview from '../../components/shared/ImagePreview'
-
-// Comproba se unha imaxe carga de verdade (non abonda con recibir a URL de BGG,
-// xa que moitas están bloqueadas por hotlink e nunca chegan a renderizar).
-function testImageLoads(url) {
-  return new Promise(resolve => {
-    const img = new Image()
-    img.onload = () => resolve(true)
-    img.onerror = () => resolve(false)
-    img.src = url
-    setTimeout(() => resolve(false), 6000)
-  })
-}
+import CoverUploadButton from '../../components/shared/CoverUploadButton'
 
 export default function AdminImages() {
   const [games, setGames]     = useState([])
   const [loading, setLoading] = useState(true)
   const [inputs, setInputs]   = useState({})
   const [savedCount, setSavedCount] = useState(0)
-  const [bulkRunning, setBulkRunning] = useState(false)
-  const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0, found: 0 })
   const firstInputRef = useRef(null)
 
   useEffect(() => { fetch() }, [])
@@ -55,42 +42,6 @@ export default function AdminImages() {
     }, 50)
   }
 
-  // Intenta traer automaticamente a imaxe de BGG para todos os xogos que
-  // teñan bgg_id, comprobando que a imaxe carga de verdade antes de gardala.
-  async function runBulkImport() {
-    const withBggId = games.filter(g => g.bgg_id)
-    if (withBggId.length === 0) return
-    setBulkRunning(true)
-    setBulkProgress({ done: 0, total: withBggId.length, found: 0 })
-
-    let found = 0
-    for (let i = 0; i < withBggId.length; i++) {
-      const game = withBggId[i]
-      try {
-        const res = await fetch(`/api/bgg-import?id=${game.bgg_id}`)
-        const data = await res.json()
-        const imageUrl = data.images?.[0]
-        if (imageUrl) {
-          const loads = await testImageLoads(imageUrl)
-          if (loads) {
-            await supabase.from('games').update({ images: [imageUrl] }).eq('id', game.id)
-            setGames(g => g.filter(x => x.id !== game.id))
-            found++
-          }
-        }
-      } catch {
-        // ignora erros individuais e segue co seguinte
-      }
-      setBulkProgress({ done: i + 1, total: withBggId.length, found })
-      // Pequena pausa para non saturar a API de BGG
-      await new Promise(r => setTimeout(r, 300))
-    }
-    setSavedCount(c => c + found)
-    setBulkRunning(false)
-  }
-
-  const withBggIdCount = games.filter(g => g.bgg_id).length
-
   return (
     <div>
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
@@ -98,32 +49,9 @@ export default function AdminImages() {
         {savedCount > 0 && <span className="text-xogun-accent text-sm">✓ {savedCount} gardadas nesta sesión</span>}
       </div>
 
-      {withBggIdCount > 0 && (
-        <div className="card mb-4 flex items-center gap-3 flex-wrap">
-          <Zap size={18} className="text-xogun-accent flex-shrink-0" />
-          <div className="flex-1 min-w-[200px]">
-            <p className="text-sm font-medium">Importación rápida dende BGG</p>
-            <p className="text-xogun-muted text-xs">
-              {withBggIdCount} xogos teñen ID de BGG — pódese intentar traer a súa imaxe automaticamente
-              (só se garda se a imaxe carga de verdade).
-            </p>
-          </div>
-          {bulkRunning ? (
-            <div className="flex items-center gap-2 text-xs text-xogun-muted flex-shrink-0">
-              <Loader2 size={14} className="animate-spin" />
-              {bulkProgress.done}/{bulkProgress.total} · {bulkProgress.found} atopadas
-            </div>
-          ) : (
-            <button onClick={runBulkImport} className="btn-primary flex items-center gap-1.5 text-xs flex-shrink-0">
-              <Zap size={13} /> Intentar traer todas
-            </button>
-          )}
-        </div>
-      )}
-
       <p className="text-xogun-muted text-sm mb-5">
-        Para o resto: clic en 🔍 para buscar a imaxe en Google (ábrese noutra pestana),
-        despois fai clic dereito → "Copiar enderezo da imaxe" e pégao aquí. Ao premer Enter gárdase automaticamente.
+        Dúas formas: co botón da cámara fas unha foto á túa caixa (no móbil) ou escolles unha imaxe;
+        queda reducida e gardada en Xōgun. Ou ben clic en 🔍 para buscala en Google, copias o enderezo da imaxe e pégalo aquí (Enter garda).
       </p>
 
       {loading ? (
@@ -139,6 +67,8 @@ export default function AdminImages() {
                 {inputs[g.id]?.trim() ? <ImagePreview src={inputs[g.id].trim()} size={40} /> : <ImageOff size={16} className="text-xogun-muted" />}
               </div>
               <span className="text-sm truncate flex-1 min-w-[100px] basis-full sm:basis-auto">{g.name}</span>
+              <CoverUploadButton gameKey={g.bgg_id || g.id} label="" className="btn-ghost p-2 flex-shrink-0"
+                onUploaded={url => saveImage(g.id, url)} />
               <a href={searchUrl(g.name)} target="_blank" rel="noopener noreferrer"
                 className="btn-ghost p-2 flex-shrink-0" title="Buscar en Google Imaxes">
                 <Search size={15} />

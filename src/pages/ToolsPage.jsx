@@ -22,7 +22,43 @@ import Top10LauncherWidget from '../components/tools/Top10LauncherWidget'
 import SessionSetup from '../components/tools/SessionSetup'
 import FullscreenButton from '../components/shared/FullscreenButton'
 import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
-import { Gamepad2, X, ChevronDown, Users, Save, Bookmark } from 'lucide-react'
+import { Gamepad2, X, ChevronDown, Users, Save, Bookmark, BookOpen } from 'lucide-react'
+import { useWakeLock } from '../hooks/useWakeLock'
+import { supabase } from '../lib/supabase'
+import QuickGuide from '../components/collection/QuickGuide'
+
+// Guía rápida do xogo da sesión, a man durante a partida
+function GuideModal({ gameId, onClose }) {
+  const [game, setGame] = useState(null)
+  useEffect(() => {
+    supabase.from('games')
+      .select('id, name, rules_url, videos, guide_setup, guide_turn, guide_end, guide_tips')
+      .eq('id', gameId).single()
+      .then(({ data }) => setGame(data))
+  }, [gameId])
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal max-w-lg" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><BookOpen size={16} /> {game?.name || 'Guía'}</h2>
+          <button onClick={onClose} aria-label="Pechar"><X size={18} className="text-xogun-muted" /></button>
+        </div>
+        <div className="p-4 max-h-[70vh] overflow-y-auto">
+          {game ? <QuickGuide game={game} compact /> : <p className="text-xogun-muted text-sm">Cargando…</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Ferramentas abertas, lembradas por sesión de partida
+function loadActiveTools(sessionId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('xogun.tools.active') || 'null')
+    if (!saved || saved.sid !== (sessionId || 'libre') || !saved.ids?.length) return null
+    return new Set(saved.ids)
+  } catch { return null }
+}
 
 const ALL_WIDGETS = [
   { id: 'dice',       label: 'Dados',        emoji: '🎲', component: DiceWidget },
@@ -209,8 +245,16 @@ export default function ToolsPage() {
   const session = useGameSession()
   const layoutMode = useLayoutMode()
   const [showSetup, setShowSetup] = useState(!session?.hasActiveSession)
-  const [activeIds, setActiveIds] = useState(new Set(['dice', 'scoreboard']))
-  const [presetsLoaded, setPresetsLoaded] = useState(false)
+  const [activeIds, setActiveIds] = useState(() => loadActiveTools(session?.sessionId) || new Set(['dice', 'scoreboard']))
+  const [showGuide, setShowGuide] = useState(false)
+
+  // Pantalla sempre acesa mentres estás nas ferramentas
+  useWakeLock(true)
+  useEffect(() => {
+    try { localStorage.setItem('xogun.tools.active', JSON.stringify({ sid: session?.sessionId || 'libre', ids: [...activeIds] })) } catch { /* sen almacenamento */ }
+  }, [activeIds, session?.sessionId])
+  // Se xa había ferramentas gardadas para esta sesión, non se pisan co preset
+  const [presetsLoaded, setPresetsLoaded] = useState(() => !!loadActiveTools(session?.sessionId))
   const [showSaveModal, setShowSaveModal] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
 
@@ -272,6 +316,11 @@ export default function ToolsPage() {
         </div>
         <div className="flex items-center gap-2">
           {saveMsg && <span className="text-xogun-accent text-xs">{saveMsg}</span>}
+          {session?.game?.id && (
+            <button onClick={() => setShowGuide(true)} className="btn-secondary flex items-center gap-1.5 text-xs">
+              <BookOpen size={13} /> Guía
+            </button>
+          )}
           {user && session?.game && (
             <button onClick={() => setShowSaveModal(true)} className="btn-ghost flex items-center gap-1.5 text-xs">
               <Save size={13} /> Gardar preset
@@ -294,6 +343,7 @@ export default function ToolsPage() {
         <TabbedView widgets={widgets} allWidgets={allWidgets} activeIds={activeIds} onToggle={toggle} tall={layoutMode === 'mobile'} />
       )}
 
+      {showGuide && session?.game?.id && <GuideModal gameId={session.game.id} onClose={() => setShowGuide(false)} />}
       {showSaveModal && <SavePresetModal onSave={savePreset} onClose={() => setShowSaveModal(false)} />}
     </div>
   )

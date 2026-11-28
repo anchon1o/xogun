@@ -1,23 +1,53 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 
 /**
  * Sesión de partida compartida entre todas as ferramentas.
- * Gárdase en memoria (non persiste entre recargas por deseño —
- * unha sesión é algo puntual dunha tarde de xogo).
+ * Gárdase no dispositivo (localStorage) para que un bloqueo do móbil,
+ * unha recarga ou cambiar de ferramenta non borren a partida.
+ * Caduca ás 18 horas sen uso.
  *
+ * sessionId: identificador da sesión (as ferramentas gardan o seu estado baixo el)
  * players: [{ id, name, color, userId? }]
  * game: { id, name, images } | null
  */
 const GameSessionContext = createContext(null)
 
 const PLAYER_COLORS = ['#c8a96e', '#6e8dc8', '#6ec87e', '#c86e6e', '#c86ec8', '#6ec8c8', '#c8b46e', '#8e6ec8']
+const STORAGE_KEY = 'xogun.session'
+const TOOL_PREFIX = 'xogun.tool.'
+const MAX_AGE_MS = 18 * 60 * 60 * 1000
+
+function loadSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    if (!raw || Date.now() - (raw.touchedAt || 0) > MAX_AGE_MS) return null
+    return raw
+  } catch { return null }
+}
+
+export function clearToolStates() {
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(TOOL_PREFIX)).forEach(k => localStorage.removeItem(k))
+  } catch { /* sen almacenamento */ }
+}
 
 export function GameSessionProvider({ children }) {
-  const [game, setGame] = useState(null)
-  const [players, setPlayers] = useState([])
-  const [scoreTemplate, setScoreTemplate] = useState(null)
+  const saved = loadSession()
+  const [sessionId, setSessionId]   = useState(saved?.sessionId || null)
+  const [game, setGame]             = useState(saved?.game || null)
+  const [players, setPlayers]       = useState(saved?.players || [])
+  const [scoreTemplate, setScoreTemplate] = useState(saved?.scoreTemplate || null)
+
+  useEffect(() => {
+    try {
+      if (!players.length && !game) localStorage.removeItem(STORAGE_KEY)
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, game, players, scoreTemplate, touchedAt: Date.now() }))
+    } catch { /* sen almacenamento */ }
+  }, [sessionId, game, players, scoreTemplate])
 
   const startSession = useCallback((gameData, playerNames, template = null) => {
+    clearToolStates()
+    setSessionId(crypto.randomUUID())
     setGame(gameData || null)
     setPlayers(playerNames.map((name, i) => ({
       id: crypto.randomUUID(),
@@ -28,6 +58,8 @@ export function GameSessionProvider({ children }) {
   }, [])
 
   const clearSession = useCallback(() => {
+    clearToolStates()
+    setSessionId(null)
     setGame(null)
     setPlayers([])
     setScoreTemplate(null)
@@ -49,7 +81,7 @@ export function GameSessionProvider({ children }) {
 
   return (
     <GameSessionContext.Provider value={{
-      game, players, hasActiveSession, scoreTemplate,
+      sessionId, game, players, hasActiveSession, scoreTemplate,
       startSession, clearSession, updatePlayer, addPlayer, removePlayer,
     }}>
       {children}

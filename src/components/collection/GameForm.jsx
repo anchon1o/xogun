@@ -6,6 +6,17 @@ import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import { useGames } from '../../hooks/useGames'
 import { supabase } from '../../lib/supabase'
 import ImagePreview from '../shared/ImagePreview'
+import CoverUploadButton from '../shared/CoverUploadButton'
+import { GUIDE_SECTIONS, youtubeSearchUrl } from './QuickGuide'
+
+// Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
+function parseBggId(v) {
+  const t = String(v ?? '').trim()
+  if (!t) return null
+  if (/^\d+$/.test(t)) return Number(t)
+  const m = t.match(/boardgamegeek\.com\/boardgame(?:expansion)?\/(\d+)/i)
+  return m ? Number(m[1]) : undefined
+}
 
 export default function GameForm({ game, onClose, onSaved }) {
   const { user, profile } = useAuth()
@@ -20,9 +31,11 @@ export default function GameForm({ game, onClose, onSaved }) {
     year_published: game?.year_published || '', min_players: game?.min_players || '',
     max_players: game?.max_players || '', min_duration: game?.min_duration || '',
     max_duration: game?.max_duration || '', age: game?.age || '',
-    complexity: game?.complexity || '', bgg_rating: game?.bgg_rating || '',
+    complexity: game?.complexity || '',
     bgg_id: game?.bgg_id || '', images: game?.images || [],
     videos: game?.videos || [], rules_url: game?.rules_url || '',
+    guide_setup: game?.guide_setup || '', guide_turn: game?.guide_turn || '',
+    guide_end: game?.guide_end || '', guide_tips: game?.guide_tips || '',
     category_ids: game?.category_ids || [], mechanic_ids: game?.mechanic_ids || [],
   })
   const [newImageUrl, setNewImageUrl] = useState('')
@@ -33,87 +46,41 @@ export default function GameForm({ game, onClose, onSaved }) {
   const [error, setError]             = useState('')
   const [duplicate, setDuplicate]     = useState(null)
   const [suggestionSent, setSuggestionSent] = useState(false)
-  const [bggUrl, setBggUrl]           = useState('')
-  const [bggImporting, setBggImporting] = useState(false)
-  const [bggError, setBggError]       = useState('')
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
   function toggleArray(key, id) {
     setForm(f => { const arr = f[key] || []; return { ...f, [key]: arr.includes(id) ? arr.filter(x => x !== id) : [...arr, id] } })
   }
 
-  async function importFromBgg() {
-    if (!bggUrl.trim()) return
-    setBggImporting(true); setBggError('')
-    try {
-      const res = await fetch(`/api/bgg-import?url=${encodeURIComponent(bggUrl.trim())}`)
-      const data = await res.json()
-      if (!res.ok) { setBggError(data.error || 'Erro ao importar'); setBggImporting(false); return }
-
-      // Emparellar categorías/mecánicas suxeridas por BGG (texto libre)
-      // coas listaxes internas configurables, por coincidencia aproximada de nome.
-      function matchIds(suggestedNames, localList) {
-        const ids = []
-        for (const name of suggestedNames || []) {
-          const found = localList.find(l =>
-            l.name.toLowerCase().includes(name.toLowerCase()) ||
-            name.toLowerCase().includes(l.name.toLowerCase())
-          )
-          if (found && !ids.includes(found.id)) ids.push(found.id)
-        }
-        return ids
-      }
-
-      setForm(f => ({
-        ...f,
-        name: data.name || f.name,
-        description: data.description || f.description,
-        publisher: data.publisher || f.publisher,
-        designer: data.designer || f.designer,
-        year_published: data.year_published ?? f.year_published,
-        min_players: data.min_players ?? f.min_players,
-        max_players: data.max_players ?? f.max_players,
-        min_duration: data.min_duration ?? f.min_duration,
-        max_duration: data.max_duration ?? f.max_duration,
-        age: data.age ?? f.age,
-        complexity: data.complexity ?? f.complexity,
-        bgg_rating: data.bgg_rating ?? f.bgg_rating,
-        bgg_id: data.bgg_id ?? f.bgg_id,
-        images: data.images?.length ? data.images : f.images,
-        category_ids: matchIds(data.suggested_categories, categories).length
-          ? [...new Set([...f.category_ids, ...matchIds(data.suggested_categories, categories)])] : f.category_ids,
-        mechanic_ids: matchIds(data.suggested_mechanics, mechanics).length
-          ? [...new Set([...f.mechanic_ids, ...matchIds(data.suggested_mechanics, mechanics)])] : f.mechanic_ids,
-      }))
-      setBggUrl('')
-    } catch {
-      setBggError('Non se puido conectar co servidor')
-    }
-    setBggImporting(false)
-  }
   function addImage() { if (!newImageUrl.trim()) return; setForm(f => ({ ...f, images: [...f.images, newImageUrl.trim()] })); setNewImageUrl('') }
   function removeImage(idx) { setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) })) }
   function addVideo() {
     if (!newVideoUrl.trim()) return
-    setForm(f => ({ ...f, videos: [...f.videos, { url: newVideoUrl.trim(), title: newVideoTitle.trim() || 'Vídeo', type: newVideoType }] }))
+    setForm(f => ({ ...f, videos: [...f.videos, { url: newVideoUrl.trim(), title: newVideoTitle.trim() || ({ tutorial: 'Como se xoga', gameplay: 'Partida', review: 'Reseña', quick: 'Partida rápida' }[newVideoType] || 'Vídeo'), type: newVideoType }] }))
     setNewVideoUrl(''); setNewVideoTitle('')
   }
   function removeVideo(idx) { setForm(f => ({ ...f, videos: f.videos.filter((_, i) => i !== idx) })) }
 
   async function handleSave() {
     if (!form.name.trim()) { setError('O nome é obrigatorio'); return }
+    const bggId = parseBggId(form.bgg_id)
+    if (bggId === undefined) { setError('O enlace de BGG non é válido: pega a dirección da ficha do xogo ou o seu número'); return }
+    const f0 = { ...form, bgg_id: bggId ?? '' }
+    for (const g of GUIDE_SECTIONS) f0[g.field] = form[g.field]?.trim() ? form[g.field].trim() : null
+    const guideChanged = GUIDE_SECTIONS.some(g => (game?.[g.field] || null) !== f0[g.field])
+    if (guideChanged && isAdmin) { f0.guide_updated_by = user?.id; f0.guide_updated_at = new Date().toISOString() }
     setSaving(true); setError('')
 
     // Creación dun xogo novo (sen game existente)
     if (!game) {
-      const dup = await checkDuplicate(form.name, form.bgg_id || null)
+      const dup = await checkDuplicate(f0.name, f0.bgg_id || null)
       if (dup) { setDuplicate(dup); setSaving(false); return }
 
       const numFields = ['year_published','min_players','max_players','min_duration','max_duration','age','bgg_id']
-      const floatFields = ['complexity','bgg_rating']
-      const payload = { ...form, added_by: user?.id, approved: isAdmin,
-        ...numFields.reduce((a,k) => ({ ...a, [k]: form[k]===''?null:Number(form[k]) }), {}),
-        ...floatFields.reduce((a,k) => ({ ...a, [k]: form[k]===''?null:parseFloat(form[k]) }), {}),
+      const floatFields = ['complexity']
+      const payload = { ...f0, added_by: user?.id, approved: isAdmin,
+        ...numFields.reduce((a,k) => ({ ...a, [k]: f0[k]===''?null:Number(f0[k]) }), {}),
+        ...floatFields.reduce((a,k) => ({ ...a, [k]: f0[k]===''?null:parseFloat(f0[k]) }), {}),
       }
       const { error } = await addGame(payload)
       if (error) { setError(error.message); setSaving(false) } else { onSaved?.(); onClose() }
@@ -122,10 +89,10 @@ export default function GameForm({ game, onClose, onSaved }) {
 
     // Edición dun xogo existente
     const numFields = ['year_published','min_players','max_players','min_duration','max_duration','age','bgg_id']
-    const floatFields = ['complexity','bgg_rating']
-    const normalized = { ...form,
-      ...numFields.reduce((a,k) => ({ ...a, [k]: form[k]===''?null:Number(form[k]) }), {}),
-      ...floatFields.reduce((a,k) => ({ ...a, [k]: form[k]===''?null:parseFloat(form[k]) }), {}),
+    const floatFields = ['complexity']
+    const normalized = { ...f0,
+      ...numFields.reduce((a,k) => ({ ...a, [k]: f0[k]===''?null:Number(f0[k]) }), {}),
+      ...floatFields.reduce((a,k) => ({ ...a, [k]: f0[k]===''?null:parseFloat(f0[k]) }), {}),
     }
 
     if (isAdmin) {
@@ -213,23 +180,6 @@ export default function GameForm({ game, onClose, onSaved }) {
             </div>
           )}
 
-          {!game && (
-            <div className="bg-xogun-surface border border-xogun-border rounded-lg p-3 space-y-2">
-              <label className="label mb-0">Importar rápido desde BGG</label>
-              <div className="flex gap-2">
-                <input className="input flex-1" placeholder="Pega o link do xogo en boardgamegeek.com..."
-                  value={bggUrl} onChange={e => setBggUrl(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && importFromBgg()} />
-                <button onClick={importFromBgg} disabled={bggImporting || !bggUrl.trim()}
-                  className="btn-secondary px-3 flex-shrink-0 disabled:opacity-50">
-                  {bggImporting ? '…' : 'Importar'}
-                </button>
-              </div>
-              {bggError && <p className="text-xogun-red text-xs">{bggError}</p>}
-              <p className="text-xogun-muted text-[11px]">Encherá automaticamente os campos abaixo — revísaos antes de gardar. A imaxe importada de BGG pode non cargar (BGG bloquea a súa visualización fóra do seu sitio); se pasa isto, substitúea por outra URL.</p>
-            </div>
-          )}
-
           <div><label className="label">Nome *</label>
             <input className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder="Nome do xogo" /></div>
           <div className="grid grid-cols-2 gap-3">
@@ -247,9 +197,10 @@ export default function GameForm({ game, onClose, onSaved }) {
             <div><label className="label">Dur. mín.</label><input className="input" type="number" value={form.min_duration} onChange={e => set('min_duration', e.target.value)} placeholder="min" /></div>
             <div><label className="label">Dur. máx.</label><input className="input" type="number" value={form.max_duration} onChange={e => set('max_duration', e.target.value)} placeholder="min" /></div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">BGG ID</label><input className="input" type="number" value={form.bgg_id} onChange={e => set('bgg_id', e.target.value)} /></div>
-            <div><label className="label">Puntuación BGG</label><input className="input" type="number" step="0.1" min={0} max={10} value={form.bgg_rating} onChange={e => set('bgg_rating', e.target.value)} /></div>
+          <div><label className="label">Ficha en BoardGameGeek (opcional)</label>
+            <input className="input" value={form.bgg_id} onChange={e => set('bgg_id', e.target.value)}
+              placeholder="Pega o enlace: boardgamegeek.com/boardgame/13/catan" />
+            <p className="text-xogun-muted text-[11px] mt-1">Só para poñer o botón «Ver en BoardGameGeek» na ficha.</p>
           </div>
           <div><label className="label">Imaxes (URLs)</label>
             <div className="space-y-2">
@@ -272,6 +223,8 @@ export default function GameForm({ game, onClose, onSaved }) {
                 <input className="input flex-1" placeholder="https://..." value={newImageUrl} onChange={e => setNewImageUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addImage()} />
                 <button onClick={addImage} className="btn-secondary px-3"><Plus size={14} /></button>
               </div>
+              <CoverUploadButton gameKey={game?.bgg_id || game?.id || 'novo'} label="Facer ou subir foto da caixa"
+                onUploaded={url => setForm(f => ({ ...f, images: [url, ...f.images] }))} className="btn-secondary w-full justify-center" />
             </div>
           </div>
 
@@ -281,6 +234,12 @@ export default function GameForm({ game, onClose, onSaved }) {
 
           <div><label className="label">Vídeos (tutoriais, gameplays, reseñas...)</label>
             <div className="space-y-2">
+              {form.name.trim() && (
+                <a href={youtubeSearchUrl(form.name.trim())} target="_blank" rel="noopener noreferrer"
+                  className="btn-ghost text-xs inline-flex items-center gap-1.5">
+                  <Search size={13} /> Buscar «como se xoga» en YouTube e pegar aquí a dirección
+                </a>
+              )}
               {form.videos.map((v, i) => (
                 <div key={i} className="flex gap-2 items-center bg-xogun-surface rounded-lg px-2 py-1.5">
                   <span className="badge border-xogun-border text-xogun-muted text-[10px] flex-shrink-0">{v.type}</span>
@@ -324,6 +283,20 @@ export default function GameForm({ game, onClose, onSaved }) {
           </div>
           <div><label className="label">Descrición</label>
             <textarea className="input" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Breve descrición do xogo..." /></div>
+
+          <div className="border-t border-xogun-border pt-4 space-y-3">
+            <div>
+              <p className="label mb-0.5">Guía rápida</p>
+              <p className="text-xogun-muted text-[11px]">Para explicar o xogo en dous minutos. Escribe curto; cada liña que empece por «- » vese como un punto.</p>
+            </div>
+            {GUIDE_SECTIONS.map(s => (
+              <div key={s.field}>
+                <label className="label">{s.label}</label>
+                <textarea className="input" rows={3} value={form[s.field]} onChange={e => set(s.field, e.target.value)}
+                  placeholder={s.hint} />
+              </div>
+            ))}
+          </div>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </div>
         <div className="modal-footer">

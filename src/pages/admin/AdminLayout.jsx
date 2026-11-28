@@ -13,7 +13,6 @@ const adminNav = [
   { to: '/admin/funcions',    icon: Settings,       label: 'Funcionalidades' },
   { to: '/admin/aparencia',   icon: Palette,        label: 'Aparencia' },
   { to: '/admin/actividade',  icon: History,        label: 'Actividade' },
-  { to: '/admin/bggsync',     icon: RefreshCw,      label: 'Sync BGG' },
   { to: '/admin/feedback',    icon: MessageSquare,  label: 'Feedback' },
 ]
 

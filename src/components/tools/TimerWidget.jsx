@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Play, Pause, RefreshCw, Plus } from 'lucide-react'
+import { useToolState } from '../../hooks/useToolState'
 
 const PRESETS = [
   { label: '30s', secs: 30 },
@@ -12,17 +13,31 @@ const PRESETS = [
 ]
 
 export default function TimerWidget() {
-  const [mode, setMode]           = useState('countdown')
-  const [running, setRunning]     = useState(false)
-  const [elapsedMs, setElapsedMs] = useState(0)     // tempo transcorrido dende o inicio (cronómetro) ou consumido (conta atrás)
-  const [presetSecs, setPresetSecs] = useState(300)
+  // Gárdase: modo, duración, tempo acumulado e cando se puxo en marcha (para seguir contando tras recargar)
+  const [saved, setSaved] = useToolState('timer', { mode: 'countdown', presetSecs: 300, base: 0, startedAt: null })
+  const restoredMs = saved.startedAt ? saved.base + (Date.now() - saved.startedAt) : saved.base
+  const restoredDone = saved.mode === 'countdown' && restoredMs >= saved.presetSecs * 1000
+
+  const [mode, setMode]           = useState(saved.mode)
+  const [running, setRunning]     = useState(!!saved.startedAt && !restoredDone)
+  const [elapsedMs, setElapsedMs] = useState(restoredDone ? saved.presetSecs * 1000 : restoredMs)     // tempo transcorrido dende o inicio (cronómetro) ou consumido (conta atrás)
+  const [presetSecs, setPresetSecs] = useState(saved.presetSecs)
   const [showCustom, setShowCustom] = useState(false)
   const [customMin, setCustomMin] = useState('')
   const [customSec, setCustomSec] = useState('')
 
   const rafRef = useRef(null)
   const startTsRef = useRef(null)      // timestamp (performance.now) de inicio do tramo actual
-  const baseElapsedRef = useRef(0)     // ms acumulados antes do tramo actual (para pausas)
+  const baseElapsedRef = useRef(restoredDone ? saved.presetSecs * 1000 : restoredMs)     // ms acumulados antes do tramo actual (para pausas)
+
+  // Garda o estado cando cambia (non en cada fotograma)
+  useEffect(() => {
+    setSaved({
+      mode, presetSecs,
+      base: running ? baseElapsedRef.current : elapsedMs,
+      startedAt: running ? Date.now() : null,
+    })
+  }, [running, mode, presetSecs]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!running) { cancelAnimationFrame(rafRef.current); return }
@@ -51,7 +66,10 @@ export default function TimerWidget() {
     setRunning(true)
   }
   function pause() { setRunning(false); baseElapsedRef.current = elapsedMs }
-  function reset() { setRunning(false); baseElapsedRef.current = 0; setElapsedMs(0) }
+  function reset() {
+    setRunning(false); baseElapsedRef.current = 0; setElapsedMs(0)
+    setSaved({ mode, presetSecs, base: 0, startedAt: null })
+  }
   function switchMode(m) { setRunning(false); baseElapsedRef.current = 0; setMode(m); setElapsedMs(0) }
   function selectPreset(s) { setPresetSecs(s); setRunning(false); baseElapsedRef.current = 0; setElapsedMs(0); setShowCustom(false) }
 

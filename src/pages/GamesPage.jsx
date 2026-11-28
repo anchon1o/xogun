@@ -3,6 +3,7 @@ import { Plus, Shuffle, LayoutGrid, List, Library, BookOpen, ListChecks, GitComp
 import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
+import { useRatingStats } from '../hooks/useGameRating'
 import GameCard from '../components/shared/GameCard'
 import GameListRow from '../components/shared/GameListRow'
 import GameFilters from '../components/shared/GameFilters'
@@ -21,6 +22,8 @@ export default function GamesPage() {
   const toast = useToast()
   const [mode, setMode] = useState('catalog') // 'catalog' | 'collection' | 'lists'
   const [statusFilter, setStatusFilter] = useState('all')
+  const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('xogun.sort') || 'name' } catch { return 'name' } })
+  useEffect(() => { try { localStorage.setItem('xogun.sort', sortBy) } catch { /* nada */ } }, [sortBy])
   const [filters, setFilters] = useState({ search: '', players: '', maxDuration: '', category: '', mechanic: '' })
   const [showForm, setShowForm]     = useState(false)
   const [showImport, setShowImport] = useState(false)
@@ -39,10 +42,11 @@ export default function GamesPage() {
   } = useCollection(user?.id)
 
   const canEdit = !!user
+  const ratingStats = useRatingStats()
 
   // En modo colección, partimos das entradas propias e aplicamos os mesmos filtros de xogo + estado
   const collectionGames = collection
-    .filter(entry => statusFilter === 'all' || entry.status === statusFilter)
+    .filter(entry => statusFilter === 'all' || (statusFilter === 'loaned' ? !!entry.loaned_to : entry.status === statusFilter))
     .map(entry => ({ ...entry.games, _entry: entry }))
     .filter(g => {
       if (!g) return false
@@ -54,15 +58,26 @@ export default function GamesPage() {
       if (filters.mechanic && !g.mechanic_ids?.includes(Number(filters.mechanic))) return false
       return true
     })
-    .sort((a, b) => a.name?.localeCompare(b.name, 'gl') || 0)
 
-  const displayedGames = mode === 'catalog' ? games : collectionGames
+  // Orde: nome, media Xōgun, duración ou engadidos recentemente
+  const typicalMins = g => g.min_duration && g.max_duration ? (g.min_duration + g.max_duration) / 2 : (g.min_duration || g.max_duration || 9999)
+  const addedAt = g => new Date(g._entry?.created_at || g.created_at || 0).getTime()
+  const byName = (a, b) => a.name?.localeCompare(b.name, 'gl') || 0
+  const SORTERS = {
+    name:   byName,
+    rating: (a, b) => (ratingStats[b.id]?.avg || 0) - (ratingStats[a.id]?.avg || 0) || byName(a, b),
+    short:  (a, b) => typicalMins(a) - typicalMins(b) || byName(a, b),
+    recent: (a, b) => addedAt(b) - addedAt(a) || byName(a, b),
+  }
+  const sortList = list => [...list].sort(SORTERS[sortBy] || byName)
+
+  const displayedGames = sortList(mode === 'catalog' ? games : collectionGames)
   const loading = mode === 'catalog' ? catalogLoading : collectionLoading
 
   // Reinicia a paxinación cando cambia o que se está a ver
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [mode, statusFilter, filters, view])
+  }, [mode, statusFilter, filters, view, sortBy])
 
   const visibleGames = displayedGames.slice(0, visibleCount)
   const hasMore = displayedGames.length > visibleCount
@@ -184,10 +199,26 @@ export default function GamesPage() {
                   {s.emoji} {s.label} ({countByStatus(s.id)})
                 </button>
               ))}
+              {collection.some(e => e.loaned_to) && (
+                <button onClick={() => setStatusFilter('loaned')}
+                  className={`badge transition-colors ${statusFilter === 'loaned' ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                  📦 Prestados ({collection.filter(e => e.loaned_to).length})
+                </button>
+              )}
             </div>
           )}
 
           <GameFilters filters={filters} onChange={setFilters} />
+
+          <div className="flex items-center justify-end gap-2 -mt-2 mb-4">
+            <label htmlFor="sort-games" className="text-xogun-muted text-xs">Ordenar por</label>
+            <select id="sort-games" className="input w-auto py-1.5 text-sm" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+              <option value="name">Nome</option>
+              <option value="rating">Mellor valorados en Xōgun</option>
+              <option value="short">Máis curtos primeiro</option>
+              <option value="recent">Engadidos recentemente</option>
+            </select>
+          </div>
 
           {loading ? (
             <div className="text-center text-xogun-muted py-20">Cargando...</div>
@@ -206,7 +237,7 @@ export default function GamesPage() {
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                 {visibleGames.map(game => (
-                  <GameCard key={game.id} game={game}
+                  <GameCard key={game.id} game={game} rating={ratingStats[game.id]}
                     userEntry={hasGame(game.id) ? getEntry(game.id) : null}
                     onSetStatus={handleSetStatus}
                     onSetVisibility={handleSetVisibility}
@@ -229,7 +260,7 @@ export default function GamesPage() {
             <>
               <div className="space-y-2">
                 {visibleGames.map(game => (
-                  <GameListRow key={game.id} game={game}
+                  <GameListRow key={game.id} game={game} rating={ratingStats[game.id]}
                     userEntry={hasGame(game.id) ? getEntry(game.id) : null}
                     onSetStatus={handleSetStatus}
                     onSetVisibility={handleSetVisibility}

@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, RotateCcw, Trophy, Save, X, LayoutList, Bookmark } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { useToolState, mergePlayers } from '../../hooks/useToolState'
 import { useAuth } from '../../contexts/AuthContext'
 import { useMatches } from '../../hooks/useMatches'
 import { calculateSectionTotal } from '../../lib/scoreTemplates'
 import { loadFeltPreference, getFelt } from '../../lib/feltPreference'
 import { useToast } from '../../contexts/ToastContext'
 import ScoreTemplateCreator from './ScoreTemplateCreator'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -148,7 +150,7 @@ export default function ScoreWidget() {
   const felt = getFelt(loadFeltPreference())
   const hasSections = sections.length > 0
 
-  const [players, setPlayers] = useState(() =>
+  const [players, setPlayers] = useToolState('score.players', () =>
     hasSession
       ? playersFromSession(session.players)
       : [
@@ -161,7 +163,7 @@ export default function ScoreWidget() {
   const [savedMsg, setSavedMsg] = useState(false)
   const [showTemplateCreator, setShowTemplateCreator] = useState(false)
   const [templateMsg, setTemplateMsg] = useState('')
-  const [activeMatchId, setActiveMatchId] = useState(null)
+  const [activeMatchId, setActiveMatchId] = useToolState('score.matchId', null)
   const [resumableMatch, setResumableMatch] = useState(null)
   const { matches } = useMatches(user?.id)
 
@@ -188,8 +190,10 @@ export default function ScoreWidget() {
 
   function dismissResumable() { setResumableMatch(null) }
 
+  // Se cambian os xogadores da sesión, conserva os puntos dos que seguen
   useEffect(() => {
-    if (hasSession) setPlayers(playersFromSession(session.players))
+    if (hasSession) setPlayers(prev => mergePlayers(prev, session.players,
+      sp => ({ id: sp.id, name: sp.name, scores: [], sections: {}, color: sp.color })))
   }, [session?.players])
 
   function addPlayer() {
@@ -214,8 +218,8 @@ export default function ScoreWidget() {
     setPlayers(p => p.map(x => x.id === playerId ? { ...x, sections: { ...x.sections, [sectionId]: val } } : x))
   }
 
-  function reset() {
-    if (!confirm('Reiniciar todas as puntuacións?')) return
+  async function reset() {
+    if (!(await confirmDialog('Reiniciar todas as puntuacións?', { confirmLabel: 'Reiniciar', danger: true }))) return
     setPlayers(p => p.map(x => ({ ...x, scores: [], sections: {} })))
     setActiveMatchId(null)
   }

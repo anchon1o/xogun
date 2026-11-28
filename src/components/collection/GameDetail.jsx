@@ -8,6 +8,9 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { UserAvatar } from '../../hooks/useAvatars'
 import ImagePreview from '../shared/ImagePreview'
+import CoverUploadButton from '../shared/CoverUploadButton'
+import QuickGuide from './QuickGuide'
+import { supabase } from '../../lib/supabase'
 
 const LANGUAGE_LABELS = { gl: 'Galego', es: 'Castelán', en: 'Inglés', pt: 'Portugués', fr: 'Francés' }
 
@@ -25,24 +28,37 @@ function getYouTubeThumbnail(url) {
 
 export default function GameDetail({ game, onClose, onEdit, canEdit }) {
   const { categories, mechanics } = useCatalogMeta()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const isAdmin = !!profile?.is_admin
   const toast = useToast()
-  const { avg: communityAvg, count: ratingCount, refetch: refetchRating } = useGameRating(game?.id)
-  const { getEntry, hasGame, updateEntry } = useCollection(user?.id)
+  const { avg: communityAvg, count: ratingCount, mine, ratings, rate, clear } = useGameRating(game?.id, user?.id)
+  const { getEntry, hasGame, updateEntry, lendGame } = useCollection(user?.id)
   const { owners, loading: ownersLoading } = useGameOwners(game?.id)
   const [hoverRating, setHoverRating] = useState(0)
+  const [newCover, setNewCover] = useState(null)
+  const [lendName, setLendName] = useState('')
+  const [lending, setLending] = useState(false)
 
   if (!game) return null
 
   const myEntry = hasGame(game.id) ? getEntry(game.id) : null
-  const myRating = myEntry?.personal_rating || 0
+  const myRating = mine?.rating || 0
+  const cover = newCover || game.images?.[0]
+  const others = ratings.filter(r => r.user_id !== user?.id)
 
   async function setRating(value) {
     if (!user) { toast.info('Necesitas iniciar sesión para puntuar xogos'); return }
-    if (!myEntry) { toast.info('Engade primeiro este xogo á túa colección para puntualo'); return }
-    const { error } = await updateEntry(game.id, { personal_rating: value })
-    if (error) { toast.error('Non se puido gardar a puntuación'); return }
-    refetchRating()
+    // Tocar a mesma nota quítaa
+    const { error } = value === myRating ? await clear() : await rate(value)
+    if (error) toast.error('Non se puido gardar a valoración')
+  }
+
+  async function saveCover(url) {
+    const images = [url, ...(game.images || [])]
+    const { error } = await supabase.from('games').update({ images }).eq('id', game.id)
+    if (error) { toast.error('Non se puido gardar a foto no xogo'); return }
+    game.images = images
+    setNewCover(url)
   }
 
   const gameCategories = (game.category_ids || []).map(id => categories.find(c => c.id === id)).filter(Boolean)
@@ -64,8 +80,13 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
         <div className="p-5 space-y-5">
           {/* Header con imaxe */}
           <div className="flex gap-4">
-            {game.images?.[0] && (
-              <ImagePreview src={game.images[0]} alt={game.name} size={112} className="rounded-lg flex-shrink-0" fallbackIcon="🎲" />
+            {cover ? (
+              <ImagePreview src={cover} alt={game.name} size={112} className="rounded-lg flex-shrink-0" fallbackIcon="🎲" />
+            ) : isAdmin && (
+              <div className="w-28 h-28 rounded-lg border border-dashed border-xogun-border flex flex-col items-center justify-center gap-2 flex-shrink-0 p-2">
+                <span className="text-2xl">🎲</span>
+                <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label="Foto" className="btn-ghost text-xs" />
+              </div>
             )}
             <div className="flex-1 min-w-0">
               {game.year_published && <p className="text-xogun-muted text-sm">{game.year_published}</p>}
@@ -82,9 +103,9 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
                     {game.max_duration && game.max_duration !== game.min_duration ? `${game.min_duration}–${game.max_duration}` : game.min_duration} min
                   </span>
                 )}
-                {game.bgg_rating && (
+                {communityAvg && (
                   <span className="flex items-center gap-1 text-xogun-accent">
-                    <Star size={13} />{Number(game.bgg_rating).toFixed(1)}
+                    <Star size={13} />{communityAvg}
                   </span>
                 )}
               </div>
@@ -103,7 +124,7 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
               {game.bgg_id && (
                 <a href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`} target="_blank" rel="noopener noreferrer"
                   className="text-xogun-accent text-xs mt-1.5 inline-flex items-center gap-1 hover:underline">
-                  <LinkIcon size={11} /> Ver en BoardGameGeek
+                  <LinkIcon size={11} /> Ver en BoardGameGeek · Powered by BGG
                 </a>
               )}
             </div>
@@ -150,16 +171,8 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
 
           {/* Puntuacións */}
           <div className="card flex flex-wrap items-center gap-5">
-            {game.bgg_rating && (
-              <div className="text-center">
-                <p className="text-xogun-muted text-[10px] uppercase tracking-wider mb-0.5">BGG</p>
-                <p className="font-display text-lg text-xogun-text flex items-center gap-1 justify-center">
-                  <Star size={13} className="text-xogun-muted" />{Number(game.bgg_rating).toFixed(1)}
-                </p>
-              </div>
-            )}
             <div className="text-center">
-              <p className="text-xogun-muted text-[10px] uppercase tracking-wider mb-0.5">Comunidade Xōgun</p>
+              <p className="text-xogun-muted text-[10px] uppercase tracking-wider mb-0.5">Media Xōgun</p>
               <p className="font-display text-lg text-xogun-accent flex items-center gap-1 justify-center">
                 {communityAvg ? <><Star size={13} />{communityAvg}</> : <span className="text-xogun-muted text-sm">—</span>}
               </p>
@@ -182,11 +195,24 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
               ) : (
                 <p className="text-xogun-muted text-xs">Inicia sesión para puntuar</p>
               )}
-              {user && !myEntry && (
-                <p className="text-xogun-muted text-[10px] mt-1">Engade o xogo á túa colección para poder puntualo</p>
+              {myRating > 0 && (
+                <p className="text-xogun-muted text-[10px] mt-1">A túa nota: {myRating}/10 · toca a mesma estrela para quitala</p>
               )}
             </div>
+            {others.length > 0 && (
+              <div className="w-full flex flex-wrap gap-1.5 pt-2 border-t border-xogun-border">
+                {others.map(r => (
+                  <span key={r.user_id} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-xogun-surface border border-xogun-border text-xs">
+                    {r.profiles?.display_name || r.profiles?.email?.replace('@xogun.app', '') || 'Usuario'}
+                    <span className="text-xogun-accent font-medium">{r.rating}</span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
+
+          {/* Guía rápida, manual e vídeo de como se xoga */}
+          <QuickGuide game={game} onEdit={canEdit ? () => onEdit?.(game) : null} />
 
           {/* Categorías e mecánicas */}
           {(gameCategories.length > 0 || gameMechanics.length > 0) && (
@@ -197,6 +223,39 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
               {gameMechanics.map(m => (
                 <span key={m.id} className="badge border-xogun-accent/30 text-xogun-accent">{m.name}</span>
               ))}
+            </div>
+          )}
+
+          {/* Préstamo da miña copia */}
+          {myEntry?.status === 'owned' && (
+            <div className="card flex flex-wrap items-center gap-2">
+              <span className="text-lg" aria-hidden="true">📦</span>
+              {myEntry.loaned_to ? (
+                <>
+                  <p className="text-sm flex-1 min-w-[160px]">
+                    Prestado a <b>{myEntry.loaned_to}</b>
+                    {myEntry.loaned_at && <span className="text-xogun-muted"> desde o {new Date(myEntry.loaned_at).toLocaleDateString('gl')}</span>}
+                  </p>
+                  <button className="btn-secondary text-xs" disabled={lending}
+                    onClick={async () => { setLending(true); const { error } = await lendGame(game.id, null); setLending(false); if (error) toast.error('Non se puido gardar'); else toast.success('Marcado como devolto') }}>
+                    Xa mo devolveu
+                  </button>
+                </>
+              ) : (
+                <form className="flex flex-1 gap-2 min-w-[220px]" onSubmit={async e => {
+                  e.preventDefault()
+                  if (!lendName.trim()) return
+                  setLending(true)
+                  const { error } = await lendGame(game.id, lendName)
+                  setLending(false)
+                  if (error) toast.error('Non se puido gardar o préstamo')
+                  else { toast.success(`Prestado a ${lendName.trim()}`); setLendName('') }
+                }}>
+                  <input className="input flex-1 text-sm" placeholder="Prestalo a…" value={lendName} maxLength={60}
+                    onChange={e => setLendName(e.target.value)} />
+                  <button type="submit" className="btn-secondary text-xs" disabled={lending || !lendName.trim()}>Prestar</button>
+                </form>
+              )}
             </div>
           )}
 
@@ -217,16 +276,6 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
                 })}
               </div>
             </div>
-          )}
-
-          {/* Manual */}
-          {game.rules_url && (
-            <a href={game.rules_url} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-2 card hover:border-xogun-accent transition-colors text-sm">
-              <FileText size={16} className="text-xogun-accent flex-shrink-0" />
-              <span className="flex-1">Manual de instrucións</span>
-              <ExternalLink size={13} className="text-xogun-muted" />
-            </a>
           )}
 
           {/* Vídeos */}

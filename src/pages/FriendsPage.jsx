@@ -3,6 +3,7 @@ import { Search, UserPlus, Check, X, Users, Clock, Send } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useFriendships } from '../hooks/useFriendships'
 import { UserAvatar } from '../hooks/useAvatars'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 
 function UserSearch({ onRequestSent }) {
   const { user } = useAuth()
@@ -135,7 +136,7 @@ export default function FriendsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{profile?.display_name || 'Usuario'}</p>
                   </div>
-                  <button onClick={() => { if (confirm('Eliminar esta amizade?')) removeFriend(f.id) }}
+                  <button onClick={async () => { if (await confirmDialog('Eliminar esta amizade?', { confirmLabel: 'Eliminar', danger: true })) removeFriend(f.id) }}
                     className="btn-ghost p-1.5 hover:text-xogun-red"><X size={13} /></button>
                 </div>
               )

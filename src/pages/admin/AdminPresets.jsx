@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { notifyUser } from '../../hooks/useNotifications'
 import { logActivity } from '../../hooks/useActivityLog'
 import { CheckCircle, XCircle, Gamepad2 } from 'lucide-react'
+import { confirmDialog } from '../../components/shared/ConfirmHost'
 
 const TOOL_LABELS = { dice: '🎲 Dados', scoreboard: '🏆 Marcador', timer: '⏱️ Temporizador', turns: '🔄 Turnos' }
 
@@ -27,7 +28,7 @@ export default function AdminPresets() {
     refetch()
   }
   async function reject(preset) {
-    if (!confirm(`Rexeitar e eliminar o preset "${preset.name}"?`)) return
+    if (!(await confirmDialog(`Rexeitar e eliminar o preset "${preset.name}"?`, { danger: true }))) return
     logActivity(user.id, { action: 'preset_rejected', targetType: 'preset', targetName: preset.name })
     if (preset.created_by) {
       notifyUser(preset.created_by, {
@@ -40,7 +41,7 @@ export default function AdminPresets() {
     refetch()
   }
   async function remove(preset) {
-    if (!confirm(`Eliminar o preset "${preset.name}"?`)) return
+    if (!(await confirmDialog(`Eliminar o preset "${preset.name}"?`, { danger: true }))) return
     await supabase.from('score_templates').delete().eq('id', preset.id)
     refetch()
   }

@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { useCharacterTemplates, useCharacters } from '../../hooks/useCharacterSheets'
 import { BUILTIN_TEMPLATES, getThemeStyle } from '../../lib/characterTemplates'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 function NewCharacterForm({ allTemplates, onCreate, onCancel }) {
   const [templateId, setTemplateId] = useState(BUILTIN_TEMPLATES[0].id)
@@ -49,7 +50,7 @@ function CharacterSheet({ character, template, onUpdate, onDelete, onBack }) {
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="btn-ghost text-xs flex items-center gap-1"><ArrowLeft size={13} /> Volver</button>
         <h3 className="font-display text-lg flex-1 truncate" style={{ color: style.accent }}>{style.emoji} {character.name}</h3>
-        <button onClick={() => { if (confirm(`Eliminar "${character.name}"?`)) onDelete(character.id) }} className="text-xogun-muted hover:text-xogun-red">
+        <button onClick={async () => { if (await confirmDialog(`Eliminar "${character.name}"?`, { confirmLabel: 'Eliminar', danger: true })) onDelete(character.id) }} className="text-xogun-muted hover:text-xogun-red">
           <Trash2 size={15} />
         </button>
       </div>

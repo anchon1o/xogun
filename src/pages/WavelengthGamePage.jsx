@@ -4,6 +4,7 @@ import { Plus, Copy, Share2, LogIn, Play } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useWavelengthGame, createWavelengthGame } from '../hooks/useWavelengthGame'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 
 const LAST_CODE_KEY = 'xogun-last-escala-code'
 function saveLastCode(code) { try { localStorage.setItem(LAST_CODE_KEY, code) } catch {} }
@@ -134,7 +135,7 @@ function RoomScreen({ code }) {
   }
 
   async function handleDelete() {
-    if (!confirm('Eliminar esta partida para todos?')) return
+    if (!(await confirmDialog('Eliminar esta partida para todos?', { confirmLabel: 'Eliminar', danger: true }))) return
     await w.deleteGame()
     navigate('/escala')
   }

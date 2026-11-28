@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Plus, Edit2, Trash2, GripVertical } from 'lucide-react'
+import { confirmDialog } from '../../components/shared/ConfirmHost'
 
 function MetaSection({ title, table, emojiCol = false }) {
   const [items, setItems]     = useState([])
@@ -28,7 +29,7 @@ function MetaSection({ title, table, emojiCol = false }) {
   }
 
   async function handleDelete(id) {
-    if (!confirm('Eliminar este elemento?')) return
+    if (!(await confirmDialog('Eliminar este elemento?', { danger: true }))) return
     await supabase.from(table).delete().eq('id', id); fetch()
   }
 

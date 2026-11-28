@@ -14,14 +14,23 @@ export const VISIBILITY_OPTIONS = [
   { id: 'public',  label: 'Pública',   emoji: '🌐' },
 ]
 
+function announceChange(source) {
+  window.dispatchEvent(new CustomEvent('xogun:collection-changed', { detail: { source } }))
+}
+
 export function useCollection(userId) {
+  const [instanceId] = useState(() => Math.random().toString(36).slice(2))
   const [collection, setCollection] = useState([])
   const [loading, setLoading]       = useState(true)
 
   useEffect(() => {
     if (!userId) { setLoading(false); return }
     fetch()
-  }, [userId])
+    // Outra parte da app cambiou a colección (p. ex. a ficha): recargar
+    const onChange = e => { if (e.detail?.source !== instanceId) fetch() }
+    window.addEventListener('xogun:collection-changed', onChange)
+    return () => window.removeEventListener('xogun:collection-changed', onChange)
+  }, [userId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function fetch() {
     setLoading(true)
@@ -41,13 +50,13 @@ export function useCollection(userId) {
       .from('user_games')
       .upsert(payload, { onConflict: 'user_id,game_id' })
       .select('*, games(*)').single()
-    if (!error) setCollection(c => [data, ...c.filter(x => x.game_id !== gameId)])
+    if (!error) { setCollection(c => [data, ...c.filter(x => x.game_id !== gameId)]); announceChange(instanceId) }
     return { error }
   }
 
   async function removeFromCollection(gameId) {
     const { error } = await supabase.from('user_games').delete().eq('user_id', userId).eq('game_id', gameId)
-    if (!error) setCollection(c => c.filter(x => x.game_id !== gameId))
+    if (!error) { setCollection(c => c.filter(x => x.game_id !== gameId)); announceChange(instanceId) }
     return { error }
   }
 
@@ -55,8 +64,14 @@ export function useCollection(userId) {
     const { data, error } = await supabase
       .from('user_games').update(updates).eq('user_id', userId).eq('game_id', gameId)
       .select('*, games(*)').single()
-    if (!error) setCollection(c => c.map(x => x.game_id === gameId ? data : x))
+    if (!error) { setCollection(c => c.map(x => x.game_id === gameId ? data : x)); announceChange(instanceId) }
     return { error }
+  }
+
+  // Préstamos: a quen (texto libre) e desde cando
+  async function lendGame(gameId, toWhom) {
+    const name = toWhom?.trim()
+    return updateEntry(gameId, name ? { loaned_to: name.slice(0, 60), loaned_at: new Date().toISOString() } : { loaned_to: null, loaned_at: null })
   }
 
   async function incrementPlayed(gameId) {
@@ -85,11 +100,12 @@ export function useCollection(userId) {
     played:   collection.filter(x => x.status === 'played').length,
     favorite: collection.filter(x => x.status === 'favorite').length,
     timesPlayed: collection.reduce((acc, x) => acc + (x.times_played || 0), 0),
+    loaned:   collection.filter(x => x.loaned_to).length,
   }
 
   return {
     collection, loading, stats, refetch: fetch,
     addToCollection, removeFromCollection, updateEntry,
-    incrementPlayed, decrementPlayed, setVisibility, getEntry, hasGame,
+    incrementPlayed, decrementPlayed, setVisibility, getEntry, hasGame, lendGame,
   }
 }

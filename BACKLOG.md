@@ -10,12 +10,12 @@
 | # | Descrición | Estado | Notas |
 |---|---|---|---|
 | B01 | Escala: nos resultados só se ve a posición propia, non a do resto | 🟡 Pendente | `useWavelengthGame` só carga `myGuess`; hai que cargar todas as `wavelength_guesses` da rolda ao entrar en `results` |
-| B02 | Escala e Top 10 usan `confirm()` nativo ao eliminar a partida | 🟡 Pendente | Substituír por modal propio, como en MusicWidget |
+| B02 | Escala e Top 10 usan `confirm()` nativo ao eliminar a partida | 🧪 | Toda a app usa agora `confirmDialog` |
 | B03 | `supabase-schema.sql` e `migration-ALL.sql` non inclúen wavelength, feedback nin top10 | ✅ | Substituídos por `sql/cousas-1..4` |
 | B04 | Verificar se existe a función `wavelength_guess_avg()` | ❌ | Ningún código a usa |
 | B05 | Verificar que a clave `tools_enabled` existe en `app_config` | ✅ | Créase en `cousas-1` |
-| B06 | `/api/bgg-bulk-sync` non existe pero AdminBggSync chámao | 🟡 Pendente | Crear a función (con `BGG_TOKEN`) |
-| B07 | A API de BGG esixe token desde 2025 | 🟡 Pendente | `bgg-import.js` xa usa `BGG_TOKEN` se existe; falta rexistrar a app en boardgamegeek.com/applications |
+| B06 | `/api/bgg-bulk-sync` non existe pero AdminBggSync chámao | ❌ | Decidido non usar a API de BGG: retirados AdminBggSync, bgg-import e bgg-bulk-sync |
+| B07 | A API de BGG esixe token desde 2025 | ❌ | Non se usa a API de BGG |
 
 ---
 
@@ -39,6 +39,17 @@
 | P14 | Mercado de plantillas comunitarias | Alto | 🔵 | |
 | P15 | Top 10: permitir engadir categorías propias desde a sala ou o admin | Baixo | 🔵 | Agora hai 25 fixas en `top10_prompts` |
 | P16 | Panel Admin → Usuarios: crear, cambiar contrasinal (xerar e copiar), activar/desactivar, eliminar con modal | Medio | 🧪 | APIs protexidas con `requireAdmin` |
+| P18 | Valoracións propias 1–10 sen ter o xogo e «Media Xōgun» en tarxetas, listas, ficha e comparador | Medio | 🧪 | `game_ratings`, `cousas-5` |
+| P19 | Foto da caixa desde o móbil (ficha, formulario e Admin → Imaxes) | Medio | 🧪 | Bucket `xogun-capas` |
+| P20 | Guía rápida na ficha (preparación, turno, fin de partida) | Medio | 🧪 | `cousas-6`, `QuickGuide`, botón Guía en Ferramentas |
+| P22 | Ferramentas lembran a partida (recarga, bloqueo, cambio de ferramenta) e pantalla acesa | Medio | 🧪 | `useToolState`, `useWakeLock` |
+| P23 | Partidas visibles para todos os que xogaron | Baixo | 🧪 | `cousas-6` |
+| P25 | «Que xogamos?»: plan por persoas, tempo, quen leva xogos e tipo; programa para días longos, dúas mesas, gardar como lista e copiar para o grupo | Medio | 🧪 | `/que-xogamos` |
+| P26 | Vídeo «como se xoga» dentro da ficha e botón de buscar en YouTube | Baixo | 🧪 | `VideoEmbed` en `QuickGuide` |
+| P27 | Préstamos de xogos (a quen e desde cando) | Baixo | 🧪 | `cousas-7` |
+| P28 | Ordenar catálogo e colección (nome, media Xōgun, duración, recentes) | Baixo | 🧪 | |
+| P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🔵 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
+| P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
 
 ---

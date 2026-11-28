@@ -12,11 +12,17 @@ export function useMatches(userId) {
 
   async function fetch() {
     setLoading(true)
-    const { data } = await supabase
+    // As miñas partidas: as que creei e aquelas nas que xoguei
+    const { data: mine } = await supabase.from('match_players').select('match_id').eq('user_id', userId)
+    const playedIds = [...new Set((mine || []).map(r => r.match_id))]
+    let query = supabase
       .from('matches')
       .select('*, games(name, images), match_players(*, profiles(display_name, avatar_color))')
-      .eq('created_by', userId)
       .order('created_at', { ascending: false })
+    query = playedIds.length
+      ? query.or(`created_by.eq.${userId},id.in.(${playedIds.join(',')})`)
+      : query.eq('created_by', userId)
+    const { data } = await query
     setMatches(data || [])
     setLoading(false)
   }

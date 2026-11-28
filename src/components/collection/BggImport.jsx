@@ -27,7 +27,6 @@ export default function BggImport({ onClose, onImported, userId }) {
         max_players:   parseInt(item.querySelector('stats')?.getAttribute('maxplayers')) || null,
         min_duration:  parseInt(item.querySelector('stats')?.getAttribute('minplaytime')) || null,
         max_duration:  parseInt(item.querySelector('stats')?.getAttribute('playingtime')) || null,
-        bgg_rating:    parseFloat(item.querySelector('stats rating average')?.getAttribute('value')) || null,
         images:        item.querySelector('image') ? [get('image')] : [],
         approved:      true,
         added_by:      userId,
@@ -107,7 +106,6 @@ export default function BggImport({ onClose, onImported, userId }) {
                     <input type="checkbox" checked={selected.has(i)} onChange={() => setSelected(s => { const n=new Set(s); n.has(i)?n.delete(i):n.add(i); return n })} className="accent-xogun-accent" />
                     <span className="text-sm flex-1">{g.name}</span>
                     <span className="text-xogun-muted text-xs">{g.year_published}</span>
-                    {g.bgg_rating && <span className="text-xogun-accent text-xs">★{g.bgg_rating.toFixed(1)}</span>}
                   </label>
                 ))}
               </div>

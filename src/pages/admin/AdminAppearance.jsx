@@ -45,7 +45,7 @@ export default function AdminAppearance() {
   const FIELD_LABELS = {
     description: 'Descrición', min_players: 'Xogadores mínimos', max_players: 'Xogadores máximos',
     min_duration: 'Duración mínima', max_duration: 'Duración máxima', age: 'Idade',
-    complexity: 'Complexidade', bgg_rating: 'Puntuación BGG', bgg_id: 'ID de BGG',
+    complexity: 'Complexidade', bgg_id: 'ID de BGG',
     categories: 'Categorías', mechanics: 'Mecánicas', images: 'Imaxes',
     publisher: 'Editorial', designer: 'Deseñador',
   }

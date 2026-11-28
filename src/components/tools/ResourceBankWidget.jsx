@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Plus, Minus, Trash2, RotateCcw } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { useToolState } from '../../hooks/useToolState'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 const RESOURCE_ICONS = ['💰', '🌾', '🪵', '🧱', '🐑', '⭐', '⚡', '💎', '🔧', '📦']
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -13,7 +15,7 @@ export default function ResourceBankWidget() {
   const session = useGameSession()
   const hasSession = session?.hasActiveSession
 
-  const [players] = useState(() =>
+  const [savedPlayers] = useState(() =>
     hasSession
       ? playersFromSession(session.players)
       : [
@@ -21,11 +23,12 @@ export default function ResourceBankWidget() {
           { id: 'p2', name: 'Xogador 2', color: PLAYER_COLORS[1] },
         ]
   )
+  const players = hasSession ? playersFromSession(session.players) : savedPlayers
 
-  const [resources, setResources] = useState([
+  const [resources, setResources] = useToolState('bank.resources', [
     { id: 'r1', name: 'Moedas', icon: '💰' },
   ])
-  const [counts, setCounts] = useState({})
+  const [counts, setCounts] = useToolState('bank.counts', {})
   const [showAddResource, setShowAddResource] = useState(false)
   const [newResourceName, setNewResourceName] = useState('')
   const [newResourceIcon, setNewResourceIcon] = useState('💰')
@@ -55,8 +58,8 @@ export default function ResourceBankWidget() {
     setResources(r => r.filter(x => x.id !== id))
   }
 
-  function resetAll() {
-    if (!confirm('Reiniciar todos os recursos a cero?')) return
+  async function resetAll() {
+    if (!(await confirmDialog('Reiniciar todos os recursos a cero?', { confirmLabel: 'Reiniciar', danger: true }))) return
     setCounts({})
   }
 

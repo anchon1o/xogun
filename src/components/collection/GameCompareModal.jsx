@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useRatingStats } from '../../hooks/useGameRating'
 import { X, Search, Plus, Users, Clock, Star, Trash2 } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
@@ -47,7 +48,7 @@ const ROWS = [
   { label: 'Duración', get: durationLabel },
   { label: 'Idade recomendada', get: g => g.age ? `${g.age}+` : '—' },
   { label: 'Complexidade', get: g => g.complexity ? `${Number(g.complexity).toFixed(1)} / 5` : '—' },
-  { label: 'Valoración BGG', get: g => g.bgg_rating ? Number(g.bgg_rating).toFixed(1) : '—' },
+  { label: 'Media Xōgun', get: (g, stats) => stats[g.id]?.avg ? `${stats[g.id].avg.toFixed(1)} (${stats[g.id].count})` : '—' },
   { label: 'Editorial', get: g => g.publisher || '—' },
   { label: 'Deseñador', get: g => g.designer || '—' },
   { label: 'Ano', get: g => g.year_published || '—' },
@@ -56,6 +57,7 @@ const ROWS = [
 export default function GameCompareModal({ onClose }) {
   const [selected, setSelected] = useState([])
   const { categories, mechanics } = useCatalogMeta()
+  const ratingStats = useRatingStats()
 
   function addGame(g) {
     if (selected.length >= MAX_GAMES) return
@@ -108,7 +110,7 @@ export default function GameCompareModal({ onClose }) {
                     <tr key={row.label} className="border-t border-xogun-border">
                       <td className="py-2 pr-2 text-xogun-muted text-xs whitespace-nowrap">{row.label}</td>
                       {selected.map(g => (
-                        <td key={g.id} className="py-2 px-3 text-center text-xogun-text">{row.get(g)}</td>
+                        <td key={g.id} className="py-2 px-3 text-center text-xogun-text">{row.get(g, ratingStats)}</td>
                       ))}
                     </tr>
                   ))}

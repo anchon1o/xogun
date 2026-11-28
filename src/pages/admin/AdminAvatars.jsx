@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Plus, Trash2, Edit2 } from 'lucide-react'
+import { confirmDialog } from '../../components/shared/ConfirmHost'
 
 export default function AdminAvatars() {
   const [avatars, setAvatars]   = useState([])
@@ -33,7 +34,7 @@ export default function AdminAvatars() {
   }
 
   async function handleDelete(id) {
-    if (!confirm('Eliminar este avatar?')) return
+    if (!(await confirmDialog('Eliminar este avatar?', { danger: true }))) return
     await supabase.from('avatars').delete().eq('id', id); fetch()
   }
 

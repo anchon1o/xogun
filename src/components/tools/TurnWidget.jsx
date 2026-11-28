@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { Plus, Trash2, Shuffle, ChevronRight, RotateCcw, Palette, LayoutGrid, Minus } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { useToolState } from '../../hooks/useToolState'
 import { FELT_COLORS, loadFeltPreference, saveFeltPreference, getFelt } from '../../lib/feltPreference'
 import {
   TABLE_SHAPES, loadShapePreference, saveShapePreference,
@@ -34,15 +35,15 @@ export default function TurnWidget() {
   const session = useGameSession()
   const hasSession = session?.hasActiveSession
 
-  const [localNames, setLocalNames] = useState(['', '', ''])
-  const [seats, setSeats] = useState(null)      // array de xogadores en orde horaria = orde de turno
-  const [current, setCurrent] = useState(0)
-  const [round, setRound] = useState(1)
-  const [roundLimit, setRoundLimit] = useState('')
+  const [localNames, setLocalNames] = useToolState('turns.names', ['', '', ''])
+  const [seats, setSeats] = useToolState('turns.seats', null)      // array de xogadores en orde horaria = orde de turno
+  const [current, setCurrent] = useToolState('turns.current', 0)
+  const [round, setRound] = useToolState('turns.round', 1)
+  const [roundLimit, setRoundLimit] = useToolState('turns.limit', '')
 
   const [feltId, setFeltId] = useState(loadFeltPreference)
   const [shape, setShape] = useState(loadShapePreference)
-  const [distribution, setDistribution] = useState(null) // {top,right,bottom,left} para rect/square
+  const [distribution, setDistribution] = useToolState('turns.distribution', null) // {top,right,bottom,left} para rect/square
   const [showFeltPicker, setShowFeltPicker] = useState(false)
   const [showShapePicker, setShowShapePicker] = useState(false)
 
@@ -53,9 +54,14 @@ export default function TurnWidget() {
     return localNames.filter(n => n.trim()).map((n, i) => ({ id: `l${i}`, name: n, color: COLORS[i % COLORS.length] }))
   }, [hasSession, session?.players, localNames])
 
+  // Só reinicia a mesa se cambia quen xoga (non ao recargar)
+  const playersSig = hasSession ? session.players.map(p => p.id).sort().join('|') : ''
+  const lastSigRef = useRef(playersSig)
   useEffect(() => {
-    if (hasSession) { setSeats(null); setCurrent(0); setRound(1) }
-  }, [session?.players])
+    if (!hasSession || lastSigRef.current === playersSig) return
+    lastSigRef.current = playersSig
+    setSeats(null); setCurrent(0); setRound(1)
+  }, [playersSig])
 
   function selectFelt(id) { setFeltId(id); saveFeltPreference(id); setShowFeltPicker(false) }
   function selectShape(id) {

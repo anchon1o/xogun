@@ -16,10 +16,31 @@ Feito:
 - [x] Variables de Vercel apuntando a cousas
 
 Pendente de confirmar con Antonio:
-- [ ] Esquema `xogun` engadido en Integrations → Data API → Settings → Exposed schemas
+- [x] Esquema `xogun` exposto na Data API (sen el a app non le nada e falla en silencio: avatar «?» e colección baleira)
 - [ ] Repo substituído por esta versión e build de Vercel OK
 - [ ] Probado: login, colección (311 + 109), panel Admin → Usuarios, feedback, Top 10
-- [ ] Token de BGG (`BGG_TOKEN` en Vercel) para que volva funcionar a importación
+- [x] Executado `sql/cousas-5-valoracions-e-capas.sql`
+- [ ] Executar `sql/cousas-6-guias-e-partidas.sql` (guía rápida e partidas visibles para quen xogou)
+- [ ] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
+
+---
+
+## 0b. Decisións de produto (novembro 2026)
+
+- **Foco:** 1) colección, 2) ferramentas para a partida, 3) algo entre usuarios para organizar a que xogar. Non converter Xōgun nunha rede social.
+- **Fóra do menú** (o código queda): Xogo social, Escala, Top 10 e Retos (hai apps propias de roles ocultos e de quedadas). O Calendario queda, para partidas e competicións.
+- **Sen API de BGG:** non se usa token nin sincronización. De BGG só queda `bgg_id` para o botón «Ver en BoardGameGeek». Non se amosa a nota de BGG (cambia co tempo e non estamos conectados).
+- **Valoracións propias:** táboa `game_ratings` (1–10), calquera membro valora calquera xogo sen telo; a media é a «Media Xōgun» (vista `game_rating_stats`). Un trigger mantén `user_games.personal_rating` igual.
+- **Imaxes:** foto da caixa desde o móbil ou URL pegada. As fotos redúcense no navegador (800 px, WebP ~30–60 KB) e gárdanse no bucket público `xogun-capas` de Supabase Storage.
+- **Catálogo compartido:** cada xogo existe unha soa vez; cada persoa o engade á súa colección cun toque. Xogos novos de non-admins quedan pendentes de aprobación.
+- **Fichas:** guía rápida en 4 bloques (`guide_setup`, `guide_turn`, `guide_end`, `guide_tips`; texto libre, «- » = punto), manual (`rules_url`) e vídeos. Componente `QuickGuide`, tamén no botón «Guía» de Ferramentas.
+- **Ferramentas:** a sesión (xogo + xogadores) gárdase en localStorage (`xogun.session`, caduca 18 h) cun `sessionId`; cada ferramenta garda o seu estado con `useToolState(nome, inicial)` (`xogun.tool.<sessionId>.<nome>`). «Nova sesión» bórrao todo. Marcador, Turnos, Temporizador, Banco de recursos e Obxectivos xa o usan. `useWakeLock` mantén a pantalla acesa.
+- **Que xogamos? (`/que-xogamos`, `PlannerPage`):** persoas + tempo (30 min / 90 min / 4 h / 8 h) + quen leva xogos (eu e amizades; usa `user_games` con status `owned`, respectando visibilidade) + tipo (complexidade). Amosa: programa para sesións ≥ 3 h (enche o 80 % do tempo, ponderado pola Media Xōgun), xogos para todos xuntos e, desde 6 persoas, para dúas mesas. A selección gárdase como lista ou cópiase para o grupo.
+- **Vídeos:** prioridade sobre a guía escrita. O primeiro titorial vese dentro da ficha (youtube-nocookie, carga ao tocar).
+- **Préstamos:** `user_games.loaned_to` (texto libre, a persoa pode non ter conta) e `loaned_at`. Na ficha (só se o tes como «Teño»), distintivo na tarxeta, filtro «Prestados» e «Que xogamos?» non os ofrece.
+- **Confirmacións:** nunca `confirm()` do navegador; usar `confirmDialog(mensaxe, { danger })` de `components/shared/ConfirmHost` (montado en App).
+- **Orde da lista de xogos:** nome, media Xōgun, máis curtos, engadidos recentemente (lémbrase en localStorage).
+- **Partidas:** vense as creadas por un mesmo e aquelas nas que se xogou (`xogun.is_match_player`, SECURITY DEFINER para evitar recursión entre políticas).
 
 ---
 
@@ -86,7 +107,7 @@ top10_games, top10_players, top10_answers, top10_prompts
 
 ```
 xogun/
-├── api/            _admin.js (utilidades, non é ruta), admin-create/update/delete-user.js, bgg-import.js  (CommonJS)
+├── api/            _admin.js (utilidades, non é ruta), admin-create/update/delete-user.js  (CommonJS)
 ├── public/         favicon.svg, brand/logo.svg
 ├── src/
 │   ├── App.jsx     Router + PrivateRoute / AdminRoute + FeedbackButton global
@@ -103,7 +124,7 @@ xogun/
 │                   SocialGamePage (/social), WavelengthGamePage (/escala), Top10GamePage (/top10)
 │       └── admin/  AdminLayout + Users, Catalog, Games, Images, Suggestions, Presets, Avatars,
 │                   Features, Appearance, ActivityLog, BggSync (/admin/bggsync), Feedback (/admin/feedback)
-├── sql/        cousas-1-estrutura, cousas-2-migracions, cousas-3-catalogo, cousas-4-admin-e-coleccion
+├── sql/        cousas-1-estrutura, cousas-2-migracions, cousas-3-catalogo, cousas-4-admin-e-coleccion, cousas-5-valoracions-e-capas
 ├── PROJECT_CONTEXT.md, BACKLOG.md, ESTRUTURA.md, MANUAL-USUARIO.md
 ```
 
