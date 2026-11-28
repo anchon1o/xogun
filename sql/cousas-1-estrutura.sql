@@ -1,3 +1,7 @@
+-- Xōgun en cousas · Parte 1/4: estrutura base
+CREATE SCHEMA IF NOT EXISTS xogun;
+SET search_path TO xogun, extensions;
+
 -- ============================================================
 -- XOGÚN — Schema SQL completo v3
 -- Executar no SQL Editor de Supabase
@@ -5,22 +9,6 @@
 -- ============================================================
 
 -- ── LIMPEZA ─────────────────────────────────────────────────
-DROP TABLE IF EXISTS playlist_tracks        CASCADE;
-DROP TABLE IF EXISTS playlists              CASCADE;
-DROP TABLE IF EXISTS game_edit_suggestions  CASCADE;
-DROP TABLE IF EXISTS match_players          CASCADE;
-DROP TABLE IF EXISTS matches                CASCADE;
-DROP TABLE IF EXISTS score_templates        CASCADE;
-DROP TABLE IF EXISTS user_games             CASCADE;
-DROP TABLE IF EXISTS friendships            CASCADE;
-DROP TABLE IF EXISTS games                  CASCADE;
-DROP TABLE IF EXISTS game_mechanics         CASCADE;
-DROP TABLE IF EXISTS game_categories        CASCADE;
-DROP TABLE IF EXISTS avatars                CASCADE;
-DROP TABLE IF EXISTS app_config             CASCADE;
-DROP TABLE IF EXISTS profiles               CASCADE;
-DROP FUNCTION IF EXISTS handle_new_user     CASCADE;
-DROP FUNCTION IF EXISTS xogun_avg_rating    CASCADE;
 
 -- ── 1. AVATARES PREDEFINIDOS ─────────────────────────────────
 CREATE TABLE avatars (
@@ -87,9 +75,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+-- (trigger sobre auth.users eliminado: en cousas compártense usuarios)
 
 
 -- ── 3. FRIENDSHIPS ──────────────────────────────────────────
@@ -387,6 +373,139 @@ CREATE POLICY "propietario da lista xestiona elementos"
 
 CREATE INDEX list_items_list ON game_list_items(list_id);
 CREATE INDEX list_items_game ON game_list_items(game_id);
+
+
+-- ── 10. SCORE TEMPLATES ─────────────────────────────────────
+CREATE TABLE score_templates (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id     UUID REFERENCES games(id) ON DELETE SET NULL,
+  name        TEXT NOT NULL,
+  description TEXT,
+  config      JSONB NOT NULL,
+  created_by  UUID REFERENCES profiles(id),
+  approved    BOOLEAN DEFAULT false,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE score_templates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "plantillas aprobadas visibles"
+  ON score_templates FOR SELECT USING (approved = true OR auth.uid() = created_by);
+CREATE POLICY "usuarios crean plantillas"
+  ON score_templates FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "autor ou admin edita plantilla"
+  ON score_templates FOR UPDATE USING (
+    auth.uid() = created_by OR
+    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND is_admin = true)
+  );
+
+
+-- ── 11. MATCHES ─────────────────────────────────────────────
+CREATE TABLE matches (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id       UUID REFERENCES games(id) ON DELETE SET NULL,
+  game_name     TEXT,
+  created_by    UUID REFERENCES profiles(id),
+  status        TEXT DEFAULT 'planned',  -- 'planned'|'active'|'finished'
+  is_public     BOOLEAN DEFAULT false,
+  planned_at    TIMESTAMPTZ,
+  started_at    TIMESTAMPTZ,
+  finished_at   TIMESTAMPTZ,
+  duration_mins SMALLINT,
+  scores        JSONB DEFAULT '{}',
+  template_id   UUID REFERENCES score_templates(id),
+  notes         TEXT,
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "partidas públicas ou propias"
+  ON matches FOR SELECT USING (is_public = true OR auth.uid() = created_by);
+CREATE POLICY "usuario crea e edita as súas partidas"
+  ON matches FOR ALL USING (auth.uid() = created_by);
+
+CREATE INDEX matches_created_by ON matches(created_by);
+CREATE INDEX matches_game_id    ON matches(game_id);
+CREATE INDEX matches_status     ON matches(status);
+
+
+-- ── 12. MATCH PLAYERS ───────────────────────────────────────
+CREATE TABLE match_players (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  match_id     UUID NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+  user_id      UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  guest_name   TEXT,
+  player_color TEXT DEFAULT '#c8a96e',
+  score        JSONB DEFAULT '{}',
+  winner       BOOLEAN DEFAULT false,
+  created_at   TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE match_players ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "xogadores visibles coa partida"
+  ON match_players FOR SELECT USING (
+    EXISTS (SELECT 1 FROM matches m WHERE m.id = match_id AND
+      (m.is_public = true OR m.created_by = auth.uid()))
+  );
+CREATE POLICY "creador xestiona xogadores"
+  ON match_players FOR ALL USING (
+    EXISTS (SELECT 1 FROM matches m WHERE m.id = match_id AND m.created_by = auth.uid())
+  );
+
+CREATE INDEX match_players_match ON match_players(match_id);
+CREATE INDEX match_players_user  ON match_players(user_id);
+
+
+-- ── 13. PLAYLISTS ───────────────────────────────────────────
+CREATE TABLE playlists (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        TEXT NOT NULL,
+  description TEXT,
+  game_id     UUID REFERENCES games(id) ON DELETE SET NULL,
+  created_by  UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  is_public   BOOLEAN DEFAULT false,
+  approved    BOOLEAN DEFAULT false,
+  cover_url   TEXT,
+  source_type TEXT DEFAULT 'youtube',  -- 'youtube'|'spotify'|'embed'
+  embed_url   TEXT,                     -- URL embebible completa para spotify/embed (iframe src)
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE playlists ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "playlists públicas aprobadas ou propias"
+  ON playlists FOR SELECT USING (
+    (is_public = true AND approved = true) OR auth.uid() = created_by
+  );
+CREATE POLICY "usuario xestiona as súas playlists"
+  ON playlists FOR ALL USING (auth.uid() = created_by);
+
+CREATE INDEX playlists_created_by ON playlists(created_by);
+CREATE INDEX playlists_game_id    ON playlists(game_id);
+
+
+-- ── 14. PLAYLIST TRACKS ─────────────────────────────────────
+CREATE TABLE playlist_tracks (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  playlist_id UUID NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+  youtube_url TEXT NOT NULL,
+  title       TEXT,
+  duration    INT,              -- en segundos
+  sort_order  INT DEFAULT 0,
+  added_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE playlist_tracks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "tracks visibles coa playlist"
+  ON playlist_tracks FOR SELECT USING (
+    EXISTS (SELECT 1 FROM playlists p WHERE p.id = playlist_id AND
+      ((p.is_public AND p.approved) OR p.created_by = auth.uid()))
+  );
+CREATE POLICY "propietario da playlist xestiona tracks"
+  ON playlist_tracks FOR ALL USING (
+    EXISTS (SELECT 1 FROM playlists p WHERE p.id = playlist_id AND p.created_by = auth.uid())
+  );
+
+CREATE INDEX tracks_playlist ON playlist_tracks(playlist_id);
+
 
 
 -- ── 9d. NOTIFICATIONS (internas, opt-in) ────────────────────
@@ -694,7 +813,7 @@ CREATE INDEX social_game_votes_game ON social_game_votes(game_id, round);
 CREATE OR REPLACE FUNCTION social_vote_tally(p_game_id UUID, p_round INT)
 RETURNS TABLE(target_player_id UUID, votes BIGINT)
 LANGUAGE sql SECURITY DEFINER
-SET search_path = public
+SET search_path = xogun, extensions, public
 AS $$
   SELECT target_player_id, COUNT(*) AS votes
   FROM social_game_votes
@@ -705,135 +824,4 @@ $$;
 
 GRANT EXECUTE ON FUNCTION social_vote_tally(UUID, INT) TO authenticated;
 
-
--- ── 10. SCORE TEMPLATES ─────────────────────────────────────
-CREATE TABLE score_templates (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  game_id     UUID REFERENCES games(id) ON DELETE SET NULL,
-  name        TEXT NOT NULL,
-  description TEXT,
-  config      JSONB NOT NULL,
-  created_by  UUID REFERENCES profiles(id),
-  approved    BOOLEAN DEFAULT false,
-  created_at  TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE score_templates ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "plantillas aprobadas visibles"
-  ON score_templates FOR SELECT USING (approved = true OR auth.uid() = created_by);
-CREATE POLICY "usuarios crean plantillas"
-  ON score_templates FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "autor ou admin edita plantilla"
-  ON score_templates FOR UPDATE USING (
-    auth.uid() = created_by OR
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND is_admin = true)
-  );
-
-
--- ── 11. MATCHES ─────────────────────────────────────────────
-CREATE TABLE matches (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  game_id       UUID REFERENCES games(id) ON DELETE SET NULL,
-  game_name     TEXT,
-  created_by    UUID REFERENCES profiles(id),
-  status        TEXT DEFAULT 'planned',  -- 'planned'|'active'|'finished'
-  is_public     BOOLEAN DEFAULT false,
-  planned_at    TIMESTAMPTZ,
-  started_at    TIMESTAMPTZ,
-  finished_at   TIMESTAMPTZ,
-  duration_mins SMALLINT,
-  scores        JSONB DEFAULT '{}',
-  template_id   UUID REFERENCES score_templates(id),
-  notes         TEXT,
-  created_at    TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "partidas públicas ou propias"
-  ON matches FOR SELECT USING (is_public = true OR auth.uid() = created_by);
-CREATE POLICY "usuario crea e edita as súas partidas"
-  ON matches FOR ALL USING (auth.uid() = created_by);
-
-CREATE INDEX matches_created_by ON matches(created_by);
-CREATE INDEX matches_game_id    ON matches(game_id);
-CREATE INDEX matches_status     ON matches(status);
-
-
--- ── 12. MATCH PLAYERS ───────────────────────────────────────
-CREATE TABLE match_players (
-  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  match_id     UUID NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
-  user_id      UUID REFERENCES profiles(id) ON DELETE SET NULL,
-  guest_name   TEXT,
-  player_color TEXT DEFAULT '#c8a96e',
-  score        JSONB DEFAULT '{}',
-  winner       BOOLEAN DEFAULT false,
-  created_at   TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE match_players ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "xogadores visibles coa partida"
-  ON match_players FOR SELECT USING (
-    EXISTS (SELECT 1 FROM matches m WHERE m.id = match_id AND
-      (m.is_public = true OR m.created_by = auth.uid()))
-  );
-CREATE POLICY "creador xestiona xogadores"
-  ON match_players FOR ALL USING (
-    EXISTS (SELECT 1 FROM matches m WHERE m.id = match_id AND m.created_by = auth.uid())
-  );
-
-CREATE INDEX match_players_match ON match_players(match_id);
-CREATE INDEX match_players_user  ON match_players(user_id);
-
-
--- ── 13. PLAYLISTS ───────────────────────────────────────────
-CREATE TABLE playlists (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name        TEXT NOT NULL,
-  description TEXT,
-  game_id     UUID REFERENCES games(id) ON DELETE SET NULL,
-  created_by  UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  is_public   BOOLEAN DEFAULT false,
-  approved    BOOLEAN DEFAULT false,
-  cover_url   TEXT,
-  source_type TEXT DEFAULT 'youtube',  -- 'youtube'|'spotify'|'embed'
-  embed_url   TEXT,                     -- URL embebible completa para spotify/embed (iframe src)
-  created_at  TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE playlists ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "playlists públicas aprobadas ou propias"
-  ON playlists FOR SELECT USING (
-    (is_public = true AND approved = true) OR auth.uid() = created_by
-  );
-CREATE POLICY "usuario xestiona as súas playlists"
-  ON playlists FOR ALL USING (auth.uid() = created_by);
-
-CREATE INDEX playlists_created_by ON playlists(created_by);
-CREATE INDEX playlists_game_id    ON playlists(game_id);
-
-
--- ── 14. PLAYLIST TRACKS ─────────────────────────────────────
-CREATE TABLE playlist_tracks (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  playlist_id UUID NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
-  youtube_url TEXT NOT NULL,
-  title       TEXT,
-  duration    INT,              -- en segundos
-  sort_order  INT DEFAULT 0,
-  added_at    TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE playlist_tracks ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "tracks visibles coa playlist"
-  ON playlist_tracks FOR SELECT USING (
-    EXISTS (SELECT 1 FROM playlists p WHERE p.id = playlist_id AND
-      ((p.is_public AND p.approved) OR p.created_by = auth.uid()))
-  );
-CREATE POLICY "propietario da playlist xestiona tracks"
-  ON playlist_tracks FOR ALL USING (
-    EXISTS (SELECT 1 FROM playlists p WHERE p.id = playlist_id AND p.created_by = auth.uid())
-  );
-
-CREATE INDEX tracks_playlist ON playlist_tracks(playlist_id);
 

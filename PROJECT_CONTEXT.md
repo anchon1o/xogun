@@ -1,0 +1,175 @@
+# PROJECT_CONTEXT — Xōgun
+
+> **Instrución para Claude:** Este documento contén todo o contexto necesario para continuar o desenvolvemento de Xōgun. Léeo completo antes de responder. Non preguntes cousas que xa están aquí. Responde en galego.
+>
+> **Arranque de sesión:** Se o usuario non indica tarefa, pregunta: "Que facemos hoxe — confirmamos o despregue pendente (§0), seguimos co roadmap, revisamos o BACKLOG, ou queres auditoría?"
+
+---
+
+## 0. Estado de despregue (revisar primeiro)
+
+Novembro 2026: a base antiga (proxecto Supabase propio "xogun") pausouse e abandonouse. Xōgun vive agora no proxecto Supabase **cousas** (`https://ofupwqrzbtzykvnyocue.supabase.co`), no seu propio **esquema `xogun`** (non en `public`), compartido con outras apps de Antonio.
+
+Feito:
+- [x] SQL `sql/cousas-1` a `cousas-4` executados en cousas
+- [x] Usuario admin `ancho` (`ancho@xogun.app`) creado en Authentication
+- [x] Variables de Vercel apuntando a cousas
+
+Pendente de confirmar con Antonio:
+- [ ] Esquema `xogun` engadido en Integrations → Data API → Settings → Exposed schemas
+- [ ] Repo substituído por esta versión e build de Vercel OK
+- [ ] Probado: login, colección (311 + 109), panel Admin → Usuarios, feedback, Top 10
+- [ ] Token de BGG (`BGG_TOKEN` en Vercel) para que volva funcionar a importación
+
+---
+
+## 1. Que é Xōgun
+
+Aplicación web de xestión de colección de xogos de mesa en galego, para uso privado dun grupo de amigos (~420 xogos). Catálogo compartido con moderación, colección persoal, capa social, ferramentas para partidas e xogos party multidispositivo. Nome oficial con macron: **Xōgun**.
+
+---
+
+## 2. Stack e fluxo de traballo
+
+| Capa | Tecnoloxía |
+|---|---|
+| Frontend | React 18 + Vite + Tailwind CSS (+ lucide-react) |
+| Backend | Supabase proxecto **cousas**, esquema **`xogun`** (PostgreSQL + Auth + RLS) |
+| Serverless | Vercel Functions en `/api` (**CommonJS obrigatorio**) |
+| Despregue | Vercel, autodeploy desde `main` |
+
+- **Repo:** `github.com/anchon1o/xogun` (público) · rama única `main`
+- **Sen terminal local.** Antonio edita en GitHub web / GitHub Desktop.
+- **Cliente Supabase** creado con `{ db: { schema: 'xogun' } }` (en `src/lib/supabase.js` e en `api/_admin.js`). Toda táboa nova vai no esquema `xogun`.
+- **SQL:** `sql/cousas-1..4` instalan todo desde cero no esquema xogun (cada parte empeza con `SET search_path TO xogun, extensions`). Para reinstalar: `DROP SCHEMA xogun CASCADE;` e executar 1→4. Ao executar no SQL Editor, escoller "Run without RLS" (o script xa activa RLS onde toca). Novas migracións: empezar sempre con `SET search_path TO xogun, extensions;` e nunca `DROP TABLE` sen esquema (en cousas hai táboas doutras apps con nomes iguais en `public`).
+- **Fluxo de entrega:** Claude xera ficheiros completos → verifica balance de chaves/paréntese e coherencia imports/exports → zip → indica a **ruta exacta** de cada ficheiro e se é NOVO ou substitúe → Antonio sube → Vercel desprega. SQL aparte, executado a man en Supabase → SQL Editor, sempre idempotente (`IF NOT EXISTS`, `DROP POLICY IF EXISTS`).
+- **Leccións aprendidas:** non asumir que un ficheiro existe porque o mencione a documentación (varios non existían: WavelengthGamePage, useWavelengthGame, AdminBggSync). Se un import falla en Vercel con "Could not resolve", o ficheiro falta ou está noutra carpeta. Cando un ficheiro se modifica en varias entregas, partir sempre da versión máis recente.
+
+---
+
+## 3. Deseño visual
+
+- Tema escuro (fondo `#0d0d0d`), acento dourado `#c8a96e`, fonte display **Cinzel** (`font-display`)
+- Clases propias: `card`, `card-hover`, `btn-primary`, `btn-secondary`, `btn-ghost`, `input`, `label`, `badge`, `modal`, `modal-backdrop`, `modal-header`, `modal-footer`, `section-title`, `section-subtitle`, `tab-active`, `tab-inactive`
+- Cores Tailwind: `xogun-bg`, `xogun-card`, `xogun-surface`, `xogun-border`, `xogun-text`, `xogun-muted`, `xogun-accent`, `xogun-red`
+- Avisos ao usuario: `useToast()` → `toast.success / error / info`. Evitar `confirm()` nativo (usar modal propio)
+- Favicon: casco dourado sobre `#0d0d0d` (`public/favicon.svg`), mesmo SVG que o Splash de `App.jsx`
+
+---
+
+## 4. Base de datos (~36 táboas)
+
+```
+profiles, avatars, friendships, app_config,
+game_categories, game_mechanics, games, game_edit_suggestions,
+user_games, game_lists, game_list_items,
+score_templates, matches, match_players, playlists, playlist_tracks,
+notifications, challenges, session_invites, activity_log,
+character_sheet_templates, characters,
+social_games, social_game_players, social_game_roles, social_game_votes,
+wavelength_games, wavelength_players, wavelength_guesses, wavelength_secrets,
+feedback,
+top10_games, top10_players, top10_answers, top10_prompts
+```
+
+- **RLS** activado en todas as táboas con datos de usuario. Desactivado adrede en `game_categories`, `game_mechanics`, `wavelength_secrets`, `top10_prompts` (lectura pública).
+- **Sen Supabase Storage:** imaxes de xogos = URLs externas (BGG); avatares = SVG inline en `avatars`.
+- `social_vote_tally()` é `SECURITY DEFINER` (reconto anónimo de votos). Todas as funcións do esquema teñen `search_path = xogun, extensions, public`.
+- Categorías/mecánicas = `INTEGER[]` en `games` (`category_ids`, `mechanic_ids`), non táboa M:N.
+- Admin detéctase con `profiles.is_admin`; moderador con `profiles.is_moderator`.
+- **Usuarios:** login só con nome de usuario; internamente email `usuario@xogun.app`. Créanse só desde Admin → Usuarios (`/api/admin-*`, que comproban o token e `is_admin` con `api/_admin.js`). Non hai trigger sobre `auth.users` (en cousas compártese auth con outras apps). `is_active = false` impide entrar.
+- `user_games.times_played` = contador de veces xogado.
+
+---
+
+## 5. Estrutura de ficheiros (resumo)
+
+```
+xogun/
+├── api/            _admin.js (utilidades, non é ruta), admin-create/update/delete-user.js, bgg-import.js  (CommonJS)
+├── public/         favicon.svg, brand/logo.svg
+├── src/
+│   ├── App.jsx     Router + PrivateRoute / AdminRoute + FeedbackButton global
+│   ├── contexts/   Auth, AppConfig, Theme, GameSession, MusicPlayer, Toast
+│   ├── hooks/      useGames, useCollection, useFriendships, useMatches, useStats, useNotifications,
+│   │               useChallenges, useSocialGame, useWavelengthGame, useTop10Game, useFeedback, …
+│   ├── lib/        supabase, achievements, characterTemplates, exportMatches, soundEffects, …
+│   ├── components/
+│   │   ├── shared/ GameCard, GameListRow, GameFilters, FeedbackButton, MyFeedbackPanel,
+│   │   │           WidgetErrorBoundary, FullscreenButton, ImagePreview, Logo
+│   │   ├── collection/ GameForm, GameDetail, BggImport, GameListsPanel, GameCompareModal
+│   │   └── tools/  17 widgets (inclúe SocialGame/Wavelength/Top10 LauncherWidget)
+│   └── pages/      Home, Login, Games, Tools, Matches, Profile, Friends, Stats, Challenges, Calendar,
+│                   SocialGamePage (/social), WavelengthGamePage (/escala), Top10GamePage (/top10)
+│       └── admin/  AdminLayout + Users, Catalog, Games, Images, Suggestions, Presets, Avatars,
+│                   Features, Appearance, ActivityLog, BggSync (/admin/bggsync), Feedback (/admin/feedback)
+├── sql/        cousas-1-estrutura, cousas-2-migracions, cousas-3-catalogo, cousas-4-admin-e-coleccion
+├── PROJECT_CONTEXT.md, BACKLOG.md, ESTRUTURA.md, MANUAL-USUARIO.md
+```
+
+**Patrón dos xogos multidispositivo** (Social, Escala, Top 10): `createXGame(userId)` xera código de 6 letras e crea sala; hook `useXGame(code, userId)` fai polling cada 3 s, auto-une ao usuario, expón `isHost`; páxina con `EntryScreen` (crear / unirse / última sala en localStorage) e `RoomScreen`; widget lanzador en Ferramentas.
+
+---
+
+## 6. Funcionalidades
+
+**Funcionando:** catálogo con moderación · colección (4 estados, valoración, visibilidade por entrada) · listas · importación BGG individual e masiva · ficha enriquecida · comparador · ferramentas con sesión compartida · Xogo social (Lobo, Mafia, BotC, Avalon, Mentiroso) · Escala · amizades, retos, calendario RSVP · estatísticas + 13 logros · notificacións internas · panel admin completo · rol moderador · toasts.
+
+**Feito na última sesión (pendente de despregar/probar, ver §0):**
+- Sistema de feedback in-app: botón flotante discreto → fallo/proposta → `feedback`; o usuario ve os seus envíos no perfil; admin xestiona estados (Novo → En progreso → Feito → Descartado) con nota e notificación ao autor
+- Exportar CSV (colección en GamesPage modo colección; estatísticas en StatsPage)
+- Contador +/− de veces xogado nas tarxetas e filas (só en modo colección)
+- Paxinación "Cargar máis" (60 en 60) no catálogo
+- `WidgetErrorBoundary` arredor de cada ferramenta
+- Modal propio para borrar playlists (MusicWidget)
+- **Top 10**: xogo party con xuíz rotativo. Categoría → cada un escribe resposta en segredo → o xuíz ordénaas sen ver autores → puntos (n − posto + 1) → marcador acumulado. Mínimo 3 xogadores. O anfitrión inicia e pasa de rolda; o xuíz pecha respostas e confirma a orde.
+
+---
+
+## 7. Roadmap
+
+- **v0.1.1** ✅ Escala completa, AdminBggSync conectado, notas persistentes, favicon
+- **v0.2** ✅ (pendente despregar) P01–P05
+- **v0.3** ✅ (pendente despregar) Feedback in-app (P06), Top 10 (P07)
+- **v0.4** — PWA (P09), modo torneo (P10), recomendacións (P11), exportar .ics (P12)
+- **v1.0** — decisión multi-comunidade (P13), mercado de plantillas (P14)
+
+Detalle e estados en **BACKLOG.md**.
+
+---
+
+## 8. Regras técnicas — NON TOCAR
+
+| Regra | Razón |
+|---|---|
+| `/api/*.js` sempre CommonJS (`module.exports`) | Vercel rexeita ES Modules nesas funcións |
+| Datos no esquema `xogun` de cousas, nunca en `public` | Base compartida con outras apps |
+| `/api/admin-*` sempre con `requireAdmin` | Sen isto calquera podería crear admins |
+| `vercel.json` con rewrite SPA a `/index.html` | Sen el, rutas directas dan 404 |
+| Avatares = SVG na táboa `avatars` | Decisión tomada |
+| Categorías/mecánicas = `INTEGER[]` en `games` | Non refactorizar a M:N |
+| Funcións de reconto anónimo = `SECURITY DEFINER` | Len todas as filas sen expoñer as individuais |
+
+---
+
+## 9. Bugs xa corrixidos — non regresar
+
+- `games` e `score_templates` sen política DELETE → rexeitos silenciosos
+- Presets de admin gardábanse `approved: false` → flag `autoApprove`
+- `characters.builtin_template_id` non existía → sempre D&D
+- Presets de ferramentas aplicábanse sempre sobre a selección → só na primeira carga (`presetsLoaded`)
+- Notas de partida perdíanse ao cambiar de xogo → `localStorage` por xogo
+- Widget Escala faltaba en `ALL_WIDGETS` de ToolsPage
+- `/api/admin-*` sen autenticación (calquera podía crear admins) → `requireAdmin`
+- Activar/desactivar usuario fallaba en silencio por RLS → vai por `/api/admin-update-user`
+- `supabase-schema.sql` creaba `session_invites` antes de `matches` → orde corrixida en `cousas-1`
+
+---
+
+## 10. Como actualizar este documento
+
+Ao final de cada sesión: *"Actualiza o PROJECT_CONTEXT.md e o BACKLOG.md cos cambios desta sesión."* Claude xera os dous ficheiros; Antonio substitúeos na raíz do repo.
+
+---
+
+*Última actualización: novembro 2026 · v0.3.1 (migración a cousas + panel de usuarios)*

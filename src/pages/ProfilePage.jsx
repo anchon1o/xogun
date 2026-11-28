@@ -6,6 +6,7 @@ import { useCollection, COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../hooks
 import { useFriendships } from '../hooks/useFriendships'
 import { useAppConfig } from '../contexts/AppConfigContext'
 import { UserAvatar } from '../hooks/useAvatars'
+import MyFeedbackPanel from '../components/shared/MyFeedbackPanel'
 import { Save, Users, BookOpen, Swords } from 'lucide-react'
 
 const THEME_OPTIONS = [
@@ -170,6 +171,11 @@ export default function ProfilePage() {
         <Save size={14} />
         {saving ? 'Gardando...' : saved ? '✓ Gardado' : 'Gardar cambios'}
       </button>
+
+      {/* Fallos e propostas enviados polo usuario */}
+      <div className="card">
+        <MyFeedbackPanel />
+      </div>
     </div>
   )
 }

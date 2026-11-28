@@ -18,6 +18,7 @@ import SoundboardWidget from '../components/tools/SoundboardWidget'
 import CharacterSheetWidget from '../components/tools/CharacterSheetWidget'
 import SocialGameLauncherWidget from '../components/tools/SocialGameLauncherWidget'
 import WavelengthLauncherWidget from '../components/tools/WavelengthLauncherWidget'
+import Top10LauncherWidget from '../components/tools/Top10LauncherWidget'
 import SessionSetup from '../components/tools/SessionSetup'
 import FullscreenButton from '../components/shared/FullscreenButton'
 import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
@@ -38,6 +39,7 @@ const ALL_WIDGETS = [
   { id: 'character_sheet',    label: 'Personaxes',        emoji: '📜', component: CharacterSheetWidget },
   { id: 'social_game_launcher', label: 'Xogo social',     emoji: '🐺', component: SocialGameLauncherWidget },
   { id: 'wavelength_launcher',  label: 'Escala',          emoji: '🎯', component: WavelengthLauncherWidget },
+  { id: 'top10_launcher',       label: 'Top 10',          emoji: '🔟', component: Top10LauncherWidget },
   { id: 'first_player', label: 'Xogador inicial', emoji: '🎯', component: FirstPlayerWidget },
 ]
 

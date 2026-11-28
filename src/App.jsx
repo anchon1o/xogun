@@ -18,6 +18,7 @@ import ChallengesPage from './pages/ChallengesPage'
 import CalendarPage from './pages/CalendarPage'
 import SocialGamePage from './pages/SocialGamePage'
 import WavelengthGamePage from './pages/WavelengthGamePage'
+import Top10GamePage from './pages/Top10GamePage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminUsers from './pages/admin/AdminUsers'
 import AdminCatalog from './pages/admin/AdminCatalog'
@@ -30,6 +31,8 @@ import AdminPresets from './pages/admin/AdminPresets'
 import AdminImages from './pages/admin/AdminImages'
 import AdminActivityLog from './pages/admin/AdminActivityLog'
 import AdminBggSync from './pages/admin/AdminBggSync'
+import AdminFeedback from './pages/admin/AdminFeedback'
+import FeedbackButton from './components/shared/FeedbackButton'
 import { useAppConfig } from './contexts/AppConfigContext'
 
 function Splash() {
@@ -104,6 +107,8 @@ function AppRoutes() {
               <Route path="social/:code" element={<PrivateRoute><SocialGamePage /></PrivateRoute>} />
               <Route path="escala"       element={<PrivateRoute><WavelengthGamePage /></PrivateRoute>} />
               <Route path="escala/:code" element={<PrivateRoute><WavelengthGamePage /></PrivateRoute>} />
+              <Route path="top10"        element={<PrivateRoute><Top10GamePage /></PrivateRoute>} />
+              <Route path="top10/:code"  element={<PrivateRoute><Top10GamePage /></PrivateRoute>} />
               <Route path="admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
                 <Route index               element={<Navigate to="usuarios" replace />} />
                 <Route path="usuarios"     element={<AdminUsers />} />
@@ -117,9 +122,11 @@ function AppRoutes() {
                 <Route path="funcions"     element={<AdminFeatures />} />
                 <Route path="aparencia"    element={<AdminAppearance />} />
                 <Route path="bggsync"      element={<AdminBggSync />} />
+                <Route path="feedback"     element={<AdminFeedback />} />
               </Route>
             </Route>
           </Routes>
+          <FeedbackButton />
         </MusicPlayerProvider>
       </GameSessionProvider>
     </ThemeProvider>

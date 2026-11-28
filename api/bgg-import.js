@@ -57,7 +57,11 @@ module.exports = async function handler(req, res) {
 
   try {
     const response = await fetch(`https://boardgamegeek.com/xmlapi2/thing?id=${bggId}&stats=1`, {
-      headers: { 'User-Agent': 'Xogun/1.0 (board game collection app)' },
+      headers: {
+        'User-Agent': 'Xogun/1.0 (board game collection app)',
+        // BGG esixe token desde 2025: créase en boardgamegeek.com/applications
+        ...(process.env.BGG_TOKEN ? { Authorization: `Bearer ${process.env.BGG_TOKEN}` } : {}),
+      },
     })
 
     if (!response.ok) {

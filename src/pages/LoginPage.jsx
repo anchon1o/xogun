@@ -15,7 +15,7 @@ export default function LoginPage() {
     e.preventDefault()
     setError(''); setLoading(true)
     const { error } = await signIn(username, password)
-    if (error) { setError('Usuario ou contrasinal incorrecto'); setLoading(false) }
+    if (error) { setError(error.xogun || 'Usuario ou contrasinal incorrecto'); setLoading(false) }
     else navigate('/')
   }
 

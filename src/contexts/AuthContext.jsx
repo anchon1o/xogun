@@ -31,8 +31,15 @@ export function AuthProvider({ children }) {
 
   async function signIn(username, password) {
     const email = username.trim().toLowerCase() + '@xogun.app'
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { error }
+    // Só entran usuarios con perfil de Xōgun activo
+    const { data: prof } = await supabase.from('profiles').select('is_active').eq('id', data.user.id).single()
+    if (!prof || prof.is_active === false) {
+      await supabase.auth.signOut()
+      return { error: { message: 'inactive', xogun: 'Esta conta está desactivada. Fala co administrador.' } }
+    }
+    return { error: null }
   }
 
   async function signOut() { await supabase.auth.signOut() }

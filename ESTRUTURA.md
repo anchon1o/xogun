@@ -24,7 +24,7 @@ xogun/
 │   └── bgg-import.js             → Proxy á API de BoardGameGeek
 │
 ├── public/
-│   ├── favicon.png
+│   ├── favicon.svg
 │   └── brand/                    → Logo, favicon, recursos de marca (ver README.md interno)
 │
 ├── src/
@@ -123,9 +123,11 @@ xogun/
 │           ├── AdminAppearance.jsx       (logo, cores, campos visibles)
 │           └── AdminActivityLog.jsx      (rexistro de moderación)
 │
-├── supabase-schema.sql           → Schema completo (instalación desde cero)
-├── migration-ALL.sql             → Migración consolidada — recomendada para bases xa existentes
-└── migration-*.sql               → Migracións incrementais individuais (histórico, xa incluídas en migration-ALL.sql)
+└── sql/                          → Instalación completa no proxecto Supabase "cousas", esquema xogun
+    ├── cousas-1-estrutura.sql        (táboas, RLS e datos base)
+    ├── cousas-2-migracions.sql       (listas, notificacións, social, Escala, feedback, Top 10…)
+    ├── cousas-3-catalogo.sql         (420 xogos do export de BGG)
+    └── cousas-4-admin-e-coleccion.sql (permisos, usuario admin e colección; cambiar v_usuario)
 ```
 
 ---
