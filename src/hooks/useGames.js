@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 
+// Busca sen acentos nin maiúsculas: "azul" atopa "Azúl", "cabanas" atopa "Cabañas"
+export const normalizeText = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
 export function useGames(filters = {}) {
   const [games, setGames]   = useState([])
   const [loading, setLoading] = useState(true)
@@ -10,7 +13,6 @@ export function useGames(filters = {}) {
     setLoading(true)
     let query = supabase.from('games').select('*').eq('approved', true).order('name')
 
-    if (filters.search)     query = query.ilike('name', `%${filters.search}%`)
     if (filters.players)    query = query.lte('min_players', filters.players).gte('max_players', filters.players)
     if (filters.maxDuration) query = query.lte('min_duration', filters.maxDuration)
     if (filters.category)   query = query.contains('category_ids', [filters.category])
@@ -18,7 +20,10 @@ export function useGames(filters = {}) {
 
     const { data, error } = await query
     if (error) setError(error.message)
-    else setGames(data || [])
+    else {
+      const q = normalizeText(filters.search)
+      setGames(q ? (data || []).filter(g => normalizeText(g.name).includes(q)) : (data || []))
+    }
     setLoading(false)
   }, [JSON.stringify(filters)])
 

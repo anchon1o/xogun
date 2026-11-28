@@ -22,6 +22,7 @@ Pendente de confirmar con Antonio:
 - [x] Executado `sql/cousas-5-valoracions-e-capas.sql`
 - [ ] Executar `sql/cousas-6-guias-e-partidas.sql` (guía rápida e partidas visibles para quen xogou)
 - [ ] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
+- [ ] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
 
 ---
 
@@ -40,6 +41,9 @@ Pendente de confirmar con Antonio:
 - **Préstamos:** `user_games.loaned_to` (texto libre, a persoa pode non ter conta) e `loaned_at`. Na ficha (só se o tes como «Teño»), distintivo na tarxeta, filtro «Prestados» e «Que xogamos?» non os ofrece.
 - **Confirmacións:** nunca `confirm()` do navegador; usar `confirmDialog(mensaxe, { danger })` de `components/shared/ConfirmHost` (montado en App).
 - **Orde da lista de xogos:** nome, media Xōgun, máis curtos, engadidos recentemente (lémbrase en localStorage).
+- **Modelo social:** un catálogo único; colección de cada persoa con visibilidade por xogo (privada / só amigos / pública). «Só amigos» = amizades aceptadas + compañeiros de calquera grupo (`xogun.shares_group`). Grupos (`groups`, `group_members`) con código de 6 letras; crear/entrar por RPC `create_group` / `join_group`; quen crea é admin do grupo. Páxinas `/grupos`, `/grupos/:id` (membros + ludoteca combinada) e `/coleccion/:userId`.
+- **Explicación «como se xoga»:** 6 campos (`guide_theme` De que vai, `guide_goal` Obxectivo, `guide_setup` Preparación, `guide_turn` Como se xoga, `guide_end` Fin e quen gaña, `guide_tips` Ollo con…). Unha idea por liña. Vese con `ExplainerPlayer` (pantallas tipo historias, avance automático, voz con speechSynthesis), obxectivo 1–5 min (`explainerSeconds`). Definición en `components/collection/explainer.js`. Se non hai explicación, vídeo de YouTube.
+- **Ficha (`GameDetail`):** pantalla completa no móbil, 2 columnas desde `md`; pestanas Xogar / Notas / Partidas / Info; estado da colección, veces xogado e préstamo na columna esquerda.
 - **Partidas:** vense as creadas por un mesmo e aquelas nas que se xogou (`xogun.is_match_player`, SECURITY DEFINER para evitar recursión entre políticas).
 
 ---
@@ -158,6 +162,13 @@ xogun/
 Detalle e estados en **BACKLOG.md**.
 
 ---
+
+### Decisións nov 2026 (cont.)
+- P36: "Como se xoga" nunca é só texto: cada paso leva infografía SVG xerada (ExplainerArt.jsx) e pódese substituír por unha foto propia (games.guide_images JSONB, clave = campo do paso).
+- P37: No móbil, navegación principal en barra inferior; o menú de usuario queda arriba.
+- P38: Con sesión, a portada é un panel persoal; sen sesión segue a portada de dúas metades.
+- P40: Disposición na mesa en texto (games.guide_layout), unha peza por liña «zona: tipo [número] texto»; zonas centro/arriba/abaixo/esquerda/dereita/xogador e «xogadores: N». Debúxase en SVG (TableLayout.jsx) con lenda numerada.
+- P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
 

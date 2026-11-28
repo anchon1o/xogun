@@ -1,12 +1,139 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Library, Wrench } from 'lucide-react'
+import { useCollection } from '../hooks/useCollection'
+import { useGroups } from '../hooks/useGroups'
+import { useGameSession } from '../contexts/GameSessionContext'
+import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package } from 'lucide-react'
 import Logo from '../components/shared/Logo'
+
+// Inicio con sesión: un panel útil en vez da portada de dúas metades
+function Dashboard({ user, username }) {
+  const navigate = useNavigate()
+  const { collection, stats } = useCollection(user.id)
+  const { groups } = useGroups(user.id)
+  const session = useGameSession()
+  const loaned = collection.filter(x => x.loaned_to)
+  const recent = [...collection]
+    .filter(x => x.games && ['owned', 'favorite'].includes(x.status))
+    .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
+    .slice(0, 8)
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div>
+        <p className="text-xogun-muted text-sm">Ola,</p>
+        <h1 className="font-display text-3xl text-xogun-accent">{username}</h1>
+      </div>
+
+      {session?.hasActiveSession && (
+        <button onClick={() => navigate('/ferramentas')}
+          className="card w-full p-4 flex items-center gap-3 text-left border-xogun-green/40 hover:border-xogun-green transition-colors">
+          <div className="w-10 h-10 rounded-full bg-xogun-green/20 text-xogun-green flex items-center justify-center"><Play size={18} /></div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">Continuar partida</p>
+            <p className="text-xs text-xogun-muted truncate">
+              {session.game?.name || 'Sen xogo'} · {session.players.map(p => p.name).join(', ')}
+            </p>
+          </div>
+          <ChevronRight size={16} className="text-xogun-muted" />
+        </button>
+      )}
+
+      <button onClick={() => navigate('/que-xogamos')}
+        className="w-full rounded-2xl p-5 text-left bg-gradient-to-br from-xogun-accent/25 to-xogun-accent/5 border border-xogun-accent/40 hover:border-xogun-accent transition-colors">
+        <Sparkles size={26} className="text-xogun-accent mb-2" />
+        <p className="font-display text-2xl">Que xogamos?</p>
+        <p className="text-sm text-xogun-muted mt-1">Dime cantos sodes e canto tempo tedes, e propóñovos xogos das vosas coleccións.</p>
+      </button>
+
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          ['Teño', stats.owned + stats.favorite],
+          ['Partidas', stats.timesPlayed],
+          ['Prestados', stats.loaned],
+        ].map(([label, n]) => (
+          <div key={label} className="card p-3 text-center">
+            <p className="font-display text-2xl text-xogun-accent">{n}</p>
+            <p className="text-[11px] text-xogun-muted">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      {loaned.length > 0 && (
+        <section className="card p-4">
+          <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> Prestados</h2>
+          <ul className="space-y-1">
+            {loaned.map(x => (
+              <li key={x.id} className="text-sm flex justify-between gap-2">
+                <span className="truncate">{x.games?.name}</span>
+                <span className="text-xogun-muted text-xs whitespace-nowrap">{x.loaned_to}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-sm font-medium flex items-center gap-2"><UsersRound size={14} className="text-xogun-accent" /> Os meus grupos</h2>
+          <Link to="/grupos" className="text-xs text-xogun-accent">Ver todos</Link>
+        </div>
+        {groups.length === 0 ? (
+          <Link to="/grupos" className="card p-4 block text-sm text-xogun-muted hover:border-xogun-accent transition-colors">
+            Crea un grupo coa túa xente de xogo ou únete cun código para ver as súas coleccións.
+          </Link>
+        ) : (
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+            {groups.map(g => (
+              <Link key={g.id} to={`/grupos/${g.id}`}
+                className="card px-4 py-3 flex-shrink-0 min-w-[140px] hover:border-xogun-accent transition-colors">
+                <p className="text-xl">{g.emoji || '🎲'}</p>
+                <p className="text-sm font-medium truncate">{g.name}</p>
+                <p className="text-[11px] text-xogun-muted">{g.group_members?.length || 0} persoas</p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-sm font-medium flex items-center gap-2"><Library size={14} className="text-xogun-accent" /> Últimos na colección</h2>
+          <Link to="/catalogo" className="text-xs text-xogun-accent">Ver colección</Link>
+        </div>
+        {recent.length === 0 ? (
+          <Link to="/catalogo" className="card p-4 block text-sm text-xogun-muted hover:border-xogun-accent transition-colors">
+            Aínda non tes xogos. Busca no catálogo e marca os que tes.
+          </Link>
+        ) : (
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {recent.map(x => (
+              <Link key={x.id} to="/catalogo" title={x.games.name}
+                className="aspect-square rounded-lg overflow-hidden bg-xogun-card border border-xogun-border">
+                {x.games.images?.[0]
+                  ? <img src={x.games.images[0]} alt={x.games.name} className="w-full h-full object-cover" loading="lazy" />
+                  : <span className="w-full h-full flex items-center justify-center text-[10px] text-center p-1 text-xogun-muted">{x.games.name}</span>}
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <Link to="/ferramentas" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
+        <Wrench size={18} className="text-xogun-accent" />
+        <span className="text-sm flex-1">Ferramentas: dados, marcadores, temporizador e quendas</span>
+        <ChevronRight size={16} className="text-xogun-muted" />
+      </Link>
+    </div>
+  )
+}
 
 export default function HomePage() {
   const navigate = useNavigate()
   const { user, profile } = useAuth()
   const username = profile?.display_name || profile?.email?.replace('@xogun.app', '')
+
+  if (user) return <Dashboard user={user} username={username} />
 
   return (
     <div className="fixed inset-0 top-14 flex flex-col md:flex-row">

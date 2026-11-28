@@ -32,7 +32,7 @@ function GuideModal({ gameId, onClose }) {
   const [game, setGame] = useState(null)
   useEffect(() => {
     supabase.from('games')
-      .select('id, name, rules_url, videos, guide_setup, guide_turn, guide_end, guide_tips')
+      .select('*')
       .eq('id', gameId).single()
       .then(({ data }) => setGame(data))
   }, [gameId])

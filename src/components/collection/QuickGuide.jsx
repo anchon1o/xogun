@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { BookOpen, Package, RotateCw, Flag, Lightbulb, FileText, Youtube, ExternalLink, ChevronDown, Play, Search } from 'lucide-react'
+import { BookOpen, FileText, Youtube, ExternalLink, Play, Search, Sparkles, Edit2 } from 'lucide-react'
+import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration } from './explainer'
+import TableLayout, { hasLayout } from './TableLayout'
+import ExplainerPlayer from './ExplainerPlayer'
 
-export const GUIDE_SECTIONS = [
-  { field: 'guide_setup', label: 'Preparación',        icon: Package,   hint: 'Que se reparte, como se monta a mesa, quen empeza' },
-  { field: 'guide_turn',  label: 'O teu turno',        icon: RotateCw,  hint: 'Que podes facer na túa quenda, en orde' },
-  { field: 'guide_end',   label: 'Fin e quen gaña',    icon: Flag,      hint: 'Cando remata a partida e como se conta' },
-  { field: 'guide_tips',  label: 'Dúbidas e consellos', icon: Lightbulb, hint: 'Regras que sempre se esquecen, trucos' },
-]
+export { GUIDE_SECTIONS }
 
 export function youtubeId(url) {
   const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)
@@ -18,8 +16,8 @@ export function youtubeSearchUrl(name) {
 }
 
 // Vídeo dentro da app: primeiro só a miniatura; o reprodutor cárgase ao tocar
-export function VideoEmbed({ video }) {
-  const [playing, setPlaying] = useState(false)
+export function VideoEmbed({ video, autoPlay = false }) {
+  const [playing, setPlaying] = useState(autoPlay)
   const id = youtubeId(video?.url)
   if (!id) {
     return (
@@ -29,7 +27,7 @@ export function VideoEmbed({ video }) {
     )
   }
   return (
-    <div className="rounded-lg overflow-hidden border border-xogun-border bg-black aspect-video relative">
+    <div className="rounded-xl overflow-hidden border border-xogun-border bg-black aspect-video relative">
       {playing ? (
         <iframe className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
           title={video.title || 'Vídeo'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
@@ -37,80 +35,79 @@ export function VideoEmbed({ video }) {
         <button onClick={() => setPlaying(true)} className="absolute inset-0 w-full h-full group" aria-label={`Reproducir ${video.title || 'vídeo'}`}>
           <img src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="w-14 h-14 rounded-full bg-xogun-accent/90 text-xogun-bg flex items-center justify-center shadow-lg"><Play size={24} fill="currentColor" /></span>
+            <span className="w-14 h-14 rounded-full bg-white/90 text-black flex items-center justify-center shadow-lg"><Play size={24} fill="currentColor" /></span>
           </span>
-          <span className="absolute left-0 right-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/80 text-left text-white text-xs truncate">{video.title || 'Como se xoga'}</span>
+          <span className="absolute left-0 right-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/80 text-left text-white text-xs truncate">{video.title || 'Vídeo'}</span>
         </button>
       )}
     </div>
   )
 }
 
-export function hasGuide(game) {
-  return GUIDE_SECTIONS.some(s => game?.[s.field]?.trim())
-}
+export function hasGuide(game) { return hasExplainer(game) }
 
-// Texto simple: as liñas que empezan por "- " ou "• " son puntos; o resto, parágrafos
-function GuideText({ text }) {
-  const blocks = []
-  let list = null
-  for (const raw of text.split('\n')) {
-    const line = raw.trim()
-    if (!line) { list = null; continue }
-    const item = line.match(/^[-•*]\s+(.*)$/) || line.match(/^\d+[.)]\s+(.*)$/)
-    if (item) {
-      if (!list) { list = []; blocks.push({ list }) }
-      list.push(item[1])
-    } else {
-      list = null
-      blocks.push({ p: line })
-    }
-  }
-  return (
-    <div className="space-y-1.5 text-sm text-xogun-text leading-relaxed">
-      {blocks.map((b, i) => b.list
-        ? <ul key={i} className="list-disc pl-5 space-y-0.5">{b.list.map((li, j) => <li key={j}>{li}</li>)}</ul>
-        : <p key={i}>{b.p}</p>)}
-    </div>
-  )
-}
-
-// Guía rápida + manual + vídeo de como se xoga. compact = versión para Ferramentas.
+// Bloque «Como se xoga»: explicación gráfica propia + vídeo + manual
 export default function QuickGuide({ game, onEdit, compact = false }) {
-  const filled = GUIDE_SECTIONS.filter(s => game?.[s.field]?.trim())
-  const [open, setOpen] = useState(() => Object.fromEntries(filled.map((s, i) => [s.field, !compact || i === 0])))
-  const tutorial = (game?.videos || []).find(v => v.type === 'tutorial' || v.type === 'quick') || game?.videos?.[0]
-
-  if (!filled.length && !game?.rules_url && !tutorial) {
-    return (
-      <div className="card border-dashed text-center py-5 space-y-3">
-        <BookOpen size={20} className="mx-auto text-xogun-muted" />
-        <p className="text-sm text-xogun-muted">Este xogo aínda non ten vídeo nin guía.</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {game?.name && (
-            <a href={youtubeSearchUrl(game.name)} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs flex items-center gap-1.5">
-              <Search size={13} /> Buscar vídeo en YouTube
-            </a>
-          )}
-          {onEdit && <button onClick={onEdit} className="btn-secondary text-xs">Engadir vídeo ou guía</button>}
-        </div>
-      </div>
-    )
-  }
+  const [player, setPlayer] = useState(null) // índice da diapositiva inicial
+  const [showVideo, setShowVideo] = useState(false)
+  const steps = GUIDE_SECTIONS.filter(s => game?.[s.field]?.trim())
+  const explainer = hasExplainer(game)
+  const videos = game?.videos || []
+  const tutorial = videos.find(v => v.type === 'tutorial' || v.type === 'quick') || videos[0]
+  const otherVideos = videos.filter(v => v !== tutorial)
 
   return (
-    <div className="space-y-2">
-      {!compact && (
-        <div className="flex items-center justify-between">
-          <p className="label mb-0 flex items-center gap-1.5"><BookOpen size={12} /> Guía rápida</p>
-          {onEdit && <button onClick={onEdit} className="text-xogun-accent text-xs hover:underline">Editar</button>}
+    <div className="space-y-3">
+      {explainer ? (
+        <button onClick={() => setPlayer(0)}
+          className="w-full rounded-2xl p-4 text-left bg-gradient-to-br from-xogun-accent/25 via-xogun-accent/10 to-transparent border border-xogun-accent/40 hover:border-xogun-accent transition-colors flex items-center gap-4">
+          <span className="w-14 h-14 rounded-full bg-xogun-accent text-xogun-bg flex items-center justify-center flex-shrink-0 shadow-lg">
+            <Play size={24} fill="currentColor" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-display text-lg leading-tight">Como se xoga</span>
+            <span className="block text-xs text-xogun-muted mt-0.5">{steps.length} pasos · uns {fmtDuration(explainerSeconds(game))} · podes escoitalo</span>
+          </span>
+        </button>
+      ) : !compact && (
+        <div className="card border-dashed text-center py-4 space-y-2">
+          <Sparkles size={18} className="mx-auto text-xogun-muted" />
+          <p className="text-sm text-xogun-muted">Aínda non hai explicación «como se xoga» para este xogo.</p>
+          {onEdit && <button onClick={onEdit} className="btn-secondary text-xs inline-flex items-center gap-1.5"><Edit2 size={13} /> Escribila</button>}
         </div>
       )}
 
-      {tutorial && <VideoEmbed video={tutorial} />}
+      {explainer && (
+        <div className="grid grid-cols-3 gap-2">
+          {steps.map((s, i) => {
+            const Icon = s.icon
+            return (
+              <button key={s.field} onClick={() => setPlayer(i)}
+                className="rounded-xl border border-xogun-border bg-xogun-surface hover:border-xogun-accent transition-colors p-2.5 flex flex-col items-center gap-1.5 text-center">
+                <Icon size={20} className="text-xogun-accent" />
+                <span className="text-[11px] leading-tight">{s.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {hasLayout(game) && !compact && (
+        <div className="card p-3">
+          <p className="label mb-1">Disposición na mesa</p>
+          <div className="h-72 md:h-80"><TableLayout game={game} /></div>
+        </div>
+      )}
+
+      {tutorial && (
+        <div className="space-y-1.5">
+          {explainer && !compact && <p className="label mb-0 flex items-center gap-1.5"><Youtube size={12} /> Vídeo</p>}
+          <VideoEmbed video={tutorial} autoPlay={showVideo} key={showVideo ? 'on' : 'off'} />
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
-        {game.rules_url && (
+        {game?.rules_url && (
           <a href={game.rules_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs flex items-center gap-1.5">
             <FileText size={13} /> Manual <ExternalLink size={11} />
           </a>
@@ -120,23 +117,28 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
             <Search size={13} /> Buscar vídeo en YouTube
           </a>
         )}
+        {explainer && onEdit && !compact && (
+          <button onClick={onEdit} className="btn-ghost text-xs flex items-center gap-1.5 ml-auto"><Edit2 size={13} /> Editar explicación</button>
+        )}
       </div>
 
-      {filled.map(s => {
-        const Icon = s.icon
-        const isOpen = open[s.field]
-        return (
-          <div key={s.field} className="card p-0 overflow-hidden">
-            <button onClick={() => setOpen(o => ({ ...o, [s.field]: !o[s.field] }))}
-              className="w-full flex items-center gap-2 px-3 py-2.5 text-left">
-              <Icon size={15} className="text-xogun-accent flex-shrink-0" />
-              <span className="text-sm font-medium flex-1">{s.label}</span>
-              <ChevronDown size={14} className={`text-xogun-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {isOpen && <div className="px-3 pb-3 -mt-1"><GuideText text={game[s.field]} /></div>}
+      {!compact && otherVideos.length > 0 && (
+        <div className="space-y-2">
+          <p className="label mb-0">Máis vídeos</p>
+          <div className="grid grid-cols-2 gap-2">
+            {otherVideos.map((v, i) => <VideoEmbed key={i} video={v} />)}
           </div>
-        )
-      })}
+        </div>
+      )}
+
+      {!explainer && !tutorial && !game?.rules_url && compact && (
+        <p className="text-xogun-muted text-sm flex items-center gap-2"><BookOpen size={14} /> Este xogo aínda non ten explicación nin vídeo.</p>
+      )}
+
+      {player !== null && (
+        <ExplainerPlayer game={game} startAt={player} onClose={() => setPlayer(null)}
+          onVideo={tutorial ? () => setShowVideo(true) : null} />
+      )}
     </div>
   )
 }

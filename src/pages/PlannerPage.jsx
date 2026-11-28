@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useFriendships } from '../hooks/useFriendships'
+import { useGroups, displayName } from '../hooks/useGroups'
+import { useSearchParams } from 'react-router-dom'
 import { useRatingStats } from '../hooks/useGameRating'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
@@ -104,6 +106,8 @@ export default function PlannerPage() {
   const { user, profile } = useAuth()
   const toast = useToast()
   const { friends } = useFriendships(user?.id)
+  const { groups } = useGroups(user?.id)
+  const [params] = useSearchParams()
   const ratingStats = useRatingStats()
   const saved = loadPrefs()
 
@@ -119,15 +123,27 @@ export default function PlannerPage() {
   const [detail, setDetail]       = useState(null)
   const [saving, setSaving]       = useState(false)
 
-  // Xente que pode levar xogos: eu + amizades
+  // Xente que pode levar xogos: eu + amizades + compañeiros de grupo
   const members = useMemo(() => {
     const list = user ? [{ id: user.id, name: profile?.display_name || 'Eu', me: true }] : []
+    const add = (id, name) => { if (id && !list.some(m => m.id === id)) list.push({ id, name }) }
+    for (const g of groups) for (const m of g.members) add(m.id, displayName(m))
     for (const f of friends) {
       const other = f.requester === user?.id ? f.addressee_profile : f.requester_profile
-      if (other) list.push({ id: other.id, name: other.display_name || 'Amizade' })
+      if (other) add(other.id, other.display_name || 'Amizade')
     }
     return list
-  }, [friends, user, profile])
+  }, [friends, groups, user, profile])
+
+  function selectGroup(g) { setOwnerIds(new Set(g.members.map(m => m.id))) }
+  const groupSelected = g => g.members.length > 0 && g.members.every(m => ownerIds.has(m.id)) && ownerIds.size === g.members.length
+
+  // Chegar desde un grupo (/que-xogamos?grupo=…): usar os seus membros
+  const fromGroup = params.get('grupo')
+  useEffect(() => {
+    const g = groups.find(x => x.id === fromGroup)
+    if (g) { setOwnerIds(new Set(g.members.map(m => m.id))); setPeople(g.members.length) }
+  }, [fromGroup, groups.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify({ people, mins, weight, ownerIds: [...ownerIds] })) } catch { /* nada */ }
@@ -139,7 +155,7 @@ export default function PlannerPage() {
     setLoading(true)
     Promise.all([
       games.length ? Promise.resolve({ data: games }) : supabase.from('games')
-        .select('id, name, images, min_players, max_players, min_duration, max_duration, complexity, rules_url, videos, guide_setup, guide_turn, guide_end, guide_tips, bgg_id, description, year_published, publisher, designer, artists, age, category_ids, mechanic_ids')
+        .select('*')
         .eq('approved', true),
       supabase.from('user_games').select('user_id, game_id, loaned_to').eq('status', 'owned').in('user_id', [...ownerIds]),
     ]).then(([g, o]) => {
@@ -242,6 +258,16 @@ export default function PlannerPage() {
 
         <div>
           <p className="label">De quen son os xogos que podedes levar?</p>
+          {groups.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {groups.map(g => (
+                <button key={g.id} onClick={() => selectGroup(g)}
+                  className={`px-3 py-1.5 rounded-lg border text-sm ${groupSelected(g) ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
+                  {g.emoji} {g.name} · {g.members.length}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {members.map(m => (
               <button key={m.id} onClick={() => toggleOwner(m.id)}
@@ -250,7 +276,7 @@ export default function PlannerPage() {
               </button>
             ))}
           </div>
-          {members.length <= 1 && <p className="text-xogun-muted text-xs mt-1">Engade amizades en Perfil → Amigos para contar tamén cos seus xogos.</p>}
+          {members.length <= 1 && <p className="text-xogun-muted text-xs mt-1">Crea ou únete a un grupo (menú → Grupos) para contar cos xogos dos colegas.</p>}
         </div>
 
         <div>
@@ -319,7 +345,7 @@ export default function PlannerPage() {
 
       {/* ── Barra da selección ── */}
       {selectedItems.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border">
+        <div className="fixed bottom-[60px] md:bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length} escollido{selectedItems.length > 1 ? 's' : ''}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">Limpar</button>

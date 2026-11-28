@@ -27,6 +27,13 @@ export default function Layout() {
     ] : []),
   ]
 
+  const bottomLinks = [
+    { to: '/catalogo',    icon: Library,  label: 'Xogos' },
+    { to: '/que-xogamos', icon: Sparkles, label: 'Que xogamos?' },
+    { to: '/ferramentas', icon: Wrench,   label: 'Ferramentas' },
+    { to: '/partidas',    icon: Swords,   label: 'Partidas' },
+  ]
+
   return (
     <div className="min-h-screen flex flex-col bg-xogun-bg">
       <header className="bg-xogun-surface border-b border-xogun-border sticky top-0 z-40">
@@ -69,9 +76,13 @@ export default function Layout() {
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
                       <User size={13} /> O meu perfil
                     </NavLink>
+                    <NavLink to="/grupos" onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
+                      <UsersRound size={13} /> Grupos
+                    </NavLink>
                     <NavLink to="/amigos" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <UsersRound size={13} /> Amigos
+                      <User size={13} /> Amigos
                     </NavLink>
                     <NavLink to="/estatisticas" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
@@ -81,10 +92,6 @@ export default function Layout() {
                     <NavLink to="/calendario" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
                       <CalendarIcon size={13} /> Calendario
-                    </NavLink>
-                    <NavLink to="/social" onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <span className="w-[13px] text-center flex-shrink-0">🐺</span> Xogo social
                     </NavLink>
                     {profile?.is_admin && (
                       <NavLink to="/admin" onClick={() => setUserMenuOpen(false)}
@@ -106,9 +113,9 @@ export default function Layout() {
                 <LogIn size={13} /> Acceder
               </button>
             )}
-            <button onClick={() => setMobileOpen(o => !o)} className="md:hidden btn-ghost p-1.5">
+            {!user && <button onClick={() => setMobileOpen(o => !o)} className="md:hidden btn-ghost p-1.5">
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -126,9 +133,24 @@ export default function Layout() {
         )}
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+      <main className={`flex-1 max-w-7xl mx-auto w-full px-4 py-6 ${user ? 'pb-24 md:pb-6' : ''}`}>
         <Outlet />
       </main>
+
+      {/* Barra inferior no móbil: as catro seccións principais a man do polgar */}
+      {user && (
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-xogun-surface/95 backdrop-blur border-t border-xogun-border
+                        grid grid-cols-4" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          {bottomLinks.map(({ to, icon: Icon, label }) => (
+            <NavLink key={to} to={to}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors ${isActive ? 'text-xogun-accent' : 'text-xogun-muted'}`
+              }>
+              <Icon size={20} />{label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   )
 }

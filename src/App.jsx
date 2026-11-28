@@ -12,6 +12,8 @@ import GamesPage from './pages/GamesPage'
 import ToolsPage from './pages/ToolsPage'
 import MatchesPage from './pages/MatchesPage'
 import PlannerPage from './pages/PlannerPage'
+import GroupsPage from './pages/GroupsPage'
+import UserCollectionPage from './pages/UserCollectionPage'
 import ProfilePage from './pages/ProfilePage'
 import FriendsPage from './pages/FriendsPage'
 import StatsPage from './pages/StatsPage'
@@ -100,6 +102,9 @@ function AppRoutes() {
               <Route path="coleccion"   element={<Navigate to="/catalogo" replace />} />
               <Route path="partidas"    element={<PrivateRoute><MatchesPage /></PrivateRoute>} />
               <Route path="que-xogamos" element={<PrivateRoute><PlannerPage /></PrivateRoute>} />
+              <Route path="grupos"      element={<PrivateRoute><GroupsPage /></PrivateRoute>} />
+              <Route path="grupos/:id"  element={<PrivateRoute><GroupsPage /></PrivateRoute>} />
+              <Route path="coleccion/:userId" element={<PrivateRoute><UserCollectionPage /></PrivateRoute>} />
               <Route path="perfil"      element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
               <Route path="amigos"      element={<PrivateRoute><FriendsPage /></PrivateRoute>} />
               <Route path="estatisticas" element={<PrivateRoute><StatsPage /></PrivateRoute>} />

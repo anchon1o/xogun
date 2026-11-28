@@ -7,7 +7,9 @@ import { useGames } from '../../hooks/useGames'
 import { supabase } from '../../lib/supabase'
 import ImagePreview from '../shared/ImagePreview'
 import CoverUploadButton from '../shared/CoverUploadButton'
-import { GUIDE_SECTIONS, youtubeSearchUrl } from './QuickGuide'
+import { youtubeSearchUrl } from './QuickGuide'
+import { GUIDE_SECTIONS, parseGuide, explainerSeconds, fmtDuration } from './explainer'
+import TableLayout, { parseLayout } from './TableLayout'
 
 // Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
 function parseBggId(v) {
@@ -34,8 +36,11 @@ export default function GameForm({ game, onClose, onSaved }) {
     complexity: game?.complexity || '',
     bgg_id: game?.bgg_id || '', images: game?.images || [],
     videos: game?.videos || [], rules_url: game?.rules_url || '',
+    guide_theme: game?.guide_theme || '', guide_goal: game?.guide_goal || '',
+    guide_images: game?.guide_images || {},
     guide_setup: game?.guide_setup || '', guide_turn: game?.guide_turn || '',
     guide_end: game?.guide_end || '', guide_tips: game?.guide_tips || '',
+    guide_layout: game?.guide_layout || '',
     category_ids: game?.category_ids || [], mechanic_ids: game?.mechanic_ids || [],
   })
   const [newImageUrl, setNewImageUrl] = useState('')
@@ -67,7 +72,8 @@ export default function GameForm({ game, onClose, onSaved }) {
     if (bggId === undefined) { setError('O enlace de BGG non é válido: pega a dirección da ficha do xogo ou o seu número'); return }
     const f0 = { ...form, bgg_id: bggId ?? '' }
     for (const g of GUIDE_SECTIONS) f0[g.field] = form[g.field]?.trim() ? form[g.field].trim() : null
-    const guideChanged = GUIDE_SECTIONS.some(g => (game?.[g.field] || null) !== f0[g.field])
+    f0.guide_layout = form.guide_layout?.trim() ? form.guide_layout.trim() : null
+    const guideChanged = GUIDE_SECTIONS.some(g => (game?.[g.field] || null) !== f0[g.field]) || (game?.guide_layout || null) !== f0.guide_layout
     if (guideChanged && isAdmin) { f0.guide_updated_by = user?.id; f0.guide_updated_at = new Date().toISOString() }
     setSaving(true); setError('')
 
@@ -285,17 +291,50 @@ export default function GameForm({ game, onClose, onSaved }) {
             <textarea className="input" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Breve descrición do xogo..." /></div>
 
           <div className="border-t border-xogun-border pt-4 space-y-3">
-            <div>
-              <p className="label mb-0.5">Guía rápida</p>
-              <p className="text-xogun-muted text-[11px]">Para explicar o xogo en dous minutos. Escribe curto; cada liña que empece por «- » vese como un punto.</p>
-            </div>
-            {GUIDE_SECTIONS.map(s => (
-              <div key={s.field}>
-                <label className="label">{s.label}</label>
-                <textarea className="input" rows={3} value={form[s.field]} onChange={e => set(s.field, e.target.value)}
-                  placeholder={s.hint} />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="label mb-0.5">Como se xoga (explicación en pasos)</p>
+                <p className="text-xogun-muted text-[11px]">Vese como pantallas grandes que avanzan soas, e pódese escoitar. Unha idea por liña, frases curtas. Obxectivo: entre 1 e 5 minutos.</p>
               </div>
-            ))}
+              {(() => {
+                const secs = explainerSeconds(form)
+                const over = secs > 300
+                return secs > 0 && (
+                  <span className={`badge flex-shrink-0 ${over ? 'border-xogun-red text-xogun-red' : 'border-xogun-accent text-xogun-accent'}`}>
+                    ≈ {fmtDuration(secs)}{over ? ' · demasiado longa' : ''}
+                  </span>
+                )
+              })()}
+            </div>
+            {GUIDE_SECTIONS.map(s => {
+              const lines = parseGuide(form[s.field])
+              const long = lines.filter(l => l.length > 90).length
+              const Icon = s.icon
+              return (
+                <div key={s.field}>
+                  <label className="label flex items-center gap-1.5"><Icon size={12} /> {s.label}
+                    {lines.length > 0 && <span className={`ml-auto text-[10px] ${lines.length > s.max ? 'text-xogun-red' : 'text-xogun-muted'}`}>{lines.length}/{s.max} liñas</span>}
+                  </label>
+                  <textarea className="input" rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[s.field]} onChange={e => set(s.field, e.target.value)}
+                    placeholder={s.hint} />
+                  <div className="flex items-center gap-2 mt-1">
+                    {form.guide_images?.[s.field] ? (
+                      <>
+                        <ImagePreview src={form.guide_images[s.field]} size={40} className="rounded" />
+                        <span className="text-[11px] text-xogun-muted flex-1">Foto en vez da ilustración</span>
+                        <button type="button" className="text-[11px] text-xogun-red" onClick={() => setForm(f => { const gi = { ...(f.guide_images || {}) }; delete gi[s.field]; return { ...f, guide_images: gi } })}>Quitar foto</button>
+                      </>
+                    ) : (
+                      <CoverUploadButton gameKey={`${game?.bgg_id || game?.id || 'novo'}-${s.field.replace('guide_', '')}`} label="Foto (opcional)"
+                        className="btn-ghost text-[11px] py-1"
+                        onUploaded={url => setForm(f => ({ ...f, guide_images: { ...(f.guide_images || {}), [s.field]: url } }))} />
+                    )}
+                  </div>
+                  {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} liña{long > 1 ? 's' : ''} moi longa{long > 1 ? 's' : ''}: mellor partila.</p>}
+                </div>
+              )
+            })}
+            <LayoutEditor form={form} set={set} />
           </div>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </div>
@@ -306,6 +345,26 @@ export default function GameForm({ game, onClose, onSaved }) {
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Disposición na mesa: unha peza por liña e vista previa ao momento
+function LayoutEditor({ form, set }) {
+  const layout = parseLayout(form.guide_layout)
+  return (
+    <div className="pt-2 border-t border-xogun-border">
+      <label className="label">Disposición na mesa (opcional)</label>
+      <textarea className="input font-mono text-xs" rows={Math.min(9, Math.max(3, layout.items.length + 2))} value={form.guide_layout}
+        onChange={e => set('guide_layout', e.target.value)}
+        placeholder={'centro: taboleiro Illa\narriba: mazo Cartas de desenvolvemento\nxogador: man 7 cartas\nxogadores: 4'} />
+      <p className="text-[10px] text-xogun-muted mt-1 leading-relaxed">
+        Unha peza por liña: <b>zona: tipo [número] texto</b>. Zonas: centro, arriba, abaixo, esquerda, dereita, xogador.
+        Tipos: taboleiro, mazo, fila, cuadricula 5x5, man, fichas, moedas, losetas, hexagonos, figuras, dados, bolsa, expositores, marcador, ampulleta, descarte, tarxeta.
+      </p>
+      {layout.items.length > 0 && (
+        <div className="mt-2 h-64 rounded-xl bg-black/40 p-2 text-white"><TableLayout game={form} layout={layout} /></div>
+      )}
     </div>
   )
 }

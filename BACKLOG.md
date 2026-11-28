@@ -48,9 +48,23 @@
 | P26 | Vídeo «como se xoga» dentro da ficha e botón de buscar en YouTube | Baixo | 🧪 | `VideoEmbed` en `QuickGuide` |
 | P27 | Préstamos de xogos (a quen e desde cando) | Baixo | 🧪 | `cousas-7` |
 | P28 | Ordenar catálogo e colección (nome, media Xōgun, duración, recentes) | Baixo | 🧪 | |
+| P29 | Grupos de colegas con código de 6 letras; ludoteca combinada; «Só amigos» inclúe compañeiros de grupo | Medio | 🧪 | `cousas-8`, `/grupos` |
+| P30 | Ver a colección doutra persoa (`/coleccion/:id`), con «Ti tamén» | Baixo | 🧪 | |
+| P31 | Explicación «como se xoga» en 6 pasos tipo historias, con voz | Medio | 🧪 | `ExplainerPlayer`; 5 exemplos (Azul, Dixit, The Mind, Just One, Codenames) |
+| P32 | Ficha nova: pantalla completa no móbil, 2 columnas en tablet/ordenador, pestanas Xogar/Notas/Partidas/Info | Medio | 🧪 | |
+| P33 | Estatísticas por xogo (partidas, quen gaña máis, récord, duración media) | Baixo | 🧪 | `useGameStats` |
+| P34 | Menú inferior no móbil e tarxetas táctiles (botóns visibles sen rato) | Medio | 🔵 | Seguinte |
+| P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🔵 | |
 | P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🔵 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
 | P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
+
+---
+
+## 🔜 Seguinte
+
+- Engadir varios xogos á colección dunha vez ("Marcar varios" no catálogo)
+- Editor visual de guías con previsualización en directo
 
 ---
 
@@ -62,6 +76,13 @@
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
+| 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
+| 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
+| 🧪 Barra de navegación inferior no móbil (Xogos, Que xogamos?, Ferramentas, Partidas) | Nov 2026 |
+| 🧪 Inicio con sesión = panel (continuar partida, Que xogamos?, cifras, prestados, grupos, últimos xogos) | Nov 2026 |
+| 🧪 Busca do catálogo sen acentos | Nov 2026 |
+| 🧪 Botóns das tarxetas visibles en móbil (sen hover) | Nov 2026 |
 
 ---
 

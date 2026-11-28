@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { Search, UserPlus, Check, X, Users, Clock, Send } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -133,9 +134,10 @@ export default function FriendsPage() {
               return (
                 <div key={f.id} className="card flex items-center gap-3">
                   <UserAvatar profile={profile} size={36} />
-                  <div className="flex-1 min-w-0">
+                  <Link to={`/coleccion/${profile?.id}`} className="flex-1 min-w-0 hover:text-xogun-accent">
                     <p className="text-sm font-medium truncate">{profile?.display_name || 'Usuario'}</p>
-                  </div>
+                    <p className="text-xogun-muted text-[11px]">Ver a súa colección</p>
+                  </Link>
                   <button onClick={async () => { if (await confirmDialog('Eliminar esta amizade?', { confirmLabel: 'Eliminar', danger: true })) removeFriend(f.id) }}
                     className="btn-ghost p-1.5 hover:text-xogun-red"><X size={13} /></button>
                 </div>

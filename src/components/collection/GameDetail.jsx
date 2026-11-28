@@ -1,309 +1,351 @@
-import { useState } from 'react'
-import { X, Users, Clock, Star, ExternalLink, Youtube, FileText, Edit2, Gauge, Palette, Globe, Link as LinkIcon } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { X, ChevronLeft, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
+import { useGameStats } from '../../hooks/useGameStats'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { UserAvatar } from '../../hooks/useAvatars'
 import ImagePreview from '../shared/ImagePreview'
 import CoverUploadButton from '../shared/CoverUploadButton'
-import QuickGuide from './QuickGuide'
+import { confirmDialog } from '../shared/ConfirmHost'
 import { supabase } from '../../lib/supabase'
+import QuickGuide from './QuickGuide'
 
 const LANGUAGE_LABELS = { gl: 'Galego', es: 'Castelán', en: 'Inglés', pt: 'Portugués', fr: 'Francés' }
+const TABS = [
+  { id: 'play',    label: 'Xogar' },
+  { id: 'ratings', label: 'Notas' },
+  { id: 'matches', label: 'Partidas' },
+  { id: 'info',    label: 'Info' },
+]
 
-const VIDEO_TYPE_LABELS = {
-  tutorial: 'Tutorial',
-  gameplay: 'Gameplay',
-  review: 'Reseña',
-  quick: 'Partida rápida',
+function playersText(g) {
+  if (!g.min_players && !g.max_players) return null
+  return g.min_players === g.max_players || !g.max_players ? `${g.min_players}` : `${g.min_players || 1}–${g.max_players}`
 }
+function durationText(g) {
+  if (!g.min_duration && !g.max_duration) return null
+  return g.max_duration && g.max_duration !== g.min_duration ? `${g.min_duration || '?'}–${g.max_duration}′` : `${g.min_duration || g.max_duration}′`
+}
+function shortDate(d) { return d ? new Date(d).toLocaleDateString('gl', { day: 'numeric', month: 'short', year: 'numeric' }) : '—' }
 
-function getYouTubeThumbnail(url) {
-  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)
-  return match?.[1] ? `https://img.youtube.com/vi/${match[1]}/mqdefault.jpg` : null
+function Fact({ icon: Icon, label, value, accent }) {
+  if (!value) return null
+  return (
+    <div className="rounded-xl bg-xogun-surface border border-xogun-border px-2 py-2.5 text-center">
+      <Icon size={16} className={`mx-auto mb-1 ${accent ? 'text-xogun-accent' : 'text-xogun-muted'}`} />
+      <p className={`font-display text-base leading-none ${accent ? 'text-xogun-accent' : 'text-xogun-text'}`}>{value}</p>
+      <p className="text-[10px] text-xogun-muted mt-1">{label}</p>
+    </div>
+  )
 }
 
 export default function GameDetail({ game, onClose, onEdit, canEdit }) {
   const { categories, mechanics } = useCatalogMeta()
   const { user, profile } = useAuth()
-  const isAdmin = !!profile?.is_admin
   const toast = useToast()
-  const { avg: communityAvg, count: ratingCount, mine, ratings, rate, clear } = useGameRating(game?.id, user?.id)
-  const { getEntry, hasGame, updateEntry, lendGame } = useCollection(user?.id)
-  const { owners, loading: ownersLoading } = useGameOwners(game?.id)
+  const isAdmin = !!profile?.is_admin
+  const { avg, count, mine, ratings, rate, clear } = useGameRating(game?.id, user?.id)
+  const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, incrementPlayed, decrementPlayed } = useCollection(user?.id)
+  const { owners } = useGameOwners(game?.id)
+  const { stats } = useGameStats(game?.id)
+  const [tab, setTab] = useState('play')
   const [hoverRating, setHoverRating] = useState(0)
-  const [newCover, setNewCover] = useState(null)
+  const [cover, setCover] = useState(game?.images?.[0] || null)
   const [lendName, setLendName] = useState('')
-  const [lending, setLending] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  // Bloquear o scroll do fondo e pechar con Escape
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = e => { if (e.key === 'Escape') onClose?.() }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [onClose])
 
   if (!game) return null
 
-  const myEntry = hasGame(game.id) ? getEntry(game.id) : null
+  const entry = hasGame(game.id) ? getEntry(game.id) : null
   const myRating = mine?.rating || 0
-  const cover = newCover || game.images?.[0]
   const others = ratings.filter(r => r.user_id !== user?.id)
+  const ownersOthers = owners.filter(o => o.profiles?.id !== user?.id && o.status === 'owned')
+  const gameCategories = (game.category_ids || []).map(id => categories.find(c => c.id === id)).filter(Boolean)
+  const gameMechanics = (game.mechanic_ids || []).map(id => mechanics.find(m => m.id === id)).filter(Boolean)
+  const edit = canEdit && onEdit ? () => onEdit(game) : null
+
+  async function setStatus(status) {
+    if (!user) return toast.info('Inicia sesión para engadilo á túa colección')
+    if (entry?.status === status) return
+    setBusy(true)
+    const { error } = await addToCollection(game.id, status, entry?.visibility || profile?.collection_visibility)
+    setBusy(false)
+    if (error) toast.error('Non se puido gardar')
+  }
+
+  async function removeEntry() {
+    if (!(await confirmDialog(`Quitar «${game.name}» da túa colección?`, { confirmLabel: 'Quitar', danger: true }))) return
+    const { error } = await removeFromCollection(game.id)
+    if (error) toast.error('Non se puido quitar')
+  }
 
   async function setRating(value) {
-    if (!user) { toast.info('Necesitas iniciar sesión para puntuar xogos'); return }
-    // Tocar a mesma nota quítaa
+    if (!user) return toast.info('Inicia sesión para valorar')
     const { error } = value === myRating ? await clear() : await rate(value)
-    if (error) toast.error('Non se puido gardar a valoración')
+    if (error) toast.error('Non se puido gardar a nota')
   }
 
   async function saveCover(url) {
-    const images = [url, ...(game.images || [])]
+    const images = [url, ...(game.images || []).filter(u => u !== url)]
     const { error } = await supabase.from('games').update({ images }).eq('id', game.id)
-    if (error) { toast.error('Non se puido gardar a foto no xogo'); return }
+    if (error) return toast.error('Non se puido gardar a foto')
     game.images = images
-    setNewCover(url)
+    setCover(url)
   }
 
-  const gameCategories = (game.category_ids || []).map(id => categories.find(c => c.id === id)).filter(Boolean)
-  const gameMechanics = (game.mechanic_ids || []).map(id => mechanics.find(m => m.id === id)).filter(Boolean)
+  async function lend(e) {
+    e.preventDefault()
+    if (!lendName.trim()) return
+    const { error } = await lendGame(game.id, lendName)
+    if (error) toast.error('Non se puido gardar o préstamo')
+    else { toast.success(`Prestado a ${lendName.trim()}`); setLendName('') }
+  }
 
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal max-w-2xl" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2 className="font-display text-lg text-xogun-accent">{game.name}</h2>
-          <div className="flex items-center gap-2">
-            {canEdit && (
-              <button onClick={() => onEdit?.(game)} className="btn-ghost p-1.5"><Edit2 size={15} /></button>
-            )}
-            <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+  // ── Columna da esquerda: portada, datos e a miña copia ──
+  const aside = (
+    <div className="space-y-4">
+      <div className="relative -mx-4 md:mx-0 md:rounded-2xl overflow-hidden bg-xogun-surface aspect-[4/3] md:aspect-square">
+        {cover
+          ? <ImagePreview src={cover} alt={game.name} fill fallbackIcon="🎲" />
+          : <div className="w-full h-full flex items-center justify-center text-6xl">🎲</div>}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-xogun-bg via-xogun-bg/60 to-transparent md:hidden" />
+        <div className="absolute left-4 right-4 bottom-3 md:hidden">
+          <h2 className="font-display text-2xl leading-tight text-xogun-text drop-shadow">{game.name}</h2>
+          {game.year_published && <p className="text-xs text-xogun-muted">{game.year_published}{game.designer ? ` · ${game.designer}` : ''}</p>}
+        </div>
+        {isAdmin && (
+          <div className="absolute top-3 right-3">
+            <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label=""
+              className="w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center" />
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Fact icon={Users} label="xogadores" value={playersText(game)} />
+        <Fact icon={Clock} label="duración" value={durationText(game)} />
+        <Fact icon={Star} label={count ? `${count} nota${count > 1 ? 's' : ''}` : 'sen notas'} value={avg ? avg.toFixed(1) : '—'} accent />
+        <Fact icon={Baby} label="idade" value={game.age ? `${game.age}+` : null} />
+        <Fact icon={Gauge} label="complexidade" value={game.complexity ? `${Number(game.complexity).toFixed(1)}/5` : null} />
+        <Fact icon={ThumbsUp} label="ideal" value={game.recommended_players?.replace(/^mellor con /, '') || null} />
+      </div>
+
+      {/* A miña colección */}
+      {user && (
+        <div className="space-y-2">
+          <div className="grid grid-cols-4 gap-1.5">
+            {COLLECTION_STATUSES.map(s => (
+              <button key={s.id} onClick={() => setStatus(s.id)} disabled={busy}
+                className={`rounded-xl border py-2 text-center transition-colors ${entry?.status === s.id ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent/50'}`}>
+                <span className="block text-lg leading-none">{s.emoji}</span>
+                <span className="block text-[11px] mt-1">{s.label}</span>
+              </button>
+            ))}
+          </div>
+          {entry && (
+            <div className="flex items-center justify-between text-xs text-xogun-muted">
+              <span className="flex items-center gap-2">
+                <Repeat size={12} /> Xogado
+                <button onClick={() => decrementPlayed(game.id)} disabled={!entry.times_played} className="w-8 h-8 rounded-full border border-xogun-border disabled:opacity-30" aria-label="Unha vez menos">−</button>
+                <b className="text-xogun-text w-4 text-center">{entry.times_played || 0}</b>
+                <button onClick={() => incrementPlayed(game.id)} className="w-8 h-8 rounded-full border border-xogun-border" aria-label="Unha vez máis">+</button>
+              </span>
+              <button onClick={removeEntry} className="hover:text-xogun-red">Quitar</button>
+            </div>
+          )}
+          {entry?.status === 'owned' && (
+            entry.loaned_to ? (
+              <div className="rounded-xl bg-xogun-surface border border-xogun-border px-3 py-2 flex items-center gap-2 text-sm">
+                <span aria-hidden="true">📦</span>
+                <span className="flex-1">Prestado a <b>{entry.loaned_to}</b> <span className="text-xogun-muted text-xs">· {shortDate(entry.loaned_at)}</span></span>
+                <button className="btn-ghost text-xs" onClick={async () => { const { error } = await lendGame(game.id, null); if (!error) toast.success('Devolto') }}>Devolto</button>
+              </div>
+            ) : (
+              <form onSubmit={lend} className="flex gap-2">
+                <input className="input flex-1 text-sm" placeholder="📦 Prestalo a…" maxLength={60} value={lendName} onChange={e => setLendName(e.target.value)} />
+                {lendName.trim() && <button className="btn-secondary text-xs">Prestar</button>}
+              </form>
+            )
+          )}
+        </div>
+      )}
+
+      {ownersOthers.length > 0 && (
+        <div>
+          <p className="text-[11px] text-xogun-muted mb-1.5">Téñeno tamén</p>
+          <div className="flex flex-wrap gap-1.5">
+            {ownersOthers.map(o => (
+              <Link key={o.profiles.id} to={`/coleccion/${o.profiles.id}`} onClick={onClose}
+                className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-xogun-surface border border-xogun-border text-xs hover:border-xogun-accent">
+                <UserAvatar profile={o.profiles} size={20} /> {o.profiles.display_name || 'Usuario'}
+              </Link>
+            ))}
           </div>
         </div>
+      )}
+    </div>
+  )
 
-        <div className="p-5 space-y-5">
-          {/* Header con imaxe */}
-          <div className="flex gap-4">
-            {cover ? (
-              <ImagePreview src={cover} alt={game.name} size={112} className="rounded-lg flex-shrink-0" fallbackIcon="🎲" />
-            ) : isAdmin && (
-              <div className="w-28 h-28 rounded-lg border border-dashed border-xogun-border flex flex-col items-center justify-center gap-2 flex-shrink-0 p-2">
-                <span className="text-2xl">🎲</span>
-                <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label="Foto" className="btn-ghost text-xs" />
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              {game.year_published && <p className="text-xogun-muted text-sm">{game.year_published}</p>}
-              <div className="flex flex-wrap gap-3 text-sm text-xogun-muted mt-1">
-                {(game.min_players || game.max_players) && (
-                  <span className="flex items-center gap-1">
-                    <Users size={13} />
-                    {game.min_players === game.max_players ? game.min_players : `${game.min_players}–${game.max_players}`} xogadores
-                  </span>
-                )}
-                {game.min_duration && (
-                  <span className="flex items-center gap-1">
-                    <Clock size={13} />
-                    {game.max_duration && game.max_duration !== game.min_duration ? `${game.min_duration}–${game.max_duration}` : game.min_duration} min
-                  </span>
-                )}
-                {communityAvg && (
-                  <span className="flex items-center gap-1 text-xogun-accent">
-                    <Star size={13} />{communityAvg}
-                  </span>
-                )}
-              </div>
-              {(game.publisher || game.designer) && (
-                <p className="text-xogun-muted text-xs mt-2">
-                  {game.publisher && <>Editorial: {game.publisher}</>}
-                  {game.publisher && game.designer && ' · '}
-                  {game.designer && <>Deseño: {game.designer}</>}
-                </p>
-              )}
-              {game.artists && (
-                <p className="text-xogun-muted text-xs mt-0.5 flex items-center gap-1">
-                  <Palette size={11} /> Ilustración: {game.artists}
-                </p>
-              )}
-              {game.bgg_id && (
-                <a href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`} target="_blank" rel="noopener noreferrer"
-                  className="text-xogun-accent text-xs mt-1.5 inline-flex items-center gap-1 hover:underline">
-                  <LinkIcon size={11} /> Ver en BoardGameGeek · Powered by BGG
-                </a>
-              )}
+  // ── Pestanas ──
+  const tabPlay = <QuickGuide game={game} onEdit={edit} />
+
+  const tabRatings = (
+    <div className="space-y-4">
+      <div className="card text-center space-y-3">
+        <div>
+          <p className="font-display text-4xl text-xogun-accent">{avg ? avg.toFixed(1) : '—'}</p>
+          <p className="text-xs text-xogun-muted">Media Xōgun · {count} nota{count !== 1 ? 's' : ''}</p>
+        </div>
+        {user && (
+          <div>
+            <p className="text-xs text-xogun-muted mb-2">{myRating ? `A túa nota: ${myRating}/10 (toca a mesma estrela para quitala)` : 'Dálle a túa nota, aínda que non o teñas'}</p>
+            <div className="flex justify-center gap-0.5" onMouseLeave={() => setHoverRating(0)}>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map(v => (
+                <button key={v} onClick={() => setRating(v)} onMouseEnter={() => setHoverRating(v)} aria-label={`${v} de 10`}
+                  className="p-0.5 transition-transform hover:scale-110">
+                  <Star size={24} className={(hoverRating || myRating) >= v ? 'text-xogun-accent' : 'text-xogun-border'}
+                    fill={(hoverRating || myRating) >= v ? 'currentColor' : 'none'} />
+                </button>
+              ))}
             </div>
           </div>
-
-          {/* Datos adicionais: idade, complexidade, xogadores recomendados, idiomas */}
-          {(game.age || game.complexity || game.recommended_players || game.languages?.length > 0) && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {game.age && (
-                <div className="card py-2 text-center">
-                  <p className="text-xogun-muted text-[10px] uppercase tracking-wider">Idade</p>
-                  <p className="font-display text-lg text-xogun-text">{game.age}+</p>
-                </div>
-              )}
-              {game.complexity && (
-                <div className="card py-2 text-center">
-                  <p className="text-xogun-muted text-[10px] uppercase tracking-wider flex items-center justify-center gap-1"><Gauge size={10} /> Complexidade</p>
-                  <div className="flex items-center justify-center gap-0.5 mt-1">
-                    {[1, 2, 3, 4, 5].map(n => (
-                      <span key={n} className="w-1.5 h-4 rounded-sm"
-                        style={{ backgroundColor: n <= Math.round(game.complexity) ? 'var(--xogun-accent)' : 'var(--xogun-border)' }} />
-                    ))}
-                  </div>
-                </div>
-              )}
-              {game.recommended_players && (
-                <div className="card py-2 text-center">
-                  <p className="text-xogun-muted text-[10px] uppercase tracking-wider">Recomendado</p>
-                  <p className="font-display text-sm text-xogun-text mt-0.5">{game.recommended_players}</p>
-                </div>
-              )}
-              {game.languages?.length > 0 && (
-                <div className="card py-2 text-center">
-                  <p className="text-xogun-muted text-[10px] uppercase tracking-wider flex items-center justify-center gap-1"><Globe size={10} /> Idiomas</p>
-                  <p className="text-xs text-xogun-text mt-1">{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</p>
-                </div>
-              )}
+        )}
+      </div>
+      {others.length > 0 && (
+        <div className="space-y-1.5">
+          {others.map(r => (
+            <div key={r.user_id} className="flex items-center gap-3 px-1">
+              <UserAvatar profile={r.profiles} size={28} />
+              <span className="text-sm flex-1 truncate">{r.profiles?.display_name || r.profiles?.email?.replace('@xogun.app', '') || 'Usuario'}</span>
+              <div className="w-24 h-1.5 rounded-full bg-xogun-surface overflow-hidden"><div className="h-full bg-xogun-accent" style={{ width: `${r.rating * 10}%` }} /></div>
+              <span className="font-display text-xogun-accent w-6 text-right">{r.rating}</span>
             </div>
-          )}
+          ))}
+        </div>
+      )}
+    </div>
+  )
 
-          {game.description && (
-            <p className="text-sm text-xogun-text leading-relaxed">{game.description}</p>
-          )}
+  const maxWins = Math.max(1, ...(stats?.ranking || []).map(r => r.wins))
+  const tabMatches = !stats ? <p className="text-xogun-muted text-sm">Cargando…</p> : stats.total === 0 ? (
+    <div className="card text-center py-6 space-y-2">
+      <Trophy size={20} className="mx-auto text-xogun-muted" />
+      <p className="text-sm text-xogun-muted">Aínda non hai partidas rexistradas deste xogo.</p>
+      <Link to="/ferramentas" onClick={onClose} className="btn-secondary text-xs inline-block">Xogar co marcador</Link>
+    </div>
+  ) : (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <Fact icon={Trophy} label="partidas" value={stats.total} accent />
+        <Fact icon={CalendarDays} label="última" value={new Date(stats.last).toLocaleDateString('gl', { day: 'numeric', month: 'short' })} />
+        <Fact icon={Timer} label="duración media" value={stats.avgDuration ? `${stats.avgDuration}′` : null} />
+        <Fact icon={Medal} label={stats.record ? `récord · ${stats.record.name}` : 'récord'} value={stats.record?.points ?? null} />
+      </div>
+      {stats.ranking.length > 0 && (
+        <div className="space-y-2">
+          <p className="label mb-0">Quen gaña máis</p>
+          {stats.ranking.slice(0, 8).map((r, i) => (
+            <div key={r.name} className="flex items-center gap-3">
+              <span className="w-5 text-xs text-xogun-muted text-right">{i + 1}</span>
+              <span className="text-sm w-24 truncate">{r.name}</span>
+              <div className="flex-1 h-2 rounded-full bg-xogun-surface overflow-hidden"><div className="h-full bg-xogun-accent" style={{ width: `${(r.wins / maxWins) * 100}%` }} /></div>
+              <span className="text-xs text-xogun-muted w-20 text-right">{r.wins}/{r.played} · {r.rate}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="space-y-1">
+        <p className="label mb-0">Últimas partidas</p>
+        {stats.recent.map(m => (
+          <div key={m.id} className="flex items-center justify-between text-sm py-1.5 border-b border-xogun-border last:border-0">
+            <span className="text-xogun-muted">{shortDate(m.date)}</span>
+            <span>🏆 {m.winners.join(', ') || '—'} <span className="text-xogun-muted text-xs">· {m.players} xog.</span></span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 
-          {/* Puntuacións */}
-          <div className="card flex flex-wrap items-center gap-5">
-            <div className="text-center">
-              <p className="text-xogun-muted text-[10px] uppercase tracking-wider mb-0.5">Media Xōgun</p>
-              <p className="font-display text-lg text-xogun-accent flex items-center gap-1 justify-center">
-                {communityAvg ? <><Star size={13} />{communityAvg}</> : <span className="text-xogun-muted text-sm">—</span>}
-              </p>
-              {ratingCount > 0 && <p className="text-xogun-muted text-[10px]">{ratingCount} valoración{ratingCount !== 1 ? 's' : ''}</p>}
+  const tabInfo = (
+    <div className="space-y-4">
+      {game.description && <p className="text-sm leading-relaxed text-xogun-text whitespace-pre-line">{game.description}</p>}
+      {(gameCategories.length > 0 || gameMechanics.length > 0) && (
+        <div className="flex flex-wrap gap-1.5">
+          {gameCategories.map(c => <span key={c.id} className="badge border-xogun-border text-xogun-muted">{c.emoji} {c.name}</span>)}
+          {gameMechanics.map(m => <span key={m.id} className="badge border-xogun-accent/30 text-xogun-accent">{m.name}</span>)}
+        </div>
+      )}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        {game.designer && <><dt className="text-xogun-muted">Deseño</dt><dd>{game.designer}</dd></>}
+        {game.artists && <><dt className="text-xogun-muted flex items-center gap-1"><Palette size={12} /> Ilustración</dt><dd>{game.artists}</dd></>}
+        {game.publisher && <><dt className="text-xogun-muted">Editorial</dt><dd>{game.publisher}</dd></>}
+        {game.year_published && <><dt className="text-xogun-muted">Ano</dt><dd>{game.year_published}</dd></>}
+        {game.recommended_players && <><dt className="text-xogun-muted">Xogadores</dt><dd>{game.recommended_players}</dd></>}
+        {game.languages?.length > 0 && <><dt className="text-xogun-muted flex items-center gap-1"><Globe size={12} /> Idiomas</dt><dd>{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</dd></>}
+      </dl>
+      {game.bgg_id && (
+        <a href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`} target="_blank" rel="noopener noreferrer"
+          className="text-xogun-accent text-xs inline-flex items-center gap-1 hover:underline">
+          <LinkIcon size={12} /> Ver en BoardGameGeek
+        </a>
+      )}
+      {edit && <button onClick={edit} className="btn-secondary text-xs flex items-center gap-1.5"><Edit2 size={13} /> Editar ficha</button>}
+    </div>
+  )
+
+  const content = { play: tabPlay, ratings: tabRatings, matches: tabMatches, info: tabInfo }[tab]
+
+  return (
+    <div className="fixed inset-0 z-50 md:bg-black/70 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-6" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} role="dialog" aria-label={game.name}
+        className="h-full w-full md:h-auto md:max-h-[92vh] md:max-w-5xl md:rounded-2xl bg-xogun-bg md:border md:border-xogun-border overflow-y-auto overscroll-contain">
+
+        {/* Barra superior */}
+        <div className="sticky top-0 z-20 bg-xogun-bg/95 backdrop-blur border-b border-xogun-border flex items-center gap-2 px-2 md:px-4 h-14">
+          <button onClick={onClose} className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-xogun-surface" aria-label="Volver">
+            <ChevronLeft size={22} className="md:hidden" /><X size={20} className="hidden md:block" />
+          </button>
+          <p className="font-display text-base truncate flex-1 md:text-lg">{game.name}</p>
+          {edit && <button onClick={edit} className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-xogun-surface" aria-label="Editar"><Edit2 size={17} /></button>}
+          {isAdmin && !cover && <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label="" className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-xogun-surface" />}
+        </div>
+
+        <div className="px-4 pb-10 md:p-6 md:grid md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)] md:gap-8">
+          <aside className="md:sticky md:top-20 md:self-start">
+            <div className="hidden md:block mb-3">
+              <h2 className="font-display text-2xl text-xogun-accent leading-tight">{game.name}</h2>
+              {game.year_published && <p className="text-xs text-xogun-muted">{game.year_published}{game.designer ? ` · ${game.designer}` : ''}</p>}
             </div>
-            <div className="flex-1 min-w-[140px]">
-              <p className="text-xogun-muted text-[10px] uppercase tracking-wider mb-1">A miña valoración</p>
-              {user ? (
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map(v => (
-                    <button key={v} onClick={() => setRating(v)}
-                      onMouseEnter={() => setHoverRating(v)} onMouseLeave={() => setHoverRating(0)}
-                      className="transition-transform hover:scale-110">
-                      <Star size={16}
-                        className={(hoverRating || myRating) >= v ? 'text-xogun-accent' : 'text-xogun-border'}
-                        fill={(hoverRating || myRating) >= v ? 'currentColor' : 'none'} />
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xogun-muted text-xs">Inicia sesión para puntuar</p>
-              )}
-              {myRating > 0 && (
-                <p className="text-xogun-muted text-[10px] mt-1">A túa nota: {myRating}/10 · toca a mesma estrela para quitala</p>
-              )}
-            </div>
-            {others.length > 0 && (
-              <div className="w-full flex flex-wrap gap-1.5 pt-2 border-t border-xogun-border">
-                {others.map(r => (
-                  <span key={r.user_id} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-xogun-surface border border-xogun-border text-xs">
-                    {r.profiles?.display_name || r.profiles?.email?.replace('@xogun.app', '') || 'Usuario'}
-                    <span className="text-xogun-accent font-medium">{r.rating}</span>
-                  </span>
+            {aside}
+          </aside>
+
+          <section className="mt-6 md:mt-0 min-w-0">
+            <div className="sticky top-14 z-10 bg-xogun-bg -mx-4 px-4 md:mx-0 md:px-0 pb-3 pt-1">
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-xogun-surface border border-xogun-border">
+                {TABS.map(t => (
+                  <button key={t.id} onClick={() => setTab(t.id)}
+                    className={`py-2 rounded-lg text-sm transition-colors ${tab === t.id ? 'bg-xogun-accent text-xogun-bg font-medium' : 'text-xogun-muted'}`}>
+                    {t.label}{t.id === 'matches' && stats?.total ? ` · ${stats.total}` : ''}
+                  </button>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* Guía rápida, manual e vídeo de como se xoga */}
-          <QuickGuide game={game} onEdit={canEdit ? () => onEdit?.(game) : null} />
-
-          {/* Categorías e mecánicas */}
-          {(gameCategories.length > 0 || gameMechanics.length > 0) && (
-            <div className="flex flex-wrap gap-1.5">
-              {gameCategories.map(c => (
-                <span key={c.id} className="badge border-xogun-border text-xogun-muted">{c.emoji} {c.name}</span>
-              ))}
-              {gameMechanics.map(m => (
-                <span key={m.id} className="badge border-xogun-accent/30 text-xogun-accent">{m.name}</span>
-              ))}
             </div>
-          )}
-
-          {/* Préstamo da miña copia */}
-          {myEntry?.status === 'owned' && (
-            <div className="card flex flex-wrap items-center gap-2">
-              <span className="text-lg" aria-hidden="true">📦</span>
-              {myEntry.loaned_to ? (
-                <>
-                  <p className="text-sm flex-1 min-w-[160px]">
-                    Prestado a <b>{myEntry.loaned_to}</b>
-                    {myEntry.loaned_at && <span className="text-xogun-muted"> desde o {new Date(myEntry.loaned_at).toLocaleDateString('gl')}</span>}
-                  </p>
-                  <button className="btn-secondary text-xs" disabled={lending}
-                    onClick={async () => { setLending(true); const { error } = await lendGame(game.id, null); setLending(false); if (error) toast.error('Non se puido gardar'); else toast.success('Marcado como devolto') }}>
-                    Xa mo devolveu
-                  </button>
-                </>
-              ) : (
-                <form className="flex flex-1 gap-2 min-w-[220px]" onSubmit={async e => {
-                  e.preventDefault()
-                  if (!lendName.trim()) return
-                  setLending(true)
-                  const { error } = await lendGame(game.id, lendName)
-                  setLending(false)
-                  if (error) toast.error('Non se puido gardar o préstamo')
-                  else { toast.success(`Prestado a ${lendName.trim()}`); setLendName('') }
-                }}>
-                  <input className="input flex-1 text-sm" placeholder="Prestalo a…" value={lendName} maxLength={60}
-                    onChange={e => setLendName(e.target.value)} />
-                  <button type="submit" className="btn-secondary text-xs" disabled={lending || !lendName.trim()}>Prestar</button>
-                </form>
-              )}
-            </div>
-          )}
-
-          {/* Quen o ten */}
-          {!ownersLoading && owners.length > 0 && (
-            <div>
-              <p className="label mb-2 flex items-center gap-1.5"><Users size={11} /> Quen o ten</p>
-              <div className="flex flex-wrap gap-2">
-                {owners.map((o, i) => {
-                  const statusInfo = COLLECTION_STATUSES.find(s => s.id === o.status)
-                  return (
-                    <div key={o.profiles?.id || i} className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-xogun-surface border border-xogun-border">
-                      <UserAvatar profile={o.profiles} size={20} />
-                      <span className="text-xs">{o.profiles?.display_name || 'Usuario'}</span>
-                      <span className="text-xs" title={statusInfo?.label}>{statusInfo?.emoji}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Vídeos */}
-          {game.videos?.length > 0 && (
-            <div>
-              <p className="label mb-2">Vídeos</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {game.videos.map((v, i) => {
-                  const thumb = getYouTubeThumbnail(v.url)
-                  return (
-                    <a key={i} href={v.url} target="_blank" rel="noopener noreferrer"
-                      className="card p-0 overflow-hidden hover:border-xogun-accent transition-colors group">
-                      <div className="aspect-video bg-xogun-surface relative flex items-center justify-center">
-                        {thumb ? <img src={thumb} alt={v.title} className="w-full h-full object-cover" /> : <Youtube size={24} className="text-xogun-muted" />}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                          <Youtube size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </div>
-                      </div>
-                      <div className="p-2">
-                        <p className="text-xs font-medium truncate">{v.title}</p>
-                        <span className="badge border-xogun-border text-xogun-muted text-[9px] mt-1">{VIDEO_TYPE_LABELS[v.type] || v.type}</span>
-                      </div>
-                    </a>
-                  )
-                })}
-              </div>
-            </div>
-          )}
+            {content}
+          </section>
         </div>
       </div>
     </div>
