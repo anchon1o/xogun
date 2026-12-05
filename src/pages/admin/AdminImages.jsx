@@ -4,7 +4,7 @@ import { adminApi } from '../../lib/adminApi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { uploadCover } from '../../lib/coverUpload'
-import { Search, Check, ImageOff, Camera, Wand2, SkipForward, Square, List, Zap, Loader2, X, ExternalLink } from 'lucide-react'
+import { Search, Check, ImageOff, Camera, Wand2, SkipForward, Square, List, Zap, Loader2, X, ExternalLink, Image as ImageIcon } from 'lucide-react'
 
 // Completar portadas: tres xeitos rápidos, sen API de BGG
 //  1. Automático: o servidor le a páxina pública do xogo en BGG e garda a portada
@@ -164,6 +164,7 @@ function Burst({ games, failed, onPhoto, onWeb, toast }) {
   const [busy, setBusy] = useState(null)
   const [paste, setPaste] = useState('')
   const camRef = useRef(null)
+  const galRef = useRef(null)
   const queue = games.filter(g => !skipped.includes(g.id))
   const game = queue[0]
 
@@ -211,6 +212,15 @@ function Burst({ games, failed, onPhoto, onWeb, toast }) {
           {busy === 'photo' ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}
           Foto da caixa
         </button>
+        <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={photo} />
+        <button onClick={() => galRef.current?.click()} disabled={!!busy}
+          className="btn-secondary w-full mt-2 py-3 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+          <ImageIcon size={16} /> Desde a galería
+        </button>
+        <p className="text-[10px] text-xogun-muted mt-1.5">
+          Truco: en <a href={googleUrl(game.name)} target="_blank" rel="noopener noreferrer" className="text-xogun-accent underline">Google Imaxes</a> mantén
+          o dedo sobre a portada → «Gardar imaxe» (ou «Engadir a Fotos»), volve aquí e toca «Desde a galería».
+        </p>
 
         <div className="grid grid-cols-2 gap-2 mt-2">
           <button onClick={() => web()} disabled={!!busy || !game.bgg_id}
