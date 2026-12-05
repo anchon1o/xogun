@@ -79,6 +79,8 @@
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
 | 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
+| 🧪 Completar portadas (Admin): ráfaga coa cámara, pegar ligazón (descárgase ao bucket) e busca automática na páxina pública de BGG (api/admin-cover.js) | Dec 2026 |
+| 🧪 Explicacións: Secret Hitler, Campy Creatures, Flip 7, Flip 7: With a Vengeance (engadido ao catálogo), Side Effects, Hex Effects (parte 9) | Dec 2026 |
 | 🧪 Barra de navegación inferior no móbil (Xogos, Que xogamos?, Ferramentas, Partidas) | Nov 2026 |
 | 🧪 Inicio con sesión = panel (continuar partida, Que xogamos?, cifras, prestados, grupos, últimos xogos) | Nov 2026 |
 | 🧪 Busca do catálogo sen acentos | Nov 2026 |

@@ -6,7 +6,7 @@ const adminNav = [
   { to: '/admin/usuarios',    icon: Users,          label: 'Usuarios' },
   { to: '/admin/catalogo',    icon: BookOpen,       label: 'Catálogo' },
   { to: '/admin/xogos',       icon: Gamepad2,       label: 'Xogos pendentes' },
-  { to: '/admin/imaxes',      icon: Image,          label: 'Imaxes pendentes' },
+  { to: '/admin/imaxes',      icon: Image,          label: 'Completar portadas' },
   { to: '/admin/suxestions',  icon: GitPullRequest, label: 'Suxestións' },
   { to: '/admin/presets',     icon: Dices,          label: 'Presets' },
   { to: '/admin/avatares',    icon: Smile,          label: 'Avatares' },

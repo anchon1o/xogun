@@ -111,7 +111,7 @@ top10_games, top10_players, top10_answers, top10_prompts
 
 ```
 xogun/
-├── api/            _admin.js (utilidades, non é ruta), admin-create/update/delete-user.js  (CommonJS)
+├── api/            _admin.js (utilidades, non é ruta), admin-create/update/delete-user.js, admin-cover.js  (CommonJS)
 ├── public/         favicon.svg, brand/logo.svg
 ├── src/
 │   ├── App.jsx     Router + PrivateRoute / AdminRoute + FeedbackButton global
@@ -168,6 +168,7 @@ Detalle e estados en **BACKLOG.md**.
 - P37: No móbil, navegación principal en barra inferior; o menú de usuario queda arriba.
 - P38: Con sesión, a portada é un panel persoal; sen sesión segue a portada de dúas metades.
 - P40: Disposición na mesa en texto (games.guide_layout), unha peza por liña «zona: tipo [número] texto»; zonas centro/arriba/abaixo/esquerda/dereita/xogador e «xogadores: N». Debúxase en SVG (TableLayout.jsx) con lenda numerada.
+- P41: Portadas sen API de BGG: /api/admin-cover (admin) le a páxina pública do xogo (JSON itemrep/imagepage ou og:image) ou unha URL pegada, descarga a imaxe e gárdaa en xogun-capas. Nunca se gardan ligazóns externas.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

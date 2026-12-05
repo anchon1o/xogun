@@ -3,16 +3,17 @@ import { useAuth } from '../contexts/AuthContext'
 import { useCollection } from '../hooks/useCollection'
 import { useGroups } from '../hooks/useGroups'
 import { useGameSession } from '../contexts/GameSessionContext'
-import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package } from 'lucide-react'
+import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Camera } from 'lucide-react'
 import Logo from '../components/shared/Logo'
 
 // Inicio con sesión: un panel útil en vez da portada de dúas metades
-function Dashboard({ user, username }) {
+function Dashboard({ user, username, isAdmin }) {
   const navigate = useNavigate()
   const { collection, stats } = useCollection(user.id)
   const { groups } = useGroups(user.id)
   const session = useGameSession()
   const loaned = collection.filter(x => x.loaned_to)
+  const noCover = collection.filter(x => x.games && !(x.games.images?.length)).length
   const recent = [...collection]
     .filter(x => x.games && ['owned', 'favorite'].includes(x.status))
     .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
@@ -58,6 +59,14 @@ function Dashboard({ user, username }) {
           </div>
         ))}
       </div>
+
+      {isAdmin && noCover > 0 && (
+        <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
+          <Camera size={18} className="text-xogun-accent" />
+          <span className="text-sm flex-1"><b>{noCover}</b> xogos da túa colección sen portada. Complétaas en ráfaga.</span>
+          <ChevronRight size={16} className="text-xogun-muted" />
+        </Link>
+      )}
 
       {loaned.length > 0 && (
         <section className="card p-4">
@@ -133,7 +142,7 @@ export default function HomePage() {
   const { user, profile } = useAuth()
   const username = profile?.display_name || profile?.email?.replace('@xogun.app', '')
 
-  if (user) return <Dashboard user={user} username={username} />
+  if (user) return <Dashboard user={user} username={username} isAdmin={!!profile?.is_admin} />
 
   return (
     <div className="fixed inset-0 top-14 flex flex-col md:flex-row">
