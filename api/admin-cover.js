@@ -12,8 +12,22 @@ function unescapeUrl(s) {
   return s.replace(/\\\//g, '/').replace(/&amp;/g, '&')
 }
 
-// Na páxina do xogo hai un JSON con varias medidas da portada; preferimos as de tamaño medio.
+// 1.º o JSON que usa a propia web de BGG (api.geekdo.com, sen token); 2.º a páxina HTML.
+async function coverFromGeekdo(bggId) {
+  const res = await fetch(`https://api.geekdo.com/api/geekitems?objectid=${bggId}&objecttype=thing&nosession=1`, {
+    headers: { 'User-Agent': UA, Accept: 'application/json', Referer: 'https://boardgamegeek.com/' },
+  })
+  if (!res.ok) throw new Error(`BGG respondeu ${res.status}`)
+  const json = await res.json()
+  const item = json?.item || {}
+  const img = item.images || {}
+  const url = img.itemrep || img.imagepage || img.medium || item.imageurl || img.original
+  if (!url) throw new Error('BGG non ten portada para este xogo')
+  return url
+}
+
 async function coverFromBgg(bggId) {
+  try { return await coverFromGeekdo(bggId) } catch (e) { /* probamos coa páxina */ }
   const res = await fetch(`https://boardgamegeek.com/boardgame/${bggId}`, {
     headers: { 'User-Agent': UA, Accept: 'text/html', 'Accept-Language': 'es,en;q=0.8' },
     redirect: 'follow',
@@ -40,6 +54,14 @@ async function download(url) {
 }
 
 module.exports = async function handler(req, res) {
+  try {
+    return await run(req, res)
+  } catch (e) {
+    return res.status(500).json({ error: 'Erro no servidor: ' + (e?.message || e) })
+  }
+}
+
+async function run(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método non permitido' })
   const ctx = await requireAdmin(req, res)
   if (!ctx) return

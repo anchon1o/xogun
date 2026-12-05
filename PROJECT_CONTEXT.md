@@ -175,7 +175,7 @@ Detalle e estados en **BACKLOG.md**.
 
 | Regra | Razón |
 |---|---|
-| `/api/*.js` sempre CommonJS (`module.exports`) | Vercel rexeita ES Modules nesas funcións |
+| `/api/*.js` sempre CommonJS (`module.exports`) e `api/package.json` con `"type": "commonjs"` | O package.json raíz ten `"type": "module"`: sen ese ficheiro as funcións non cargan (erro 500) |
 | Datos no esquema `xogun` de cousas, nunca en `public` | Base compartida con outras apps |
 | `/api/admin-*` sempre con `requireAdmin` | Sen isto calquera podería crear admins |
 | `vercel.json` con rewrite SPA a `/index.html` | Sen el, rutas directas dan 404 |
