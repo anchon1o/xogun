@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Shuffle, LayoutGrid, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown } from 'lucide-react'
+import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
@@ -30,7 +30,12 @@ export default function GamesPage() {
   const [showCompare, setShowCompare] = useState(false)
   const [editGame, setEditGame]     = useState(null)
   const [detailGame, setDetailGame] = useState(null)
-  const [view, setView]             = useState('grid')
+  // Vista: 'dense' (mosaico compacto), 'grid' (tarxetas grandes) ou 'list'. Lémbrase no navegador.
+  const [view, setViewState]        = useState(() => {
+    try { const v = localStorage.getItem('xogun.view'); if (v) return v } catch {}
+    return typeof window !== 'undefined' && window.innerWidth < 640 ? 'dense' : 'grid'
+  })
+  const setView = v => { setViewState(v); try { localStorage.setItem('xogun.view', v) } catch {} }
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const { games, loading: catalogLoading, refetch } = useGames(filters)
@@ -138,7 +143,10 @@ export default function GamesPage() {
         {mode !== 'lists' && (
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex rounded-lg overflow-hidden border border-xogun-border">
-              <button onClick={() => setView('grid')} className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('dense')} title="Mosaico compacto" className={`p-2 transition-colors ${view === 'dense' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+                <Grid3x3 size={15} />
+              </button>
+              <button onClick={() => setView('grid')} title="Tarxetas" className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <LayoutGrid size={15} />
               </button>
               <button onClick={() => setView('list')} className={`p-2 transition-colors ${view === 'list' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
@@ -233,9 +241,11 @@ export default function GamesPage() {
                 <button onClick={() => { setEditGame(null); setShowForm(true) }} className="btn-primary">Engadir o primeiro xogo</button>
               )}
             </div>
-          ) : view === 'grid' ? (
+          ) : view === 'grid' || view === 'dense' ? (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className={view === 'dense'
+                ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-2'
+                : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'}>
                 {visibleGames.map(game => (
                   <GameCard key={game.id} game={game} rating={ratingStats[game.id]}
                     userEntry={hasGame(game.id) ? getEntry(game.id) : null}
@@ -245,7 +255,8 @@ export default function GamesPage() {
                     onDecrementPlayed={mode === 'collection' ? handleDecrementPlayed : null}
                     onEdit={handleEdit}
                     onOpenDetail={setDetailGame}
-                    canEdit={canEdit} />
+                    canEdit={canEdit}
+                    dense={view === 'dense'} />
                 ))}
               </div>
               {hasMore && (

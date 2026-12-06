@@ -94,18 +94,18 @@ export default function UserCollectionPage() {
       ) : list.length === 0 ? (
         <p className="text-xogun-muted text-sm">Nada nesta lista.</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
           {list.map(e => {
             const g = e.games, r = ratingStats[g.id]
             return (
-              <button key={g.id} onClick={() => setDetail(g)} className="card-hover text-left p-2">
-                <div className="aspect-[4/3] rounded-md overflow-hidden bg-xogun-surface mb-2 relative">
+              <button key={g.id} onClick={() => setDetail(g)} className="card-hover text-left p-1.5">
+                <div className="aspect-square rounded-md overflow-hidden bg-xogun-surface mb-2 relative">
                   <ImagePreview src={g.images?.[0]} alt={g.name} fill fallbackIcon="🎲" />
-                  {hasGame(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-xogun-accent text-xogun-bg">Ti tamén</span>}
-                  {e.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-white">📦 prestado</span>}
+                  {hasGame(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 rounded bg-xogun-accent text-xogun-bg">Ti tamén</span>}
+                  {e.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-white">📦</span>}
                 </div>
-                <p className="text-sm font-medium leading-tight line-clamp-2">{g.name}</p>
-                <p className="text-[11px] text-xogun-muted mt-1">
+                <p className="text-[11px] font-medium leading-tight line-clamp-2 min-h-[2.2em]">{g.name}</p>
+                <p className="text-[10px] text-xogun-muted mt-0.5 truncate">
                   {e.personal_rating ? `A súa nota: ${e.personal_rating}` : r?.avg ? `★ ${r.avg.toFixed(1)} en Xōgun` : ' '}
                 </p>
               </button>

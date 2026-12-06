@@ -4,7 +4,7 @@ import { useAppConfig } from '../../contexts/AppConfigContext'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 
-export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false }) {
+export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false }) {
   const { isFieldVisible } = useAppConfig()
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
@@ -23,11 +23,43 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
     setVisMenuOpen(false)
   }
 
+  // Mosaico compacto: portada cadrada e nome; o estado vese no selo e cámbiase na ficha
+  if (dense) {
+    const players = game.min_players || game.max_players
+      ? (game.min_players === game.max_players ? game.min_players : `${game.min_players}–${game.max_players}`) : null
+    return (
+      <button type="button" onClick={() => onOpenDetail?.(game)}
+        className="text-left rounded-lg overflow-hidden bg-xogun-card border border-xogun-border hover:border-xogun-accent transition-colors flex flex-col animate-fade-in">
+        <div className="aspect-square bg-xogun-surface relative flex items-center justify-center w-full">
+          {image ? <ImagePreview src={image} alt={game.name} fill fallbackIcon="🎲" /> : <span className="text-2xl">🎲</span>}
+          {currentStatus && (
+            <span className="absolute top-1 left-1 text-[10px] leading-none px-1 py-0.5 rounded-full"
+              style={{ backgroundColor: currentStatus.color + 'dd', color: '#181206' }}>{currentStatus.emoji}</span>
+          )}
+          {rating?.avg > 0 && (
+            <span className="absolute top-1 right-1 text-[10px] leading-none px-1 py-0.5 rounded bg-black/65 text-xogun-gold flex items-center gap-0.5">
+              <Star size={8} />{rating.avg.toFixed(1)}
+            </span>
+          )}
+          {userEntry?.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] leading-none px-1 py-0.5 rounded bg-black/70">📦</span>}
+        </div>
+        <div className="px-1.5 pt-1 pb-1.5 w-full">
+          <p className="text-[11px] leading-tight line-clamp-2 text-xogun-text min-h-[2.2em]">{game.name}</p>
+          {(players || game.min_duration) && (
+            <p className="text-[10px] text-xogun-muted mt-0.5 truncate">
+              {players ? `${players} 👤` : ''}{players && game.min_duration ? ' · ' : ''}{game.min_duration ? `${game.min_duration}'` : ''}
+            </p>
+          )}
+        </div>
+      </button>
+    )
+  }
+
   return (
     <div onClick={() => onOpenDetail?.(game)}
-      className="card-hover flex flex-col group animate-fade-in relative">
+      className="card-hover flex flex-col group animate-fade-in relative p-2.5 sm:p-4">
       {/* Cover */}
-      <div className={`rounded-lg overflow-hidden bg-xogun-surface flex items-center justify-center mb-3 flex-shrink-0 relative ${compact ? 'h-28' : 'aspect-[4/3]'}`}>
+      <div className={`rounded-lg overflow-hidden bg-xogun-surface flex items-center justify-center mb-2 sm:mb-3 flex-shrink-0 relative ${compact ? 'h-28' : 'aspect-[4/3]'}`}>
         {image
           ? <ImagePreview src={image} alt={game.name} fill fallbackIcon="🎲" />
           : <span className="text-4xl">🎲</span>
