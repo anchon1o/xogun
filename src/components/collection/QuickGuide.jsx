@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BookOpen, FileText, Youtube, ExternalLink, Play, Search, Sparkles, Edit2 } from 'lucide-react'
-import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration } from './explainer'
+import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration, parseGuide } from './explainer'
 import TableLayout, { hasLayout } from './TableLayout'
 import ExplainerPlayer from './ExplainerPlayer'
 
@@ -78,33 +78,36 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
       )}
 
       {explainer && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
           {steps.map((s, i) => {
             const Icon = s.icon
+            const first = parseGuide(game[s.field])[0]
             return (
               <button key={s.field} onClick={() => setPlayer(i)}
-                className="rounded-xl border border-xogun-border bg-xogun-surface hover:border-xogun-accent transition-colors p-2.5 flex flex-col items-center gap-1.5 text-center">
-                <Icon size={20} className="text-xogun-accent" />
-                <span className="text-[11px] leading-tight">{s.label}</span>
+                className="rounded-xl border border-xogun-border bg-xogun-surface hover:border-xogun-accent transition-colors p-2.5 text-left">
+                <span className="flex items-center gap-1.5 text-[11px] text-xogun-accent font-medium"><Icon size={14} />{s.label}</span>
+                {first && <span className="block text-[11px] text-xogun-muted leading-snug mt-1 line-clamp-2">{first}</span>}
               </button>
             )
           })}
         </div>
       )}
 
-      {hasLayout(game) && !compact && (
-        <div className="card p-3">
-          <p className="label mb-1">Disposición na mesa</p>
-          <div className="h-72 md:h-80"><TableLayout game={game} /></div>
-        </div>
-      )}
+      <div className={hasLayout(game) && !compact && tutorial ? 'grid gap-3 lg:grid-cols-2 lg:items-start' : 'space-y-3'}>
+        {hasLayout(game) && !compact && (
+          <div className="card p-3">
+            <p className="label mb-1">Disposición na mesa</p>
+            <div className="h-64 md:h-72"><TableLayout game={game} /></div>
+          </div>
+        )}
 
-      {tutorial && (
-        <div className="space-y-1.5">
-          {explainer && !compact && <p className="label mb-0 flex items-center gap-1.5"><Youtube size={12} /> Vídeo</p>}
-          <VideoEmbed video={tutorial} autoPlay={showVideo} key={showVideo ? 'on' : 'off'} />
-        </div>
-      )}
+        {tutorial && (
+          <div className="space-y-1.5">
+            {explainer && !compact && <p className="label mb-0 flex items-center gap-1.5"><Youtube size={12} /> Vídeo</p>}
+            <VideoEmbed video={tutorial} autoPlay={showVideo} key={showVideo ? 'on' : 'off'} />
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-2">
         {game?.rules_url && (
@@ -125,7 +128,7 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
       {!compact && otherVideos.length > 0 && (
         <div className="space-y-2">
           <p className="label mb-0">Máis vídeos</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {otherVideos.map((v, i) => <VideoEmbed key={i} video={v} />)}
           </div>
         </div>

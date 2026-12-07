@@ -80,6 +80,7 @@
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
 | 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
+| 🧪 Ficha máis aproveitada: no móbil miniatura + título + datos en etiquetas (sen ocos), estados compactos; pasos con resumo; mesa e vídeo lado a lado en pantallas grandes | Dec 2026 |
 | 🧪 Fundas: games.sleeves, editor na ficha, páxina /fundas coa lista da compra agrupada por medida | Dec 2026 |
 | 🧪 Música de fondo xerada (lib/ambient.js): Taberna, Bosque, Lounge, Espazo, Tensión; botón flotante | Dec 2026 |
 | 🧪 Engadir xogos rápido (QuickAddGame + api/bgg-lookup): busca no catálogo e en BGG por nome ou ligazón, ficha enchida soa, portada, estado na colección; modo «Varios» cunha lista | Dec 2026 |

@@ -117,43 +117,59 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
   }
 
   // ── Columna da esquerda: portada, datos e a miña copia ──
+  // No móbil: miniatura + título + datos en etiquetas (sen ocos); no ordenador, portada grande.
+  const facts = [
+    { icon: Users, value: playersText(game), title: 'Xogadores' },
+    { icon: Clock, value: durationText(game), title: 'Duración' },
+    { icon: Star, value: avg ? `${avg.toFixed(1)}${count ? ` (${count})` : ''}` : null, title: 'Media Xōgun', accent: true },
+    { icon: Baby, value: game.age ? `${game.age}+` : null, title: 'Idade' },
+    { icon: Gauge, value: game.complexity ? `${Number(game.complexity).toFixed(1)}/5` : null, title: 'Complexidade' },
+    { icon: ThumbsUp, value: game.recommended_players ? game.recommended_players.replace(/^mellor con /, 'ideal ') : null, title: 'Mellor número' },
+  ].filter(f => f.value)
+  const chips = (
+    <div className="flex flex-wrap gap-1.5">
+      {facts.map(f => (
+        <span key={f.title} title={f.title}
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${f.accent ? 'border-xogun-accent/40 text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-text bg-xogun-surface'}`}>
+          <f.icon size={12} className={f.accent ? '' : 'text-xogun-muted'} />{f.value}
+        </span>
+      ))}
+    </div>
+  )
+
   const aside = (
     <div className="space-y-4">
-      <div className="relative -mx-4 md:mx-0 md:rounded-2xl overflow-hidden bg-xogun-surface aspect-[4/3] md:aspect-square">
-        {cover
-          ? <ImagePreview src={cover} alt={game.name} fill fallbackIcon="🎲" />
-          : <div className="w-full h-full flex items-center justify-center text-6xl">🎲</div>}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-xogun-bg via-xogun-bg/60 to-transparent md:hidden" />
-        <div className="absolute left-4 right-4 bottom-3 md:hidden">
-          <h2 className="font-display text-2xl leading-tight text-xogun-text drop-shadow">{game.name}</h2>
-          {game.year_published && <p className="text-xs text-xogun-muted">{game.year_published}{game.designer ? ` · ${game.designer}` : ''}</p>}
+      <div className="flex gap-3 md:block pt-3 md:pt-0">
+        <div className="relative w-28 h-28 flex-shrink-0 rounded-xl md:w-full md:h-auto md:aspect-square md:rounded-2xl overflow-hidden bg-xogun-surface">
+          {cover
+            ? <ImagePreview src={cover} alt={game.name} fill fallbackIcon="🎲" />
+            : <div className="w-full h-full flex items-center justify-center text-4xl md:text-6xl">🎲</div>}
+          {isAdmin && (
+            <div className="absolute top-1.5 right-1.5 md:top-3 md:right-3">
+              <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label=""
+                className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-black/60 text-white flex items-center justify-center" />
+            </div>
+          )}
         </div>
-        {isAdmin && (
-          <div className="absolute top-3 right-3">
-            <CoverUploadButton gameKey={game.bgg_id || game.id} onUploaded={saveCover} label=""
-              className="w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center" />
-          </div>
-        )}
+        <div className="min-w-0 flex-1 md:hidden">
+          <h2 className="font-display text-xl leading-tight text-xogun-text">{game.name}</h2>
+          {(game.year_published || game.designer) && (
+            <p className="text-[11px] text-xogun-muted mt-0.5 line-clamp-1">{[game.year_published, game.designer].filter(Boolean).join(' · ')}</p>
+          )}
+          <div className="mt-2">{chips}</div>
+        </div>
       </div>
-
-      <div className="grid grid-cols-3 gap-2">
-        <Fact icon={Users} label="xogadores" value={playersText(game)} />
-        <Fact icon={Clock} label="duración" value={durationText(game)} />
-        <Fact icon={Star} label={count ? `${count} nota${count > 1 ? 's' : ''}` : 'sen notas'} value={avg ? avg.toFixed(1) : '—'} accent />
-        <Fact icon={Baby} label="idade" value={game.age ? `${game.age}+` : null} />
-        <Fact icon={Gauge} label="complexidade" value={game.complexity ? `${Number(game.complexity).toFixed(1)}/5` : null} />
-        <Fact icon={ThumbsUp} label="ideal" value={game.recommended_players?.replace(/^mellor con /, '') || null} />
-      </div>
+      <div className="hidden md:block">{chips}</div>
 
       {/* A miña colección */}
       {user && (
         <div className="space-y-2">
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-xogun-surface border border-xogun-border">
             {COLLECTION_STATUSES.map(s => (
               <button key={s.id} onClick={() => setStatus(s.id)} disabled={busy}
-                className={`rounded-xl border py-2 text-center transition-colors ${entry?.status === s.id ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent/50'}`}>
-                <span className="block text-lg leading-none">{s.emoji}</span>
-                <span className="block text-[11px] mt-1">{s.label}</span>
+                className={`rounded-lg py-1.5 text-center transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 ${entry?.status === s.id ? 'bg-xogun-accent/20 text-xogun-text' : 'text-xogun-muted hover:text-xogun-text'}`}>
+                <span className="text-base leading-none">{s.emoji}</span>
+                <span className="text-[11px] leading-none">{s.label}</span>
               </button>
             ))}
           </div>
@@ -161,9 +177,9 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
             <div className="flex items-center justify-between text-xs text-xogun-muted">
               <span className="flex items-center gap-2">
                 <Repeat size={12} /> Xogado
-                <button onClick={() => decrementPlayed(game.id)} disabled={!entry.times_played} className="w-8 h-8 rounded-full border border-xogun-border disabled:opacity-30" aria-label="Unha vez menos">−</button>
+                <button onClick={() => decrementPlayed(game.id)} disabled={!entry.times_played} className="w-7 h-7 rounded-full border border-xogun-border disabled:opacity-30" aria-label="Unha vez menos">−</button>
                 <b className="text-xogun-text w-4 text-center">{entry.times_played || 0}</b>
-                <button onClick={() => incrementPlayed(game.id)} className="w-8 h-8 rounded-full border border-xogun-border" aria-label="Unha vez máis">+</button>
+                <button onClick={() => incrementPlayed(game.id)} className="w-7 h-7 rounded-full border border-xogun-border" aria-label="Unha vez máis">+</button>
               </span>
               <button onClick={removeEntry} className="hover:text-xogun-red">Quitar</button>
             </div>
@@ -250,7 +266,7 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
     </div>
   ) : (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(105px,1fr))] gap-2">
         <Fact icon={Trophy} label="partidas" value={stats.total} accent />
         <Fact icon={CalendarDays} label="última" value={new Date(stats.last).toLocaleDateString('gl', { day: 'numeric', month: 'short' })} />
         <Fact icon={Timer} label="duración media" value={stats.avgDuration ? `${stats.avgDuration}′` : null} />
@@ -339,7 +355,7 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
             {aside}
           </aside>
 
-          <section className="mt-6 md:mt-0 min-w-0">
+          <section className="mt-4 md:mt-0 min-w-0">
             <div className="sticky top-14 z-10 bg-xogun-bg -mx-4 px-4 md:mx-0 md:px-0 pb-3 pt-1">
               <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-xogun-surface border border-xogun-border">
                 {TABS.map(t => (
