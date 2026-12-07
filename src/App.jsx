@@ -17,6 +17,7 @@ import UserCollectionPage from './pages/UserCollectionPage'
 import ProfilePage from './pages/ProfilePage'
 import FriendsPage from './pages/FriendsPage'
 import StatsPage from './pages/StatsPage'
+import SleevesPage from './pages/SleevesPage'
 import ChallengesPage from './pages/ChallengesPage'
 import CalendarPage from './pages/CalendarPage'
 import SocialGamePage from './pages/SocialGamePage'
@@ -108,6 +109,7 @@ function AppRoutes() {
               <Route path="perfil"      element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
               <Route path="amigos"      element={<PrivateRoute><FriendsPage /></PrivateRoute>} />
               <Route path="estatisticas" element={<PrivateRoute><StatsPage /></PrivateRoute>} />
+              <Route path="fundas" element={<PrivateRoute><SleevesPage /></PrivateRoute>} />
               <Route path="retos"        element={<PrivateRoute><ChallengesPage /></PrivateRoute>} />
               <Route path="calendario"   element={<PrivateRoute><CalendarPage /></PrivateRoute>} />
               <Route path="social"       element={<PrivateRoute><SocialGamePage /></PrivateRoute>} />

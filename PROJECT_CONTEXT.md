@@ -170,6 +170,8 @@ Detalle e estados en **BACKLOG.md**.
 - P40: Disposición na mesa en texto (games.guide_layout), unha peza por liña «zona: tipo [número] texto»; zonas centro/arriba/abaixo/esquerda/dereita/xogador e «xogadores: N». Debúxase en SVG (TableLayout.jsx) con lenda numerada.
 - P41: Portadas sen API de BGG: /api/admin-cover (admin) le a páxina pública do xogo (JSON itemrep/imagepage ou og:image) ou unha URL pegada, descarga a imaxe e gárdaa en xogun-capas. Nunca se gardan ligazóns externas.
 - P42: Engadir xogos: QuickAddGame mira primeiro no catálogo (por nome sen acentos e bgg_id) e despois en BGG vía /api/bgg-lookup (calquera membro; só lectura). Os datos veñen de api.geekdo.com/api/geekitems; a busca usa o buscador da web de BGG. O formulario manual queda como «Escribir a man».
+- P43: Fundas en games.sleeves [{w,h,count,label}] (mm; w/h null = medida descoñecida). /fundas suma as dos xogos que tes.
+- P44: Música de fondo sen ficheiros: Web Audio xerativo (src/lib/ambient.js), botón flotante á esquerda; segue soando ao cambiar de páxina.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

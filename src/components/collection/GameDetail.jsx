@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { sizeLabel, sleeveName } from '../../lib/sleeves'
 import { Link } from 'react-router-dom'
 import { X, ChevronLeft, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
@@ -295,6 +296,11 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
         {game.publisher && <><dt className="text-xogun-muted">Editorial</dt><dd>{game.publisher}</dd></>}
         {game.year_published && <><dt className="text-xogun-muted">Ano</dt><dd>{game.year_published}</dd></>}
         {game.recommended_players && <><dt className="text-xogun-muted">Xogadores</dt><dd>{game.recommended_players}</dd></>}
+        {game.sleeves?.length > 0 && <><dt className="text-xogun-muted">Fundas</dt><dd className="space-y-0.5">
+          {game.sleeves.map((s, i) => (
+            <p key={i}>{s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? <span className="text-xogun-muted"> · {sleeveName(s.w, s.h)}</span> : null}{s.label ? <span className="text-xogun-muted"> — {s.label}</span> : null}</p>
+          ))}
+        </dd></>}
         {game.languages?.length > 0 && <><dt className="text-xogun-muted flex items-center gap-1"><Globe size={12} /> Idiomas</dt><dd>{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</dd></>}
       </dl>
       {game.bgg_id && (

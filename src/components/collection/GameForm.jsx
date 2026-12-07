@@ -10,6 +10,7 @@ import CoverUploadButton from '../shared/CoverUploadButton'
 import { youtubeSearchUrl } from './QuickGuide'
 import { GUIDE_SECTIONS, parseGuide, explainerSeconds, fmtDuration } from './explainer'
 import TableLayout, { parseLayout } from './TableLayout'
+import { parseSleeves, sleevesToText, sizeLabel, sleeveName } from '../../lib/sleeves'
 
 // Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
 function parseBggId(v) {
@@ -35,7 +36,7 @@ export default function GameForm({ game, onClose, onSaved }) {
     max_duration: game?.max_duration || '', age: game?.age || '',
     complexity: game?.complexity || '',
     bgg_id: game?.bgg_id || '', images: game?.images || [],
-    videos: game?.videos || [], rules_url: game?.rules_url || '',
+    videos: game?.videos || [], rules_url: game?.rules_url || '', sleeves: game?.sleeves || [],
     guide_theme: game?.guide_theme || '', guide_goal: game?.guide_goal || '',
     guide_images: game?.guide_images || {},
     guide_setup: game?.guide_setup || '', guide_turn: game?.guide_turn || '',
@@ -238,6 +239,8 @@ export default function GameForm({ game, onClose, onSaved }) {
             <input className="input" placeholder="https://... (PDF ou web da editorial)" value={form.rules_url} onChange={e => set('rules_url', e.target.value)} />
           </div>
 
+          <SleevesEditor value={form.sleeves} onChange={v => set('sleeves', v)} />
+
           <div><label className="label">Vídeos (tutoriais, gameplays, reseñas...)</label>
             <div className="space-y-2">
               {form.name.trim() && (
@@ -364,6 +367,26 @@ function LayoutEditor({ form, set }) {
       </p>
       {layout.items.length > 0 && (
         <div className="mt-2 h-64 rounded-xl bg-black/40 p-2 text-white"><TableLayout game={form} layout={layout} /></div>
+      )}
+    </div>
+  )
+}
+
+// Fundas: unha liña por tamaño, «número medida texto» (ex.: 110 63.5x88 Cartas)
+function SleevesEditor({ value, onChange }) {
+  const [text, setText] = useState(() => sleevesToText(value))
+  const parsed = parseSleeves(text)
+  return (
+    <div>
+      <label className="label">Fundas (opcional)</label>
+      <textarea className="input font-mono text-xs" rows={Math.max(2, parsed.length + 1)} value={text}
+        onChange={e => { setText(e.target.value); onChange(parseSleeves(e.target.value)) }}
+        placeholder={'110 63.5x88 Cartas\n24 ? Cartas grandes'} />
+      <p className="text-[10px] text-xogun-muted mt-1">Unha liña por tamaño: número de cartas, medida en mm (ou ?) e texto.</p>
+      {parsed.length > 0 && (
+        <ul className="text-[11px] text-xogun-muted mt-1 space-y-0.5">
+          {parsed.map((s, i) => <li key={i}>• {s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? ` · ${sleeveName(s.w, s.h)}` : ''}{s.label ? ` — ${s.label}` : ''}</li>)}
+        </ul>
       )}
     </div>
   )

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
-import { Library, Wrench, Shield, LogOut, LogIn, Swords, Sparkles, User, UsersRound, TrendingUp, Calendar as CalendarIcon, Menu, X, ChevronDown } from 'lucide-react'
+import { Library, Wrench, Shield, LogOut, LogIn, Swords, Sparkles, User, UsersRound, TrendingUp, Layers, Calendar as CalendarIcon, Menu, X, ChevronDown } from 'lucide-react'
+import MusicPlayer from '../shared/MusicPlayer'
 import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
@@ -88,6 +89,10 @@ export default function Layout() {
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
                       <TrendingUp size={13} /> Estatísticas
                     </NavLink>
+                    <NavLink to="/fundas" onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
+                      <Layers size={13} /> Fundas
+                    </NavLink>
                     {/* Retos retirados do menú (nov 2026); a ruta /retos segue existindo */}
                     <NavLink to="/calendario" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
@@ -136,6 +141,8 @@ export default function Layout() {
       <main className={`flex-1 max-w-7xl mx-auto w-full px-4 py-6 ${user ? 'pb-24 md:pb-6' : ''}`}>
         <Outlet />
       </main>
+
+      {user && <MusicPlayer />}
 
       {/* Barra inferior no móbil: as catro seccións principais a man do polgar */}
       {user && (

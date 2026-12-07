@@ -67,6 +67,8 @@
 
 ---
 
+- Completar regras, manual, vídeos e fundas dos 20 primeiros xogos da colección (feitos: ¡Arre Unicornio!, ¡Extinción!, 15 Days)
+
 ## ✅ Feito e despregado
 
 | Feito | Data |
@@ -78,6 +80,8 @@
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
 | 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
+| 🧪 Fundas: games.sleeves, editor na ficha, páxina /fundas coa lista da compra agrupada por medida | Dec 2026 |
+| 🧪 Música de fondo xerada (lib/ambient.js): Taberna, Bosque, Lounge, Espazo, Tensión; botón flotante | Dec 2026 |
 | 🧪 Engadir xogos rápido (QuickAddGame + api/bgg-lookup): busca no catálogo e en BGG por nome ou ligazón, ficha enchida soa, portada, estado na colección; modo «Varios» cunha lista | Dec 2026 |
 | 🧪 Vista mosaico compacta (3 columnas no móbil) | Dec 2026 |
 | 🧪 Completar portadas (Admin): ráfaga coa cámara, pegar ligazón (descárgase ao bucket) e busca automática na páxina pública de BGG (api/admin-cover.js) | Dec 2026 |

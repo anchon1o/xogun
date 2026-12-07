@@ -54,7 +54,7 @@ export default function FeedbackButton() {
       <button
         onClick={() => setOpen(true)}
         title="Reportar un fallo ou propoñer unha mellora"
-        className="fixed bottom-4 right-4 z-40 w-9 h-9 rounded-full bg-xogun-card/80 border border-xogun-border
+        className="fixed bottom-[76px] md:bottom-4 right-4 z-40 w-9 h-9 rounded-full bg-xogun-card/80 border border-xogun-border
                    text-xogun-muted hover:text-xogun-accent hover:border-xogun-accent/50
                    backdrop-blur flex items-center justify-center transition-all opacity-50 hover:opacity-100"
       >
