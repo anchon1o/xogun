@@ -31,6 +31,19 @@ async function requireAdmin(req, res) {
   return { admin, callerId: userData.user.id }
 }
 
+// Calquera persoa con sesión e conta activa (para buscas de só lectura).
+async function requireMember(req, res) {
+  const header = req.headers.authorization || ''
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null
+  if (!token) { res.status(401).json({ error: 'Tes que iniciar sesión' }); return null }
+  const admin = adminClient()
+  const { data: userData, error } = await admin.auth.getUser(token)
+  if (error || !userData?.user) { res.status(401).json({ error: 'Sesión caducada. Volve entrar.' }); return null }
+  const { data: profile } = await admin.from('profiles').select('is_admin, is_active').eq('id', userData.user.id).single()
+  if (!profile || profile.is_active === false) { res.status(403).json({ error: 'Conta non activa' }); return null }
+  return { admin, callerId: userData.user.id, isAdmin: !!profile.is_admin }
+}
+
 function cleanUsername(u) {
   return String(u || '').trim().toLowerCase().replace(/@.*$/, '')
 }
@@ -39,4 +52,4 @@ function validUsername(u) {
   return /^[a-z0-9._-]{2,30}$/.test(u)
 }
 
-module.exports = { DOMAIN, adminClient, requireAdmin, cleanUsername, validUsername }
+module.exports = { DOMAIN, adminClient, requireAdmin, requireMember, cleanUsername, validUsername }

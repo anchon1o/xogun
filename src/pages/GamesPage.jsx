@@ -8,6 +8,7 @@ import GameCard from '../components/shared/GameCard'
 import GameListRow from '../components/shared/GameListRow'
 import GameFilters from '../components/shared/GameFilters'
 import GameForm from '../components/collection/GameForm'
+import QuickAddGame from '../components/collection/QuickAddGame'
 import GameDetail from '../components/collection/GameDetail'
 import BggImport from '../components/collection/BggImport'
 import GameListsPanel from '../components/collection/GameListsPanel'
@@ -47,6 +48,7 @@ export default function GamesPage() {
   } = useCollection(user?.id)
 
   const canEdit = !!user
+  const [showQuick, setShowQuick] = useState(false)
   const ratingStats = useRatingStats()
 
   // En modo colección, partimos das entradas propias e aplicamos os mesmos filtros de xogo + estado
@@ -165,7 +167,7 @@ export default function GamesPage() {
               </button>
             )}
             {user && <button onClick={() => setShowImport(true)} className="btn-secondary text-xs">Importar BGG</button>}
-            <button onClick={() => { setEditGame(null); setShowForm(true) }} className="btn-primary flex items-center gap-1.5 text-xs">
+            <button onClick={() => setShowQuick(true)} className="btn-primary flex items-center gap-1.5 text-xs">
               <Plus size={13} /> Engadir xogo
             </button>
           </div>
@@ -238,7 +240,7 @@ export default function GamesPage() {
                   : 'Non hai xogos para esa busca'}
               </p>
               {mode === 'catalog' && (
-                <button onClick={() => { setEditGame(null); setShowForm(true) }} className="btn-primary">Engadir o primeiro xogo</button>
+                <button onClick={() => setShowQuick(true)} className="btn-primary">Engadir o primeiro xogo</button>
               )}
             </div>
           ) : view === 'grid' || view === 'dense' ? (
@@ -304,6 +306,14 @@ export default function GamesPage() {
           onClose={() => { setShowForm(false); setEditGame(null) }}
           onSaved={refetch}
         />
+      )}
+      {showQuick && (
+        <QuickAddGame
+          onClose={() => setShowQuick(false)}
+          onSaved={refetch}
+          onManual={() => { setShowQuick(false); setEditGame(null); setShowForm(true) }}
+          user={user} profile={profile} isAdmin={!!profile?.is_admin}
+          addToCollection={addToCollection} hasGame={hasGame} toast={toast} />
       )}
       {showCompare && <GameCompareModal onClose={() => setShowCompare(false)} />}
       {showImport && <BggImport onClose={() => setShowImport(false)} onImported={refetch} userId={user?.id} />}

@@ -169,6 +169,7 @@ Detalle e estados en **BACKLOG.md**.
 - P38: Con sesión, a portada é un panel persoal; sen sesión segue a portada de dúas metades.
 - P40: Disposición na mesa en texto (games.guide_layout), unha peza por liña «zona: tipo [número] texto»; zonas centro/arriba/abaixo/esquerda/dereita/xogador e «xogadores: N». Debúxase en SVG (TableLayout.jsx) con lenda numerada.
 - P41: Portadas sen API de BGG: /api/admin-cover (admin) le a páxina pública do xogo (JSON itemrep/imagepage ou og:image) ou unha URL pegada, descarga a imaxe e gárdaa en xogun-capas. Nunca se gardan ligazóns externas.
+- P42: Engadir xogos: QuickAddGame mira primeiro no catálogo (por nome sen acentos e bgg_id) e despois en BGG vía /api/bgg-lookup (calquera membro; só lectura). Os datos veñen de api.geekdo.com/api/geekitems; a busca usa o buscador da web de BGG. O formulario manual queda como «Escribir a man».
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
