@@ -966,4 +966,11 @@ export default {
   "Tes que iniciar sesión": "Tienes que iniciar sesión",
   "Xogo non atopado": "Juego no encontrado",
   "userId obrigatorio": "userId obligatorio",
+  "Engadir ao meu calendario": "Añadir a mi calendario",
+  "Eliminar a sesión": "Eliminar la sesión",
+  "Eliminar a sesión «{0}» para todos os convidados?": "¿Eliminar la sesión «{0}» para todos los invitados?",
+  "Non se puido eliminar a sesión": "No se pudo eliminar la sesión",
+  "Sesión eliminada": "Sesión eliminada",
+  "Non se puido gardar a resposta": "No se pudo guardar la respuesta",
+  "Quitar o xogo": "Quitar el juego",
 }

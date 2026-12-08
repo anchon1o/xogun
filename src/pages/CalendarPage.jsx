@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Calendar, Plus, X, Check, Trash2, Users } from 'lucide-react'
+import { Calendar, Plus, X, Check, Trash2, Users, CalendarPlus } from 'lucide-react'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 import { useAuth } from '../contexts/AuthContext'
 import { useSessionCalendar } from '../hooks/useSessionCalendar'
 import { useFriendships } from '../hooks/useFriendships'
@@ -46,7 +47,7 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
         {selectedGame ? (
           <div className="flex items-center gap-2 bg-xogun-surface rounded-lg px-2 py-1.5">
             <span className="text-sm flex-1">{selectedGame.name}</span>
-            <button onClick={() => setSelectedGame(null)} className="text-xogun-muted hover:text-xogun-red"><X size={13} /></button>
+            <button onClick={() => setSelectedGame(null)} aria-label={tx("Quitar o xogo")} className="p-1 -m-1 text-xogun-muted hover:text-xogun-red"><X size={13} /></button>
           </div>
         ) : (
           <>
@@ -105,6 +106,42 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
   )
 }
 
+// Ficheiro .ics dunha sesión para engadila ao calendario do móbil (P12)
+function icsEscape(text) {
+  return String(text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+}
+
+function icsDate(d) {
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+function downloadIcs(session) {
+  const start = new Date(session.planned_at)
+  const end = new Date(start.getTime() + 3 * 60 * 60 * 1000)
+  const title = session.game_name || session.games?.name || tx("Sesión de xogo")
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Xogun//Calendario//GL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${session.id}@xogun.app`,
+    `DTSTAMP:${icsDate(new Date())}`,
+    `DTSTART:${icsDate(start)}`,
+    `DTEND:${icsDate(end)}`,
+    `SUMMARY:${icsEscape('Xōgun · ' + title)}`,
+    session.notes ? `DESCRIPTION:${icsEscape(session.notes)}` : null,
+    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(title)}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].filter(Boolean)
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `xogun-${start.toISOString().slice(0, 10)}.ics`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 function SessionCard({ session, userId, onRsvp, onDelete }) {
   const isCreator = session.created_by === userId
   const myInvite = session.session_invites?.find(i => i.user_id === userId)
@@ -133,17 +170,28 @@ function SessionCard({ session, userId, onRsvp, onDelete }) {
             </div>
           )}
         </div>
-        {isCreator && (
-          <button onClick={() => onDelete(session.id)} className="text-xogun-muted hover:text-xogun-red flex-shrink-0"><Trash2 size={14} /></button>
-        )}
+        <div className="flex flex-col items-center gap-1 flex-shrink-0 -mr-1 -mt-1">
+          <button onClick={() => downloadIcs(session)} aria-label={tx("Engadir ao meu calendario")} title={tx("Engadir ao meu calendario")}
+            className="p-2 rounded-lg text-xogun-muted hover:text-xogun-accent hover:bg-xogun-surface">
+            <CalendarPlus size={16} />
+          </button>
+          {isCreator && (
+            <button onClick={() => onDelete(session)} aria-label={tx("Eliminar a sesión")} title={tx("Eliminar a sesión")}
+              className="p-2 rounded-lg text-xogun-muted hover:text-xogun-red hover:bg-xogun-surface">
+              <Trash2 size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
-      {!isCreator && myInvite && myInvite.rsvp === 'pending' && (
+      {!isCreator && myInvite && (
         <div className="flex gap-2 mt-3">
-          <button onClick={() => onRsvp(session.id, 'going')} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-xogun-accent/30 text-xogun-accent hover:bg-xogun-accent/10 transition-colors">
+          <button onClick={() => onRsvp(session.id, 'going')} aria-pressed={myInvite.rsvp === 'going'}
+            className={`flex items-center gap-1 text-xs px-3 py-2 rounded-lg border transition-colors ${myInvite.rsvp === 'going' ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-accent' : 'border-xogun-accent/30 text-xogun-accent hover:bg-xogun-accent/10'}`}>
             <Check size={12} /> {tx("Vou")}
           </button>
-          <button onClick={() => onRsvp(session.id, 'not_going')} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-xogun-border text-xogun-muted hover:text-xogun-red transition-colors">
+          <button onClick={() => onRsvp(session.id, 'not_going')} aria-pressed={myInvite.rsvp === 'not_going'}
+            className={`flex items-center gap-1 text-xs px-3 py-2 rounded-lg border transition-colors ${myInvite.rsvp === 'not_going' ? 'border-xogun-red/60 bg-xogun-red/10 text-xogun-red' : 'border-xogun-border text-xogun-muted hover:text-xogun-red'}`}>
             <X size={12} /> {tx("Non vou")}
           </button>
         </div>
@@ -164,6 +212,19 @@ export default function CalendarPage() {
     if (error) { toast.error(tx("Non se puido crear a sesión — téntao de novo")); return }
     toast.success(tx("Sesión creada"))
     setShowNew(false)
+  }
+
+  async function handleDelete(session) {
+    const title = session.game_name || session.games?.name || tx("Sesión de xogo")
+    if (!(await confirmDialog(tx("Eliminar a sesión «{0}» para todos os convidados?", title), { confirmLabel: tx("Eliminar"), cancelLabel: tx("Cancelar"), danger: true }))) return
+    const { error } = await deleteSession(session.id)
+    if (error) toast.error(tx("Non se puido eliminar a sesión"))
+    else toast.success(tx("Sesión eliminada"))
+  }
+
+  async function handleRsvp(matchId, rsvp) {
+    const { error } = await updateRsvp(matchId, rsvp)
+    if (error) toast.error(tx("Non se puido gardar a resposta"))
   }
 
   const upcoming = sessions.filter(s => new Date(s.planned_at) >= new Date(new Date().toDateString()))
@@ -196,7 +257,7 @@ export default function CalendarPage() {
             ) : (
               <div className="space-y-2">
                 {upcoming.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={updateRsvp} onDelete={deleteSession} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} />
                 ))}
               </div>
             )}
@@ -207,7 +268,7 @@ export default function CalendarPage() {
               <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Pasadas")}</h2>
               <div className="space-y-2 opacity-60">
                 {past.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={updateRsvp} onDelete={deleteSession} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} />
                 ))}
               </div>
             </div>

@@ -34,7 +34,7 @@
 | P09 | PWA instalable | Alto | 🔵 | Push reais, audio en 2º plano |
 | P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
 | P11 | Recomendacións | Medio | 🔵 | Heurística por categorías/mecánicas |
-| P12 | Exportar calendario a `.ics` | Baixo | 🔵 | |
+| P12 | Exportar calendario a `.ics` | Baixo | 🧪 | Botón por sesión en `/calendario` (aviso 2 h antes) |
 | P13 | Multi-comunidade | Moi alto | 🔵 | Decidir si/non antes de P14 |
 | P14 | Mercado de plantillas comunitarias | Alto | 🔵 | |
 | P15 | Top 10: permitir engadir categorías propias desde a sala ou o admin | Baixo | 🔵 | Agora hai 25 fixas en `top10_prompts` |
@@ -79,6 +79,7 @@
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Calendario: botón «Engadir ao meu calendario» (.ics) en cada sesión, confirmación antes de eliminar unha sesión, cambiar a resposta Vou/Non vou despois de responder, botóns máis grandes e con aria-label | Dec 2026 |
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
 | 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
