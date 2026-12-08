@@ -24,7 +24,7 @@ function TrackAdder({ playlistId, onAdded }) {
     if (!id) return
     setLoading(true)
     const title = await getYouTubeTitle(url.trim())
-    await addTrack({ youtube_url: url.trim(), title: title || 'Canción' })
+    await addTrack({ youtube_url: url.trim(), title: title || tx("Canción") })
     setUrl(''); setLoading(false)
     onAdded?.()
   }

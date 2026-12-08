@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { tx } from '../i18n'
 
 const BUCKET = 'xogun-capas'
 const MAX_SIDE = 800      // px do lado máis longo
@@ -31,10 +32,10 @@ async function shrink(file) {
 
 // Sobe a capa e devolve a súa URL pública.
 export async function uploadCover(file, gameKey = 'novo') {
-  if (!file || !file.type.startsWith('image/')) return { error: 'O ficheiro non é unha imaxe' }
+  if (!file || !file.type.startsWith('image/')) return { error: tx("O ficheiro non é unha imaxe") }
   try {
     const blob = await shrink(file)
-    if (!blob) return { error: 'Non se puido procesar a imaxe' }
+    if (!blob) return { error: tx("Non se puido procesar a imaxe") }
     const ext = blob.type === 'image/webp' ? 'webp' : 'jpg'
     const safeKey = String(gameKey).replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'novo'
     const path = `${safeKey}/${Date.now()}.${ext}`
@@ -45,6 +46,6 @@ export async function uploadCover(file, gameKey = 'novo') {
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
     return { url: data.publicUrl, sizeKb: Math.round(blob.size / 1024) }
   } catch (e) {
-    return { error: e.message || 'Erro ao subir a imaxe' }
+    return { error: e.message || tx("Erro ao subir a imaxe") }
   }
 }

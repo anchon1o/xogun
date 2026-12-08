@@ -66,7 +66,7 @@ const MENTIROSO_WORDS = [
   'Faro', 'Castelo', 'Violín', 'Cabalo', 'Pirata', 'Dragón', 'Bruxa', 'Robot',
   'Xeado', 'Pizza', 'Foguete', 'Illa', 'Bosque', 'Volcán', 'Circo', 'Tren',
   'Avión', 'Globo', 'Camelo', 'Pingüín', 'Sereo', 'Cabaleiro', 'Muíño',
-]
+].map(w => tx(w))
 
 function shuffle(arr) {
   const copy = [...arr]

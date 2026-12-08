@@ -131,7 +131,7 @@ export default function PlannerPage() {
     for (const g of groups) for (const m of g.members) add(m.id, displayName(m))
     for (const f of friends) {
       const other = f.requester === user?.id ? f.addressee_profile : f.requester_profile
-      if (other) add(other.id, other.display_name || 'Amizade')
+      if (other) add(other.id, other.display_name || tx("Amizade"))
     }
     return list
   }, [friends, groups, user, profile])
@@ -211,7 +211,7 @@ export default function PlannerPage() {
     const { data: list, error } = await supabase.from('game_lists').insert({ user_id: user.id, name }).select().single()
     if (!error) {
       await supabase.from('game_list_items').insert(selectedItems.map((it, i) => ({
-        list_id: list.id, game_id: it.game.id, sort_order: i, note: `Lévao: ${it.owners.join(', ')}`,
+        list_id: list.id, game_id: it.game.id, sort_order: i, note: tx("Lévao: {0}", it.owners.join(', ')),
       })))
       toast.success(tx("Lista «{0}» gardada en Xogos → As miñas listas", name))
     } else toast.error(tx("Non se puido gardar a lista"))
@@ -220,7 +220,7 @@ export default function PlannerPage() {
 
   async function copyText() {
     const lines = selectedItems.map(it => `• ${it.game.name} (${playersLabel(it.game)} xog., ${fmtMins(it.mins)}) — leva ${it.owners.join(', ')}`)
-    const text = `🎲 Xogos para ${planLabel}\n${lines.join('\n')}`
+    const text = `${tx("🎲 Xogos para {0}", planLabel)}\n${lines.join('\n')}`
     try { await navigator.clipboard.writeText(text); toast.success(tx("Copiado: pégao no grupo")) } catch { toast.error(tx("Non se puido copiar")) }
   }
 
@@ -273,7 +273,7 @@ export default function PlannerPage() {
             {members.map(m => (
               <button key={m.id} onClick={() => toggleOwner(m.id)}
                 className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${ownerIds.has(m.id) ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
-                {ownerIds.has(m.id) && '✓ '}{m.me ? `${m.name} (eu)` : m.name}
+                {ownerIds.has(m.id) && '✓ '}{m.me ? `${m.name} ${tx("(eu)")}` : m.name}
               </button>
             ))}
           </div>

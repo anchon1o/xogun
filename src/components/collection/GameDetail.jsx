@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { sizeLabel, sleeveName } from '../../lib/sleeves'
+import { sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { Link } from 'react-router-dom'
 import { X, ChevronLeft, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
@@ -17,7 +17,7 @@ import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import { tx, locale } from '../../i18n'
 
-const LANGUAGE_LABELS = { gl: 'Galego', es: 'Castelán', en: 'Inglés', pt: 'Portugués', fr: 'Francés' }
+const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
 const TABS = [
   { id: 'play',    label: tx("Xogar") },
   { id: 'ratings', label: tx("Notas") },
@@ -315,7 +315,7 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
         {game.recommended_players && <><dt className="text-xogun-muted">{tx("Xogadores")}</dt><dd>{game.recommended_players}</dd></>}
         {game.sleeves?.length > 0 && <><dt className="text-xogun-muted">{tx("Fundas")}</dt><dd className="space-y-0.5">
           {game.sleeves.map((s, i) => (
-            <p key={i}>{s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? <span className="text-xogun-muted"> · {sleeveName(s.w, s.h)}</span> : null}{s.label ? <span className="text-xogun-muted"> — {s.label}</span> : null}</p>
+            <p key={i}>{s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? <span className="text-xogun-muted"> · {sleeveName(s.w, s.h)}</span> : null}{s.label ? <span className="text-xogun-muted"> — {sleeveLabel(s)}</span> : null}</p>
           ))}
         </dd></>}
         {game.languages?.length > 0 && <><dt className="text-xogun-muted flex items-center gap-1"><Globe size={12} /> {tx("Idiomas")}</dt><dd>{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</dd></>}

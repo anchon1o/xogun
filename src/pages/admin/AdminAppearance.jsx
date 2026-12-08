@@ -44,11 +44,11 @@ export default function AdminAppearance() {
   }
 
   const FIELD_LABELS = {
-    description: tx("Descrición"), min_players: 'Xogadores mínimos', max_players: 'Xogadores máximos',
-    min_duration: 'Duración mínima', max_duration: 'Duración máxima', age: 'Idade',
-    complexity: 'Complexidade', bgg_id: 'ID de BGG',
-    categories: 'Categorías', mechanics: 'Mecánicas', images: 'Imaxes',
-    publisher: 'Editorial', designer: 'Deseñador',
+    description: tx("Descrición"), min_players: tx("Xogadores mínimos"), max_players: tx("Xogadores máximos"),
+    min_duration: 'Duración mínima', max_duration: 'Duración máxima', age: tx("Idade"),
+    complexity: tx("Complexidade"), bgg_id: 'ID de BGG',
+    categories: 'Categorías', mechanics: 'Mecánicas', images: tx("Imaxes"),
+    publisher: 'Editorial', designer: tx("Deseñador"),
   }
 
   return (

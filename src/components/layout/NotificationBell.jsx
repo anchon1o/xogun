@@ -17,7 +17,7 @@ const TYPE_EMOJI = {
 
 function timeAgo(dateStr) {
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000
-  if (diff < 60) return 'agora mesmo'
+  if (diff < 60) return tx("agora mesmo")
   if (diff < 3600) return `hai ${Math.floor(diff / 60)} min`
   if (diff < 86400) return `hai ${Math.floor(diff / 3600)} h`
   return `hai ${Math.floor(diff / 86400)} d`

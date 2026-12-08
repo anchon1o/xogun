@@ -82,6 +82,7 @@
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |
 | 🧪 15 xogos con explicación e disposición (Azul, Dixit, The Mind, Just One, Codenames, Catan, Carcassonne, 7 Wonders, 7 Wonders Duel, Wingspan, Hanabi, Jaipur, Exploding Kittens, Skull, Cascadia) | Nov 2026 |
+| 🧪 Todo en castelán agás os nomes dos xogos: textos soltos con tx(), categorías, mecánicas, avatares, Top 10, Onda, roles, CSV, erros das /api e fundas (label_es) | Dec 2026 |
 | 🧪 Explicacións en castelán (guide_*_es + localizeGuide; voz en castelán) | Dec 2026 |
 | 🧪 App en galego e castelán (tx() + dicionario es.js, selector de bandeira) | Dec 2026 |
 | 🧪 Ficha máis aproveitada: no móbil miniatura + título + datos en etiquetas (sen ocos), estados compactos; pasos con resumo; mesa e vídeo lado a lado en pantallas grandes | Dec 2026 |

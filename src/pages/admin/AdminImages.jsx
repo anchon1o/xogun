@@ -59,7 +59,7 @@ export default function AdminImages() {
 
   async function fromPhoto(game, file) {
     const { url, error } = await uploadCover(file, game.bgg_id || game.id)
-    if (error) { toast.error('Non se puido subir: ' + error); return false }
+    if (error) { toast.error(tx("Non se puido subir: {0}", error)); return false }
     const { error: e2 } = await supabase.from('games').update({ images: [url] }).eq('id', game.id)
     if (e2) { toast.error(e2.message); return false }
     done(game.id)

@@ -19,8 +19,8 @@ export default function ObjectiveCounterWidget() {
     hasSession
       ? playersFromSession(session.players)
       : [
-          { id: 'p1', name: 'Xogador 1', color: PLAYER_COLORS[0] },
-          { id: 'p2', name: 'Xogador 2', color: PLAYER_COLORS[1] },
+          { id: 'p1', name: tx("Xogador 1"), color: PLAYER_COLORS[0] },
+          { id: 'p2', name: tx("Xogador 2"), color: PLAYER_COLORS[1] },
         ]
   )
   const players = hasSession ? playersFromSession(session.players) : savedPlayers

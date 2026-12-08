@@ -24,7 +24,7 @@ export default function SessionSetup({ onDone, onSkip }) {
 
   function confirm() {
     const validNames = names.map(n => n.trim()).filter(Boolean)
-    const finalNames = validNames.length > 0 ? validNames : ['Xogador 1', 'Xogador 2']
+    const finalNames = validNames.length > 0 ? validNames : [tx("Xogador 1"), tx("Xogador 2")]
     const template = scoreTemplates.find(t => t.id === selectedTemplateId) || null
     startSession(selectedGame, finalNames, template)
     onDone?.()

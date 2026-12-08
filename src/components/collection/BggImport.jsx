@@ -22,7 +22,7 @@ export default function BggImport({ onClose, onImported, userId }) {
       const get = sel => { const el = item.querySelector(sel); return el ? el.textContent.trim() : null }
       parsed.push({
         bgg_id:        parseInt(item.getAttribute('objectid')) || null,
-        name:          get('name') || 'Sen nome',
+        name:          get('name') || tx("Sen nome"),
         year_published: parseInt(get('yearpublished')) || null,
         min_players:   parseInt(item.querySelector('stats')?.getAttribute('minplayers')) || null,
         max_players:   parseInt(item.querySelector('stats')?.getAttribute('maxplayers')) || null,

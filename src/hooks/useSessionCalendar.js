@@ -57,7 +57,7 @@ export function useSessionCalendar(userId) {
         notifyUser(uid, {
           type: 'session_reminder',
           title: tx("Convite a unha sesión"),
-          body: `${me?.display_name || 'Alguén'} convidoute a xogar ${gameName || 'algo'}`,
+          body: gameName ? tx("{0} convidoute a xogar a {1}", me?.display_name || tx("Alguén"), gameName) : tx("{0} convidoute a xogar", me?.display_name || tx("Alguén")),
           link: '/calendario',
         })
       })

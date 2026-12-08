@@ -44,7 +44,7 @@ export function useChallenges(userId) {
       notifyUser(toUser, {
         type: 'challenge_received',
         title: tx("Novo reto!"),
-        body: `${me?.display_name || 'Alguén'} retoute: "${title}"`,
+        body: tx("{0} retoute: \"{1}\"", me?.display_name || tx("Alguén"), title),
         link: '/retos',
       })
     }

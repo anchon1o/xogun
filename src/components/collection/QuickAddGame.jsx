@@ -149,7 +149,7 @@ function OneGame({ catalog, user, isAdmin, status, addToMine, hasGame, toast, on
     if (r.error) { setSaving(false); toast.error(r.error); return }
     await addToMine(r.id)
     setSaving(false)
-    toast.success(r.existed ? `${picked.name} xa estaba no catálogo` : `${picked.name} engadido`)
+    toast.success(r.existed ? tx("{0} xa estaba no catálogo", picked.name) : tx("{0} engadido", picked.name))
     onSaved?.()
     setPicked(null); setQ(''); setResults([])
     inputRef.current?.focus()
@@ -168,7 +168,7 @@ function OneGame({ catalog, user, isAdmin, status, addToMine, hasGame, toast, on
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-display text-xl leading-tight">{picked.name}</p>
-            <p className="text-xs text-xogun-muted mt-1">{[picked.year_published, picked.is_expansion && 'Expansión'].filter(Boolean).join(' · ')}</p>
+            <p className="text-xs text-xogun-muted mt-1">{[picked.year_published, picked.is_expansion && tx("Expansión")].filter(Boolean).join(' · ')}</p>
             <div className="flex gap-3 text-xs text-xogun-muted mt-2">
               {players && <span className="flex items-center gap-1"><Users size={12} />{players}</span>}
               {time && <span className="flex items-center gap-1"><Clock size={12} />{time}'</span>}

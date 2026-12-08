@@ -155,8 +155,8 @@ export default function ScoreWidget() {
     hasSession
       ? playersFromSession(session.players)
       : [
-          { id: 'p1', name: 'Xogador 1', scores: [], sections: {}, color: COLORS[0] },
-          { id: 'p2', name: 'Xogador 2', scores: [], sections: {}, color: COLORS[1] },
+          { id: 'p1', name: tx("Xogador 1"), scores: [], sections: {}, color: COLORS[0] },
+          { id: 'p2', name: tx("Xogador 2"), scores: [], sections: {}, color: COLORS[1] },
         ]
   )
   const [inputs, setInputs] = useState({})
@@ -179,7 +179,7 @@ export default function ScoreWidget() {
     if (!resumableMatch) return
     const restored = (resumableMatch.match_players || []).map((mp, i) => ({
       id: crypto.randomUUID(),
-      name: mp.guest_name || `Xogador ${i + 1}`,
+      name: mp.guest_name || tx("Xogador {0}", i + 1),
       color: mp.player_color || COLORS[i % COLORS.length],
       scores: mp.score?.rounds || [],
       sections: mp.score?.sections || {},
@@ -199,7 +199,7 @@ export default function ScoreWidget() {
 
   function addPlayer() {
     const id = crypto.randomUUID()
-    setPlayers(p => [...p, { id, name: `Xogador ${p.length + 1}`, scores: [], sections: {}, color: COLORS[p.length % COLORS.length] }])
+    setPlayers(p => [...p, { id, name: tx("Xogador {0}", p.length + 1), scores: [], sections: {}, color: COLORS[p.length % COLORS.length] }])
   }
   function removePlayer(id) { setPlayers(p => p.filter(x => x.id !== id)) }
   function updateName(id, name) { setPlayers(p => p.map(x => x.id === id ? { ...x, name } : x)) }
@@ -388,7 +388,7 @@ export default function ScoreWidget() {
           onClose={() => setShowTemplateCreator(false)}
           onCreated={() => {
             setShowTemplateCreator(false)
-            setTemplateMsg('✓ Plantilla gardada — selecciónaa na próxima configuración de sesión')
+            setTemplateMsg(tx("✓ Plantilla gardada — selecciónaa na próxima configuración de sesión"))
             setTimeout(() => setTemplateMsg(''), 5000)
           }}
         />

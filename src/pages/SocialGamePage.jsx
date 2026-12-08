@@ -247,7 +247,7 @@ function RoleReveal({ roleName }) {
   return (
     <div className="card py-6 text-center space-y-2 border-2" style={{ borderColor: color + '80' }}>
       <p className="text-xogun-muted text-[10px] uppercase tracking-wider">{tx("O teu rol")}</p>
-      <p className="font-display text-3xl" style={{ color }}>{roleName}</p>
+      <p className="font-display text-3xl" style={{ color }}>{tx(roleName)}</p>
       <p className="text-xogun-muted text-sm max-w-xs mx-auto">{info.desc}</p>
       <button onClick={() => setRevealed(false)} className="btn-ghost flex items-center gap-1.5 text-xs mx-auto mt-2">
         <EyeOff size={12} /> {tx("Ocultar")}
@@ -448,7 +448,7 @@ function RoomScreen({ code }) {
   async function handleVote(targetId) {
     const { error } = await social.castVote(targetId)
     if (error) toast.error(tx("Non se puido rexistrar o voto"))
-    else toast.success(targetId ? 'Voto rexistrado' : 'Voto en branco rexistrado')
+    else toast.success(targetId ? tx("Voto rexistrado") : tx("Voto en branco rexistrado"))
   }
 
   const presetLabel = SOCIAL_PRESETS.find(p => p.id === game.preset)?.label || game.preset

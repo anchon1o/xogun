@@ -179,9 +179,9 @@ function RoomScreen({ code }) {
       {/* Concepto do dial */}
       {game?.status !== 'waiting' && game?.left_concept && (
         <div className="card flex items-center justify-between text-sm gap-2">
-          <span className="text-xogun-text font-medium">{game.left_concept}</span>
+          <span className="text-xogun-text font-medium">{tx(game.left_concept)}</span>
           <span className="text-xogun-border">◄──────►</span>
-          <span className="text-xogun-text font-medium">{game.right_concept}</span>
+          <span className="text-xogun-text font-medium">{tx(game.right_concept)}</span>
         </div>
       )}
 

@@ -7,7 +7,7 @@ import { exportStatsToCSV } from '../lib/exportMatches'
 import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
 import { tx } from '../i18n'
 
-const MONTH_LABELS = ['Xan', 'Feb', 'Mar', 'Abr', 'Mai', 'Xuñ', 'Xul', 'Ago', 'Set', 'Out', 'Nov', 'Dec']
+const MONTH_LABELS = [tx("Xan"), 'Feb', 'Mar', 'Abr', tx("Mai"), tx("Xuñ"), tx("Xul"), 'Ago', tx("Set"), tx("Out"), 'Nov', tx("Dec")]
 
 function StatCard({ icon, label, value, sub }) {
   return (

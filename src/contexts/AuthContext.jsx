@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { tx } from '../i18n'
 
 const AuthContext = createContext(null)
 
@@ -37,7 +38,7 @@ export function AuthProvider({ children }) {
     const { data: prof } = await supabase.from('profiles').select('is_active').eq('id', data.user.id).single()
     if (!prof || prof.is_active === false) {
       await supabase.auth.signOut()
-      return { error: { message: 'inactive', xogun: 'Esta conta está desactivada. Fala co administrador.' } }
+      return { error: { message: 'inactive', xogun: tx("Esta conta está desactivada. Fala co administrador.") } }
     }
     return { error: null }
   }

@@ -43,7 +43,7 @@ export function useFeedback(userId) {
   useEffect(() => { fetchMine() }, [fetchMine])
 
   async function createFeedback({ kind, title, description, page }) {
-    if (!userId) return { error: { message: 'Necesitas iniciar sesión' } }
+    if (!userId) return { error: { message: tx("Necesitas iniciar sesión") } }
     const { data, error } = await supabase
       .from('feedback')
       .insert({
@@ -99,7 +99,7 @@ export function useAdminFeedback() {
         notifyUser(item.created_by, {
           type: 'feedback_update',
           title: tx("O teu envío: {0}", meta.label),
-          body: `"${item.title}" está agora en estado ${meta.label.toLowerCase()}`,
+          body: tx("\"{0}\" está agora en estado {1}", item.title, meta.label.toLowerCase()),
           link: '/perfil',
         })
       }

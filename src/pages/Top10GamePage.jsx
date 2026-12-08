@@ -133,12 +133,12 @@ function RoomScreen({ code }) {
 
   async function handleStart() {
     const { error } = await t.startGame()
-    if (error) toast.error(error.message || 'Non se puido iniciar')
+    if (error) toast.error(error.message || tx("Non se puido iniciar"))
   }
 
   async function handleSubmit() {
     const { error } = await t.submitAnswer()
-    if (error) toast.error(error.message || 'Non se puido enviar')
+    if (error) toast.error(error.message || tx("Non se puido enviar"))
   }
 
   async function handleClose() {
@@ -148,12 +148,12 @@ function RoomScreen({ code }) {
 
   async function handleConfirmRanking() {
     const { error } = await t.confirmRanking()
-    if (error) toast.error(error.message || 'Non se puido confirmar a orde')
+    if (error) toast.error(error.message || tx("Non se puido confirmar a orde"))
   }
 
   async function handleNextRound() {
     const { error } = await t.nextRound()
-    if (error) toast.error(error.message || 'Non se puido avanzar')
+    if (error) toast.error(error.message || tx("Non se puido avanzar"))
   }
 
   async function handleDelete() {
@@ -167,7 +167,7 @@ function RoomScreen({ code }) {
     ;[...t.rankOrder].forEach(id => t.toggleRank(id))
   }
 
-  const judgeName = players.find(p => p.user_id === game?.judge_id)?.profiles?.display_name || 'alguén'
+  const judgeName = players.find(p => p.user_id === game?.judge_id)?.profiles?.display_name || tx("alguén")
   // Orde estable e barallada das respostas para o xuíz (sen nomes)
   const shuffledForJudge = [...roundAnswers].sort((a, b) => a.id.localeCompare(b.id))
 
@@ -209,7 +209,7 @@ function RoomScreen({ code }) {
       {game?.status !== 'waiting' && game?.prompt && (
         <div className="card text-center space-y-1">
           <p className="text-xogun-muted text-xs">{tx("Categoría")}</p>
-          <p className="text-xogun-text font-medium">{game.prompt}</p>
+          <p className="text-xogun-text font-medium">{tx(game.prompt)}</p>
           <p className="text-xogun-accent text-xs mt-1">{tx("🔨 Xuíz:")} {judgeName}</p>
         </div>
       )}

@@ -41,8 +41,8 @@ export default function AdminSuggestions() {
     if (suggested_by) {
       notifyUser(suggested_by, {
         type: 'suggestion_approved',
-        title: status === 'approved' ? 'Suxestión aprobada' : 'Suxestión rexeitada',
-        body: `A túa suxestión para "${suggestion.games?.name}" foi ${status === 'approved' ? 'aprobada' : 'rexeitada'}`,
+        title: status === 'approved' ? tx("Suxestión aprobada") : tx("Suxestión rexeitada"),
+        body: status === 'approved' ? tx("A túa suxestión para \"{0}\" foi aprobada", suggestion.games?.name) : tx("A túa suxestión para \"{0}\" foi rexeitada", suggestion.games?.name),
         link: '/catalogo',
       })
     }

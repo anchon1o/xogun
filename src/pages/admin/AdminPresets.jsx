@@ -22,7 +22,7 @@ export default function AdminPresets() {
       notifyUser(preset.created_by, {
         type: 'preset_approved',
         title: tx("Preset aprobado"),
-        body: `"${preset.name}" xa está dispoñible para todos`,
+        body: tx("\"{0}\" xa está dispoñible para todos", preset.name),
         link: '/ferramentas',
       })
     }
@@ -35,7 +35,7 @@ export default function AdminPresets() {
       notifyUser(preset.created_by, {
         type: 'preset_approved',
         title: tx("Preset rexeitado"),
-        body: `"${preset.name}" non foi aprobado`,
+        body: tx("\"{0}\" non foi aprobado", preset.name),
       })
     }
     await supabase.from('score_templates').delete().eq('id', preset.id)

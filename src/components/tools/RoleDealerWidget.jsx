@@ -6,10 +6,10 @@ import { tx } from '../../i18n'
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
 const PRESETS = [
-  { name: 'Impostor clásico', type: 'roles', roles: ['Impostor', 'Tripulante', 'Tripulante', 'Tripulante', 'Tripulante'] },
+  { name: tx("Impostor clásico"), type: 'roles', roles: ['Impostor', 'Tripulante', 'Tripulante', 'Tripulante', 'Tripulante'] },
   { name: 'Resistencia', type: 'roles', roles: ['Espía', 'Espía', 'Resistencia', 'Resistencia', 'Resistencia'] },
-  { name: 'Bo/Malo', type: 'roles', roles: ['Bo', 'Malo'] },
-  { name: 'Mentiroso (1 impostor)', type: 'word' },
+  { name: tx("Bo/Malo"), type: 'roles', roles: [tx("Bo"), 'Malo'] },
+  { name: tx("Mentiroso (1 impostor)"), type: 'word' },
 ]
 
 // Palabras neutras, doadas de describir sen dicilas directamente
@@ -18,7 +18,7 @@ const WORD_BANK = [
   'Faro', 'Castelo', 'Violín', 'Cabalo', 'Pirata', 'Dragón', 'Bruxa', 'Robot',
   'Xeado', 'Pizza', 'Foguete', 'Illa', 'Bosque', 'Volcán', 'Circo', 'Tren',
   'Avión', 'Globo', 'Camelo', 'Pingüín', 'Sereo', 'Cabaleiro', 'Muíño',
-]
+].map(w => tx(w))
 
 function playersFromSession(sessionPlayers) {
   return sessionPlayers.map(p => ({ id: p.id, name: p.name, color: p.color }))
@@ -75,7 +75,7 @@ export default function RoleDealerWidget() {
     const result = {}
     players.forEach(p => {
       result[p.id] = p.id === impostor.id
-        ? '🕵️ Es o Impostor — non coñeces a palabra, tenta descubrila escoitando aos demais'
+        ? tx("🕵️ Es o Impostor — non coñeces a palabra, tenta descubrila escoitando aos demais")
         : `🗝️ ${word}`
     })
     setAssignments(result)

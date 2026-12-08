@@ -18,7 +18,7 @@ export default function AdminGames() {
       notifyUser(game.added_by, {
         type: 'game_approved',
         title: tx("Xogo aprobado"),
-        body: `"${game.name}" xa está dispoñible no catálogo`,
+        body: tx("\"{0}\" xa está dispoñible no catálogo", game.name),
         link: '/catalogo',
       })
     }
@@ -31,7 +31,7 @@ export default function AdminGames() {
       notifyUser(game.added_by, {
         type: 'game_approved',
         title: tx("Xogo rexeitado"),
-        body: `"${game.name}" non foi aprobado para o catálogo`,
+        body: tx("\"{0}\" non foi aprobado para o catálogo", game.name),
       })
     }
     await supabase.from('games').delete().eq('id', game.id)

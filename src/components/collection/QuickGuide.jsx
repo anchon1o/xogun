@@ -13,7 +13,7 @@ export function youtubeId(url) {
 }
 
 export function youtubeSearchUrl(name) {
-  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} como se xoga reglas`)}`
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${tx("como se xoga")} reglas`)}`
 }
 
 // Vídeo dentro da app: primeiro só a miniatura; o reprodutor cárgase ao tocar

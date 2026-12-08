@@ -10,7 +10,7 @@ import CoverUploadButton from '../shared/CoverUploadButton'
 import { youtubeSearchUrl } from './QuickGuide'
 import { GUIDE_SECTIONS, parseGuide, explainerSeconds, fmtDuration } from './explainer'
 import TableLayout, { parseLayout } from './TableLayout'
-import { parseSleeves, sleevesToText, sizeLabel, sleeveName } from '../../lib/sleeves'
+import { parseSleeves, sleevesToText, sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { tx } from '../../i18n'
 
 // Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
@@ -63,7 +63,7 @@ export default function GameForm({ game, onClose, onSaved }) {
   function removeImage(idx) { setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) })) }
   function addVideo() {
     if (!newVideoUrl.trim()) return
-    setForm(f => ({ ...f, videos: [...f.videos, { url: newVideoUrl.trim(), title: newVideoTitle.trim() || ({ tutorial: 'Como se xoga', gameplay: 'Partida', review: 'Reseña', quick: 'Partida rápida' }[newVideoType] || 'Vídeo'), type: newVideoType }] }))
+    setForm(f => ({ ...f, videos: [...f.videos, { url: newVideoUrl.trim(), title: newVideoTitle.trim() || ({ tutorial: tx("Como se xoga"), gameplay: tx("Partida"), review: tx("Reseña"), quick: tx("Partida rápida") }[newVideoType] || tx("Vídeo")), type: newVideoType }] }))
     setNewVideoUrl(''); setNewVideoTitle('')
   }
   function removeVideo(idx) { setForm(f => ({ ...f, videos: f.videos.filter((_, i) => i !== idx) })) }
@@ -222,7 +222,7 @@ export default function GameForm({ game, onClose, onSaved }) {
               <div className="flex gap-2 items-center">
                 {newImageUrl.trim() && <ImagePreview src={newImageUrl.trim()} size={40} />}
                 {form.name.trim() && (
-                  <a href={`https://www.google.com/search?q=${encodeURIComponent(form.name.trim() + ' xogo de mesa')}&tbm=isch`}
+                  <a href={`https://www.google.com/search?q=${encodeURIComponent(form.name.trim() + ' ' + tx("xogo de mesa"))}&tbm=isch`}
                     target="_blank" rel="noopener noreferrer"
                     className="btn-secondary px-3 flex-shrink-0" title={tx("Buscar imaxe en Google")}>
                     <Search size={14} />
@@ -334,7 +334,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                         onUploaded={url => setForm(f => ({ ...f, guide_images: { ...(f.guide_images || {}), [s.field]: url } }))} />
                     )}
                   </div>
-                  {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} {tx("liña")}{long > 1 ? 's' : ''} {tx("moi longa")}{long > 1 ? 's' : ''}: mellor partila.</p>}
+                  {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} {tx("liña")}{long > 1 ? 's' : ''} {tx("moi longa")}{long > 1 ? 's' : ''}: {tx("mellor partila.")}</p>}
                 </div>
               )
             })}
@@ -375,18 +375,19 @@ function LayoutEditor({ form, set }) {
 
 // Fundas: unha liña por tamaño, «número medida texto» (ex.: 110 63.5x88 Cartas)
 function SleevesEditor({ value, onChange }) {
+  const [orig] = useState(value)
   const [text, setText] = useState(() => sleevesToText(value))
-  const parsed = parseSleeves(text)
+  const parsed = parseSleeves(text, orig)
   return (
     <div>
       <label className="label">{tx("Fundas (opcional)")}</label>
       <textarea className="input font-mono text-xs" rows={Math.max(2, parsed.length + 1)} value={text}
-        onChange={e => { setText(e.target.value); onChange(parseSleeves(e.target.value)) }}
+        onChange={e => { setText(e.target.value); onChange(parseSleeves(e.target.value, orig)) }}
         placeholder={tx("110 63.5x88 Cartas\n24 ? Cartas grandes")} />
       <p className="text-[10px] text-xogun-muted mt-1">{tx("Unha liña por tamaño: número de cartas, medida en mm (ou ?) e texto.")}</p>
       {parsed.length > 0 && (
         <ul className="text-[11px] text-xogun-muted mt-1 space-y-0.5">
-          {parsed.map((s, i) => <li key={i}>• {s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? ` · ${sleeveName(s.w, s.h)}` : ''}{s.label ? ` — ${s.label}` : ''}</li>)}
+          {parsed.map((s, i) => <li key={i}>• {s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? ` · ${sleeveName(s.w, s.h)}` : ''}{s.label ? ` — ${sleeveLabel(s)}` : ''}</li>)}
         </ul>
       )}
     </div>

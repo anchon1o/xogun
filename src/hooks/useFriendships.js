@@ -41,7 +41,7 @@ export function useFriendships(userId) {
       notifyUser(addresseeId, {
         type: 'friend_request',
         title: tx("Nova solicitude de amizade"),
-        body: `${me?.display_name || 'Alguén'} quere ser o teu amigo`,
+        body: tx("{0} quere ser o teu amigo", me?.display_name || tx("Alguén")),
         link: '/amigos',
       })
     }
@@ -60,7 +60,7 @@ export function useFriendships(userId) {
         notifyUser(friendship.requester, {
           type: 'friend_accepted',
           title: tx("Solicitude aceptada"),
-          body: `${me?.display_name || 'Alguén'} aceptou a túa solicitude de amizade`,
+          body: tx("{0} aceptou a túa solicitude de amizade", me?.display_name || tx("Alguén")),
           link: '/amigos',
         })
       }

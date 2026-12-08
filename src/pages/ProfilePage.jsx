@@ -108,7 +108,7 @@ export default function ProfilePage() {
                     className={`w-12 h-12 rounded-full border-2 p-1.5 transition-all ${form.avatar_id === av.id ? 'border-xogun-accent' : 'border-xogun-border hover:border-xogun-accent/50'}`}
                     style={{ backgroundColor: form.avatar_color + '22' }}
                     dangerouslySetInnerHTML={{ __html: colored }}
-                    title={av.name} />
+                    title={tx(av.name)} />
                 )
               })}
             </div>

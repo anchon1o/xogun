@@ -481,7 +481,7 @@ export default function DiceWidget() {
         const caras = words.filter(w => w === 'Cara').length
         resultText = dice.length > 1 ? String(caras) + ' Caras' : words[0]
         chipsArr = dice.length > 1 ? words : []
-        histEntry = { name: 'Moeda', parts: words, total: caras + 'C' }
+        histEntry = { name: tx("Moeda"), parts: words, total: caras + 'C' }
       } else if (type === 100) {
         let v = dice[0].result.contrib + dice[1].result.contrib; if (v === 0) v = 100
         resultText = String(v)

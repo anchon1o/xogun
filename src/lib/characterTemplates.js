@@ -26,7 +26,7 @@ export const BUILTIN_TEMPLATES = [
   },
   {
     id: 'builtin-generic',
-    name: 'Xenérico (calquera xogo de rol)',
+    name: tx("Xenérico (calquera xogo de rol)"),
     theme: 'fantasy',
     config: {
       stats: [
@@ -44,7 +44,7 @@ export const BUILTIN_TEMPLATES = [
   },
   {
     id: 'builtin-vampire',
-    name: 'Vampiro: A Mascarada',
+    name: tx("Vampiro: A Mascarada"),
     theme: 'horror',
     config: {
       stats: [
@@ -66,7 +66,7 @@ export const BUILTIN_TEMPLATES = [
   },
   {
     id: 'builtin-cyberpunk',
-    name: 'Cyberpunk (xenérico sci-fi)',
+    name: tx("Cyberpunk (xenérico sci-fi)"),
     theme: 'scifi',
     config: {
       stats: [
@@ -86,7 +86,7 @@ export const BUILTIN_TEMPLATES = [
   },
   {
     id: 'builtin-pbta',
-    name: 'Lixeiro tipo Apocalypse World',
+    name: tx("Lixeiro tipo Apocalypse World"),
     theme: 'modern',
     config: {
       stats: [

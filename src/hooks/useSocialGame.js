@@ -115,12 +115,12 @@ export function useSocialGame(code, userId) {
       .is('claimed_by', null)
       .select().maybeSingle()
     if (!error) await fetchAll()
-    if (!data && !error) return { error: { message: 'Esa praza xa foi reclamada por outra persoa' } }
+    if (!data && !error) return { error: { message: tx("Esa praza xa foi reclamada por outra persoa") } }
     return { error }
   }
 
   async function addSlot(name) {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase
       .from('social_game_players')
       .insert({ game_id: game.id, name, seat_order: players.length })
@@ -141,9 +141,9 @@ export function useSocialGame(code, userId) {
   }
 
   async function dealRoles(rolePool) {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     if (rolePool.length !== players.length) {
-      return { error: { message: `O número de roles (${rolePool.length}) non coincide co de xogadores (${players.length})` } }
+      return { error: { message: tx("O número de roles ({0}) non coincide co de xogadores ({1})", rolePool.length, players.length) } }
     }
     await supabase.from('social_game_roles').delete().eq('game_id', game.id)
 
@@ -160,7 +160,7 @@ export function useSocialGame(code, userId) {
       notifyUser(p.claimed_by, {
         type: 'social_game',
         title: tx("Xa tes o teu rol!"),
-        body: `${game.name || 'A partida'} repartiu os roles — mira o teu en privado`,
+        body: tx("{0} repartiu os roles — mira o teu en privado", game.name || tx("A partida")),
         link: `/social/${game.code}`,
       })
     })
@@ -170,7 +170,7 @@ export function useSocialGame(code, userId) {
   }
 
   async function resetToLobby() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     await supabase.from('social_game_roles').delete().eq('game_id', game.id)
     const { error } = await supabase.from('social_games').update({ status: 'lobby', phase: 'none', phase_ends_at: null }).eq('id', game.id)
     if (!error) await fetchAll()
@@ -178,14 +178,14 @@ export function useSocialGame(code, userId) {
   }
 
   async function deleteGame() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase.from('social_games').delete().eq('id', game.id)
     return { error }
   }
 
   // ── Fases (día/noite) e temporizador compartido ──
   async function startPhase(phase, durationSeconds) {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const endsAt = durationSeconds ? new Date(Date.now() + durationSeconds * 1000).toISOString() : null
     const { error } = await supabase
       .from('social_games')
@@ -201,7 +201,7 @@ export function useSocialGame(code, userId) {
 
   // ── Votación secreta ──
   async function openVoting(durationSeconds) {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const nextRound = (game.voting_round || 0) + 1
     const endsAt = durationSeconds ? new Date(Date.now() + durationSeconds * 1000).toISOString() : null
     const { error } = await supabase
@@ -213,7 +213,7 @@ export function useSocialGame(code, userId) {
         notifyUser(p.claimed_by, {
           type: 'social_game',
           title: tx("Votación aberta!"),
-          body: `${game.name || 'A partida'} abriu unha votación — vota dende o teu móbil`,
+          body: tx("{0} abriu unha votación — vota dende o teu móbil", game.name || tx("A partida")),
           link: `/social/${game.code}`,
         })
       })
@@ -223,9 +223,9 @@ export function useSocialGame(code, userId) {
   }
 
   async function castVote(targetPlayerId) {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const mine = players.find(p => p.claimed_by === userId)
-    if (!mine) return { error: { message: 'Non tes praza nesta partida' } }
+    if (!mine) return { error: { message: tx("Non tes praza nesta partida") } }
     const { error } = await supabase
       .from('social_game_votes')
       .upsert(

@@ -6,7 +6,7 @@ import { useMatches } from '../../hooks/useMatches'
 import { tx } from '../../i18n'
 
 const TEAM_COLORS = ['#c8a96e', '#6e8dc8', '#6ec87e', '#c86e6e']
-const TEAM_NAMES = ['Equipo Dourado', 'Equipo Azul', 'Equipo Verde', 'Equipo Vermello']
+const TEAM_NAMES = [tx("Equipo Dourado"), tx("Equipo Azul"), tx("Equipo Verde"), tx("Equipo Vermello")]
 
 function playersFromSession(sessionPlayers) {
   return sessionPlayers.map(p => ({ id: p.id, name: p.name }))

@@ -110,7 +110,7 @@ export default function AdminUsers() {
 
   function savePassword() {
     if (form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
-    return run('admin-update-user', { userId: target.id, password: form.password }, `Contrasinal de "${toUsername(target.email)}" cambiado`)
+    return run('admin-update-user', { userId: target.id, password: form.password }, tx("Contrasinal de \"{0}\" cambiado", toUsername(target.email)))
   }
 
   async function toggleActive(u) {
@@ -187,7 +187,7 @@ export default function AdminUsers() {
             <label className="label">{tx("Nome para mostrar")}</label>
             <input className="input" value={form.display_name} onChange={e => setForm(f => ({ ...f, display_name: e.target.value }))} placeholder={tx("Uxía")} />
           </div>
-          <PasswordField label={mode === 'create' ? tx("Contrasinal *") : 'Novo contrasinal (baleiro = non cambiar)'}
+          <PasswordField label={mode === 'create' ? tx("Contrasinal *") : tx("Novo contrasinal (baleiro = non cambiar)")}
             value={form.password} onChange={v => setForm(f => ({ ...f, password: v }))} />
           <div className="flex items-center gap-3">
             <input type="color" value={form.avatar_color} onChange={e => setForm(f => ({ ...f, avatar_color: e.target.value }))}

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { tx } from '../i18n'
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
@@ -153,9 +154,9 @@ export function useTop10Game(code, userId) {
   // ── Accións ───────────────────────────────────────────────────────────────
 
   async function startGame() {
-    if (!game || players.length < 3) return { error: { message: 'Precísanse polo menos 3 xogadores' } }
+    if (!game || players.length < 3) return { error: { message: tx("Precísanse polo menos 3 xogadores") } }
     const prompt = await pickPrompt([])
-    if (!prompt) return { error: { message: 'Non hai categorías dispoñibles' } }
+    if (!prompt) return { error: { message: tx("Non hai categorías dispoñibles") } }
     const firstJudge = players[0].user_id
 
     const { error } = await supabase
@@ -175,7 +176,7 @@ export function useTop10Game(code, userId) {
   }
 
   async function submitAnswer() {
-    if (!game || !userId || !draft.trim()) return { error: { message: 'Escribe unha resposta' } }
+    if (!game || !userId || !draft.trim()) return { error: { message: tx("Escribe unha resposta") } }
     const { error } = await supabase
       .from('top10_answers')
       .insert({ game_id: game.id, round: game.round, user_id: userId, text: draft.trim() })
@@ -184,7 +185,7 @@ export function useTop10Game(code, userId) {
   }
 
   async function closeSubmissions() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase
       .from('top10_games')
       .update({ status: 'judging' })
@@ -201,7 +202,7 @@ export function useTop10Game(code, userId) {
 
   async function confirmRanking() {
     if (!game || rankOrder.length !== roundAnswers.length) {
-      return { error: { message: 'Ordena todas as respostas antes de confirmar' } }
+      return { error: { message: tx("Ordena todas as respostas antes de confirmar") } }
     }
     // rank 1 = mellor (primeiro tocado)
     const updates = rankOrder.map((id, i) =>
@@ -221,14 +222,14 @@ export function useTop10Game(code, userId) {
   }
 
   async function nextRound() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const currentIdx = players.findIndex(p => p.user_id === game.judge_id)
     const nextIdx    = (currentIdx + 1) % players.length
     const nextJudge  = players[nextIdx]?.user_id || game.created_by
 
     const usedIds = game.used_prompt_ids || []
     const prompt  = await pickPrompt(usedIds)
-    if (!prompt) return { error: { message: 'Non hai categorías dispoñibles' } }
+    if (!prompt) return { error: { message: tx("Non hai categorías dispoñibles") } }
 
     const { error } = await supabase
       .from('top10_games')
@@ -247,7 +248,7 @@ export function useTop10Game(code, userId) {
   }
 
   async function deleteGame() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase.from('top10_games').delete().eq('id', game.id)
     return { error }
   }

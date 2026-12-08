@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
+import { tx } from '../i18n'
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
@@ -111,7 +112,7 @@ export function useWavelengthGame(code, userId) {
   // ── Accións ───────────────────────────────────────────────────────────────
 
   async function submitGuess() {
-    if (!game || !userId) return { error: { message: 'Sen partida ou usuario' } }
+    if (!game || !userId) return { error: { message: tx("Sen partida ou usuario") } }
     const { error } = await supabase
       .from('wavelength_guesses')
       .upsert(
@@ -123,7 +124,7 @@ export function useWavelengthGame(code, userId) {
   }
 
   async function nextRound() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
 
     // Calcular o seguinte psíquico (rotación circular)
     const currentPsychicIdx = players.findIndex(p => p.user_id === game.psychic_id)
@@ -157,7 +158,7 @@ export function useWavelengthGame(code, userId) {
   }
 
   async function startGame() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
 
     const { data: secret } = await supabase
       .from('wavelength_secrets')
@@ -184,7 +185,7 @@ export function useWavelengthGame(code, userId) {
   }
 
   async function showResults() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase
       .from('wavelength_games')
       .update({ status: 'results' })
@@ -194,7 +195,7 @@ export function useWavelengthGame(code, userId) {
   }
 
   async function deleteGame() {
-    if (!game) return { error: { message: 'Sen partida' } }
+    if (!game) return { error: { message: tx("Sen partida") } }
     const { error } = await supabase
       .from('wavelength_games')
       .delete()

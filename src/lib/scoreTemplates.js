@@ -1,7 +1,7 @@
 import { tx } from '../i18n'
 export const TEMPLATE_PRESETS = [
   {
-    name: 'Xenérico (rondas simples)',
+    name: tx("Xenérico (rondas simples)"),
     scoreSections: [],
   },
   {

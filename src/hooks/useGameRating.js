@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { tx } from '../i18n'
 
 // Valoración dun xogo: media de Xōgun, número de votos, a miña nota e as dos demais.
 // Calquera membro pode valorar calquera xogo (1 a 10), aínda que non o teña.
@@ -26,7 +27,7 @@ export function useGameRating(gameId, userId) {
   const mine = ratings.find(r => r.user_id === userId) || null
 
   async function rate(value) {
-    if (!userId || !gameId) return { error: 'Sen sesión' }
+    if (!userId || !gameId) return { error: tx("Sen sesión") }
     const { error } = await supabase
       .from('game_ratings')
       .upsert({ user_id: userId, game_id: gameId, rating: value }, { onConflict: 'user_id,game_id' })
@@ -35,7 +36,7 @@ export function useGameRating(gameId, userId) {
   }
 
   async function clear() {
-    if (!userId || !gameId) return { error: 'Sen sesión' }
+    if (!userId || !gameId) return { error: tx("Sen sesión") }
     const { error } = await supabase.from('game_ratings').delete().eq('user_id', userId).eq('game_id', gameId)
     if (!error) { fetch(); notifyRatingsChanged() }
     return { error }

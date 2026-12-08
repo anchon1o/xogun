@@ -15,7 +15,7 @@ import { tx } from '../i18n'
 const EMOJIS = ['🎲', '♟️', '🃏', '🐉', '🍻', '🏡', '🎉', '🧩', '⚔️', '🌊']
 
 function inviteText(g) {
-  return `Únete ao grupo «${g.name}» en Xōgun: entra en ${window.location.origin}/grupos e pon o código ${g.code}`
+  return tx("Únete ao grupo «{0}» en Xōgun: entra en {1}/grupos e pon o código {2}", g.name, window.location.origin, g.code)
 }
 
 async function copy(text, toast, ok = 'Copiado') {
@@ -144,7 +144,7 @@ function GroupDetail({ group, userId, actions }) {
           <p className="text-xs text-xogun-muted">{tx("Código para entrar")}</p>
           <p className="font-mono text-2xl tracking-[0.3em] text-xogun-accent">{group.code}</p>
         </div>
-        <button onClick={() => copy(inviteText(group), toast, 'Convite copiado: pégao no grupo de WhatsApp')} className="btn-secondary text-xs flex items-center gap-1.5">
+        <button onClick={() => copy(inviteText(group), toast, tx("Convite copiado: pégao no grupo de WhatsApp"))} className="btn-secondary text-xs flex items-center gap-1.5">
           <Copy size={13} /> {tx("Copiar convite")}
         </button>
         {group.isAdmin && (
@@ -261,7 +261,7 @@ export default function GroupsPage() {
   }
   async function onJoin(code) {
     const { data, error } = await g.joinGroup(code)
-    if (error) toast.error(/Non existe/.test(error.message) ? 'Ese código non existe' : error.message)
+    if (error) toast.error(/Non existe/.test(error.message) ? tx("Ese código non existe") : error.message)
     else { toast.success(tx("Entraches en «{0}»", data.name)); navigate(`/grupos/${data.id}`) }
   }
 

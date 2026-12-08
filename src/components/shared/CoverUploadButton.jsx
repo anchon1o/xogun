@@ -5,7 +5,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { tx } from '../../i18n'
 
 // Botón para facer foto á caixa (no móbil abre a cámara) ou escoller unha imaxe.
-export default function CoverUploadButton({ gameKey, onUploaded, label = 'Foto da caixa', className = 'btn-secondary' }) {
+export default function CoverUploadButton({ gameKey, onUploaded, label = tx("Foto da caixa"), className = 'btn-secondary' }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const toast = useToast()

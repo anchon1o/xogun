@@ -285,10 +285,10 @@ export default function ToolsPage() {
     const { error } = await createPreset(user.id, name, { tools: [...activeIds] })
     setShowSaveModal(false)
     if (!error) {
-      setSaveMsg(profile?.is_admin ? 'Preset gardado' : 'Preset enviado para aprobación')
+      setSaveMsg(profile?.is_admin ? tx("Preset gardado") : tx("Preset enviado para aprobación"))
       setTimeout(() => setSaveMsg(''), 3000)
     } else {
-      setSaveMsg('Erro ao gardar o preset')
+      setSaveMsg(tx("Erro ao gardar o preset"))
       setTimeout(() => setSaveMsg(''), 3000)
     }
   }
