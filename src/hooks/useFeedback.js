@@ -1,17 +1,18 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
+import { tx } from '../i18n'
 
 export const FEEDBACK_KINDS = [
-  { id: 'bug',  label: 'Fallo',    emoji: '🐛', hint: 'Algo non funciona como debería' },
-  { id: 'idea', label: 'Proposta', emoji: '💡', hint: 'Unha idea para mellorar Xōgun' },
+  { id: 'bug',  label: tx("Fallo"),    emoji: '🐛', hint: tx("Algo non funciona como debería") },
+  { id: 'idea', label: tx("Proposta"), emoji: '💡', hint: tx("Unha idea para mellorar Xōgun") },
 ]
 
 export const FEEDBACK_STATUSES = [
-  { id: 'new',         label: 'Novo',        emoji: '🔵', color: 'text-blue-400' },
-  { id: 'in_progress', label: 'En progreso', emoji: '🟠', color: 'text-xogun-accent' },
-  { id: 'done',        label: 'Feito',       emoji: '✅', color: 'text-green-400' },
-  { id: 'discarded',   label: 'Descartado',  emoji: '❌', color: 'text-xogun-muted' },
+  { id: 'new',         label: tx("Novo"),        emoji: '🔵', color: 'text-blue-400' },
+  { id: 'in_progress', label: tx("En progreso"), emoji: '🟠', color: 'text-xogun-accent' },
+  { id: 'done',        label: tx("Feito"),       emoji: '✅', color: 'text-green-400' },
+  { id: 'discarded',   label: tx("Descartado"),  emoji: '❌', color: 'text-xogun-muted' },
 ]
 
 export function statusMeta(id) {
@@ -97,7 +98,7 @@ export function useAdminFeedback() {
         const meta = statusMeta(status)
         notifyUser(item.created_by, {
           type: 'feedback_update',
-          title: `O teu envío: ${meta.label}`,
+          title: tx("O teu envío: {0}", meta.label),
           body: `"${item.title}" está agora en estado ${meta.label.toLowerCase()}`,
           link: '/perfil',
         })

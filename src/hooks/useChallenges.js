@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
+import { tx } from '../i18n'
 
 export function useChallenges(userId) {
   const [sent, setSent] = useState([])
@@ -42,7 +43,7 @@ export function useChallenges(userId) {
       const { data: me } = await supabase.from('profiles').select('display_name').eq('id', userId).single()
       notifyUser(toUser, {
         type: 'challenge_received',
-        title: 'Novo reto!',
+        title: tx("Novo reto!"),
         body: `${me?.display_name || 'Alguén'} retoute: "${title}"`,
         link: '/retos',
       })
@@ -63,7 +64,7 @@ export function useChallenges(userId) {
         const statusLabel = { accepted: 'aceptado', completed: 'completado', failed: 'fallado', declined: 'rexeitado' }[status] || status
         notifyUser(otherUser, {
           type: 'challenge_received',
-          title: 'Reto actualizado',
+          title: tx("Reto actualizado"),
           body: `O reto "${challenge.title}" foi ${statusLabel}`,
           link: '/retos',
         })

@@ -15,6 +15,7 @@ import GameListsPanel from '../components/collection/GameListsPanel'
 import GameCompareModal from '../components/collection/GameCompareModal'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
+import { tx } from '../i18n'
 
 const PAGE_SIZE = 60
 
@@ -90,19 +91,19 @@ export default function GamesPage() {
   const hasMore = displayedGames.length > visibleCount
 
   function pickRandom() {
-    if (!displayedGames.length) { toast.info('Non hai xogos entre os que escoller'); return }
+    if (!displayedGames.length) { toast.info(tx("Non hai xogos entre os que escoller")); return }
     const g = displayedGames[Math.floor(Math.random() * displayedGames.length)]
     setDetailGame(g)
   }
 
   async function handleSetStatus(game, statusId) {
-    if (!user) { toast.info('Necesitas iniciar sesión para xestionar a túa colección'); return }
+    if (!user) { toast.info(tx("Necesitas iniciar sesión para xestionar a túa colección")); return }
     if (statusId === null) {
       const { error } = await removeFromCollection(game.id)
-      if (error) toast.error('Non se puido quitar o xogo da colección')
+      if (error) toast.error(tx("Non se puido quitar o xogo da colección"))
     } else {
       const { error } = await addToCollection(game.id, statusId, profile?.collection_visibility)
-      if (error) toast.error('Non se puido gardar o cambio — téntao de novo')
+      if (error) toast.error(tx("Non se puido gardar o cambio — téntao de novo"))
     }
   }
 
@@ -112,12 +113,12 @@ export default function GamesPage() {
 
   async function handleIncrementPlayed(game) {
     const { error } = await incrementPlayed(game.id)
-    if (error) toast.error('Non se puido actualizar o contador')
+    if (error) toast.error(tx("Non se puido actualizar o contador"))
   }
 
   async function handleDecrementPlayed(game) {
     const { error } = await decrementPlayed(game.id)
-    if (error) toast.error('Non se puido actualizar o contador')
+    if (error) toast.error(tx("Non se puido actualizar o contador"))
   }
 
   function handleEdit(game) {
@@ -127,7 +128,7 @@ export default function GamesPage() {
   }
 
   function handleExportCSV() {
-    if (collection.length === 0) { toast.info('A túa colección está baleira'); return }
+    if (collection.length === 0) { toast.info(tx("A túa colección está baleira")); return }
     exportCollectionToCSV(collection)
   }
 
@@ -137,18 +138,18 @@ export default function GamesPage() {
     <div>
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
-          <h1 className="section-title">Xogos</h1>
+          <h1 className="section-title">{tx("Xogos")}</h1>
           <p className="section-subtitle">
-            {mode === 'catalog' ? `${games.length} xogos no catálogo` : mode === 'collection' ? `${collection.length} na túa colección` : 'Listas persoais'}
+            {mode === 'catalog' ? tx("{0} xogos no catálogo", games.length) : mode === 'collection' ? tx("{0} na túa colección", collection.length) : tx("Listas persoais")}
           </p>
         </div>
         {mode !== 'lists' && (
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex rounded-lg overflow-hidden border border-xogun-border">
-              <button onClick={() => setView('dense')} title="Mosaico compacto" className={`p-2 transition-colors ${view === 'dense' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('dense')} title={tx("Mosaico compacto")} className={`p-2 transition-colors ${view === 'dense' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <Grid3x3 size={15} />
               </button>
-              <button onClick={() => setView('grid')} title="Tarxetas" className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('grid')} title={tx("Tarxetas")} className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <LayoutGrid size={15} />
               </button>
               <button onClick={() => setView('list')} className={`p-2 transition-colors ${view === 'list' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
@@ -156,19 +157,19 @@ export default function GamesPage() {
               </button>
             </div>
             <button onClick={pickRandom} className="btn-ghost flex items-center gap-1.5 text-xs">
-              <Shuffle size={13} /> Aleatorio
+              <Shuffle size={13} /> {tx("Aleatorio")}
             </button>
             <button onClick={() => setShowCompare(true)} className="btn-ghost flex items-center gap-1.5 text-xs">
-              <GitCompare size={13} /> Comparar
+              <GitCompare size={13} /> {tx("Comparar")}
             </button>
             {mode === 'collection' && (
               <button onClick={handleExportCSV} className="btn-ghost flex items-center gap-1.5 text-xs">
-                <Download size={13} /> Exportar CSV
+                <Download size={13} /> {tx("Exportar CSV")}
               </button>
             )}
-            {user && <button onClick={() => setShowImport(true)} className="btn-secondary text-xs">Importar BGG</button>}
+            {user && <button onClick={() => setShowImport(true)} className="btn-secondary text-xs">{tx("Importar BGG")}</button>}
             <button onClick={() => setShowQuick(true)} className="btn-primary flex items-center gap-1.5 text-xs">
-              <Plus size={13} /> Engadir xogo
+              <Plus size={13} /> {tx("Engadir xogo")}
             </button>
           </div>
         )}
@@ -179,15 +180,15 @@ export default function GamesPage() {
         <div className="flex gap-2 mb-4 flex-wrap">
           <button onClick={() => { setMode('catalog'); setStatusFilter('all') }}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'catalog' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card border border-xogun-border text-xogun-muted hover:text-xogun-text'}`}>
-            <Library size={14} /> Todo o catálogo
+            <Library size={14} /> {tx("Todo o catálogo")}
           </button>
           <button onClick={() => setMode('collection')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'collection' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card border border-xogun-border text-xogun-muted hover:text-xogun-text'}`}>
-            <BookOpen size={14} /> A miña colección
+            <BookOpen size={14} /> {tx("A miña colección")}
           </button>
           <button onClick={() => setMode('lists')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'lists' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card border border-xogun-border text-xogun-muted hover:text-xogun-text'}`}>
-            <ListChecks size={14} /> As miñas listas
+            <ListChecks size={14} /> {tx("As miñas listas")}
           </button>
         </div>
       )}
@@ -201,7 +202,7 @@ export default function GamesPage() {
             <div className="flex gap-2 flex-wrap mb-4">
               <button onClick={() => setStatusFilter('all')}
                 className={`badge transition-colors ${statusFilter === 'all' ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
-                Todos ({collection.length})
+                {tx("Todos (")}{collection.length})
               </button>
               {COLLECTION_STATUSES.map(s => (
                 <button key={s.id} onClick={() => setStatusFilter(s.id)}
@@ -212,7 +213,7 @@ export default function GamesPage() {
               {collection.some(e => e.loaned_to) && (
                 <button onClick={() => setStatusFilter('loaned')}
                   className={`badge transition-colors ${statusFilter === 'loaned' ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
-                  📦 Prestados ({collection.filter(e => e.loaned_to).length})
+                  {tx("📦 Prestados (")}{collection.filter(e => e.loaned_to).length})
                 </button>
               )}
             </div>
@@ -221,26 +222,26 @@ export default function GamesPage() {
           <GameFilters filters={filters} onChange={setFilters} />
 
           <div className="flex items-center justify-end gap-2 -mt-2 mb-4">
-            <label htmlFor="sort-games" className="text-xogun-muted text-xs">Ordenar por</label>
+            <label htmlFor="sort-games" className="text-xogun-muted text-xs">{tx("Ordenar por")}</label>
             <select id="sort-games" className="input w-auto py-1.5 text-sm" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-              <option value="name">Nome</option>
-              <option value="rating">Mellor valorados en Xōgun</option>
-              <option value="short">Máis curtos primeiro</option>
-              <option value="recent">Engadidos recentemente</option>
+              <option value="name">{tx("Nome")}</option>
+              <option value="rating">{tx("Mellor valorados en Xōgun")}</option>
+              <option value="short">{tx("Máis curtos primeiro")}</option>
+              <option value="recent">{tx("Engadidos recentemente")}</option>
             </select>
           </div>
 
           {loading ? (
-            <div className="text-center text-xogun-muted py-20">Cargando...</div>
+            <div className="text-center text-xogun-muted py-20">{tx("Cargando...")}</div>
           ) : displayedGames.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-xogun-muted mb-3">
                 {mode === 'collection' && collection.length === 0
-                  ? 'A túa colección está baleira. Cambia a "Todo o catálogo" para engadir xogos.'
-                  : 'Non hai xogos para esa busca'}
+                  ? tx("A túa colección está baleira. Cambia a \"Todo o catálogo\" para engadir xogos.")
+                  : tx("Non hai xogos para esa busca")}
               </p>
               {mode === 'catalog' && (
-                <button onClick={() => setShowQuick(true)} className="btn-primary">Engadir o primeiro xogo</button>
+                <button onClick={() => setShowQuick(true)} className="btn-primary">{tx("Engadir o primeiro xogo")}</button>
               )}
             </div>
           ) : view === 'grid' || view === 'dense' ? (
@@ -264,7 +265,7 @@ export default function GamesPage() {
               {hasMore && (
                 <div className="flex justify-center mt-6">
                   <button onClick={() => setVisibleCount(c => c + PAGE_SIZE)} className="btn-secondary flex items-center gap-1.5 text-xs">
-                    <ChevronDown size={13} /> Cargar máis ({displayedGames.length - visibleCount} restantes)
+                    <ChevronDown size={13} /> {tx("Cargar máis (")}{displayedGames.length - visibleCount} {tx("restantes)")}
                   </button>
                 </div>
               )}
@@ -287,7 +288,7 @@ export default function GamesPage() {
               {hasMore && (
                 <div className="flex justify-center mt-6">
                   <button onClick={() => setVisibleCount(c => c + PAGE_SIZE)} className="btn-secondary flex items-center gap-1.5 text-xs">
-                    <ChevronDown size={13} /> Cargar máis ({displayedGames.length - visibleCount} restantes)
+                    <ChevronDown size={13} /> {tx("Cargar máis (")}{displayedGames.length - visibleCount} {tx("restantes)")}
                   </button>
                 </div>
               )}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
+import { tx } from '../i18n'
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
@@ -158,7 +159,7 @@ export function useSocialGame(code, userId) {
     players.filter(p => p.claimed_by).forEach(p => {
       notifyUser(p.claimed_by, {
         type: 'social_game',
-        title: 'Xa tes o teu rol!',
+        title: tx("Xa tes o teu rol!"),
         body: `${game.name || 'A partida'} repartiu os roles — mira o teu en privado`,
         link: `/social/${game.code}`,
       })
@@ -211,7 +212,7 @@ export function useSocialGame(code, userId) {
       players.filter(p => p.claimed_by && !p.eliminated).forEach(p => {
         notifyUser(p.claimed_by, {
           type: 'social_game',
-          title: 'Votación aberta!',
+          title: tx("Votación aberta!"),
           body: `${game.name || 'A partida'} abriu unha votación — vota dende o teu móbil`,
           link: `/social/${game.code}`,
         })

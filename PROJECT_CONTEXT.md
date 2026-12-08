@@ -172,6 +172,7 @@ Detalle e estados en **BACKLOG.md**.
 - P42: Engadir xogos: QuickAddGame mira primeiro no catálogo (por nome sen acentos e bgg_id) e despois en BGG vía /api/bgg-lookup (calquera membro; só lectura). Os datos veñen de api.geekdo.com/api/geekitems; a busca usa o buscador da web de BGG. O formulario manual queda como «Escribir a man».
 - P43: Fundas en games.sleeves [{w,h,count,label}] (mm; w/h null = medida descoñecida). /fundas suma as dos xogos que tes.
 - P44: Música de fondo sen ficheiros: Web Audio xerativo (src/lib/ambient.js), botón flotante á esquerda; segue soando ao cambiar de páxina.
+- P45: Idiomas: galego (por defecto) e castelán. Todo texto de interface vai con `tx("texto galego")` (src/i18n) e a súa tradución en src/i18n/es.js; con variables, `tx("Quedan {0} xogos", n)`. O selector de bandeira (só a actual á vista) cambia o idioma e recarga a páxina. As datas usan `locale` de src/i18n. O contido da base de datos (explicacións) segue en galego.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

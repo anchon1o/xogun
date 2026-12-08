@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye } from 'lucide-react'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
+import { tx } from '../../i18n'
 
 export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
   const image = game.images?.[0]
@@ -53,7 +54,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
       </div>
 
       {rating?.avg > 0 && (
-        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0" title={`${rating.count} valoración${rating.count !== 1 ? 's' : ''} en Xōgun`}>
+        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0" title={tx("{0} valoración{1} en Xōgun", rating.count, rating.count !== 1 ? 's' : '')}>
           <Star size={11} />{rating.avg.toFixed(1)}
         </span>
       )}
@@ -121,7 +122,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
               {userEntry && (
                 <button onClick={() => selectStatus(null)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-xogun-surface text-xogun-red transition-colors border-t border-xogun-border">
-                  Quitar da colección
+                  {tx("Quitar da colección")}
                 </button>
               )}
             </div>

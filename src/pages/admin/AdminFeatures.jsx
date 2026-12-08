@@ -1,4 +1,5 @@
 import { useAppConfig } from '../../contexts/AppConfigContext'
+import { tx } from '../../i18n'
 
 function Toggle({ label, description, checked, onChange }) {
   return (
@@ -30,58 +31,58 @@ export default function AdminFeatures() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-display text-xl text-xogun-accent">Funcionalidades</h2>
+      <h2 className="font-display text-xl text-xogun-accent">{tx("Funcionalidades")}</h2>
 
       <div className="card">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">Colección e catálogo</h3>
-        <Toggle label="Catálogo público" description="Calquera pode ver o catálogo sen iniciar sesión"
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Colección e catálogo")}</h3>
+        <Toggle label={tx("Catálogo público")} description={tx("Calquera pode ver o catálogo sen iniciar sesión")}
           checked={features.catalog_public} onChange={v => updateFeature('catalog_public', v)} />
-        <Toggle label="Coleccións públicas" description="Os usuarios poden facer as súas coleccións visibles"
+        <Toggle label={tx("Coleccións públicas")} description={tx("Os usuarios poden facer as súas coleccións visibles")}
           checked={features.collections_public} onChange={v => updateFeature('collections_public', v)} />
-        <Toggle label="Lista de desexos" description="Os usuarios poden marcar xogos que queren ter"
+        <Toggle label={tx("Lista de desexos")} description={tx("Os usuarios poden marcar xogos que queren ter")}
           checked={features.wishlist} onChange={v => updateFeature('wishlist', v)} />
-        <Toggle label="Importación de BGG" description="Permite importar colecciones desde BoardGameGeek"
+        <Toggle label={tx("Importación de BGG")} description={tx("Permite importar colecciones desde BoardGameGeek")}
           checked={features.bgg_import} onChange={v => updateFeature('bgg_import', v)} />
-        <Toggle label="Moderación de xogos" description="Os xogos novos requiren aprobación do admin"
+        <Toggle label={tx("Moderación de xogos")} description={tx("Os xogos novos requiren aprobación do admin")}
           checked={features.game_moderation} onChange={v => updateFeature('game_moderation', v)} />
       </div>
 
       <div className="card">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">Partidas</h3>
-        <Toggle label="Historial de partidas"
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Partidas")}</h3>
+        <Toggle label={tx("Historial de partidas")}
           checked={features.match_history} onChange={v => updateFeature('match_history', v)} />
-        <Toggle label="Partidas planificadas" description="Permite crear quedadas e eventos futuros"
+        <Toggle label={tx("Partidas planificadas")} description={tx("Permite crear quedadas e eventos futuros")}
           checked={features.planned_matches} onChange={v => updateFeature('planned_matches', v)} />
-        <Toggle label="Logros"
+        <Toggle label={tx("Logros")}
           checked={features.achievements} onChange={v => updateFeature('achievements', v)} />
-        <Toggle label="Plantillas de marcador"
+        <Toggle label={tx("Plantillas de marcador")}
           checked={features.score_templates} onChange={v => updateFeature('score_templates', v)} />
       </div>
 
       <div className="card">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">Ferramentas</h3>
-        <Toggle label="Ferramentas públicas" description="Calquera pode usar as ferramentas sen conta"
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Ferramentas")}</h3>
+        <Toggle label={tx("Ferramentas públicas")} description={tx("Calquera pode usar as ferramentas sen conta")}
           checked={features.tools_public} onChange={v => updateFeature('tools_public', v)} />
-        <Toggle label="🎲 Dados 3D"       checked={tools.dice}             onChange={v => updateTool('dice', v)} />
-        <Toggle label="🏆 Marcador"        checked={tools.scoreboard}       onChange={v => updateTool('scoreboard', v)} />
-        <Toggle label="⏱️ Temporizador"    checked={tools.timer}            onChange={v => updateTool('timer', v)} />
-        <Toggle label="🔄 Orde de turnos"  checked={tools.turns}            onChange={v => updateTool('turns', v)} />
-        <Toggle label="🎴 Repartidor de roles" checked={tools.role_dealer}  onChange={v => updateTool('role_dealer', v)} />
-        <Toggle label="🏦 Banco de recursos"   checked={tools.resource_bank} onChange={v => updateTool('resource_bank', v)} />
-        <Toggle label="🎯 Contador de obxectivos" checked={tools.objective_counter} onChange={v => updateTool('objective_counter', v)} />
-        <Toggle label="📝 Notas de partida" checked={tools.match_notes} onChange={v => updateTool('match_notes', v)} />
-        <Toggle label="👥 Xerador de equipos" checked={tools.team_generator} onChange={v => updateTool('team_generator', v)} />
-        <Toggle label="🔊 Botonera de sons" checked={tools.soundboard} onChange={v => updateTool('soundboard', v)} />
-        <Toggle label="📜 Follas de personaxe" checked={tools.character_sheet} onChange={v => updateTool('character_sheet', v)} />
-        <Toggle label="🐺 Xogo social (acceso rápido)" checked={tools.social_game_launcher} onChange={v => updateTool('social_game_launcher', v)} />
-        <Toggle label="🎰 Selector de xogador inicial" checked={tools.first_player} onChange={v => updateTool('first_player', v)} />
-        <Toggle label="📅 Planificador de sesión" checked={tools.session_planner} onChange={v => updateTool('session_planner', v)} />
-        <Toggle label="🎵 Reprodutor de música" checked={tools.music} onChange={v => updateTool('music', v)} />
+        <Toggle label={tx("🎲 Dados 3D")}       checked={tools.dice}             onChange={v => updateTool('dice', v)} />
+        <Toggle label={tx("🏆 Marcador")}        checked={tools.scoreboard}       onChange={v => updateTool('scoreboard', v)} />
+        <Toggle label={tx("⏱️ Temporizador")}    checked={tools.timer}            onChange={v => updateTool('timer', v)} />
+        <Toggle label={tx("🔄 Orde de turnos")}  checked={tools.turns}            onChange={v => updateTool('turns', v)} />
+        <Toggle label={tx("🎴 Repartidor de roles")} checked={tools.role_dealer}  onChange={v => updateTool('role_dealer', v)} />
+        <Toggle label={tx("🏦 Banco de recursos")}   checked={tools.resource_bank} onChange={v => updateTool('resource_bank', v)} />
+        <Toggle label={tx("🎯 Contador de obxectivos")} checked={tools.objective_counter} onChange={v => updateTool('objective_counter', v)} />
+        <Toggle label={tx("📝 Notas de partida")} checked={tools.match_notes} onChange={v => updateTool('match_notes', v)} />
+        <Toggle label={tx("👥 Xerador de equipos")} checked={tools.team_generator} onChange={v => updateTool('team_generator', v)} />
+        <Toggle label={tx("🔊 Botonera de sons")} checked={tools.soundboard} onChange={v => updateTool('soundboard', v)} />
+        <Toggle label={tx("📜 Follas de personaxe")} checked={tools.character_sheet} onChange={v => updateTool('character_sheet', v)} />
+        <Toggle label={tx("🐺 Xogo social (acceso rápido)")} checked={tools.social_game_launcher} onChange={v => updateTool('social_game_launcher', v)} />
+        <Toggle label={tx("🎰 Selector de xogador inicial")} checked={tools.first_player} onChange={v => updateTool('first_player', v)} />
+        <Toggle label={tx("📅 Planificador de sesión")} checked={tools.session_planner} onChange={v => updateTool('session_planner', v)} />
+        <Toggle label={tx("🎵 Reprodutor de música")} checked={tools.music} onChange={v => updateTool('music', v)} />
       </div>
 
       <div className="card">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">Sistema</h3>
-        <Toggle label="🚧 Modo mantemento" description="Bloquea o acceso á app para usuarios non-admin, amosando unha pantalla de aviso"
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Sistema")}</h3>
+        <Toggle label={tx("🚧 Modo mantemento")} description={tx("Bloquea o acceso á app para usuarios non-admin, amosando unha pantalla de aviso")}
           checked={config.maintenance_mode === true} onChange={v => updateConfig('maintenance_mode', v)} />
       </div>
     </div>

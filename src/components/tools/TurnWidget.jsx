@@ -7,6 +7,7 @@ import {
   TABLE_SHAPES, loadShapePreference, saveShapePreference,
   positionsForShape, evenSides, facingSides, oneVsRest, distributionSum,
 } from '../../lib/tableShapes'
+import { tx } from '../../i18n'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -173,7 +174,7 @@ export default function TurnWidget() {
   }
 
   const FeltPicker = (
-    <PopoverButton icon={Palette} label="Tapete" open={showFeltPicker} onToggle={() => setShowFeltPicker(s => !s)}>
+    <PopoverButton icon={Palette} label={tx("Tapete")} open={showFeltPicker} onToggle={() => setShowFeltPicker(s => !s)}>
       <div className="grid grid-cols-2 gap-1.5">
         {FELT_COLORS.map(f => (
           <button key={f.id} onClick={() => selectFelt(f.id)}
@@ -188,7 +189,7 @@ export default function TurnWidget() {
   )
 
   const ShapePicker = (
-    <PopoverButton icon={LayoutGrid} label="Forma" open={showShapePicker} onToggle={() => setShowShapePicker(s => !s)}>
+    <PopoverButton icon={LayoutGrid} label={tx("Forma")} open={showShapePicker} onToggle={() => setShowShapePicker(s => !s)}>
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-1.5">
           {TABLE_SHAPES.map(s => (
@@ -201,14 +202,14 @@ export default function TurnWidget() {
 
         {(shape === 'rect' || shape === 'square') && seats && (
           <div className="border-t border-xogun-border pt-2 space-y-2">
-            <p className="text-xogun-muted text-[10px] uppercase tracking-wider">Distribución rápida</p>
+            <p className="text-xogun-muted text-[10px] uppercase tracking-wider">{tx("Distribución rápida")}</p>
             <div className="flex gap-1 flex-wrap">
-              <button onClick={() => applyDistribution(evenSides)} className="btn-secondary text-[10px] px-2 py-1">Uniforme</button>
-              <button onClick={() => applyDistribution(facingSides)} className="btn-secondary text-[10px] px-2 py-1">Enfrontados</button>
-              <button onClick={() => applyDistribution(oneVsRest)} className="btn-secondary text-[10px] px-2 py-1">1 contra todos</button>
+              <button onClick={() => applyDistribution(evenSides)} className="btn-secondary text-[10px] px-2 py-1">{tx("Uniforme")}</button>
+              <button onClick={() => applyDistribution(facingSides)} className="btn-secondary text-[10px] px-2 py-1">{tx("Enfrontados")}</button>
+              <button onClick={() => applyDistribution(oneVsRest)} className="btn-secondary text-[10px] px-2 py-1">{tx("1 contra todos")}</button>
             </div>
-            <p className="text-xogun-muted text-[10px] uppercase tracking-wider mt-2">Manual por lado</p>
-            {[['top','Arriba'],['right','Dereita'],['bottom','Abaixo'],['left','Esquerda']].map(([key, label]) => (
+            <p className="text-xogun-muted text-[10px] uppercase tracking-wider mt-2">{tx("Manual por lado")}</p>
+            {[['top',tx("Arriba")],['right',tx("Dereita")],['bottom',tx("Abaixo")],['left',tx("Esquerda")]].map(([key, label]) => (
               <div key={key} className="flex items-center justify-between text-xs">
                 <span className="text-xogun-muted">{label}</span>
                 <div className="flex items-center gap-1.5">
@@ -219,7 +220,7 @@ export default function TurnWidget() {
               </div>
             ))}
             <p className={`text-[10px] ${distValid ? 'text-xogun-accent' : 'text-xogun-red'}`}>
-              Total: {distTotal} / {seats.length} asentos {distValid ? '✓' : '(debe cadrar)'}
+              {tx("Total:")} {distTotal} / {seats.length} asentos {distValid ? '✓' : tx("(debe cadrar)")}
             </p>
           </div>
         )}
@@ -235,7 +236,7 @@ export default function TurnWidget() {
         <div className="space-y-2">
           {localNames.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n} onChange={e => updatePlayer(i, e.target.value)} />
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
                 <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red transition-colors px-2"><Trash2 size={14} /></button>
               )}
@@ -243,8 +244,8 @@ export default function TurnWidget() {
           ))}
         </div>
         <div className="flex gap-2">
-          <button onClick={addPlayer} className="btn-secondary flex items-center gap-2 text-xs"><Plus size={12} /> Engadir</button>
-          <button onClick={shuffle} className="btn-primary flex items-center gap-2"><Shuffle size={14} /> Sentar á mesa</button>
+          <button onClick={addPlayer} className="btn-secondary flex items-center gap-2 text-xs"><Plus size={12} /> {tx("Engadir")}</button>
+          <button onClick={shuffle} className="btn-primary flex items-center gap-2"><Shuffle size={14} /> {tx("Sentar á mesa")}</button>
         </div>
       </div>
     )
@@ -253,9 +254,9 @@ export default function TurnWidget() {
   if (!seats) {
     return (
       <div className="text-center py-6 space-y-4">
-        <p className="text-xogun-muted text-sm">{basePlayers.length} xogadores na sesión</p>
+        <p className="text-xogun-muted text-sm">{basePlayers.length} {tx("xogadores na sesión")}</p>
         <button onClick={shuffle} disabled={basePlayers.length < 2} className="btn-primary flex items-center gap-2 mx-auto disabled:opacity-50">
-          <Shuffle size={14} /> Sentar á mesa
+          <Shuffle size={14} /> {tx("Sentar á mesa")}
         </button>
       </div>
     )
@@ -268,33 +269,33 @@ export default function TurnWidget() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <span className="text-xogun-muted text-sm">
-            Rolda <span className="text-xogun-text font-bold">{round}</span>
+            {tx("Rolda")} <span className="text-xogun-text font-bold">{round}</span>
             {roundLimit && <span className="text-xogun-muted"> / {roundLimit}</span>}
           </span>
-          <input type="number" min={1} placeholder="Límite" value={roundLimit}
+          <input type="number" min={1} placeholder={tx("Límite")} value={roundLimit}
             onChange={e => setRoundLimit(e.target.value)}
             className="input w-16 py-1 text-xs" />
         </div>
         <div className="flex items-center gap-2">
           {ShapePicker}
           {FeltPicker}
-          <button onClick={reset} className="btn-secondary flex items-center gap-1 text-xs py-1"><RotateCcw size={11} /> Reiniciar</button>
+          <button onClick={reset} className="btn-secondary flex items-center gap-1 text-xs py-1"><RotateCcw size={11} /> {tx("Reiniciar")}</button>
         </div>
       </div>
 
       {roundLimit && round >= Number(roundLimit) && (
         <div className="bg-xogun-red/10 border border-xogun-red/30 rounded-lg px-3 py-2 text-center">
-          <span className="text-xogun-red text-sm font-medium">🏁 Última rolda!</span>
+          <span className="text-xogun-red text-sm font-medium">{tx("🏁 Última rolda!")}</span>
         </div>
       )}
 
       {(shape === 'rect' || shape === 'square') && !distValid && (
         <p className="text-xogun-red text-xs text-center">
-          A distribución de asentos non cadra co número de xogadores — axústaa en "Forma".
+          {tx("A distribución de asentos non cadra co número de xogadores — axústaa en \"Forma\".")}
         </p>
       )}
 
-      <p className="text-xogun-muted text-[11px] text-center">Arrastra un xogador a outro asento para cambialo de sitio.</p>
+      <p className="text-xogun-muted text-[11px] text-center">{tx("Arrastra un xogador a outro asento para cambialo de sitio.")}</p>
 
       {/* Mesa visual */}
       <div ref={containerRef}
@@ -343,12 +344,12 @@ export default function TurnWidget() {
 
       {/* Current player highlight */}
       <div className="bg-xogun-accent/10 border border-xogun-accent rounded-xl p-4 text-center">
-        <div className="text-xogun-muted text-xs uppercase tracking-wider mb-1">Xoga agora</div>
+        <div className="text-xogun-muted text-xs uppercase tracking-wider mb-1">{tx("Xoga agora")}</div>
         <div className="font-display text-2xl text-xogun-accent">{seats[current]?.name}</div>
       </div>
 
       <button onClick={next} className="btn-primary w-full flex items-center justify-center gap-2 py-3">
-        Seguinte <ChevronRight size={16} />
+        {tx("Seguinte")} <ChevronRight size={16} />
       </button>
     </div>
   )

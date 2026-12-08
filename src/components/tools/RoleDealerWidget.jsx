@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Shuffle, Plus, Trash2, EyeOff, RotateCcw, Sparkles } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { tx } from '../../i18n'
 
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -99,27 +100,27 @@ export default function RoleDealerWidget() {
       <div className="space-y-5">
         {hasSession ? (
           <p className="text-xogun-muted text-xs">
-            Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+            {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
           </p>
         ) : (
           <div className="space-y-2 max-w-xs">
-            <label className="label">Xogadores</label>
+            <label className="label">{tx("Xogadores")}</label>
             {localNames.map((n, i) => (
               <div key={i} className="flex gap-2">
-                <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
+                <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
                 {localNames.length > 2 && (
                   <button onClick={() => removePlayerSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
                 )}
               </div>
             ))}
             <button onClick={addPlayerSlot} className="btn-ghost flex items-center gap-1.5 text-xs">
-              <Plus size={12} /> Engadir xogador
+              <Plus size={12} /> {tx("Engadir xogador")}
             </button>
           </div>
         )}
 
         <div>
-          <label className="label">Preset rápido</label>
+          <label className="label">{tx("Preset rápido")}</label>
           <div className="flex gap-2 flex-wrap">
             {PRESETS.map(p => (
               <button key={p.name} onClick={() => applyPreset(p)}
@@ -135,38 +136,37 @@ export default function RoleDealerWidget() {
             <div className="card bg-xogun-accent/5 border-xogun-accent/30 flex items-start gap-2">
               <Sparkles size={14} className="text-xogun-accent flex-shrink-0 mt-0.5" />
               <p className="text-xs text-xogun-muted">
-                Repártese unha <strong>palabra secreta</strong> a todos os xogadores agás a un —o
-                <strong> impostor</strong>—, que non a coñece e ten que fingir que si. Requírense polo
-                menos 3 xogadores.
+                {tx("Repártese unha")} <strong>{tx("palabra secreta")}</strong> {tx("a todos os xogadores agás a un —o")}
+                <strong> impostor</strong>{tx("—, que non a coñece e ten que fingir que si. Requírense polo menos 3 xogadores.")}
               </p>
             </div>
-            <label className="label">Palabras personalizadas (opcional)</label>
-            <input className="input" placeholder="Praia, Piano, Dragón... (separadas por comas)"
+            <label className="label">{tx("Palabras personalizadas (opcional)")}</label>
+            <input className="input" placeholder={tx("Praia, Piano, Dragón... (separadas por comas)")}
               value={customWords} onChange={e => setCustomWords(e.target.value)} />
-            <p className="text-xogun-muted text-[11px]">Se o deixas baleiro, úsase un banco de palabras xa incluído.</p>
+            <p className="text-xogun-muted text-[11px]">{tx("Se o deixas baleiro, úsase un banco de palabras xa incluído.")}</p>
           </div>
         ) : (
           <div className="max-w-xs space-y-2">
-            <label className="label">Roles a repartir</label>
+            <label className="label">{tx("Roles a repartir")}</label>
             {roles.map((r, i) => (
               <div key={i} className="flex gap-2">
-                <input className="input flex-1" placeholder="Nome do rol..." value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
+                <input className="input flex-1" placeholder={tx("Nome do rol...")} value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
                 {roles.length > 1 && (
                   <button onClick={() => removeRoleSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
                 )}
               </div>
             ))}
             <button onClick={addRoleSlot} className="btn-ghost flex items-center gap-1.5 text-xs">
-              <Plus size={12} /> Engadir rol
+              <Plus size={12} /> {tx("Engadir rol")}
             </button>
-            <p className="text-xogun-muted text-[11px]">Se hai menos roles que xogadores, repítense para completar.</p>
+            <p className="text-xogun-muted text-[11px]">{tx("Se hai menos roles que xogadores, repítense para completar.")}</p>
           </div>
         )}
 
         <button onClick={deal}
           disabled={mode === 'word' ? players.length < 3 : (players.length < 2 || roles.every(r => !r.trim()))}
           className="btn-primary flex items-center gap-2 disabled:opacity-50">
-          <Shuffle size={15} /> Repartir {mode === 'word' ? 'palabra' : 'roles'}
+          <Shuffle size={15} /> {tx("Repartir")} {mode === 'word' ? 'palabra' : 'roles'}
         </button>
       </div>
     )
@@ -174,7 +174,7 @@ export default function RoleDealerWidget() {
 
   return (
     <div className="space-y-4">
-      <p className="text-xogun-muted text-xs">Cada xogador debe premer no seu nome para ver o seu rol en privado.</p>
+      <p className="text-xogun-muted text-xs">{tx("Cada xogador debe premer no seu nome para ver o seu rol en privado.")}</p>
       <div className="space-y-2">
         {players.map(p => (
           <button key={p.id} onClick={() => toggleReveal(p.id)}
@@ -190,7 +190,7 @@ export default function RoleDealerWidget() {
         ))}
       </div>
       <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs">
-        <RotateCcw size={12} /> Novo repartimento
+        <RotateCcw size={12} /> {tx("Novo repartimento")}
       </button>
     </div>
   )

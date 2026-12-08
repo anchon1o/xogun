@@ -9,19 +9,20 @@ import { useSearchParams } from 'react-router-dom'
 import { useRatingStats } from '../hooks/useGameRating'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
+import { tx, locale } from '../i18n'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
-  { mins: 30,  label: 'Media hora',   hint: 'unha partida rápida' },
-  { mins: 90,  label: 'Un par de horas', hint: 'despois de cear' },
-  { mins: 240, label: 'Unha tarde',   hint: 'unhas 4 horas' },
-  { mins: 480, label: 'Todo o día',   hint: 'excursión, casa rural' },
+  { mins: 30,  label: tx("Media hora"),   hint: tx("unha partida rápida") },
+  { mins: 90,  label: tx("Un par de horas"), hint: tx("despois de cear") },
+  { mins: 240, label: tx("Unha tarde"),   hint: tx("unhas 4 horas") },
+  { mins: 480, label: tx("Todo o día"),   hint: tx("excursión, casa rural") },
 ]
 const WEIGHT_OPTIONS = [
-  { id: 'any',    label: 'Calquera' },
-  { id: 'light',  label: 'Lixeiros',  test: c => c < 2 },
-  { id: 'medium', label: 'Medios',    test: c => c >= 2 && c <= 3 },
-  { id: 'heavy',  label: 'Densos',    test: c => c > 3 },
+  { id: 'any',    label: tx("Calquera") },
+  { id: 'light',  label: tx("Lixeiros"),  test: c => c < 2 },
+  { id: 'medium', label: tx("Medios"),    test: c => c >= 2 && c <= 3 },
+  { id: 'heavy',  label: tx("Densos"),    test: c => c > 3 },
 ]
 const PREFS_KEY = 'xogun.planner'
 
@@ -80,7 +81,7 @@ function GameRow({ item, selected, onToggle, onOpen, extra }) {
   const g = item.game
   return (
     <div className={`card flex items-center gap-3 ${selected ? 'border-xogun-accent' : ''}`}>
-      <button onClick={() => onToggle(g.id)} aria-label={selected ? 'Quitar da selección' : 'Engadir á selección'}
+      <button onClick={() => onToggle(g.id)} aria-label={selected ? tx("Quitar da selección") : tx("Engadir á selección")}
         className={`w-6 h-6 rounded-md border flex items-center justify-center flex-shrink-0 ${selected ? 'bg-xogun-accent border-xogun-accent text-xogun-bg' : 'border-xogun-border'}`}>
         {selected && <Check size={14} />}
       </button>
@@ -94,7 +95,7 @@ function GameRow({ item, selected, onToggle, onOpen, extra }) {
             {g.complexity && <span className="flex items-center gap-1"><Gauge size={11} />{Number(g.complexity).toFixed(1)}</span>}
             {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
           </p>
-          <p className="text-xogun-muted text-[11px] truncate">Lévao: {item.owners.join(', ')}</p>
+          <p className="text-xogun-muted text-[11px] truncate">{tx("Lévao:")} {item.owners.join(', ')}</p>
         </div>
       </button>
       {extra}
@@ -206,44 +207,44 @@ export default function PlannerPage() {
   async function saveAsList() {
     if (!selectedItems.length) return
     setSaving(true)
-    const name = `${planLabel} · ${new Date().toLocaleDateString('gl')}`
+    const name = `${planLabel} · ${new Date().toLocaleDateString(locale)}`
     const { data: list, error } = await supabase.from('game_lists').insert({ user_id: user.id, name }).select().single()
     if (!error) {
       await supabase.from('game_list_items').insert(selectedItems.map((it, i) => ({
         list_id: list.id, game_id: it.game.id, sort_order: i, note: `Lévao: ${it.owners.join(', ')}`,
       })))
-      toast.success(`Lista «${name}» gardada en Xogos → As miñas listas`)
-    } else toast.error('Non se puido gardar a lista')
+      toast.success(tx("Lista «{0}» gardada en Xogos → As miñas listas", name))
+    } else toast.error(tx("Non se puido gardar a lista"))
     setSaving(false)
   }
 
   async function copyText() {
     const lines = selectedItems.map(it => `• ${it.game.name} (${playersLabel(it.game)} xog., ${fmtMins(it.mins)}) — leva ${it.owners.join(', ')}`)
     const text = `🎲 Xogos para ${planLabel}\n${lines.join('\n')}`
-    try { await navigator.clipboard.writeText(text); toast.success('Copiado: pégao no grupo') } catch { toast.error('Non se puido copiar') }
+    try { await navigator.clipboard.writeText(text); toast.success(tx("Copiado: pégao no grupo")) } catch { toast.error(tx("Non se puido copiar")) }
   }
 
   return (
     <div className="space-y-6 pb-24">
       <div>
-        <h1 className="section-title flex items-center gap-2"><Sparkles size={20} /> Que xogamos?</h1>
-        <p className="section-subtitle">Di cantos sodes, canto tempo tedes e quen leva xogos. Xōgun propón.</p>
+        <h1 className="section-title flex items-center gap-2"><Sparkles size={20} /> {tx("Que xogamos?")}</h1>
+        <p className="section-subtitle">{tx("Di cantos sodes, canto tempo tedes e quen leva xogos. Xōgun propón.")}</p>
       </div>
 
       {/* ── O plan ── */}
       <div className="card space-y-5">
         <div className="grid sm:grid-cols-[auto_1fr] gap-5">
           <div>
-            <p className="label">Cantos sodes?</p>
+            <p className="label">{tx("Cantos sodes?")}</p>
             <div className="flex items-center gap-2">
-              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => Math.max(1, (Number(p) || 1) - 1))} aria-label="Menos">−</button>
+              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => Math.max(1, (Number(p) || 1) - 1))} aria-label={tx("Menos")}>−</button>
               <input className="input w-16 text-center text-lg font-display" type="number" min={1} max={30}
                 value={people} onChange={e => setPeople(e.target.value)} />
-              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => (Number(p) || 0) + 1)} aria-label="Máis">+</button>
+              <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => (Number(p) || 0) + 1)} aria-label={tx("Máis")}>+</button>
             </div>
           </div>
           <div>
-            <p className="label">Canto tempo tedes?</p>
+            <p className="label">{tx("Canto tempo tedes?")}</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {TIME_OPTIONS.map(t => (
                 <button key={t.mins} onClick={() => setMins(t.mins)}
@@ -257,7 +258,7 @@ export default function PlannerPage() {
         </div>
 
         <div>
-          <p className="label">De quen son os xogos que podedes levar?</p>
+          <p className="label">{tx("De quen son os xogos que podedes levar?")}</p>
           {groups.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
               {groups.map(g => (
@@ -276,11 +277,11 @@ export default function PlannerPage() {
               </button>
             ))}
           </div>
-          {members.length <= 1 && <p className="text-xogun-muted text-xs mt-1">Crea ou únete a un grupo (menú → Grupos) para contar cos xogos dos colegas.</p>}
+          {members.length <= 1 && <p className="text-xogun-muted text-xs mt-1">{tx("Crea ou únete a un grupo (menú → Grupos) para contar cos xogos dos colegas.")}</p>}
         </div>
 
         <div>
-          <p className="label">Que tipo de xogos?</p>
+          <p className="label">{tx("Que tipo de xogos?")}</p>
           <div className="flex flex-wrap gap-2">
             {WEIGHT_OPTIONS.map(w => (
               <button key={w.id} onClick={() => setWeight(w.id)}
@@ -292,8 +293,8 @@ export default function PlannerPage() {
         </div>
       </div>
 
-      {loading ? <p className="text-xogun-muted text-sm">Buscando xogos…</p> : !ownerIds.size ? (
-        <p className="text-xogun-muted text-sm">Escolle polo menos unha persoa que leve xogos.</p>
+      {loading ? <p className="text-xogun-muted text-sm">{tx("Buscando xogos…")}</p> : !ownerIds.size ? (
+        <p className="text-xogun-muted text-sm">{tx("Escolle polo menos unha persoa que leve xogos.")}</p>
       ) : (
         <>
           {/* ── Programa para sesións longas ── */}
@@ -301,18 +302,18 @@ export default function PlannerPage() {
             <section className="space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <h2 className="font-display text-lg text-xogun-accent">Proposta de programa</h2>
-                  <p className="text-xogun-muted text-xs">{program.length} xogos · uns {fmtMins(programMins)} de {fmtMins(mins)}, deixando tempo para explicar e descansar</p>
+                  <h2 className="font-display text-lg text-xogun-accent">{tx("Proposta de programa")}</h2>
+                  <p className="text-xogun-muted text-xs">{program.length} {tx("xogos · uns")} {fmtMins(programMins)} de {fmtMins(mins)}{tx(", deixando tempo para explicar e descansar")}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => setSeed(s => s + 7)} className="btn-ghost text-xs flex items-center gap-1.5"><Shuffle size={13} /> Outra proposta</button>
-                  <button onClick={selectProgram} className="btn-secondary text-xs">Escoller estes</button>
+                  <button onClick={() => setSeed(s => s + 7)} className="btn-ghost text-xs flex items-center gap-1.5"><Shuffle size={13} /> {tx("Outra proposta")}</button>
+                  <button onClick={selectProgram} className="btn-secondary text-xs">{tx("Escoller estes")}</button>
                 </div>
               </div>
               <div className="space-y-2">
                 {program.map((it, i) => (
                   <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail}
-                    extra={<span className="text-xogun-muted text-xs flex-shrink-0">{i === 0 && mins >= 180 && it.mins >= mins * 0.25 ? 'Principal' : `${i + 1}.º`}</span>} />
+                    extra={<span className="text-xogun-muted text-xs flex-shrink-0">{i === 0 && mins >= 180 && it.mins >= mins * 0.25 ? tx("Principal") : `${i + 1}.º`}</span>} />
                 ))}
               </div>
             </section>
@@ -320,21 +321,21 @@ export default function PlannerPage() {
 
           {/* ── Todos xuntos ── */}
           <section className="space-y-2">
-            <h2 className="font-display text-lg text-xogun-accent">Para xogar os {n} xuntos</h2>
+            <h2 className="font-display text-lg text-xogun-accent">{tx("Para xogar os")} {n} xuntos</h2>
             {together.length ? (
               <div className="space-y-2">
                 {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
               </div>
             ) : (
-              <p className="text-xogun-muted text-sm">Ningún xogo encaixa con {n} persoas en {fmtMins(mins)}{weight !== 'any' ? ' con ese tipo de xogo' : ''}.</p>
+              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' ? tx(" con ese tipo de xogo") : ''}.</p>
             )}
-            {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} sen duración na ficha: revísaa por se acaso.</p>}
+            {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} {tx("sen duración na ficha: revísaa por se acaso.")}</p>}
           </section>
 
           {/* ── Dúas mesas ── */}
           {split && splitGames.length > 0 && (
             <section className="space-y-2">
-              <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Split size={16} /> Se vos dividides en dúas mesas ({split[0]} e {split[1]})</h2>
+              <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Split size={16} /> {tx("Se vos dividides en dúas mesas (")}{split[0]} e {split[1]})</h2>
               <div className="space-y-2">
                 {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
               </div>
@@ -348,9 +349,9 @@ export default function PlannerPage() {
         <div className="fixed bottom-[60px] md:bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length} escollido{selectedItems.length > 1 ? 's' : ''}</span>
-            <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">Limpar</button>
-            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> Copiar para o grupo</button>
-            <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> Gardar como lista</button>
+            <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>
+            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> {tx("Copiar para o grupo")}</button>
+            <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> {tx("Gardar como lista")}</button>
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import { X, Search, Plus, Users, Clock, Star, Trash2 } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import ImagePreview from '../shared/ImagePreview'
+import { tx } from '../../i18n'
 
 const MAX_GAMES = 3
 
@@ -15,7 +16,7 @@ function GamePicker({ excludeIds, onAdd }) {
     <div className="space-y-2">
       <div className="relative">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-        <input className="input pl-8" placeholder="Buscar xogo para comparar..." value={search} onChange={e => setSearch(e.target.value)} />
+        <input className="input pl-8" placeholder={tx("Buscar xogo para comparar...")} value={search} onChange={e => setSearch(e.target.value)} />
       </div>
       {search && (
         <div className="space-y-1 max-h-40 overflow-y-auto">
@@ -27,7 +28,7 @@ function GamePicker({ excludeIds, onAdd }) {
               <Plus size={12} className="ml-auto text-xogun-muted flex-shrink-0" />
             </button>
           ))}
-          {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">Sen resultados</p>}
+          {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">{tx("Sen resultados")}</p>}
         </div>
       )}
     </div>
@@ -44,14 +45,14 @@ function durationLabel(g) {
 }
 
 const ROWS = [
-  { label: 'Xogadores', get: playersLabel },
-  { label: 'Duración', get: durationLabel },
-  { label: 'Idade recomendada', get: g => g.age ? `${g.age}+` : '—' },
-  { label: 'Complexidade', get: g => g.complexity ? `${Number(g.complexity).toFixed(1)} / 5` : '—' },
-  { label: 'Media Xōgun', get: (g, stats) => stats[g.id]?.avg ? `${stats[g.id].avg.toFixed(1)} (${stats[g.id].count})` : '—' },
-  { label: 'Editorial', get: g => g.publisher || '—' },
-  { label: 'Deseñador', get: g => g.designer || '—' },
-  { label: 'Ano', get: g => g.year_published || '—' },
+  { label: tx("Xogadores"), get: playersLabel },
+  { label: tx("Duración"), get: durationLabel },
+  { label: tx("Idade recomendada"), get: g => g.age ? `${g.age}+` : '—' },
+  { label: tx("Complexidade"), get: g => g.complexity ? `${Number(g.complexity).toFixed(1)} / 5` : '—' },
+  { label: tx("Media Xōgun"), get: (g, stats) => stats[g.id]?.avg ? `${stats[g.id].avg.toFixed(1)} (${stats[g.id].count})` : '—' },
+  { label: tx("Editorial"), get: g => g.publisher || '—' },
+  { label: tx("Deseñador"), get: g => g.designer || '—' },
+  { label: tx("Ano"), get: g => g.year_published || '—' },
 ]
 
 export default function GameCompareModal({ onClose }) {
@@ -75,7 +76,7 @@ export default function GameCompareModal({ onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-3xl" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Comparar xogos</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Comparar xogos")}</h3>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
 
@@ -85,7 +86,7 @@ export default function GameCompareModal({ onClose }) {
           )}
 
           {selected.length === 0 ? (
-            <p className="text-xogun-muted text-sm text-center py-8">Busca e engade polo menos dous xogos para compáralos.</p>
+            <p className="text-xogun-muted text-sm text-center py-8">{tx("Busca e engade polo menos dous xogos para compáralos.")}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -115,13 +116,13 @@ export default function GameCompareModal({ onClose }) {
                     </tr>
                   ))}
                   <tr className="border-t border-xogun-border">
-                    <td className="py-2 pr-2 text-xogun-muted text-xs whitespace-nowrap">Categorías</td>
+                    <td className="py-2 pr-2 text-xogun-muted text-xs whitespace-nowrap">{tx("Categorías")}</td>
                     {selected.map(g => (
                       <td key={g.id} className="py-2 px-3 text-center text-xogun-text text-xs">{namesFor(g, g.category_ids, categories)}</td>
                     ))}
                   </tr>
                   <tr className="border-t border-xogun-border">
-                    <td className="py-2 pr-2 text-xogun-muted text-xs whitespace-nowrap">Mecánicas</td>
+                    <td className="py-2 pr-2 text-xogun-muted text-xs whitespace-nowrap">{tx("Mecánicas")}</td>
                     {selected.map(g => (
                       <td key={g.id} className="py-2 px-3 text-center text-xogun-text text-xs">{namesFor(g, g.mechanic_ids, mechanics)}</td>
                     ))}

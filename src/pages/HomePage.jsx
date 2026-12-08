@@ -5,6 +5,7 @@ import { useGroups } from '../hooks/useGroups'
 import { useGameSession } from '../contexts/GameSessionContext'
 import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Camera } from 'lucide-react'
 import Logo from '../components/shared/Logo'
+import { tx } from '../i18n'
 
 // Inicio con sesión: un panel útil en vez da portada de dúas metades
 function Dashboard({ user, username, isAdmin }) {
@@ -22,7 +23,7 @@ function Dashboard({ user, username, isAdmin }) {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <p className="text-xogun-muted text-sm">Ola,</p>
+        <p className="text-xogun-muted text-sm">{tx("Ola,")}</p>
         <h1 className="font-display text-3xl text-xogun-accent">{username}</h1>
       </div>
 
@@ -31,9 +32,9 @@ function Dashboard({ user, username, isAdmin }) {
           className="card w-full p-4 flex items-center gap-3 text-left border-xogun-green/40 hover:border-xogun-green transition-colors">
           <div className="w-10 h-10 rounded-full bg-xogun-green/20 text-xogun-green flex items-center justify-center"><Play size={18} /></div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium">Continuar partida</p>
+            <p className="text-sm font-medium">{tx("Continuar partida")}</p>
             <p className="text-xs text-xogun-muted truncate">
-              {session.game?.name || 'Sen xogo'} · {session.players.map(p => p.name).join(', ')}
+              {session.game?.name || tx("Sen xogo")} · {session.players.map(p => p.name).join(', ')}
             </p>
           </div>
           <ChevronRight size={16} className="text-xogun-muted" />
@@ -43,15 +44,15 @@ function Dashboard({ user, username, isAdmin }) {
       <button onClick={() => navigate('/que-xogamos')}
         className="w-full rounded-2xl p-5 text-left bg-gradient-to-br from-xogun-accent/25 to-xogun-accent/5 border border-xogun-accent/40 hover:border-xogun-accent transition-colors">
         <Sparkles size={26} className="text-xogun-accent mb-2" />
-        <p className="font-display text-2xl">Que xogamos?</p>
-        <p className="text-sm text-xogun-muted mt-1">Dime cantos sodes e canto tempo tedes, e propóñovos xogos das vosas coleccións.</p>
+        <p className="font-display text-2xl">{tx("Que xogamos?")}</p>
+        <p className="text-sm text-xogun-muted mt-1">{tx("Dime cantos sodes e canto tempo tedes, e propóñovos xogos das vosas coleccións.")}</p>
       </button>
 
       <div className="grid grid-cols-3 gap-2">
         {[
-          ['Teño', stats.owned + stats.favorite],
-          ['Partidas', stats.timesPlayed],
-          ['Prestados', stats.loaned],
+          [tx("Teño"), stats.owned + stats.favorite],
+          [tx("Partidas"), stats.timesPlayed],
+          [tx("Prestados"), stats.loaned],
         ].map(([label, n]) => (
           <div key={label} className="card p-3 text-center">
             <p className="font-display text-2xl text-xogun-accent">{n}</p>
@@ -63,14 +64,14 @@ function Dashboard({ user, username, isAdmin }) {
       {isAdmin && noCover > 0 && (
         <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
           <Camera size={18} className="text-xogun-accent" />
-          <span className="text-sm flex-1"><b>{noCover}</b> xogos da túa colección sen portada. Complétaas en ráfaga.</span>
+          <span className="text-sm flex-1"><b>{noCover}</b> {tx("xogos da túa colección sen portada. Complétaas en ráfaga.")}</span>
           <ChevronRight size={16} className="text-xogun-muted" />
         </Link>
       )}
 
       {loaned.length > 0 && (
         <section className="card p-4">
-          <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> Prestados</h2>
+          <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> {tx("Prestados")}</h2>
           <ul className="space-y-1">
             {loaned.map(x => (
               <li key={x.id} className="text-sm flex justify-between gap-2">
@@ -84,12 +85,12 @@ function Dashboard({ user, username, isAdmin }) {
 
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-medium flex items-center gap-2"><UsersRound size={14} className="text-xogun-accent" /> Os meus grupos</h2>
-          <Link to="/grupos" className="text-xs text-xogun-accent">Ver todos</Link>
+          <h2 className="text-sm font-medium flex items-center gap-2"><UsersRound size={14} className="text-xogun-accent" /> {tx("Os meus grupos")}</h2>
+          <Link to="/grupos" className="text-xs text-xogun-accent">{tx("Ver todos")}</Link>
         </div>
         {groups.length === 0 ? (
           <Link to="/grupos" className="card p-4 block text-sm text-xogun-muted hover:border-xogun-accent transition-colors">
-            Crea un grupo coa túa xente de xogo ou únete cun código para ver as súas coleccións.
+            {tx("Crea un grupo coa túa xente de xogo ou únete cun código para ver as súas coleccións.")}
           </Link>
         ) : (
           <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
@@ -107,12 +108,12 @@ function Dashboard({ user, username, isAdmin }) {
 
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-medium flex items-center gap-2"><Library size={14} className="text-xogun-accent" /> Últimos na colección</h2>
-          <Link to="/catalogo" className="text-xs text-xogun-accent">Ver colección</Link>
+          <h2 className="text-sm font-medium flex items-center gap-2"><Library size={14} className="text-xogun-accent" /> {tx("Últimos na colección")}</h2>
+          <Link to="/catalogo" className="text-xs text-xogun-accent">{tx("Ver colección")}</Link>
         </div>
         {recent.length === 0 ? (
           <Link to="/catalogo" className="card p-4 block text-sm text-xogun-muted hover:border-xogun-accent transition-colors">
-            Aínda non tes xogos. Busca no catálogo e marca os que tes.
+            {tx("Aínda non tes xogos. Busca no catálogo e marca os que tes.")}
           </Link>
         ) : (
           <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
@@ -130,7 +131,7 @@ function Dashboard({ user, username, isAdmin }) {
 
       <Link to="/ferramentas" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
         <Wrench size={18} className="text-xogun-accent" />
-        <span className="text-sm flex-1">Ferramentas: dados, marcadores, temporizador e quendas</span>
+        <span className="text-sm flex-1">{tx("Ferramentas: dados, marcadores, temporizador e quendas")}</span>
         <ChevronRight size={16} className="text-xogun-muted" />
       </Link>
     </div>
@@ -153,13 +154,13 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-xogun-accent/0 to-xogun-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <Library size={56} className="text-xogun-accent relative z-10" strokeWidth={1.5} />
         <div className="text-center relative z-10 px-6">
-          <h2 className="font-display text-3xl text-xogun-text mb-2">Xogos</h2>
+          <h2 className="font-display text-3xl text-xogun-text mb-2">{tx("Xogos")}</h2>
           <p className="text-xogun-muted text-sm max-w-xs leading-relaxed">
-            Catálogo completo, a túa colección persoal e historial de partidas.
+            {tx("Catálogo completo, a túa colección persoal e historial de partidas.")}
           </p>
           {!user && (
             <span className="mt-4 inline-block text-xs text-xogun-muted border border-xogun-border rounded-full px-3 py-1">
-              Require conta para coleccionar
+              {tx("Require conta para coleccionar")}
             </span>
           )}
         </div>
@@ -179,12 +180,12 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-xogun-accent/0 to-xogun-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <Wrench size={56} className="text-xogun-accent relative z-10" strokeWidth={1.5} />
         <div className="text-center relative z-10 px-6">
-          <h2 className="font-display text-3xl text-xogun-text mb-2">Ferramentas</h2>
+          <h2 className="font-display text-3xl text-xogun-text mb-2">{tx("Ferramentas")}</h2>
           <p className="text-xogun-muted text-sm max-w-xs leading-relaxed">
-            Dados 3D, marcadores, temporizadores e orde de turnos para as túas partidas.
+            {tx("Dados 3D, marcadores, temporizadores e orde de turnos para as túas partidas.")}
           </p>
           <span className="mt-4 inline-block text-xs text-xogun-green border border-xogun-green/30 rounded-full px-3 py-1">
-            Acceso libre
+            {tx("Acceso libre")}
           </span>
         </div>
       </button>
@@ -192,7 +193,7 @@ export default function HomePage() {
       {/* Welcome message, small, top corner */}
       {user && (
         <p className="absolute top-3 left-1/2 -translate-x-1/2 text-xogun-muted text-xs z-20">
-          Benvido, <span className="text-xogun-accent">{username}</span>
+          {tx("Benvido,")} <span className="text-xogun-accent">{username}</span>
         </p>
       )}
     </div>

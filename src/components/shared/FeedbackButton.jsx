@@ -4,6 +4,7 @@ import { MessageSquarePlus, X, Check } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { useFeedback, FEEDBACK_KINDS } from '../../hooks/useFeedback'
+import { tx } from '../../i18n'
 
 export default function FeedbackButton() {
   const { user } = useAuth()
@@ -41,7 +42,7 @@ export default function FeedbackButton() {
     })
     setSending(false)
     if (error) {
-      toast.error('Non se puido enviar. Téntao de novo.')
+      toast.error(tx("Non se puido enviar. Téntao de novo."))
       return
     }
     setSent(true)
@@ -53,7 +54,7 @@ export default function FeedbackButton() {
       {/* Botón flotante discreto */}
       <button
         onClick={() => setOpen(true)}
-        title="Reportar un fallo ou propoñer unha mellora"
+        title={tx("Reportar un fallo ou propoñer unha mellora")}
         className="fixed bottom-[76px] md:bottom-4 right-4 z-40 w-9 h-9 rounded-full bg-xogun-card/80 border border-xogun-border
                    text-xogun-muted hover:text-xogun-accent hover:border-xogun-accent/50
                    backdrop-blur flex items-center justify-center transition-all opacity-50 hover:opacity-100"
@@ -67,7 +68,7 @@ export default function FeedbackButton() {
           <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-display text-sm text-xogun-accent">
-                {sent ? 'Grazas!' : 'Reportar ou suxerir'}
+                {sent ? tx("Grazas!") : tx("Reportar ou suxerir")}
               </h3>
               <button onClick={close}><X size={18} className="text-xogun-muted" /></button>
             </div>
@@ -77,9 +78,9 @@ export default function FeedbackButton() {
                 <div className="w-12 h-12 rounded-full bg-green-400/10 border border-green-400/30 flex items-center justify-center mx-auto">
                   <Check size={22} className="text-green-400" />
                 </div>
-                <p className="text-sm text-xogun-text">Enviado correctamente</p>
+                <p className="text-sm text-xogun-text">{tx("Enviado correctamente")}</p>
                 <p className="text-xogun-muted text-xs">
-                  Podes ver o estado no teu perfil.
+                  {tx("Podes ver o estado no teu perfil.")}
                 </p>
               </div>
             ) : (
@@ -87,7 +88,7 @@ export default function FeedbackButton() {
                 <div className="p-4 space-y-3">
                   {/* Tipo */}
                   <div>
-                    <label className="label">Que queres enviar?</label>
+                    <label className="label">{tx("Que queres enviar?")}</label>
                     <div className="flex gap-2">
                       {FEEDBACK_KINDS.map(k => (
                         <button key={k.id} onClick={() => setKind(k.id)}
@@ -106,32 +107,32 @@ export default function FeedbackButton() {
 
                   {/* Título */}
                   <div>
-                    <label className="label">Resumo</label>
+                    <label className="label">{tx("Resumo")}</label>
                     <input className="input" autoFocus maxLength={120}
-                      placeholder={kind === 'bug' ? 'Ex: O marcador non garda os puntos' : 'Ex: Poder ordenar a colección por ano'}
+                      placeholder={kind === 'bug' ? tx("Ex: O marcador non garda os puntos") : tx("Ex: Poder ordenar a colección por ano")}
                       value={title} onChange={e => setTitle(e.target.value)} />
                   </div>
 
                   {/* Descrición */}
                   <div>
-                    <label className="label">Detalles <span className="text-xogun-muted font-normal">(opcional)</span></label>
+                    <label className="label">{tx("Detalles")} <span className="text-xogun-muted font-normal">{tx("(opcional)")}</span></label>
                     <textarea className="input min-h-[80px] resize-none" maxLength={1000}
                       placeholder={kind === 'bug'
-                        ? 'Que estabas facendo? Que esperabas que pasase?'
-                        : 'Como imaxinas que funcionaría?'}
+                        ? tx("Que estabas facendo? Que esperabas que pasase?")
+                        : tx("Como imaxinas que funcionaría?")}
                       value={description} onChange={e => setDescription(e.target.value)} />
                   </div>
 
                   <p className="text-xogun-muted text-[10px]">
-                    Enviarase tamén a páxina actual ({location.pathname}) para axudar a localizar o problema.
+                    {tx("Enviarase tamén a páxina actual (")}{location.pathname}{tx(") para axudar a localizar o problema.")}
                   </p>
                 </div>
 
                 <div className="modal-footer">
-                  <button onClick={close} className="btn-secondary">Cancelar</button>
+                  <button onClick={close} className="btn-secondary">{tx("Cancelar")}</button>
                   <button onClick={handleSend} disabled={!title.trim() || sending}
                     className="btn-primary disabled:opacity-50">
-                    {sending ? 'Enviando...' : 'Enviar'}
+                    {sending ? tx("Enviando...") : tx("Enviar")}
                   </button>
                 </div>
               </>

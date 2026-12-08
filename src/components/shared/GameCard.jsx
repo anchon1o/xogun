@@ -3,6 +3,7 @@ import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye, Repeat } from
 import { useAppConfig } from '../../contexts/AppConfigContext'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
+import { tx } from '../../i18n'
 
 export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false }) {
   const { isFieldVisible } = useAppConfig()
@@ -72,7 +73,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
         )}
         {userEntry?.loaned_to && (
           <span className="absolute bottom-1.5 left-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded-md bg-black/70 text-white truncate"
-            title={`Prestado a ${userEntry.loaned_to}`}>
+            title={tx("Prestado a {0}", userEntry.loaned_to)}>
             📦 {userEntry.loaned_to}
           </span>
         )}
@@ -106,7 +107,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
             </span>
           )}
           {rating?.avg > 0 && (
-            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent" title={`${rating.count} valoración${rating.count !== 1 ? 's' : ''} en Xōgun`}>
+            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent" title={tx("{0} valoración{1} en Xōgun", rating.count, rating.count !== 1 ? 's' : '')}>
               <Star size={10} />{rating.avg.toFixed(1)}
             </span>
           )}
@@ -137,7 +138,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
             className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all
               md:opacity-0 md:group-hover:opacity-100
               ${currentStatus ? 'bg-xogun-accent/20 text-xogun-accent border border-xogun-accent/30' : 'btn-secondary'}`}>
-            {currentStatus ? <>{currentStatus.emoji} {currentStatus.label}</> : <><Plus size={11} /> Engadir</>}
+            {currentStatus ? <>{currentStatus.emoji} {currentStatus.label}</> : <><Plus size={11} /> {tx("Engadir")}</>}
             <ChevronDown size={11} />
           </button>
 
@@ -155,7 +156,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
                 <div className="border-t border-xogun-border relative">
                   <button onClick={e => { e.stopPropagation(); setVisMenuOpen(o => !o) }}
                     className="w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-xogun-surface text-xogun-muted transition-colors">
-                    <Eye size={11} /> Visibilidade: {currentVisibility?.emoji} {currentVisibility?.label}
+                    <Eye size={11} /> {tx("Visibilidade:")} {currentVisibility?.emoji} {currentVisibility?.label}
                   </button>
                   {visMenuOpen && (
                     <div className="border-t border-xogun-border">
@@ -173,7 +174,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
               {userEntry && (
                 <button onClick={() => selectStatus(null)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-xs text-left hover:bg-xogun-surface text-xogun-red transition-colors border-t border-xogun-border">
-                  Quitar da colección
+                  {tx("Quitar da colección")}
                 </button>
               )}
             </div>

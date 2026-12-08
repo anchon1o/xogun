@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useTop10Game, createTop10Game } from '../hooks/useTop10Game'
 import { confirmDialog } from '../components/shared/ConfirmHost'
+import { tx } from '../i18n'
 
 const LAST_CODE_KEY = 'xogun-last-top10-code'
 function saveLastCode(code) { try { localStorage.setItem(LAST_CODE_KEY, code) } catch {} }
@@ -35,17 +36,16 @@ function EntryScreen() {
     <div className="max-w-sm mx-auto py-10 text-center space-y-6">
       <div>
         <span className="text-4xl">🔟</span>
-        <h1 className="font-display text-2xl text-xogun-accent mt-2">Top 10</h1>
+        <h1 className="font-display text-2xl text-xogun-accent mt-2">{tx("Top 10")}</h1>
         <p className="text-xogun-muted text-sm mt-1">
-          Dise unha categoría, todos escriben unha resposta en segredo, e o xuíz da rolda
-          ordénaas de mellor a peor. O xuíz vai rotando entre todos.
+          {tx("Dise unha categoría, todos escriben unha resposta en segredo, e o xuíz da rolda ordénaas de mellor a peor. O xuíz vai rotando entre todos.")}
         </p>
       </div>
 
       {lastCode && (
         <button onClick={() => navigate(`/top10/${lastCode}`)}
           className="w-full card flex items-center justify-between hover:border-xogun-accent/50 transition-colors">
-          <span className="text-sm text-xogun-muted">Última sala</span>
+          <span className="text-sm text-xogun-muted">{tx("Última sala")}</span>
           <span className="font-display text-lg tracking-widest text-xogun-accent">{lastCode}</span>
         </button>
       )}
@@ -53,7 +53,7 @@ function EntryScreen() {
       {user && (
         <button onClick={handleCreate} disabled={creating}
           className="btn-primary w-full flex items-center justify-center gap-2 py-3 disabled:opacity-50">
-          <Plus size={16} /> {creating ? 'Creando...' : 'Crear nova partida'}
+          <Plus size={16} /> {creating ? tx("Creando...") : tx("Crear nova partida")}
         </button>
       )}
 
@@ -65,12 +65,12 @@ function EntryScreen() {
 
       <div className="space-y-2">
         <input className="input text-center tracking-widest font-display text-lg uppercase"
-          placeholder="CÓDIGO" maxLength={8}
+          placeholder={tx("CÓDIGO")} maxLength={8}
           value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && handleJoin()} />
         <button onClick={handleJoin} disabled={joinCode.trim().length < 4}
           className="btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50">
-          <LogIn size={15} /> Unirse cunha sala
+          <LogIn size={15} /> {tx("Unirse cunha sala")}
         </button>
       </div>
     </div>
@@ -84,8 +84,8 @@ function Leaderboard({ leaderboard, judgeId, userId }) {
         <div key={p.id} className="flex items-center justify-between text-sm">
           <span className="flex items-center gap-2 text-xogun-text">
             <span className="text-xogun-muted text-xs w-4">{i + 1}.</span>
-            {p.profiles?.display_name || 'Xogador'}
-            {p.user_id === userId && <span className="text-xogun-muted text-xs">(ti)</span>}
+            {p.profiles?.display_name || tx("Xogador")}
+            {p.user_id === userId && <span className="text-xogun-muted text-xs">{tx("(ti)")}</span>}
             {p.user_id === judgeId && <span className="text-xs">🔨</span>}
           </span>
           <span className="text-xogun-accent font-display text-base">{p.score}</span>
@@ -104,15 +104,15 @@ function RoomScreen({ code }) {
 
   useEffect(() => { saveLastCode(code.toUpperCase()) }, [code])
 
-  if (t.loading) return <p className="text-xogun-muted text-sm text-center py-16">Cargando sala...</p>
+  if (t.loading) return <p className="text-xogun-muted text-sm text-center py-16">{tx("Cargando sala...")}</p>
 
   if (t.notFound) {
     return (
       <div className="text-center py-16 space-y-3">
         <p className="text-xogun-muted text-sm">
-          Non se atopou ningunha sala co código <strong>{code}</strong>.
+          {tx("Non se atopou ningunha sala co código")} <strong>{code}</strong>.
         </p>
-        <button onClick={() => navigate('/top10')} className="btn-primary">Volver</button>
+        <button onClick={() => navigate('/top10')} className="btn-primary">{tx("Volver")}</button>
       </div>
     )
   }
@@ -128,7 +128,7 @@ function RoomScreen({ code }) {
   function shareLink() {
     const url = `${window.location.origin}/top10/${code}`
     navigator.clipboard?.writeText(url)
-    toast.success('Enlace copiado — compárteo cos xogadores')
+    toast.success(tx("Enlace copiado — compárteo cos xogadores"))
   }
 
   async function handleStart() {
@@ -143,7 +143,7 @@ function RoomScreen({ code }) {
 
   async function handleClose() {
     const { error } = await t.closeSubmissions()
-    if (error) toast.error('Non se puido pechar as respostas')
+    if (error) toast.error(tx("Non se puido pechar as respostas"))
   }
 
   async function handleConfirmRanking() {
@@ -157,7 +157,7 @@ function RoomScreen({ code }) {
   }
 
   async function handleDelete() {
-    if (!(await confirmDialog('Rematar e eliminar esta partida para todos?', { confirmLabel: 'Eliminar', danger: true }))) return
+    if (!(await confirmDialog(tx("Rematar e eliminar esta partida para todos?"), { confirmLabel: tx("Eliminar"), danger: true }))) return
     await t.deleteGame()
     navigate('/top10')
   }
@@ -175,30 +175,30 @@ function RoomScreen({ code }) {
     <div className="max-w-md mx-auto space-y-5">
       {/* Cabeceira */}
       <div className="text-center space-y-1">
-        <h1 className="font-display text-xl text-xogun-text">Top 10</h1>
-        {game?.round > 0 && <p className="text-xogun-muted text-xs">Rolda {game.round}</p>}
+        <h1 className="font-display text-xl text-xogun-text">{tx("Top 10")}</h1>
+        {game?.round > 0 && <p className="text-xogun-muted text-xs">{tx("Rolda")} {game.round}</p>}
         <div className="flex items-center justify-center gap-2 mt-2">
           <span className="font-display text-2xl tracking-widest text-xogun-accent">{code}</span>
           <button onClick={copyCode} className="text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
           <button onClick={shareLink} className="text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
         </div>
-        {copied && <p className="text-xogun-accent text-[10px]">Código copiado</p>}
+        {copied && <p className="text-xogun-accent text-[10px]">{tx("Código copiado")}</p>}
       </div>
 
       {/* Sala de espera */}
       {game?.status === 'waiting' && (
         <div className="card text-center space-y-3">
           <p className="text-xogun-muted text-sm">
-            {players.length} xogador{players.length !== 1 ? 'es' : ''} na sala.
+            {players.length} xogador{players.length !== 1 ? 'es' : ''} {tx("na sala.")}
           </p>
           {isHost && (
             <>
               <button onClick={handleStart} disabled={players.length < 3}
                 className="btn-primary flex items-center gap-2 mx-auto disabled:opacity-50">
-                <Play size={15} /> Iniciar partida
+                <Play size={15} /> {tx("Iniciar partida")}
               </button>
               {players.length < 3 && (
-                <p className="text-xogun-muted text-xs">Precísanse polo menos 3 xogadores</p>
+                <p className="text-xogun-muted text-xs">{tx("Precísanse polo menos 3 xogadores")}</p>
               )}
             </>
           )}
@@ -208,9 +208,9 @@ function RoomScreen({ code }) {
       {/* Categoría actual */}
       {game?.status !== 'waiting' && game?.prompt && (
         <div className="card text-center space-y-1">
-          <p className="text-xogun-muted text-xs">Categoría</p>
+          <p className="text-xogun-muted text-xs">{tx("Categoría")}</p>
           <p className="text-xogun-text font-medium">{game.prompt}</p>
-          <p className="text-xogun-accent text-xs mt-1">🔨 Xuíz: {judgeName}</p>
+          <p className="text-xogun-accent text-xs mt-1">{tx("🔨 Xuíz:")} {judgeName}</p>
         </div>
       )}
 
@@ -218,31 +218,31 @@ function RoomScreen({ code }) {
       {game?.status === 'submitting' && (
         isJudge ? (
           <div className="card text-center space-y-2">
-            <p className="text-xogun-text text-sm">Es o xuíz desta rolda</p>
+            <p className="text-xogun-text text-sm">{tx("Es o xuíz desta rolda")}</p>
             <p className="text-xogun-muted text-xs">
               {answeredCount}/{nonJudgePlayers.length} responderon
             </p>
             {allSubmitted && (
               <button onClick={handleClose} className="btn-primary w-full mt-2">
-                Pechar respostas e ordear
+                {tx("Pechar respostas e ordear")}
               </button>
             )}
           </div>
         ) : myAnswer ? (
           <div className="card text-center border-green-400/30 bg-green-400/5">
-            <p className="text-green-400 text-sm">✓ Resposta enviada</p>
+            <p className="text-green-400 text-sm">{tx("✓ Resposta enviada")}</p>
             <p className="text-xogun-muted text-xs mt-1">
-              Agardando ao resto ({answeredCount}/{nonJudgePlayers.length})...
+              {tx("Agardando ao resto (")}{answeredCount}/{nonJudgePlayers.length})...
             </p>
           </div>
         ) : (
           <div className="card space-y-3">
-            <label className="label mb-0">A túa resposta</label>
-            <input className="input" placeholder="Escribe a túa resposta..." value={t.draft}
+            <label className="label mb-0">{tx("A túa resposta")}</label>
+            <input className="input" placeholder={tx("Escribe a túa resposta...")} value={t.draft}
               onChange={e => t.setDraft(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()} maxLength={140} />
             <button onClick={handleSubmit} disabled={!t.draft.trim()} className="btn-primary w-full disabled:opacity-50">
-              Enviar resposta
+              {tx("Enviar resposta")}
             </button>
           </div>
         )
@@ -253,7 +253,7 @@ function RoomScreen({ code }) {
         isJudge ? (
           <div className="card space-y-3">
             <p className="text-xogun-muted text-xs">
-              Toca as respostas en orde, da <strong>mellor</strong> á <strong>peor</strong>.
+              {tx("Toca as respostas en orde, da")} <strong>mellor</strong> {tx("á")} <strong>peor</strong>.
             </p>
             <div className="space-y-2">
               {shuffledForJudge.map(a => {
@@ -273,17 +273,17 @@ function RoomScreen({ code }) {
             </div>
             <div className="flex gap-2">
               {rankOrder.length > 0 && (
-                <button onClick={resetRanking} className="btn-secondary text-xs">Reiniciar</button>
+                <button onClick={resetRanking} className="btn-secondary text-xs">{tx("Reiniciar")}</button>
               )}
               <button onClick={handleConfirmRanking} disabled={rankOrder.length !== shuffledForJudge.length}
                 className="btn-primary flex-1 disabled:opacity-50">
-                Confirmar orde
+                {tx("Confirmar orde")}
               </button>
             </div>
           </div>
         ) : (
           <div className="card text-center">
-            <p className="text-xogun-muted text-sm">🔨 {judgeName} está a decidir a orde...</p>
+            <p className="text-xogun-muted text-sm">🔨 {judgeName} {tx("está a decidir a orde...")}</p>
           </div>
         )
       )}
@@ -291,19 +291,19 @@ function RoomScreen({ code }) {
       {/* Fase: resultados */}
       {game?.status === 'results' && (
         <div className="card space-y-2">
-          <p className="label mb-1">Resultados da rolda</p>
+          <p className="label mb-1">{tx("Resultados da rolda")}</p>
           {[...roundAnswers].sort((a, b) => (a.rank || 99) - (b.rank || 99)).map(a => (
             <div key={a.id} className="flex items-center gap-2 text-sm">
               <span className="w-6 h-6 rounded-full bg-xogun-accent/20 text-xogun-accent flex items-center justify-center text-xs font-bold flex-shrink-0">
                 {a.rank}
               </span>
               <span className="flex-1 text-xogun-text">{a.text}</span>
-              <span className="text-xogun-muted text-xs">{a.profiles?.display_name || 'Xogador'}</span>
+              <span className="text-xogun-muted text-xs">{a.profiles?.display_name || tx("Xogador")}</span>
             </div>
           ))}
           {isHost && (
             <button onClick={handleNextRound} className="btn-primary w-full mt-3">
-              Seguinte rolda
+              {tx("Seguinte rolda")}
             </button>
           )}
         </div>
@@ -312,7 +312,7 @@ function RoomScreen({ code }) {
       {/* Marcador acumulado */}
       {game?.status !== 'waiting' && leaderboard.length > 0 && (
         <div className="card space-y-2">
-          <p className="label mb-1 flex items-center gap-1.5"><Trophy size={11} /> Marcador</p>
+          <p className="label mb-1 flex items-center gap-1.5"><Trophy size={11} /> {tx("Marcador")}</p>
           <Leaderboard leaderboard={leaderboard} judgeId={game?.judge_id} userId={user?.id} />
         </div>
       )}
@@ -320,15 +320,15 @@ function RoomScreen({ code }) {
       {/* Lista de xogadores (só en espera) */}
       {game?.status === 'waiting' && (
         <div className="space-y-2">
-          <p className="label">Xogadores ({players.length})</p>
+          <p className="label">{tx("Xogadores (")}{players.length})</p>
           {players.map(p => (
             <div key={p.id} className="card flex items-center justify-between py-2.5">
               <span className="text-sm text-xogun-text">
-                {p.profiles?.display_name || 'Xogador'}
-                {p.user_id === user?.id && <span className="text-xogun-muted text-xs ml-1">(ti)</span>}
+                {p.profiles?.display_name || tx("Xogador")}
+                {p.user_id === user?.id && <span className="text-xogun-muted text-xs ml-1">{tx("(ti)")}</span>}
               </span>
               {isHost && p.user_id === game?.created_by && (
-                <span className="text-xs text-xogun-muted">anfitrión</span>
+                <span className="text-xs text-xogun-muted">{tx("anfitrión")}</span>
               )}
             </div>
           ))}
@@ -337,12 +337,12 @@ function RoomScreen({ code }) {
 
       {isHost && (
         <button onClick={handleDelete} className="btn-ghost w-full text-xogun-red text-xs">
-          Rematar partida
+          {tx("Rematar partida")}
         </button>
       )}
 
       <button onClick={() => navigate('/top10')} className="btn-ghost w-full text-xs">
-        ← Saír da sala
+        {tx("← Saír da sala")}
       </button>
     </div>
   )

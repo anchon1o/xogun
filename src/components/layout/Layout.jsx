@@ -7,6 +7,8 @@ import MusicPlayer from '../shared/MusicPlayer'
 import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
+import LangSelector from '../shared/LangSelector'
+import { tx } from '../../i18n'
 
 export default function Layout() {
   const { user, profile, signOut } = useAuth()
@@ -20,19 +22,19 @@ export default function Layout() {
   }
 
   const navLinks = [
-    { to: '/catalogo',    icon: Library,  label: 'Xogos' },
-    { to: '/ferramentas', icon: Wrench,   label: 'Ferramentas' },
+    { to: '/catalogo',    icon: Library,  label: tx("Xogos") },
+    { to: '/ferramentas', icon: Wrench,   label: tx("Ferramentas") },
     ...(user ? [
-      { to: '/que-xogamos', icon: Sparkles, label: 'Que xogamos?' },
-      { to: '/partidas',  icon: Swords,   label: 'Partidas' },
+      { to: '/que-xogamos', icon: Sparkles, label: tx("Que xogamos?") },
+      { to: '/partidas',  icon: Swords,   label: tx("Partidas") },
     ] : []),
   ]
 
   const bottomLinks = [
-    { to: '/catalogo',    icon: Library,  label: 'Xogos' },
-    { to: '/que-xogamos', icon: Sparkles, label: 'Que xogamos?' },
-    { to: '/ferramentas', icon: Wrench,   label: 'Ferramentas' },
-    { to: '/partidas',    icon: Swords,   label: 'Partidas' },
+    { to: '/catalogo',    icon: Library,  label: tx("Xogos") },
+    { to: '/que-xogamos', icon: Sparkles, label: tx("Que xogamos?") },
+    { to: '/ferramentas', icon: Wrench,   label: tx("Ferramentas") },
+    { to: '/partidas',    icon: Swords,   label: tx("Partidas") },
   ]
 
   return (
@@ -42,7 +44,7 @@ export default function Layout() {
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
             <Logo size={32} />
             <span className="font-display text-lg text-xogun-accent tracking-wider hidden sm:block">
-              {config.app_name || 'Xōgun'}
+              {config.app_name || tx("Xōgun")}
             </span>
           </Link>
 
@@ -58,6 +60,7 @@ export default function Layout() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <LangSelector />
             {user && profile?.notifications_enabled !== false && (
               <NotificationBell userId={user.id} />
             )}
@@ -75,39 +78,39 @@ export default function Layout() {
                   <div className="absolute right-0 mt-1 w-48 card shadow-xl z-50 py-1">
                     <NavLink to="/perfil" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <User size={13} /> O meu perfil
+                      <User size={13} /> {tx("O meu perfil")}
                     </NavLink>
                     <NavLink to="/grupos" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <UsersRound size={13} /> Grupos
+                      <UsersRound size={13} /> {tx("Grupos")}
                     </NavLink>
                     <NavLink to="/amigos" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <User size={13} /> Amigos
+                      <User size={13} /> {tx("Amigos")}
                     </NavLink>
                     <NavLink to="/estatisticas" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <TrendingUp size={13} /> Estatísticas
+                      <TrendingUp size={13} /> {tx("Estatísticas")}
                     </NavLink>
                     <NavLink to="/fundas" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <Layers size={13} /> Fundas
+                      <Layers size={13} /> {tx("Fundas")}
                     </NavLink>
                     {/* Retos retirados do menú (nov 2026); a ruta /retos segue existindo */}
                     <NavLink to="/calendario" onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-text hover:bg-xogun-surface transition-colors">
-                      <CalendarIcon size={13} /> Calendario
+                      <CalendarIcon size={13} /> {tx("Calendario")}
                     </NavLink>
                     {profile?.is_admin && (
                       <NavLink to="/admin" onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-accent hover:bg-xogun-surface transition-colors">
-                        <Shield size={13} /> Administración
+                        <Shield size={13} /> {tx("Administración")}
                       </NavLink>
                     )}
                     <hr className="border-xogun-border my-1" />
                     <button onClick={handleSignOut}
                       className="flex items-center gap-2 px-3 py-2 text-sm text-xogun-muted hover:text-xogun-red hover:bg-xogun-surface transition-colors w-full text-left">
-                      <LogOut size={13} /> Saír
+                      <LogOut size={13} /> {tx("Saír")}
                     </button>
                   </div>
                 )}
@@ -115,7 +118,7 @@ export default function Layout() {
             ) : (
               <button onClick={() => navigate('/login')}
                 className="btn-primary flex items-center gap-1.5 py-1.5 text-xs">
-                <LogIn size={13} /> Acceder
+                <LogIn size={13} /> {tx("Acceder")}
               </button>
             )}
             {!user && <button onClick={() => setMobileOpen(o => !o)} className="md:hidden btn-ghost p-1.5">

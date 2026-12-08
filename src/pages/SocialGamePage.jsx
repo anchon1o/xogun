@@ -10,6 +10,7 @@ import { useSocialGame, createSocialGame } from '../hooks/useSocialGame'
 import { SOCIAL_PRESETS, buildRolePool, getRoleInfo } from '../lib/socialGamePresets'
 import { UserAvatar } from '../hooks/useAvatars'
 import { confirmDialog } from '../components/shared/ConfirmHost'
+import { tx } from '../i18n'
 
 const TEAM_COLORS = { good: '#6ec87e', evil: '#c86e6e', neutral: '#c8a96e' }
 
@@ -34,23 +35,22 @@ function EntryScreen() {
     <div className="max-w-sm mx-auto py-10 text-center space-y-6">
       <div>
         <span className="text-4xl">🐺</span>
-        <h1 className="font-display text-2xl text-xogun-accent mt-2">Xogo social</h1>
+        <h1 className="font-display text-2xl text-xogun-accent mt-2">{tx("Xogo social")}</h1>
         <p className="text-xogun-muted text-sm mt-1">
-          Reparte roles secretos directamente ao móbil de cada xogador — Lobo, Mafia, Blood on the
-          Clocktower e máis, con anonimato garantido.
+          {tx("Reparte roles secretos directamente ao móbil de cada xogador — Lobo, Mafia, Blood on the Clocktower e máis, con anonimato garantido.")}
         </p>
       </div>
 
       {lastCode && (
         <button onClick={() => navigate(`/social/${lastCode}`)}
           className="w-full card flex items-center justify-between hover:border-xogun-accent/50 transition-colors">
-          <span className="text-sm text-xogun-muted">Última sala</span>
+          <span className="text-sm text-xogun-muted">{tx("Última sala")}</span>
           <span className="font-display text-lg tracking-widest text-xogun-accent">{lastCode}</span>
         </button>
       )}
 
       <button onClick={() => setShowCreate(true)} className="btn-primary w-full flex items-center justify-center gap-2 py-3">
-        <Plus size={16} /> Crear nova partida
+        <Plus size={16} /> {tx("Crear nova partida")}
       </button>
 
       <div className="flex items-center gap-2">
@@ -60,12 +60,12 @@ function EntryScreen() {
       </div>
 
       <div className="space-y-2">
-        <input className="input text-center tracking-widest font-display text-lg uppercase" placeholder="CÓDIGO"
+        <input className="input text-center tracking-widest font-display text-lg uppercase" placeholder={tx("CÓDIGO")}
           maxLength={8} value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && handleJoin()} />
         <button onClick={handleJoin} disabled={joinCode.trim().length < 4}
           className="btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50">
-          <LogIn size={15} /> Unirse cunha sala
+          <LogIn size={15} /> {tx("Unirse cunha sala")}
         </button>
       </div>
     </div>
@@ -114,19 +114,19 @@ function CreateGameScreen({ onBack }) {
       rolePool: validRoles,
     })
     setCreating(false)
-    if (error) { toast.error('Non se puido crear a partida — téntao de novo'); return }
+    if (error) { toast.error(tx("Non se puido crear a partida — téntao de novo")); return }
     navigate(`/social/${data.code}`)
   }
 
   return (
     <div className="max-w-md mx-auto space-y-5">
       <div className="flex items-center gap-2">
-        <button onClick={onBack} className="btn-ghost text-xs">← Volver</button>
-        <h1 className="font-display text-lg text-xogun-accent flex-1">Nova partida social</h1>
+        <button onClick={onBack} className="btn-ghost text-xs">{tx("← Volver")}</button>
+        <h1 className="font-display text-lg text-xogun-accent flex-1">{tx("Nova partida social")}</h1>
       </div>
 
       <div>
-        <label className="label">Tipo de xogo</label>
+        <label className="label">{tx("Tipo de xogo")}</label>
         <div className="flex flex-wrap gap-1.5">
           {SOCIAL_PRESETS.map(p => (
             <button key={p.id} onClick={() => selectPreset(p.id)}
@@ -137,58 +137,58 @@ function CreateGameScreen({ onBack }) {
         </div>
         {preset === 'clocktower' && (
           <p className="text-xogun-muted text-[11px] mt-1.5">
-            Reparte só os personaxes e a súa habilidade — non automatiza fases de noite nin efectos, iso lévao o grupo de viva voz.
+            {tx("Reparte só os personaxes e a súa habilidade — non automatiza fases de noite nin efectos, iso lévao o grupo de viva voz.")}
           </p>
         )}
       </div>
 
       <div>
-        <label className="label">Nome da partida (opcional)</label>
-        <input className="input" placeholder="Ex: Lobo do sábado" value={gameName} onChange={e => setGameName(e.target.value)} />
+        <label className="label">{tx("Nome da partida (opcional)")}</label>
+        <input className="input" placeholder={tx("Ex: Lobo do sábado")} value={gameName} onChange={e => setGameName(e.target.value)} />
       </div>
 
       <div className="space-y-2">
-        <label className="label">Xogadores</label>
+        <label className="label">{tx("Xogadores")}</label>
         {playerNames.map((n, i) => (
           <div key={i} className="flex gap-2">
-            <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
+            <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
             {playerNames.length > 2 && (
               <button onClick={() => removePlayerSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
             )}
           </div>
         ))}
         <button onClick={addPlayerSlot} className="btn-ghost flex items-center gap-1.5 text-xs">
-          <Plus size={12} /> Engadir xogador
+          <Plus size={12} /> {tx("Engadir xogador")}
         </button>
         <p className="text-xogun-muted text-[11px]">
-          Cada un abrirá esta app no seu propio móbil e tocará o seu nome para reclamar a súa praza.
+          {tx("Cada un abrirá esta app no seu propio móbil e tocará o seu nome para reclamar a súa praza.")}
         </p>
       </div>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="label mb-0">Roles a repartir</label>
+          <label className="label mb-0">{tx("Roles a repartir")}</label>
           <button onClick={regenerateRoles} className="btn-ghost flex items-center gap-1 text-[11px]">
-            <Wand2 size={11} /> Recalcular
+            <Wand2 size={11} /> {tx("Recalcular")}
           </button>
         </div>
         {roles.map((r, i) => (
           <div key={i} className="flex gap-2">
-            <input className="input flex-1" placeholder="Nome do rol..." value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
+            <input className="input flex-1" placeholder={tx("Nome do rol...")} value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
             <button onClick={() => removeRoleSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
           </div>
         ))}
         <button onClick={addRoleSlot} className="btn-ghost flex items-center gap-1.5 text-xs">
-          <Plus size={12} /> Engadir rol
+          <Plus size={12} /> {tx("Engadir rol")}
         </button>
         <p className={`text-[11px] ${countsMatch ? 'text-xogun-accent' : 'text-xogun-red'}`}>
-          {validRoles.length} roles / {validNames.length} xogadores {countsMatch ? '✓' : '— deben coincidir'}
+          {validRoles.length} {tx("roles /")} {validNames.length} xogadores {countsMatch ? '✓' : tx("— deben coincidir")}
         </p>
       </div>
 
       <button onClick={handleCreate} disabled={!countsMatch || creating}
         className="btn-primary w-full flex items-center justify-center gap-2 py-3 disabled:opacity-50">
-        <Shuffle size={16} /> {creating ? 'Creando...' : 'Crear sala'}
+        <Shuffle size={16} /> {creating ? tx("Creando...") : tx("Crear sala")}
       </button>
     </div>
   )
@@ -208,16 +208,16 @@ function PlayerSlot({ player, onClaim, canClaim, isMe, isHost, onToggleEliminate
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{player.name}</p>
         <p className="text-xogun-muted text-[10px]">
-          {player.eliminated ? '💀 Eliminado' : claimed ? (isMe ? 'Ti' : 'Reclamado') : 'Praza libre'}
+          {player.eliminated ? tx("💀 Eliminado") : claimed ? (isMe ? tx("Ti") : tx("Reclamado")) : tx("Praza libre")}
         </p>
       </div>
       {!claimed && canClaim && (
-        <button onClick={() => onClaim(player.id)} className="btn-secondary text-xs px-2.5 py-1">Son eu</button>
+        <button onClick={() => onClaim(player.id)} className="btn-secondary text-xs px-2.5 py-1">{tx("Son eu")}</button>
       )}
       {isHost && (
         <div className="flex items-center gap-1 flex-shrink-0">
           <button onClick={() => onToggleEliminated(player.id, player.eliminated)}
-            className={`p-1.5 rounded-lg transition-colors ${player.eliminated ? 'text-xogun-accent' : 'text-xogun-muted hover:text-xogun-red'}`} title="Marcar eliminado">
+            className={`p-1.5 rounded-lg transition-colors ${player.eliminated ? 'text-xogun-accent' : 'text-xogun-muted hover:text-xogun-red'}`} title={tx("Marcar eliminado")}>
             <Skull size={13} />
           </button>
           {!claimed && (
@@ -239,18 +239,18 @@ function RoleReveal({ roleName }) {
       <button onClick={() => setRevealed(true)}
         className="w-full card flex flex-col items-center gap-2 py-8 border-xogun-accent/40 hover:border-xogun-accent transition-colors">
         <Eye size={22} className="text-xogun-accent" />
-        <span className="text-sm text-xogun-muted">Toca para ver o teu rol en privado</span>
+        <span className="text-sm text-xogun-muted">{tx("Toca para ver o teu rol en privado")}</span>
       </button>
     )
   }
 
   return (
     <div className="card py-6 text-center space-y-2 border-2" style={{ borderColor: color + '80' }}>
-      <p className="text-xogun-muted text-[10px] uppercase tracking-wider">O teu rol</p>
+      <p className="text-xogun-muted text-[10px] uppercase tracking-wider">{tx("O teu rol")}</p>
       <p className="font-display text-3xl" style={{ color }}>{roleName}</p>
       <p className="text-xogun-muted text-sm max-w-xs mx-auto">{info.desc}</p>
       <button onClick={() => setRevealed(false)} className="btn-ghost flex items-center gap-1.5 text-xs mx-auto mt-2">
-        <EyeOff size={12} /> Ocultar
+        <EyeOff size={12} /> {tx("Ocultar")}
       </button>
     </div>
   )
@@ -281,10 +281,10 @@ function PhaseTimer({ endsAt }) {
 }
 
 const PHASE_LABELS = {
-  day: { emoji: '☀️', label: 'Día' },
-  night: { emoji: '🌙', label: 'Noite' },
-  voting: { emoji: '🗳️', label: 'Votación' },
-  results: { emoji: '📊', label: 'Resultado' },
+  day: { emoji: '☀️', label: tx("Día") },
+  night: { emoji: '🌙', label: tx("Noite") },
+  voting: { emoji: '🗳️', label: tx("Votación") },
+  results: { emoji: '📊', label: tx("Resultado") },
 }
 
 function VotingPanel({ game, players, myPlayer, myVote, tally, isHost, onVote, onCloseVoting }) {
@@ -299,16 +299,16 @@ function VotingPanel({ game, players, myPlayer, myVote, tally, isHost, onVote, o
 
   return (
     <div className="card space-y-3">
-      <p className="label mb-0 flex items-center gap-1.5">🗳️ Votación (rolda {game.voting_round})</p>
+      <p className="label mb-0 flex items-center gap-1.5">{tx("🗳️ Votación (rolda")} {game.voting_round})</p>
 
       {showResults ? (
         tallyWithNames.length === 0 ? (
-          <p className="text-xogun-muted text-sm text-center py-3">Ninguén votou nesta rolda.</p>
+          <p className="text-xogun-muted text-sm text-center py-3">{tx("Ninguén votou nesta rolda.")}</p>
         ) : (
           <div className="space-y-1.5">
             {tallyWithNames.map(t => (
               <div key={t.target_player_id} className="flex items-center gap-2">
-                <span className="text-sm flex-1 truncate">{t.player?.name || 'Descoñecido'}</span>
+                <span className="text-sm flex-1 truncate">{t.player?.name || tx("Descoñecido")}</span>
                 <div className="flex-1 max-w-24 h-2 bg-xogun-surface rounded-full overflow-hidden">
                   <div className="h-full bg-xogun-red rounded-full" style={{ width: `${(Number(t.votes) / maxVotes) * 100}%` }} />
                 </div>
@@ -321,7 +321,7 @@ function VotingPanel({ game, players, myPlayer, myVote, tally, isHost, onVote, o
         <div className="space-y-1.5">
           {myVote && (
             <p className="text-xogun-accent text-xs">
-              O teu voto: <strong>{players.find(p => p.id === myVote)?.name || '—'}</strong>
+              {tx("O teu voto:")} <strong>{players.find(p => p.id === myVote)?.name || '—'}</strong>
             </p>
           )}
           <div className="grid grid-cols-2 gap-1.5">
@@ -334,18 +334,18 @@ function VotingPanel({ game, players, myPlayer, myVote, tally, isHost, onVote, o
           </div>
           <button onClick={() => onVote(null)}
             className={`w-full text-xs px-2 py-1.5 rounded-lg border transition-colors ${myVote === null ? 'border-xogun-accent text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
-            Voto en branco
+            {tx("Voto en branco")}
           </button>
-          <p className="text-xogun-muted text-[10px] text-center">O teu voto é secreto ata que se peche a votación.</p>
+          <p className="text-xogun-muted text-[10px] text-center">{tx("O teu voto é secreto ata que se peche a votación.")}</p>
         </div>
       ) : (
         <p className="text-xogun-muted text-sm text-center py-3">
-          {myPlayer?.eliminated ? 'Estás eliminado — non podes votar.' : 'Non tes praza nesta partida.'}
+          {myPlayer?.eliminated ? tx("Estás eliminado — non podes votar.") : tx("Non tes praza nesta partida.")}
         </p>
       )}
 
       {isHost && !showResults && (
-        <button onClick={onCloseVoting} className="btn-secondary w-full text-xs">Pechar votación e amosar resultado</button>
+        <button onClick={onCloseVoting} className="btn-secondary w-full text-xs">{tx("Pechar votación e amosar resultado")}</button>
       )}
     </div>
   )
@@ -355,18 +355,18 @@ function PhaseControls({ game, onStartPhase, onOpenVoting, onClearPhase }) {
   const [minutes, setMinutes] = useState(5)
   return (
     <div className="card space-y-2">
-      <p className="label mb-0">Controlar fase (visible para todos)</p>
+      <p className="label mb-0">{tx("Controlar fase (visible para todos)")}</p>
       <div className="flex items-center gap-2">
         <input type="number" min={1} max={60} value={minutes} onChange={e => setMinutes(Number(e.target.value))}
           className="input w-16 py-1 text-xs" />
         <span className="text-xogun-muted text-xs">minutos</span>
       </div>
       <div className="flex gap-1.5 flex-wrap">
-        <button onClick={() => onStartPhase('day', minutes * 60)} className="btn-secondary text-xs">☀️ Iniciar día</button>
-        <button onClick={() => onStartPhase('night', minutes * 60)} className="btn-secondary text-xs">🌙 Iniciar noite</button>
-        <button onClick={() => onOpenVoting(minutes * 60)} className="btn-secondary text-xs">🗳️ Abrir votación</button>
+        <button onClick={() => onStartPhase('day', minutes * 60)} className="btn-secondary text-xs">{tx("☀️ Iniciar día")}</button>
+        <button onClick={() => onStartPhase('night', minutes * 60)} className="btn-secondary text-xs">{tx("🌙 Iniciar noite")}</button>
+        <button onClick={() => onOpenVoting(minutes * 60)} className="btn-secondary text-xs">{tx("🗳️ Abrir votación")}</button>
         {game.phase !== 'none' && (
-          <button onClick={onClearPhase} className="btn-ghost text-xs">Limpar fase</button>
+          <button onClick={onClearPhase} className="btn-ghost text-xs">{tx("Limpar fase")}</button>
         )}
       </div>
     </div>
@@ -383,12 +383,12 @@ function RoomScreen({ code }) {
 
   useEffect(() => { saveLastCode(code.toUpperCase()) }, [code])
 
-  if (social.loading) return <p className="text-xogun-muted text-sm text-center py-16">Cargando sala...</p>
+  if (social.loading) return <p className="text-xogun-muted text-sm text-center py-16">{tx("Cargando sala...")}</p>
   if (social.notFound) {
     return (
       <div className="text-center py-16 space-y-3">
-        <p className="text-xogun-muted text-sm">Non se atopou ningunha sala co código <strong>{code}</strong>.</p>
-        <button onClick={() => navigate('/social')} className="btn-primary">Volver</button>
+        <p className="text-xogun-muted text-sm">{tx("Non se atopou ningunha sala co código")} <strong>{code}</strong>.</p>
+        <button onClick={() => navigate('/social')} className="btn-primary">{tx("Volver")}</button>
       </div>
     )
   }
@@ -403,7 +403,7 @@ function RoomScreen({ code }) {
   function shareLink() {
     const url = `${window.location.origin}/social/${code}`
     navigator.clipboard?.writeText(url)
-    toast.success('Enlace copiado — compárteo cos xogadores')
+    toast.success(tx("Enlace copiado — compárteo cos xogadores"))
   }
 
   async function handleClaim(playerId) {
@@ -414,40 +414,40 @@ function RoomScreen({ code }) {
   async function handleAddSlot() {
     if (!newSlotName.trim()) return
     const { error } = await social.addSlot(newSlotName.trim())
-    if (error) toast.error('Non se puido engadir o xogador')
+    if (error) toast.error(tx("Non se puido engadir o xogador"))
     setNewSlotName('')
   }
 
   async function handleDeal() {
     const { error } = await social.dealRoles(game.role_pool)
     if (error) toast.error(error.message)
-    else toast.success('Roles repartidos — cada un xa pode velos no seu móbil')
+    else toast.success(tx("Roles repartidos — cada un xa pode velos no seu móbil"))
   }
 
   async function handleReset() {
-    if (!(await confirmDialog('Volver ao lobby? Os roles actuais bórranse.', { confirmLabel: 'Volver' }))) return
+    if (!(await confirmDialog(tx("Volver ao lobby? Os roles actuais bórranse."), { confirmLabel: tx("Volver") }))) return
     await social.resetToLobby()
   }
 
   async function handleDelete() {
-    if (!(await confirmDialog('Eliminar esta partida para todos?', { confirmLabel: 'Eliminar', danger: true }))) return
+    if (!(await confirmDialog(tx("Eliminar esta partida para todos?"), { confirmLabel: tx("Eliminar"), danger: true }))) return
     await social.deleteGame()
     navigate('/social')
   }
 
   async function handleStartPhase(phase, seconds) {
     const { error } = await social.startPhase(phase, seconds)
-    if (error) toast.error('Non se puido cambiar de fase')
+    if (error) toast.error(tx("Non se puido cambiar de fase"))
   }
 
   async function handleOpenVoting(seconds) {
     const { error } = await social.openVoting(seconds)
-    if (error) toast.error('Non se puido abrir a votación')
+    if (error) toast.error(tx("Non se puido abrir a votación"))
   }
 
   async function handleVote(targetId) {
     const { error } = await social.castVote(targetId)
-    if (error) toast.error('Non se puido rexistrar o voto')
+    if (error) toast.error(tx("Non se puido rexistrar o voto"))
     else toast.success(targetId ? 'Voto rexistrado' : 'Voto en branco rexistrado')
   }
 
@@ -457,13 +457,13 @@ function RoomScreen({ code }) {
     <div className="max-w-md mx-auto space-y-5">
       <div className="text-center space-y-1">
         <p className="text-xogun-muted text-xs">{presetLabel}</p>
-        <h1 className="font-display text-xl text-xogun-text">{game.name || 'Partida social'}</h1>
+        <h1 className="font-display text-xl text-xogun-text">{game.name || tx("Partida social")}</h1>
         <div className="flex items-center justify-center gap-2 mt-2">
           <span className="font-display text-2xl tracking-widest text-xogun-accent">{code}</span>
           <button onClick={copyCode} className="text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
           <button onClick={shareLink} className="text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
         </div>
-        {copied && <p className="text-xogun-accent text-[10px]">Código copiado</p>}
+        {copied && <p className="text-xogun-accent text-[10px]">{tx("Código copiado")}</p>}
       </div>
 
       {game.status === 'dealt' && game.phase && game.phase !== 'none' && (
@@ -490,12 +490,12 @@ function RoomScreen({ code }) {
 
       {game.status === 'lobby' && !myPlayer && (
         <p className="text-xogun-accent text-xs text-center bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2">
-          Toca "Son eu" xunto ao teu nome para reclamar a túa praza.
+          {tx("Toca \"Son eu\" xunto ao teu nome para reclamar a túa praza.")}
         </p>
       )}
 
       <div className="space-y-2">
-        <p className="label">Xogadores ({players.length})</p>
+        <p className="label">{tx("Xogadores (")}{players.length})</p>
         {players.map(p => (
           <PlayerSlot key={p.id} player={p}
             onClaim={handleClaim} canClaim={!myPlayer} isMe={p.claimed_by === user?.id}
@@ -505,7 +505,7 @@ function RoomScreen({ code }) {
 
       {isHost && game.status === 'lobby' && (
         <div className="flex gap-2">
-          <input className="input flex-1" placeholder="Engadir outro xogador..." value={newSlotName}
+          <input className="input flex-1" placeholder={tx("Engadir outro xogador...")} value={newSlotName}
             onChange={e => setNewSlotName(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddSlot()} />
           <button onClick={handleAddSlot} className="btn-secondary px-3"><Plus size={14} /></button>
         </div>
@@ -515,18 +515,18 @@ function RoomScreen({ code }) {
         <div className="space-y-2 pt-2 border-t border-xogun-border">
           {game.status === 'lobby' ? (
             <button onClick={handleDeal} className="btn-primary w-full flex items-center justify-center gap-2 py-3">
-              <Shuffle size={16} /> Repartir roles
+              <Shuffle size={16} /> {tx("Repartir roles")}
             </button>
           ) : (
             <button onClick={handleReset} className="btn-secondary w-full flex items-center justify-center gap-2">
-              <RotateCcw size={14} /> Volver ao lobby e repartir de novo
+              <RotateCcw size={14} /> {tx("Volver ao lobby e repartir de novo")}
             </button>
           )}
-          <button onClick={handleDelete} className="btn-ghost w-full text-xogun-red text-xs">Eliminar partida</button>
+          <button onClick={handleDelete} className="btn-ghost w-full text-xogun-red text-xs">{tx("Eliminar partida")}</button>
         </div>
       )}
 
-      <button onClick={() => navigate('/social')} className="btn-ghost w-full text-xs">← Saír da sala</button>
+      <button onClick={() => navigate('/social')} className="btn-ghost w-full text-xs">{tx("← Saír da sala")}</button>
     </div>
   )
 }

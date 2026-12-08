@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 function csvEscape(value) {
   const str = String(value ?? '')
   if (str.includes(',') || str.includes('"') || str.includes('\n')) {
@@ -34,7 +35,7 @@ export function exportMatchesToCSV(matches, filename = 'xogun-partidas.csv') {
     return [
       m.game_name || m.games?.name || 'Sen xogo',
       m.status === 'finished' ? 'Rematada' : m.status === 'planned' ? 'Planificada' : 'En curso',
-      date ? new Date(date).toLocaleDateString('gl') : '',
+      date ? new Date(date).toLocaleDateString(locale) : '',
       players.join(', '),
       winners.join(', '),
       scores,
@@ -58,7 +59,7 @@ export function exportCollectionToCSV(collection, filename = 'xogun-coleccion.cs
     entry.personal_rating ?? '',
     VIS_LABELS[entry.visibility] || entry.visibility || '',
     entry.times_played ?? 0,
-    entry.created_at ? new Date(entry.created_at).toLocaleDateString('gl') : '',
+    entry.created_at ? new Date(entry.created_at).toLocaleDateString(locale) : '',
   ])
   downloadCSV(headers, rows, filename)
 }

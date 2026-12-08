@@ -3,6 +3,7 @@ import { Plus, Trash2, Check, RotateCcw } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState } from '../../hooks/useToolState'
 import { confirmDialog } from '../shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -60,7 +61,7 @@ export default function ObjectiveCounterWidget() {
   }
 
   async function resetAll() {
-    if (!(await confirmDialog('Reiniciar todos os obxectivos completados?', { confirmLabel: 'Reiniciar', danger: true }))) return
+    if (!(await confirmDialog(tx("Reiniciar todos os obxectivos completados?"), { confirmLabel: tx("Reiniciar"), danger: true }))) return
     setCompleted({})
   }
 
@@ -68,18 +69,18 @@ export default function ObjectiveCounterWidget() {
     <div className="space-y-4">
       {hasSession && (
         <p className="text-xogun-muted text-xs -mt-1">
-          Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+          {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
         </p>
       )}
 
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder="Novo obxectivo/misión..." value={newObjective}
+        <input className="input flex-1" placeholder={tx("Novo obxectivo/misión...")} value={newObjective}
           onChange={e => setNewObjective(e.target.value)} onKeyDown={e => e.key === 'Enter' && addObjective()} />
         <button onClick={addObjective} className="btn-secondary px-3"><Plus size={14} /></button>
       </div>
 
       {objectives.length === 0 ? (
-        <p className="text-xogun-muted text-sm text-center py-6">Engade obxectivos para comezar a marcalos por xogador.</p>
+        <p className="text-xogun-muted text-sm text-center py-6">{tx("Engade obxectivos para comezar a marcalos por xogador.")}</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
@@ -115,7 +116,7 @@ export default function ObjectiveCounterWidget() {
           </div>
 
           <button onClick={resetAll} className="btn-secondary flex items-center gap-1.5 text-xs">
-            <RotateCcw size={12} /> Reiniciar marcados
+            <RotateCcw size={12} /> {tx("Reiniciar marcados")}
           </button>
         </>
       )}

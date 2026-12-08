@@ -1,8 +1,9 @@
+import { tx } from '../i18n'
 export const TABLE_SHAPES = [
-  { id: 'oval',   label: 'Oval' },
-  { id: 'circle', label: 'Circular' },
-  { id: 'rect',   label: 'Rectangular' },
-  { id: 'square', label: 'Cadrada' },
+  { id: 'oval',   label: tx("Oval") },
+  { id: 'circle', label: tx("Circular") },
+  { id: 'rect',   label: tx("Rectangular") },
+  { id: 'square', label: tx("Cadrada") },
 ]
 
 const STORAGE_KEY = 'xogun-table-shape'

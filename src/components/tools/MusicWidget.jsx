@@ -6,11 +6,12 @@ import {
   usePlaylists, usePlaylistTracks, getYouTubeId, getYouTubeTitle,
   toSpotifyEmbedUrl, toArchiveEmbedUrl, isValidEmbedUrl,
 } from '../../hooks/usePlaylists'
+import { tx } from '../../i18n'
 
 const SOURCES = [
-  { id: 'youtube', label: 'YouTube', emoji: '📺', hint: 'Cancións soltas — reprodúcense en fondo (só audio)' },
-  { id: 'spotify', label: 'Spotify', emoji: '🎧', hint: 'Pega o link dunha playlist, álbum ou canción de Spotify' },
-  { id: 'embed',   label: 'Outra web (Archive.org, etc)', emoji: '🌐', hint: 'Pega o link de archive.org/details/... ou outra páxina embebible' },
+  { id: 'youtube', label: tx("YouTube"), emoji: '📺', hint: tx("Cancións soltas — reprodúcense en fondo (só audio)") },
+  { id: 'spotify', label: tx("Spotify"), emoji: '🎧', hint: tx("Pega o link dunha playlist, álbum ou canción de Spotify") },
+  { id: 'embed',   label: tx("Outra web (Archive.org, etc)"), emoji: '🌐', hint: tx("Pega o link de archive.org/details/... ou outra páxina embebible") },
 ]
 
 function TrackAdder({ playlistId, onAdded }) {
@@ -30,7 +31,7 @@ function TrackAdder({ playlistId, onAdded }) {
 
   return (
     <div className="flex gap-2">
-      <input className="input flex-1" placeholder="URL de YouTube..." value={url}
+      <input className="input flex-1" placeholder={tx("URL de YouTube...")} value={url}
         onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
       <button onClick={add} disabled={loading || !url.trim()} className="btn-secondary px-3 disabled:opacity-50">
         {loading ? '…' : <Plus size={14} />}
@@ -52,7 +53,7 @@ function YoutubePlaylistDetail({ playlist }) {
     <>
       {tracks.length > 0 && (
         <button onClick={() => playAll(0)} className="btn-primary w-full flex items-center justify-center gap-2 text-sm">
-          <Play size={14} /> Reproducir todo
+          <Play size={14} /> {tx("Reproducir todo")}
         </button>
       )}
       <div className="space-y-1 max-h-52 overflow-y-auto">
@@ -68,7 +69,7 @@ function YoutubePlaylistDetail({ playlist }) {
             </div>
           )
         })}
-        {tracks.length === 0 && <p className="text-xogun-muted text-xs text-center py-3">Sen cancións aínda</p>}
+        {tracks.length === 0 && <p className="text-xogun-muted text-xs text-center py-3">{tx("Sen cancións aínda")}</p>}
       </div>
       <TrackAdder playlistId={playlist.id} />
     </>
@@ -77,7 +78,7 @@ function YoutubePlaylistDetail({ playlist }) {
 
 function EmbedPlaylistDetail({ playlist }) {
   if (!playlist.embed_url) {
-    return <p className="text-xogun-muted text-sm text-center py-6">Esta playlist non ten un enlace válido configurado.</p>
+    return <p className="text-xogun-muted text-sm text-center py-6">{tx("Esta playlist non ten un enlace válido configurado.")}</p>
   }
   const height = playlist.source_type === 'spotify' ? 352 : 200
   return (
@@ -98,19 +99,19 @@ function DeletePlaylistModal({ playlist, onConfirm, onCancel }) {
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Eliminar playlist</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Eliminar playlist")}</h3>
           <button onClick={onCancel}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4">
           <p className="text-xogun-text text-sm">
-            Eliminar a playlist "<strong>{playlist.name}</strong>"?
+            {tx("Eliminar a playlist \"")}<strong>{playlist.name}</strong>"?
           </p>
-          <p className="text-xogun-muted text-xs mt-1">Esta acción non se pode desfacer.</p>
+          <p className="text-xogun-muted text-xs mt-1">{tx("Esta acción non se pode desfacer.")}</p>
         </div>
         <div className="modal-footer">
-          <button onClick={onCancel} className="btn-secondary">Cancelar</button>
+          <button onClick={onCancel} className="btn-secondary">{tx("Cancelar")}</button>
           <button onClick={onConfirm} className="btn-primary" style={{ backgroundColor: '#c86e6e', borderColor: '#c86e6e' }}>
-            Eliminar
+            {tx("Eliminar")}
           </button>
         </div>
       </div>
@@ -131,7 +132,7 @@ function PlaylistDetail({ playlist, onBack, onDeleted }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <button onClick={onBack} className="btn-ghost text-xs">← Volver</button>
+        <button onClick={onBack} className="btn-ghost text-xs">{tx("← Volver")}</button>
         <h3 className="font-medium text-sm flex-1 truncate">{playlist.name}</h3>
         <button onClick={() => setConfirming(true)} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={13} /></button>
       </div>
@@ -165,7 +166,7 @@ function NewPlaylistForm({ onCreate, onCancel }) {
       if (embedInput.includes('archive.org/details/')) embedUrl = toArchiveEmbedUrl(embedInput.trim())
       else if (isValidEmbedUrl(embedInput.trim())) embedUrl = embedInput.trim()
     }
-    if (!embedUrl) { setError('Non se recoñeceu un enlace válido para esta fonte'); return }
+    if (!embedUrl) { setError(tx("Non se recoñeceu un enlace válido para esta fonte")); return }
     onCreate(name.trim(), { source_type: sourceType, embed_url: embedUrl })
   }
 
@@ -174,7 +175,7 @@ function NewPlaylistForm({ onCreate, onCancel }) {
   return (
     <div className="space-y-3">
       <div>
-        <label className="label">Fonte</label>
+        <label className="label">{tx("Fonte")}</label>
         <div className="flex gap-1.5 flex-wrap">
           {SOURCES.map(s => (
             <button key={s.id} onClick={() => setSourceType(s.id)}
@@ -185,14 +186,14 @@ function NewPlaylistForm({ onCreate, onCancel }) {
         </div>
         <p className="text-xogun-muted text-[11px] mt-1">{source?.hint}</p>
       </div>
-      <input className="input" placeholder="Nome da playlist" value={name} onChange={e => setName(e.target.value)} />
+      <input className="input" placeholder={tx("Nome da playlist")} value={name} onChange={e => setName(e.target.value)} />
       {sourceType !== 'youtube' && (
-        <input className="input" placeholder="Pega o enlace aquí..." value={embedInput} onChange={e => setEmbedInput(e.target.value)} />
+        <input className="input" placeholder={tx("Pega o enlace aquí...")} value={embedInput} onChange={e => setEmbedInput(e.target.value)} />
       )}
       {error && <p className="text-xogun-red text-xs">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={onCancel} className="btn-secondary flex-1 text-xs">Cancelar</button>
-        <button onClick={handleCreate} disabled={!name.trim()} className="btn-primary flex-1 text-xs disabled:opacity-50">Crear</button>
+        <button onClick={onCancel} className="btn-secondary flex-1 text-xs">{tx("Cancelar")}</button>
+        <button onClick={handleCreate} disabled={!name.trim()} className="btn-primary flex-1 text-xs disabled:opacity-50">{tx("Crear")}</button>
       </div>
     </div>
   )
@@ -206,7 +207,7 @@ export default function MusicWidget() {
   const [showNew, setShowNew] = useState(false)
 
   if (!user) {
-    return <p className="text-xogun-muted text-sm text-center py-8">Inicia sesión para crear e xestionar playlists.</p>
+    return <p className="text-xogun-muted text-sm text-center py-8">{tx("Inicia sesión para crear e xestionar playlists.")}</p>
   }
 
   async function handleCreate(name, extra) {
@@ -238,23 +239,23 @@ export default function MusicWidget() {
         </div>
       )}
 
-      {!ready && <p className="text-xogun-muted text-xs text-center">Cargando reprodutor...</p>}
+      {!ready && <p className="text-xogun-muted text-xs text-center">{tx("Cargando reprodutor...")}</p>}
 
       {selected ? (
         <PlaylistDetail playlist={selected} onBack={() => setSelected(null)} onDeleted={() => setSelected(null)} />
       ) : (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="label mb-0 flex items-center gap-1"><ListMusic size={11} /> As miñas playlists</span>
-            <button onClick={() => setShowNew(s => !s)} className="btn-ghost text-xs flex items-center gap-1"><Plus size={11} /> Nova</button>
+            <span className="label mb-0 flex items-center gap-1"><ListMusic size={11} /> {tx("As miñas playlists")}</span>
+            <button onClick={() => setShowNew(s => !s)} className="btn-ghost text-xs flex items-center gap-1"><Plus size={11} /> {tx("Nova")}</button>
           </div>
 
           {showNew && <NewPlaylistForm onCreate={handleCreate} onCancel={() => setShowNew(false)} />}
 
           {loading ? (
-            <p className="text-xogun-muted text-xs text-center py-3">Cargando...</p>
+            <p className="text-xogun-muted text-xs text-center py-3">{tx("Cargando...")}</p>
           ) : playlists.length === 0 ? (
-            <p className="text-xogun-muted text-xs text-center py-6">Aínda non tes playlists.</p>
+            <p className="text-xogun-muted text-xs text-center py-6">{tx("Aínda non tes playlists.")}</p>
           ) : (
             <div className="space-y-1">
               {playlists.map(p => {

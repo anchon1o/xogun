@@ -1,4 +1,5 @@
 import { useAppConfig } from '../../contexts/AppConfigContext'
+import { tx } from '../../i18n'
 
 /**
  * Logo compoñente reutilizable.
@@ -18,7 +19,7 @@ export default function Logo({ size = 32, className = '', color }) {
 
   if (customLogoUrl) {
     return (
-      <img src={customLogoUrl} alt="Logo" style={{ width: size, height: size }}
+      <img src={customLogoUrl} alt={tx("Logo")} style={{ width: size, height: size }}
         className={`object-contain ${className}`} />
     )
   }

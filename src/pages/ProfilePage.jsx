@@ -8,10 +8,11 @@ import { useAppConfig } from '../contexts/AppConfigContext'
 import { UserAvatar } from '../hooks/useAvatars'
 import MyFeedbackPanel from '../components/shared/MyFeedbackPanel'
 import { Save, Users, BookOpen, Swords } from 'lucide-react'
+import { tx } from '../i18n'
 
 const THEME_OPTIONS = [
-  { id: 'dark',  label: 'Escuro' },
-  { id: 'light', label: 'Claro' },
+  { id: 'dark',  label: tx("Escuro") },
+  { id: 'light', label: tx("Claro") },
 ]
 
 export default function ProfilePage() {
@@ -47,14 +48,14 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="section-title">O meu perfil</h1>
+      <h1 className="section-title">{tx("O meu perfil")}</h1>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { icon: <BookOpen size={16} />, label: 'Xogos', value: stats.total },
-          { icon: <Swords size={16} />, label: 'Partidas', value: stats.timesPlayed },
-          { icon: <Users size={16} />, label: 'Amigos', value: friends.length, to: '/amigos' },
+          { icon: <BookOpen size={16} />, label: tx("Xogos"), value: stats.total },
+          { icon: <Swords size={16} />, label: tx("Partidas"), value: stats.timesPlayed },
+          { icon: <Users size={16} />, label: tx("Amigos"), value: friends.length, to: '/amigos' },
         ].map(s => {
           const Wrapper = s.to ? Link : 'div'
           return (
@@ -68,14 +69,14 @@ export default function ProfilePage() {
 
       {/* Avatar + identidade */}
       <div className="card space-y-4">
-        <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Identidade</h2>
+        <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Identidade")}</h2>
 
         {/* Avatar preview + color */}
         <div className="flex items-center gap-4">
           <UserAvatar profile={{ ...profile, ...form }} size={64} />
           <div className="space-y-2">
             <div>
-              <label className="label">Cor</label>
+              <label className="label">{tx("Cor")}</label>
               <div className="flex gap-1.5 flex-wrap">
                 {ACCENT_PRESETS.map(c => (
                   <button key={c} onClick={() => { set('avatar_color', c); set('accent_color', c) }}
@@ -93,12 +94,12 @@ export default function ProfilePage() {
         {/* Avatar grid */}
         {avatars.length > 0 && (
           <div>
-            <label className="label">Avatar</label>
+            <label className="label">{tx("Avatar")}</label>
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => set('avatar_id', null)}
                 className={`w-12 h-12 rounded-full border-2 flex items-center justify-center font-bold text-lg transition-all ${!form.avatar_id ? 'border-xogun-accent' : 'border-xogun-border hover:border-xogun-accent/50'}`}
                 style={{ backgroundColor: form.avatar_color + '33', color: form.avatar_color }}>
-                {(form.display_name || 'X')[0].toUpperCase()}
+                {(form.display_name || tx("X"))[0].toUpperCase()}
               </button>
               {avatars.map(av => {
                 const colored = av.svg.replace(/fill="currentColor"/g, `fill="${form.avatar_color}"`)
@@ -115,22 +116,22 @@ export default function ProfilePage() {
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <div><label className="label">Nome para mostrar</label>
+          <div><label className="label">{tx("Nome para mostrar")}</label>
             <input className="input" value={form.display_name} onChange={e => set('display_name', e.target.value)} /></div>
-          <div><label className="label">Cidade / zona</label>
-            <input className="input" value={form.city} onChange={e => set('city', e.target.value)} placeholder="A Coruña..." /></div>
+          <div><label className="label">{tx("Cidade / zona")}</label>
+            <input className="input" value={form.city} onChange={e => set('city', e.target.value)} placeholder={tx("A Coruña...")} /></div>
         </div>
 
-        <div><label className="label">Bio</label>
-          <textarea className="input" rows={2} value={form.bio} onChange={e => set('bio', e.target.value)} placeholder="Breve presentación..." /></div>
+        <div><label className="label">{tx("Bio")}</label>
+          <textarea className="input" rows={2} value={form.bio} onChange={e => set('bio', e.target.value)} placeholder={tx("Breve presentación...")} /></div>
       </div>
 
       {/* Preferencias */}
       <div className="card space-y-4">
-        <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Preferencias</h2>
+        <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Preferencias")}</h2>
 
         <div>
-          <label className="label">Tema</label>
+          <label className="label">{tx("Tema")}</label>
           <div className="flex gap-2">
             {THEME_OPTIONS.map(t => (
               <button key={t.id} onClick={() => set('theme', t.id)}
@@ -142,8 +143,8 @@ export default function ProfilePage() {
         </div>
 
         <div>
-          <label className="label">Visibilidade por defecto</label>
-          <p className="text-xogun-muted text-xs mb-2">Aplícase aos xogos novos que engadas. Podes cambiala individualmente en cada xogo dende a túa colección.</p>
+          <label className="label">{tx("Visibilidade por defecto")}</label>
+          <p className="text-xogun-muted text-xs mb-2">{tx("Aplícase aos xogos novos que engadas. Podes cambiala individualmente en cada xogo dende a túa colección.")}</p>
           <div className="flex gap-2">
             {VISIBILITY_OPTIONS.map(v => (
               <button key={v.id} onClick={() => set('collection_visibility', v.id)}
@@ -156,8 +157,8 @@ export default function ProfilePage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <label className="label mb-0">Notificacións</label>
-            <p className="text-xogun-muted text-xs">Solicitudes de amizade, aprobacións de suxestións e presets.</p>
+            <label className="label mb-0">{tx("Notificacións")}</label>
+            <p className="text-xogun-muted text-xs">{tx("Solicitudes de amizade, aprobacións de suxestións e presets.")}</p>
           </div>
           <button onClick={() => set('notifications_enabled', !form.notifications_enabled)} type="button"
             className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 ${form.notifications_enabled ? 'bg-xogun-accent' : 'bg-xogun-border'}`}>
@@ -169,7 +170,7 @@ export default function ProfilePage() {
       <button onClick={handleSave} disabled={saving}
         className="btn-primary flex items-center gap-2 disabled:opacity-50">
         <Save size={14} />
-        {saving ? 'Gardando...' : saved ? '✓ Gardado' : 'Gardar cambios'}
+        {saving ? tx("Gardando...") : saved ? tx("✓ Gardado") : tx("Gardar cambios")}
       </button>
 
       {/* Fallos e propostas enviados polo usuario */}

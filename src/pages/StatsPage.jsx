@@ -5,6 +5,7 @@ import { useCollection } from '../hooks/useCollection'
 import { getUnlockedAchievements } from '../lib/achievements'
 import { exportStatsToCSV } from '../lib/exportMatches'
 import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
+import { tx } from '../i18n'
 
 const MONTH_LABELS = ['Xan', 'Feb', 'Mar', 'Abr', 'Mai', 'Xuñ', 'Xul', 'Ago', 'Set', 'Out', 'Nov', 'Dec']
 
@@ -27,14 +28,14 @@ export default function StatsPage() {
   const achievements = getUnlockedAchievements(stats, collection.length)
   const unlockedCount = achievements.filter(a => a.unlocked).length
 
-  if (loading) return <p className="text-xogun-muted text-sm">Cargando estatísticas...</p>
+  if (loading) return <p className="text-xogun-muted text-sm">{tx("Cargando estatísticas...")}</p>
 
   if (stats.totalMatches === 0 && collection.length === 0) {
     return (
       <div className="max-w-2xl">
-        <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> Estatísticas</h1>
+        <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> {tx("Estatísticas")}</h1>
         <p className="text-xogun-muted text-sm text-center py-16">
-          Aínda non tes partidas nin xogos na colección. Gárdaas dende o Marcador nas Ferramentas ou engade xogos en Colección para ver aquí as túas estatísticas e logros.
+          {tx("Aínda non tes partidas nin xogos na colección. Gárdaas dende o Marcador nas Ferramentas ou engade xogos en Colección para ver aquí as túas estatísticas e logros.")}
         </p>
       </div>
     )
@@ -46,18 +47,18 @@ export default function StatsPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> Estatísticas</h1>
+        <h1 className="section-title flex items-center gap-2"><TrendingUp size={20} /> {tx("Estatísticas")}</h1>
         <button onClick={() => exportStatsToCSV(stats)} className="btn-ghost flex items-center gap-1.5 text-xs">
-          <Download size={13} /> Exportar CSV
+          <Download size={13} /> {tx("Exportar CSV")}
         </button>
       </div>
 
       {/* Main stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={<Swords size={15} />} label="Partidas" value={stats.totalMatches} />
-        <StatCard icon={<Trophy size={15} />} label="Vitorias" value={stats.totalWins} />
-        <StatCard icon={<TrendingUp size={15} />} label="% Vitorias" value={`${stats.winRate}%`} />
-        <StatCard icon={<Flame size={15} />} label="Racha actual" value={stats.winStreak}
+        <StatCard icon={<Swords size={15} />} label={tx("Partidas")} value={stats.totalMatches} />
+        <StatCard icon={<Trophy size={15} />} label={tx("Vitorias")} value={stats.totalWins} />
+        <StatCard icon={<TrendingUp size={15} />} label={tx("% Vitorias")} value={`${stats.winRate}%`} />
+        <StatCard icon={<Flame size={15} />} label={tx("Racha actual")} value={stats.winStreak}
           sub={stats.longestWinStreak > stats.winStreak ? `Máx: ${stats.longestWinStreak}` : null} />
       </div>
 
@@ -66,7 +67,7 @@ export default function StatsPage() {
         <div className="card flex items-center gap-3">
           <Gamepad2 size={20} className="text-xogun-accent flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-xogun-muted text-xs">Xogo máis xogado</p>
+            <p className="text-xogun-muted text-xs">{tx("Xogo máis xogado")}</p>
             <p className="font-display text-lg text-xogun-text">{stats.mostPlayedGame.name}</p>
           </div>
           <span className="text-xogun-accent font-display text-2xl">{stats.mostPlayedGame.count}</span>
@@ -76,7 +77,7 @@ export default function StatsPage() {
       {/* Matches per month */}
       {stats.matchesByMonth.length > 1 && (
         <div className="card">
-          <p className="label mb-3">Partidas por mes</p>
+          <p className="label mb-3">{tx("Partidas por mes")}</p>
           <div className="flex items-end gap-2 h-24">
             {stats.matchesByMonth.map(({ month, count }) => {
               const [year, m] = month.split('-')
@@ -96,7 +97,7 @@ export default function StatsPage() {
       {/* Games played breakdown */}
       {stats.gamesPlayed.length > 0 && (
         <div className="card">
-          <p className="label mb-3 flex items-center gap-1.5"><Gamepad2 size={11} /> Xogos xogados</p>
+          <p className="label mb-3 flex items-center gap-1.5"><Gamepad2 size={11} /> {tx("Xogos xogados")}</p>
           <div className="space-y-2">
             {stats.gamesPlayed.slice(0, 6).map(g => (
               <div key={g.name} className="flex items-center gap-2">
@@ -114,7 +115,7 @@ export default function StatsPage() {
       {/* Favorite opponents */}
       {stats.favoriteOpponents.length > 0 && (
         <div className="card">
-          <p className="label mb-3 flex items-center gap-1.5"><Users size={11} /> Con quen xogas máis</p>
+          <p className="label mb-3 flex items-center gap-1.5"><Users size={11} /> {tx("Con quen xogas máis")}</p>
           <div className="space-y-2">
             {stats.favoriteOpponents.map(o => (
               <div key={o.name} className="flex items-center gap-2">
@@ -131,7 +132,7 @@ export default function StatsPage() {
 
       {/* Achievements */}
       <div className="card">
-        <p className="label mb-3 flex items-center gap-1.5"><Trophy size={11} /> Logros ({unlockedCount}/{achievements.length})</p>
+        <p className="label mb-3 flex items-center gap-1.5"><Trophy size={11} /> {tx("Logros (")}{unlockedCount}/{achievements.length})</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {achievements.map(a => (
             <div key={a.id}

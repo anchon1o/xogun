@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Shuffle, RotateCcw, Plus, Trash2 } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { tx } from '../../i18n'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 const SUITS = ['♠', '♥', '♦', '♣']
@@ -67,16 +68,16 @@ function RouletteMode({ players }) {
 
       {winner && !spinning && (
         <div className="text-center animate-fade-in">
-          <p className="text-xogun-muted text-xs uppercase tracking-wider">Empeza</p>
+          <p className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Empeza")}</p>
           <p className="font-display text-2xl text-xogun-accent">{winner.name}</p>
         </div>
       )}
 
       <button onClick={spin} disabled={players.length < 2 || spinning}
         className="btn-primary flex items-center gap-2 px-6 py-2.5 disabled:opacity-50">
-        <Shuffle size={15} /> {spinning ? 'Xirando...' : 'Xirar ruleta'}
+        <Shuffle size={15} /> {spinning ? tx("Xirando...") : tx("Xirar ruleta")}
       </button>
-      {players.length < 2 && <p className="text-xogun-muted text-xs">Engade polo menos 2 xogadores</p>}
+      {players.length < 2 && <p className="text-xogun-muted text-xs">{tx("Engade polo menos 2 xogadores")}</p>}
     </div>
   )
 }
@@ -125,16 +126,16 @@ function CardMode({ players }) {
 
       {winner && (
         <div className="text-center animate-fade-in">
-          <p className="text-xogun-muted text-xs uppercase tracking-wider">Empeza</p>
+          <p className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Empeza")}</p>
           <p className="font-display text-2xl text-xogun-accent">{winner.name}</p>
         </div>
       )}
 
       <button onClick={draw} disabled={players.length < 2 || revealing}
         className="btn-primary flex items-center gap-2 px-6 py-2.5 disabled:opacity-50">
-        <Shuffle size={15} /> {revealing ? 'Repartindo...' : draws ? 'Repetir' : 'Repartir cartas'}
+        <Shuffle size={15} /> {revealing ? tx("Repartindo...") : draws ? tx("Repetir") : tx("Repartir cartas")}
       </button>
-      {players.length < 2 && <p className="text-xogun-muted text-xs">Engade polo menos 2 xogadores</p>}
+      {players.length < 2 && <p className="text-xogun-muted text-xs">{tx("Engade polo menos 2 xogadores")}</p>}
     </div>
   )
 }
@@ -215,7 +216,7 @@ function FingerMode() {
   return (
     <div className="space-y-3">
       <p className="text-xogun-muted text-xs text-center">
-        Cada xogador pon un dedo na área de abaixo (necesítanse polo menos 2). Cando todos estean listos, comeza a conta atrás automaticamente.
+        {tx("Cada xogador pon un dedo na área de abaixo (necesítanse polo menos 2). Cando todos estean listos, comeza a conta atrás automaticamente.")}
       </p>
       <div
         ref={areaRef}
@@ -226,7 +227,7 @@ function FingerMode() {
         style={{ height: 320 }}>
         {touches.length === 0 && !winnerTouch && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xogun-muted text-sm">👆 Toca aquí con varios dedos á vez</span>
+            <span className="text-xogun-muted text-sm">{tx("👆 Toca aquí con varios dedos á vez")}</span>
           </div>
         )}
         {touches.map(t => (
@@ -252,13 +253,13 @@ function FingerMode() {
 
       {winnerTouch && (
         <div className="text-center animate-fade-in">
-          <p className="text-xogun-muted text-xs uppercase tracking-wider">Dedo gañador</p>
-          <p className="font-display text-xl" style={{ color: winnerTouch.color }}>🎉 ¡Empeza este xogador!</p>
+          <p className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Dedo gañador")}</p>
+          <p className="font-display text-xl" style={{ color: winnerTouch.color }}>{tx("🎉 ¡Empeza este xogador!")}</p>
         </div>
       )}
 
       <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs mx-auto">
-        <RotateCcw size={12} /> Reiniciar
+        <RotateCcw size={12} /> {tx("Reiniciar")}
       </button>
     </div>
   )
@@ -311,7 +312,7 @@ function VoiceMode() {
         setRecording(false)
       }, 3000)
     } catch {
-      setError('Non se puido acceder ao micrófono. Comproba os permisos do navegador.')
+      setError(tx("Non se puido acceder ao micrófono. Comproba os permisos do navegador."))
       setSupported(false)
     }
   }
@@ -358,7 +359,7 @@ function VoiceMode() {
   if (!supported) {
     return (
       <div className="text-center py-8 space-y-2">
-        <p className="text-xogun-muted text-sm">O teu navegador non permite gravar audio, ou denegouse o permiso do micrófono.</p>
+        <p className="text-xogun-muted text-sm">{tx("O teu navegador non permite gravar audio, ou denegouse o permiso do micrófono.")}</p>
         {error && <p className="text-xogun-red text-xs">{error}</p>}
       </div>
     )
@@ -367,15 +368,14 @@ function VoiceMode() {
   return (
     <div className="space-y-4 max-w-sm mx-auto text-center">
       <p className="text-xogun-muted text-xs">
-        Cada xogador grava un clip curto (3s) dicindo o que queira — o seu nome, un "ei!", o que sexa.
-        Ao final reproducirase o clip da persoa elixida ao chou.
+        {tx("Cada xogador grava un clip curto (3s) dicindo o que queira — o seu nome, un \"ei!\", o que sexa. Ao final reproducirase o clip da persoa elixida ao chou.")}
       </p>
 
       <button onClick={recording ? stopRecording : startRecording}
         className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto transition-all ${recording ? 'bg-xogun-red animate-pulse' : 'bg-xogun-accent'}`}>
         <span className="text-3xl">{recording ? '⏺️' : '🎤'}</span>
       </button>
-      <p className="text-xogun-muted text-xs">{recording ? 'Gravando... (3s)' : `Preme para gravar o xogador ${recordings.length + 1}`}</p>
+      <p className="text-xogun-muted text-xs">{recording ? tx("Gravando... (3s)") : tx("Preme para gravar o xogador {0}", recordings.length + 1)}</p>
       {error && <p className="text-xogun-red text-xs">{error}</p>}
 
       {recordings.length > 0 && (
@@ -385,7 +385,7 @@ function VoiceMode() {
               <button onClick={() => playClip(r.id, r.blobUrl)} className="text-xogun-accent flex-shrink-0">
                 {playingId === r.id ? '🔊' : '▶️'}
               </button>
-              <span className="flex-1 text-sm text-left">Xogador {i + 1}</span>
+              <span className="flex-1 text-sm text-left">{tx("Xogador")} {i + 1}</span>
               <button onClick={() => removeRecording(r.id)} className="text-xogun-muted hover:text-xogun-red"><Trash2 size={12} /></button>
             </div>
           ))}
@@ -394,21 +394,21 @@ function VoiceMode() {
 
       {winner && (
         <div className="text-center animate-fade-in">
-          <p className="text-xogun-muted text-xs uppercase tracking-wider">Empeza este xogador</p>
+          <p className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Empeza este xogador")}</p>
           <button onClick={() => playClip(winner.id, winner.blobUrl)} className="font-display text-2xl text-xogun-accent flex items-center gap-2 mx-auto">
-            🔊 Reproducir de novo
+            {tx("🔊 Reproducir de novo")}
           </button>
         </div>
       )}
 
       <div className="flex gap-2 justify-center">
-        <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs"><RotateCcw size={12} /> Reiniciar</button>
+        <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs"><RotateCcw size={12} /> {tx("Reiniciar")}</button>
         <button onClick={pickWinner} disabled={recordings.length < 2}
           className="btn-primary flex items-center gap-2 disabled:opacity-50">
-          <Shuffle size={14} /> Elixir gañador
+          <Shuffle size={14} /> {tx("Elixir gañador")}
         </button>
       </div>
-      {recordings.length < 2 && recordings.length > 0 && <p className="text-xogun-muted text-xs">Necesítanse polo menos 2 gravacións</p>}
+      {recordings.length < 2 && recordings.length > 0 && <p className="text-xogun-muted text-xs">{tx("Necesítanse polo menos 2 gravacións")}</p>}
     </div>
   )
 }
@@ -434,27 +434,27 @@ export default function FirstPlayerWidget() {
     <div className="space-y-5">
       {showPlayerSetup && (hasSession ? (
         <p className="text-xogun-muted text-xs">
-          Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+          {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
         </p>
       ) : (
         <div className="space-y-2 max-w-xs mx-auto">
           {localNames.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n} onChange={e => updatePlayer(i, e.target.value)} />
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
                 <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
               )}
             </div>
           ))}
           <button onClick={addPlayer} className="btn-ghost flex items-center gap-1.5 text-xs">
-            <Plus size={12} /> Engadir xogador
+            <Plus size={12} /> {tx("Engadir xogador")}
           </button>
         </div>
       ))}
 
       {/* Mode selector */}
       <div className="flex rounded-lg overflow-hidden border border-xogun-border w-fit mx-auto flex-wrap">
-        {[['roulette', '🎡 Ruleta'], ['cards', '🃏 Carta máis alta'], ['finger', '👆 Último dedo'], ['voice', '🎤 Voz']].map(([m, label]) => (
+        {[['roulette', tx("🎡 Ruleta")], ['cards', tx("🃏 Carta máis alta")], ['finger', tx("👆 Último dedo")], ['voice', tx("🎤 Voz")]].map(([m, label]) => (
           <button key={m} onClick={() => setMode(m)}
             className={`px-4 py-2 text-sm font-medium transition-colors ${mode === m ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text bg-xogun-surface'}`}>
             {label}

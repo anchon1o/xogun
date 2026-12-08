@@ -1,3 +1,4 @@
+import { tx } from '../i18n'
 export const TEMPLATE_PRESETS = [
   {
     name: 'Xenérico (rondas simples)',
@@ -6,30 +7,30 @@ export const TEMPLATE_PRESETS = [
   {
     name: 'Catan',
     scoreSections: [
-      { id: 'settlements', label: 'Poboados', type: 'number' },
-      { id: 'cities',      label: 'Cidades',  type: 'number' },
-      { id: 'roads',       label: 'Estrada máis longa', type: 'number' },
-      { id: 'army',        label: 'Exército máis grande', type: 'number' },
-      { id: 'cards',       label: 'Cartas de desenvolvemento', type: 'number' },
+      { id: 'settlements', label: tx("Poboados"), type: 'number' },
+      { id: 'cities',      label: tx("Cidades"),  type: 'number' },
+      { id: 'roads',       label: tx("Estrada máis longa"), type: 'number' },
+      { id: 'army',        label: tx("Exército máis grande"), type: 'number' },
+      { id: 'cards',       label: tx("Cartas de desenvolvemento"), type: 'number' },
     ],
   },
   {
     name: 'Ticket to Ride',
     scoreSections: [
-      { id: 'routes',    label: 'Rutas completadas', type: 'number' },
-      { id: 'tickets',   label: 'Billetes destino', type: 'number' },
-      { id: 'longest',   label: 'Ruta máis longa (bonus)', type: 'number' },
+      { id: 'routes',    label: tx("Rutas completadas"), type: 'number' },
+      { id: 'tickets',   label: tx("Billetes destino"), type: 'number' },
+      { id: 'longest',   label: tx("Ruta máis longa (bonus)"), type: 'number' },
     ],
   },
   {
     name: 'Wingspan',
     scoreSections: [
-      { id: 'birds',     label: 'Paxaros', type: 'number' },
-      { id: 'bonus',     label: 'Cartas bonus', type: 'number' },
-      { id: 'endround',  label: 'Obxectivos de rolda', type: 'number' },
-      { id: 'eggs',      label: 'Ovos', type: 'number' },
-      { id: 'food',      label: 'Comida almacenada', type: 'number' },
-      { id: 'tucked',    label: 'Cartas gardadas', type: 'number' },
+      { id: 'birds',     label: tx("Paxaros"), type: 'number' },
+      { id: 'bonus',     label: tx("Cartas bonus"), type: 'number' },
+      { id: 'endround',  label: tx("Obxectivos de rolda"), type: 'number' },
+      { id: 'eggs',      label: tx("Ovos"), type: 'number' },
+      { id: 'food',      label: tx("Comida almacenada"), type: 'number' },
+      { id: 'tucked',    label: tx("Cartas gardadas"), type: 'number' },
     ],
   },
 ]

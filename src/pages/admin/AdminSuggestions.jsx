@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { notifyUser } from '../../hooks/useNotifications'
 import { logActivity } from '../../hooks/useActivityLog'
 import { CheckCircle, XCircle } from 'lucide-react'
+import { tx } from '../../i18n'
 
 export default function AdminSuggestions() {
   const { user } = useAuth()
@@ -50,25 +51,25 @@ export default function AdminSuggestions() {
 
   return (
     <div>
-      <h2 className="font-display text-xl text-xogun-accent mb-5">Suxestións de edición</h2>
-      {loading ? <p className="text-xogun-muted text-sm">Cargando...</p> :
-        suggestions.length === 0 ? <p className="text-xogun-muted text-sm">Non hai suxestións pendentes. ✅</p> : (
+      <h2 className="font-display text-xl text-xogun-accent mb-5">{tx("Suxestións de edición")}</h2>
+      {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando...")}</p> :
+        suggestions.length === 0 ? <p className="text-xogun-muted text-sm">{tx("Non hai suxestións pendentes. ✅")}</p> : (
           <div className="space-y-3">
             {suggestions.map(s => (
               <div key={s.id} className="card space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="font-medium text-sm">{s.games?.name}</p>
-                    <p className="text-xogun-muted text-xs">Campo: <span className="text-xogun-accent">{s.field}</span> · Por: {s.profiles?.display_name || 'Anónimo'}</p>
+                    <p className="text-xogun-muted text-xs">{tx("Campo:")} <span className="text-xogun-accent">{s.field}</span> {tx("· Por:")} {s.profiles?.display_name || tx("Anónimo")}</p>
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => resolve(s, 'approved')}
                       className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-green-500/30 text-green-400 hover:bg-green-500/10 transition-colors">
-                      <CheckCircle size={13} /> Aprobar
+                      <CheckCircle size={13} /> {tx("Aprobar")}
                     </button>
                     <button onClick={() => resolve(s, 'rejected')}
                       className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-xogun-red/30 text-xogun-red hover:bg-xogun-red/10 transition-colors">
-                      <XCircle size={13} /> Rexeitar
+                      <XCircle size={13} /> {tx("Rexeitar")}
                     </button>
                   </div>
                 </div>
@@ -76,12 +77,12 @@ export default function AdminSuggestions() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   {s.old_value !== null && (
                     <div className="bg-xogun-surface rounded p-2">
-                      <p className="text-xogun-muted mb-1">Valor actual:</p>
+                      <p className="text-xogun-muted mb-1">{tx("Valor actual:")}</p>
                       <p className="text-xogun-text font-mono">{JSON.stringify(s.old_value)}</p>
                     </div>
                   )}
                   <div className="bg-xogun-accent/10 rounded p-2">
-                    <p className="text-xogun-muted mb-1">Novo valor:</p>
+                    <p className="text-xogun-muted mb-1">{tx("Novo valor:")}</p>
                     <p className="text-xogun-accent font-mono">{JSON.stringify(s.new_value)}</p>
                   </div>
                 </div>

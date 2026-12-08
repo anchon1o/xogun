@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
+import { tx } from '../i18n'
 
 export function useFriendships(userId) {
   const [friends, setFriends]   = useState([])
@@ -39,7 +40,7 @@ export function useFriendships(userId) {
       fetch()
       notifyUser(addresseeId, {
         type: 'friend_request',
-        title: 'Nova solicitude de amizade',
+        title: tx("Nova solicitude de amizade"),
         body: `${me?.display_name || 'Alguén'} quere ser o teu amigo`,
         link: '/amigos',
       })
@@ -58,7 +59,7 @@ export function useFriendships(userId) {
         const { data: me } = await supabase.from('profiles').select('display_name').eq('id', userId).single()
         notifyUser(friendship.requester, {
           type: 'friend_accepted',
-          title: 'Solicitude aceptada',
+          title: tx("Solicitude aceptada"),
           body: `${me?.display_name || 'Alguén'} aceptou a túa solicitude de amizade`,
           link: '/amigos',
         })

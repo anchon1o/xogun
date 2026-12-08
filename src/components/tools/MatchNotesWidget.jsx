@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, Clock } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { tx, locale } from '../../i18n'
 
 const STORAGE_KEY = (gameId) => `xogun-notes-${gameId ?? 'no-game'}`
 
@@ -55,18 +56,18 @@ export default function MatchNotesWidget() {
 
   function formatTime(d) {
     return d instanceof Date && !isNaN(d)
-      ? d.toLocaleTimeString('gl', { hour: '2-digit', minute: '2-digit' })
+      ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
       : ''
   }
 
   return (
     <div className="space-y-4">
       {session?.game && (
-        <p className="text-xogun-muted text-xs -mt-1">Notas de: {session.game.name}</p>
+        <p className="text-xogun-muted text-xs -mt-1">{tx("Notas de:")} {session.game.name}</p>
       )}
 
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder="Escribe unha nota rápida..." value={draft}
+        <input className="input flex-1" placeholder={tx("Escribe unha nota rápida...")} value={draft}
           onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNote()} />
         <button onClick={addNote} disabled={!draft.trim()} className="btn-secondary px-3 disabled:opacity-30">
           <Plus size={14} />
@@ -75,7 +76,7 @@ export default function MatchNotesWidget() {
 
       {notes.length === 0 ? (
         <p className="text-xogun-muted text-sm text-center py-8">
-          Sen notas aínda. Apunta pistas, recordatorios ou calquera cousa que non queiras esquecer durante a partida.
+          {tx("Sen notas aínda. Apunta pistas, recordatorios ou calquera cousa que non queiras esquecer durante a partida.")}
         </p>
       ) : (
         <>
@@ -95,7 +96,7 @@ export default function MatchNotesWidget() {
             ))}
           </div>
           <button onClick={clearAll} className="text-xogun-muted hover:text-xogun-red text-xs transition-colors w-full text-center">
-            Borrar todas as notas
+            {tx("Borrar todas as notas")}
           </button>
         </>
       )}

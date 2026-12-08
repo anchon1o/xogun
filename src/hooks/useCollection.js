@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { tx } from '../i18n'
 
 export const COLLECTION_STATUSES = [
-  { id: 'owned',    label: 'Teño',      emoji: '🎲', color: '#6ec87e' },
-  { id: 'wishlist', label: 'Quero ter', emoji: '⭐', color: '#c8a96e' },
-  { id: 'played',   label: 'Xoguei',   emoji: '✅', color: '#6e8dc8' },
-  { id: 'favorite', label: 'Favorito', emoji: '❤️', color: '#c86e6e' },
+  { id: 'owned',    label: tx("Teño"),      emoji: '🎲', color: '#6ec87e' },
+  { id: 'wishlist', label: tx("Quero ter"), emoji: '⭐', color: '#c8a96e' },
+  { id: 'played',   label: tx("Xoguei"),   emoji: '✅', color: '#6e8dc8' },
+  { id: 'favorite', label: tx("Favorito"), emoji: '❤️', color: '#c86e6e' },
 ]
 
 export const VISIBILITY_OPTIONS = [
-  { id: 'private', label: 'Privada',   emoji: '🔒' },
-  { id: 'friends', label: 'Só amigos', emoji: '👥' },
-  { id: 'public',  label: 'Pública',   emoji: '🌐' },
+  { id: 'private', label: tx("Privada"),   emoji: '🔒' },
+  { id: 'friends', label: tx("Só amigos"), emoji: '👥' },
+  { id: 'public',  label: tx("Pública"),   emoji: '🌐' },
 ]
 
 function announceChange(source) {

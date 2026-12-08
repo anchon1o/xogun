@@ -1,61 +1,62 @@
+import { tx } from '../i18n'
 export const ROLE_DESCRIPTIONS = {
   // ── Lobo clásico ──
-  'Lobo': { team: 'evil', desc: 'Cada noite, os lobos elixen xuntos a quen devorar. De día, finxe ser inocente.' },
-  'Aldeán': { team: 'good', desc: 'Non tes poderes especiais. A túa arma é observar e votar con xuízo.' },
-  'Vidente': { team: 'good', desc: 'Cada noite podes descubrir en segredo o bando dun xogador.' },
-  'Bruxa': { team: 'good', desc: 'Tes unha poción de vida e unha de morte, para usar unha soa vez cada unha.' },
-  'Cazador': { team: 'good', desc: 'Se morres, podes levar a alguén máis contigo ao caer.' },
-  'Cupido': { team: 'good', desc: 'Na primeira noite, unes a dous xogadores en amor — se un morre, o outro tamén.' },
+  'Lobo': { team: 'evil', desc: tx("Cada noite, os lobos elixen xuntos a quen devorar. De día, finxe ser inocente.") },
+  'Aldeán': { team: 'good', desc: tx("Non tes poderes especiais. A túa arma é observar e votar con xuízo.") },
+  'Vidente': { team: 'good', desc: tx("Cada noite podes descubrir en segredo o bando dun xogador.") },
+  'Bruxa': { team: 'good', desc: tx("Tes unha poción de vida e unha de morte, para usar unha soa vez cada unha.") },
+  'Cazador': { team: 'good', desc: tx("Se morres, podes levar a alguén máis contigo ao caer.") },
+  'Cupido': { team: 'good', desc: tx("Na primeira noite, unes a dous xogadores en amor — se un morre, o outro tamén.") },
 
   // ── Mafia ──
-  'Mafioso': { team: 'evil', desc: 'Cada noite, a mafia escolle xuntos a quen eliminar.' },
-  'Cidadán': { team: 'good', desc: 'Sen poderes especiais — o teu voto é a túa ferramenta.' },
-  'Detective': { team: 'good', desc: 'Cada noite podes investigar se alguén pertence á mafia.' },
-  'Médico': { team: 'good', desc: 'Cada noite podes protexer a unha persoa de ser eliminada.' },
+  'Mafioso': { team: 'evil', desc: tx("Cada noite, a mafia escolle xuntos a quen eliminar.") },
+  'Cidadán': { team: 'good', desc: tx("Sen poderes especiais — o teu voto é a túa ferramenta.") },
+  'Detective': { team: 'good', desc: tx("Cada noite podes investigar se alguén pertence á mafia.") },
+  'Médico': { team: 'good', desc: tx("Cada noite podes protexer a unha persoa de ser eliminada.") },
 
   // ── Blood on the Clocktower — Trouble Brewing (Pobo/Township) ──
-  'Washerwoman': { team: 'good', desc: 'Na 1ª noite, descobres que un de dous xogadores é un Pobo concreto.' },
-  'Librarian': { team: 'good', desc: 'Na 1ª noite, descobres que un de dous xogadores é un Marxinado concreto (ou que non hai ningún).' },
-  'Investigator': { team: 'good', desc: 'Na 1ª noite, descobres que un de dous xogadores é un Esbirro concreto.' },
-  'Chef': { team: 'good', desc: 'Na 1ª noite, sabes cantas parellas de xogadores malvados están sentados xuntos.' },
-  'Empath': { team: 'good', desc: 'Cada noite, sabes cantos dos teus dous veciños vivos son do Mal.' },
-  'Fortune Teller': { team: 'good', desc: 'Cada noite, elixe dous xogadores: descobres se un deles é o Demo (pode haber un falso positivo).' },
-  'Undertaker': { team: 'good', desc: 'Cada noite (agás a 1ª), descobres o rol de quen foi axustizado hoxe.' },
-  'Monk': { team: 'good', desc: 'Cada noite (agás a 1ª), protexe a un xogador da morte do Demo.' },
-  'Ravenkeeper': { team: 'good', desc: 'Se morres de noite, esperta e descobre o rol de alguén.' },
-  'Virgin': { team: 'good', desc: 'A primeira vez que un Pobo te nomea para votación, esa persoa é axustizada de inmediato.' },
-  'Slayer': { team: 'good', desc: 'Unha vez por partida, de día, apunta a alguén — se é o Demo, morre.' },
-  'Soldier': { team: 'good', desc: 'Estás a salvo do ataque do Demo.' },
-  'Mayor': { team: 'good', desc: 'Se só quedan 3 vivos e non hai execución, o Pobo gaña. Se morres de noite, outro pode morrer no teu lugar.' },
+  'Washerwoman': { team: 'good', desc: tx("Na 1ª noite, descobres que un de dous xogadores é un Pobo concreto.") },
+  'Librarian': { team: 'good', desc: tx("Na 1ª noite, descobres que un de dous xogadores é un Marxinado concreto (ou que non hai ningún).") },
+  'Investigator': { team: 'good', desc: tx("Na 1ª noite, descobres que un de dous xogadores é un Esbirro concreto.") },
+  'Chef': { team: 'good', desc: tx("Na 1ª noite, sabes cantas parellas de xogadores malvados están sentados xuntos.") },
+  'Empath': { team: 'good', desc: tx("Cada noite, sabes cantos dos teus dous veciños vivos son do Mal.") },
+  'Fortune Teller': { team: 'good', desc: tx("Cada noite, elixe dous xogadores: descobres se un deles é o Demo (pode haber un falso positivo).") },
+  'Undertaker': { team: 'good', desc: tx("Cada noite (agás a 1ª), descobres o rol de quen foi axustizado hoxe.") },
+  'Monk': { team: 'good', desc: tx("Cada noite (agás a 1ª), protexe a un xogador da morte do Demo.") },
+  'Ravenkeeper': { team: 'good', desc: tx("Se morres de noite, esperta e descobre o rol de alguén.") },
+  'Virgin': { team: 'good', desc: tx("A primeira vez que un Pobo te nomea para votación, esa persoa é axustizada de inmediato.") },
+  'Slayer': { team: 'good', desc: tx("Unha vez por partida, de día, apunta a alguén — se é o Demo, morre.") },
+  'Soldier': { team: 'good', desc: tx("Estás a salvo do ataque do Demo.") },
+  'Mayor': { team: 'good', desc: tx("Se só quedan 3 vivos e non hai execución, o Pobo gaña. Se morres de noite, outro pode morrer no teu lugar.") },
 
   // Marxinados (bo equipo, pero prexudiciais)
-  'Butler': { team: 'good', desc: 'Cada noite elixes a alguén — só podes votar se esa persoa tamén vota.' },
-  'Drunk': { team: 'good', desc: 'Non sabes que es o Bébedo. Pensas que tes un poder de Pobo, pero non funciona.' },
-  'Recluse': { team: 'good', desc: 'Podes rexistrar como do Mal aínda sendo do Pobo.' },
-  'Saint': { team: 'good', desc: 'Se es axustizado por votación, o Pobo perde de inmediato. Ten coidado co que dis.' },
+  'Butler': { team: 'good', desc: tx("Cada noite elixes a alguén — só podes votar se esa persoa tamén vota.") },
+  'Drunk': { team: 'good', desc: tx("Non sabes que es o Bébedo. Pensas que tes un poder de Pobo, pero non funciona.") },
+  'Recluse': { team: 'good', desc: tx("Podes rexistrar como do Mal aínda sendo do Pobo.") },
+  'Saint': { team: 'good', desc: tx("Se es axustizado por votación, o Pobo perde de inmediato. Ten coidado co que dis.") },
 
   // Esbirros (Mal)
-  'Poisoner': { team: 'evil', desc: 'Cada noite, escolle a alguén — o seu poder non funciona esa noite.' },
-  'Spy': { team: 'evil', desc: 'Ves o grimorio completo cada noite. Podes rexistrar como do Pobo.' },
-  'Scarlet Woman': { team: 'evil', desc: 'Se hai 5 ou máis vivos e o Demo morre, convérteste no novo Demo.' },
-  'Baron': { team: 'evil', desc: 'Ao inicio da partida, engádense dous Marxinados extra ao xogo.' },
+  'Poisoner': { team: 'evil', desc: tx("Cada noite, escolle a alguén — o seu poder non funciona esa noite.") },
+  'Spy': { team: 'evil', desc: tx("Ves o grimorio completo cada noite. Podes rexistrar como do Pobo.") },
+  'Scarlet Woman': { team: 'evil', desc: tx("Se hai 5 ou máis vivos e o Demo morre, convérteste no novo Demo.") },
+  'Baron': { team: 'evil', desc: tx("Ao inicio da partida, engádense dous Marxinados extra ao xogo.") },
 
   // Demo
-  'Imp': { team: 'evil', desc: 'Cada noite, elixe a alguén para matar. Se te matas a ti mesmo, un Esbirro pasa a ser o novo Imp.' },
-  'Minion': { team: 'evil', desc: 'Coñeces aos outros do Mal e ao Demo. Colabora en segredo para gañar.' },
+  'Imp': { team: 'evil', desc: tx("Cada noite, elixe a alguén para matar. Se te matas a ti mesmo, un Esbirro pasa a ser o novo Imp.") },
+  'Minion': { team: 'evil', desc: tx("Coñeces aos outros do Mal e ao Demo. Colabora en segredo para gañar.") },
 
   // ── Resistencia: Avalon ──
-  'Merlín': { team: 'good', desc: 'Coñeces a todos os Servos de Mordred (agás a Mordred, se está en xogo). Non te descubras ou os malvados poden gañar ao final.' },
-  'Percival': { team: 'good', desc: 'Ves a Merlín e Morgana, pero non sabes cal é cal.' },
-  'Servo leal de Arthur': { team: 'good', desc: 'Non tes información especial. Confía no teu instinto e no resultado das misións.' },
-  'Morgana': { team: 'evil', desc: 'Apareces ante Percival coma se foses Merlín, para confundilo.' },
-  'Mordred': { team: 'evil', desc: 'Merlín non pode identificarte coma malvado.' },
-  'Oberon': { team: 'evil', desc: 'Es do Mal, pero nin coñeces aos outros malvados nin eles saben quen es ti.' },
-  'Asasino': { team: 'evil', desc: 'Se o Pobo gaña tres misións, tes unha última oportunidade: adiviña quen é Merlín para roubarlle a vitoria.' },
-  'Servo de Mordred': { team: 'evil', desc: 'Coñeces aos outros malvados (agás Oberon, se está en xogo). Colaborade en segredo.' },
+  'Merlín': { team: 'good', desc: tx("Coñeces a todos os Servos de Mordred (agás a Mordred, se está en xogo). Non te descubras ou os malvados poden gañar ao final.") },
+  'Percival': { team: 'good', desc: tx("Ves a Merlín e Morgana, pero non sabes cal é cal.") },
+  'Servo leal de Arthur': { team: 'good', desc: tx("Non tes información especial. Confía no teu instinto e no resultado das misións.") },
+  'Morgana': { team: 'evil', desc: tx("Apareces ante Percival coma se foses Merlín, para confundilo.") },
+  'Mordred': { team: 'evil', desc: tx("Merlín non pode identificarte coma malvado.") },
+  'Oberon': { team: 'evil', desc: tx("Es do Mal, pero nin coñeces aos outros malvados nin eles saben quen es ti.") },
+  'Asasino': { team: 'evil', desc: tx("Se o Pobo gaña tres misións, tes unha última oportunidade: adiviña quen é Merlín para roubarlle a vitoria.") },
+  'Servo de Mordred': { team: 'evil', desc: tx("Coñeces aos outros malvados (agás Oberon, se está en xogo). Colaborade en segredo.") },
 
   // ── Mentiroso ──
-  'Impostor': { team: 'evil', desc: 'Non coñeces a palabra secreta. Escoita e finxe sabela sen que che pillen.' },
+  'Impostor': { team: 'evil', desc: tx("Non coñeces a palabra secreta. Escoita e finxe sabela sen que che pillen.") },
 }
 
 // Banco de palabras para o preset "Mentiroso" — unha palabra secreta
@@ -171,14 +172,14 @@ export function buildRolePool(preset, n) {
 }
 
 export const SOCIAL_PRESETS = [
-  { id: 'lobo', label: '🐺 Lobo clásico', minPlayers: 4 },
-  { id: 'mafia', label: '🕴️ Mafia', minPlayers: 4 },
-  { id: 'clocktower', label: '🕰️ Blood on the Clocktower', minPlayers: 5 },
-  { id: 'avalon', label: '🗡️ Resistencia: Avalon', minPlayers: 5 },
-  { id: 'mentiroso', label: '🤫 Mentiroso (palabra secreta)', minPlayers: 3 },
-  { id: 'custom', label: '✏️ Personalizado', minPlayers: 2 },
+  { id: 'lobo', label: tx("🐺 Lobo clásico"), minPlayers: 4 },
+  { id: 'mafia', label: tx("🕴️ Mafia"), minPlayers: 4 },
+  { id: 'clocktower', label: tx("🕰️ Blood on the Clocktower"), minPlayers: 5 },
+  { id: 'avalon', label: tx("🗡️ Resistencia: Avalon"), minPlayers: 5 },
+  { id: 'mentiroso', label: tx("🤫 Mentiroso (palabra secreta)"), minPlayers: 3 },
+  { id: 'custom', label: tx("✏️ Personalizado"), minPlayers: 2 },
 ]
 
 export function getRoleInfo(name) {
-  return ROLE_DESCRIPTIONS[name] || { team: 'neutral', desc: 'Sen descrición para este rol.' }
+  return ROLE_DESCRIPTIONS[name] || { team: 'neutral', desc: tx("Sen descrición para este rol.") }
 }

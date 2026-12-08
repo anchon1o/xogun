@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ImageOff } from 'lucide-react'
+import { tx } from '../../i18n'
 
 /**
  * Previsualización de imaxe robusta: amosa un estado de carga,
@@ -29,7 +30,7 @@ export default function ImagePreview({ src, alt = '', className = '', size = 40,
   if (status === 'error') {
     return (
       <div className={`flex items-center justify-center bg-xogun-surface border border-xogun-border rounded ${fill ? 'w-full h-full' : ''} ${className}`}
-        style={sizeStyle} title="Non se puido cargar a imaxe">
+        style={sizeStyle} title={tx("Non se puido cargar a imaxe")}>
         {fallbackIcon ? <span className="text-2xl opacity-40">{fallbackIcon}</span> : <ImageOff size={fill ? 24 : size * 0.45} className="text-xogun-muted" />}
       </div>
     )

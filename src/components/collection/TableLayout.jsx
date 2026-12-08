@@ -1,3 +1,4 @@
+import { tx } from '../../i18n'
 // Disposición na mesa: vista cenital con xogadores, material común e o que ten cada persoa diante.
 // Descríbese en texto, unha peza por liña:   zona: tipo [cantidade] etiqueta
 //   zonas:  centro · arriba · abaixo · esquerda · dereita · xogador (o que ten cada persoa)
@@ -284,7 +285,7 @@ export default function TableLayout({ game, layout, legend = true, className = '
           {own.length > 0 && (
             <span className="flex items-center gap-1">
               <span className="w-4 h-4 rounded border border-dashed border-xogun-accent flex-shrink-0" />
-              <span className="opacity-90">Cada xogador: {own.map(o => o.label).join(' · ')}</span>
+              <span className="opacity-90">{tx("Cada xogador:")} {own.map(o => o.label).join(' · ')}</span>
             </span>
           )}
         </div>

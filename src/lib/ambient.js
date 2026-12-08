@@ -1,12 +1,14 @@
 // Música ambiente xerada no navegador (Web Audio). Sen ficheiros nin dereitos de autor:
 // cada ambiente é unha receita (escala, acordes, timbres, tempo) que se toca ao chou, sen fin.
 
+import { tx } from '../i18n'
+
 export const MOODS = [
-  { id: 'taberna', label: 'Taberna', emoji: '🍺', hint: 'fantasía, aventuras' },
-  { id: 'bosque',  label: 'Bosque',  emoji: '🌲', hint: 'natureza, familia' },
-  { id: 'lounge',  label: 'Lounge',  emoji: '🎷', hint: 'cartas, conversa' },
-  { id: 'espazo',  label: 'Espazo',  emoji: '🌌', hint: 'ciencia ficción' },
-  { id: 'tension', label: 'Tensión', emoji: '🕯️', hint: 'misterio, roles ocultos' },
+  { id: 'taberna', label: tx("Taberna"), emoji: '🍺', hint: tx("fantasía, aventuras") },
+  { id: 'bosque',  label: tx("Bosque"),  emoji: '🌲', hint: tx("natureza, familia") },
+  { id: 'lounge',  label: tx("Lounge"),  emoji: '🎷', hint: tx("cartas, conversa") },
+  { id: 'espazo',  label: tx("Espazo"),  emoji: '🌌', hint: tx("ciencia ficción") },
+  { id: 'tension', label: tx("Tensión"), emoji: '🕯️', hint: tx("misterio, roles ocultos") },
 ]
 
 const R = {

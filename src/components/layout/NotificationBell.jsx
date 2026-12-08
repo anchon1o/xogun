@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, X } from 'lucide-react'
 import { useNotifications } from '../../hooks/useNotifications'
+import { tx } from '../../i18n'
 
 const TYPE_EMOJI = {
   friend_request: '👋',
@@ -48,14 +49,14 @@ export default function NotificationBell({ userId }) {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 mt-1 w-80 max-w-[90vw] card shadow-xl z-50 p-0 overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 border-b border-xogun-border">
-              <span className="text-sm font-medium">Notificacións</span>
+              <span className="text-sm font-medium">{tx("Notificacións")}</span>
               {unreadCount > 0 && (
-                <button onClick={markAllAsRead} className="text-xogun-accent text-xs hover:underline">Marcar todo como lido</button>
+                <button onClick={markAllAsRead} className="text-xogun-accent text-xs hover:underline">{tx("Marcar todo como lido")}</button>
               )}
             </div>
             <div className="max-h-80 overflow-y-auto">
               {notifications.length === 0 ? (
-                <p className="text-xogun-muted text-xs text-center py-8">Sen notificacións</p>
+                <p className="text-xogun-muted text-xs text-center py-8">{tx("Sen notificacións")}</p>
               ) : (
                 notifications.map(n => (
                   <div key={n.id} onClick={() => handleClick(n)}

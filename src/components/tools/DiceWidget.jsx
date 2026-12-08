@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { tx } from '../../i18n'
 
 const DIE_SCALE = 0.94
 const PHI = (1 + Math.sqrt(5)) / 2
 const IPHI = 1 / PHI
 const FONTS = [
-  { name: 'Oswald', weight: 600, label: 'Oswald' },
-  { name: 'Fredoka', weight: 600, label: 'Fredoka' },
-  { name: 'Bungee', weight: 400, label: 'Bungee' },
+  { name: 'Oswald', weight: 600, label: tx("Oswald") },
+  { name: 'Fredoka', weight: 600, label: tx("Fredoka") },
+  { name: 'Bungee', weight: 400, label: tx("Bungee") },
 ]
 const DIE_ORDER = [4, 6, 8, 10, 12, 20, 100, 'coin']
 const SOLID_SWATCHES = ['#e8c766', '#c9433a', '#3aa66b', '#3a7fc9', '#9a5fd6', '#e9e4d6']
@@ -79,7 +80,7 @@ function CoinFaceEditor({ initialDataUrl, onSave, onClose, label }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Debuxar — {label}</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Debuxar —")} {label}</h3>
           <button onClick={onClose} className="text-xogun-muted text-xl">×</button>
         </div>
         <div className="p-4 space-y-3">
@@ -95,12 +96,12 @@ function CoinFaceEditor({ initialDataUrl, onSave, onClose, label }) {
               className="flex-1" style={{ accentColor: '#c8a96e' }} />
           </div>
           <div className="flex gap-2 justify-center">
-            <button onClick={clearCanvas} className="btn-secondary text-xs">Limpar</button>
+            <button onClick={clearCanvas} className="btn-secondary text-xs">{tx("Limpar")}</button>
           </div>
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">Cancelar</button>
-          <button onClick={save} className="btn-primary">Gardar debuxo</button>
+          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
+          <button onClick={save} className="btn-primary">{tx("Gardar debuxo")}</button>
         </div>
       </div>
     </div>
@@ -349,8 +350,8 @@ export default function DiceWidget() {
           cruzMesh.rotation.x = Math.PI / 2; cruzMesh.position.y = -(h / 2 + 0.001); group.add(cruzMesh)
 
           const faceMeta = [
-            { label: 'Cara', contrib: 1, normal: V(0, 1, 0), centroid: V(0, h / 2, 0), inradius: r * 0.7 },
-            { label: 'Cruz', contrib: 0, normal: V(0, -1, 0), centroid: V(0, -h / 2, 0), inradius: r * 0.7 },
+            { label: tx("Cara"), contrib: 1, normal: V(0, 1, 0), centroid: V(0, h / 2, 0), inradius: r * 0.7 },
+            { label: tx("Cruz"), contrib: 0, normal: V(0, -1, 0), centroid: V(0, -h / 2, 0), inradius: r * 0.7 },
           ]
           dice.push({ group, faceMeta, verts: [], kind: 'coin', landing: 'face', glow: null, result: null, winFace: null })
           return
@@ -573,7 +574,7 @@ export default function DiceWidget() {
         <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 260, touchAction: 'none' }} />
         {ui.result && (
           <div className="absolute top-3 left-4 pointer-events-none">
-            <div className="text-xogun-muted text-xs font-mono uppercase tracking-widest">Total</div>
+            <div className="text-xogun-muted text-xs font-mono uppercase tracking-widest">{tx("Total")}</div>
             <div className="font-display text-5xl text-xogun-gold leading-none" style={{ textShadow: '0 2px 14px rgba(0,0,0,.6)' }}>{ui.result}</div>
             {ui.chips.length > 0 && (
               <div className="flex gap-1 flex-wrap mt-1">
@@ -585,19 +586,19 @@ export default function DiceWidget() {
         <button onClick={roll}
           className="absolute bottom-3 right-3 font-display font-bold text-sm uppercase px-5 py-3 rounded-xl border-none cursor-pointer"
           style={{ background: 'linear-gradient(135deg,#e8c766,#c9a227 60%,#8a742f)', color: '#1a1508', boxShadow: '0 8px 22px rgba(0,0,0,.45),0 4px 12px rgba(200,162,39,.35)' }}>
-          Tirar
+          {tx("Tirar")}
         </button>
       </div>
 
       {/* Die type */}
       <div>
-        <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-2">Tipo</div>
+        <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-2">{tx("Tipo")}</div>
         <div className="flex gap-1.5 flex-wrap">
           {DIE_ORDER.map(d => (
             <button key={d} onClick={() => setDie(d)}
               className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${ui.dieType === d ? 'text-xogun-bg' : 'bg-xogun-surface border border-xogun-border text-xogun-muted hover:text-xogun-text'}`}
               style={ui.dieType === d ? { background: 'linear-gradient(135deg,#e8c766,#8a742f)', border: 'none' } : {}}>
-              {d === 'coin' ? 'Moeda' : d === 100 ? 'D100' : 'D' + d}
+              {d === 'coin' ? tx("Moeda") : d === 100 ? 'D100' : tx("D") + d}
             </button>
           ))}
         </div>
@@ -606,11 +607,11 @@ export default function DiceWidget() {
       {/* Qty + options row */}
       <div className="flex items-center gap-4 flex-wrap">
         <div>
-          <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-1">Cantidade</div>
+          <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-1">{tx("Cantidade")}</div>
           <div className="flex items-center gap-2">
             <button onClick={() => setQty(-1)} disabled={ui.qty <= 1 || ui.dieType === 100}
               className="w-8 h-8 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">−</button>
-            <span className="font-mono font-semibold w-8 text-center">{ui.dieType === 100 ? '2×d10' : ui.qty}</span>
+            <span className="font-mono font-semibold w-8 text-center">{ui.dieType === 100 ? tx("2×d10") : ui.qty}</span>
             <button onClick={() => setQty(1)} disabled={ui.qty >= 8 || ui.dieType === 100}
               className="w-8 h-8 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">+</button>
           </div>
@@ -621,20 +622,20 @@ export default function DiceWidget() {
           </button>
           {ui.dieType === 6 && (
             <button onClick={togglePips} className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${ui.d6pips ? 'border-xogun-accent text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
-              {ui.d6pips ? 'Puntos' : 'Números'}
+              {ui.d6pips ? tx("Puntos") : tx("Números")}
             </button>
           )}
           {ui.dieType === 'coin' && (
             <>
               <button onClick={() => setEditingFace('cara')} className="px-2.5 py-1 rounded-lg text-xs border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent transition-colors">
-                ✏️ Cara
+                {tx("✏️ Cara")}
               </button>
               <button onClick={() => setEditingFace('cruz')} className="px-2.5 py-1 rounded-lg text-xs border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent transition-colors">
-                ✏️ Cruz
+                {tx("✏️ Cruz")}
               </button>
               {(ui.coinFaces?.cara || ui.coinFaces?.cruz) && (
                 <button onClick={resetCoinFaces} className="px-2.5 py-1 rounded-lg text-xs border border-xogun-border text-xogun-muted hover:border-xogun-red hover:text-xogun-red transition-colors">
-                  Restaurar
+                  {tx("Restaurar")}
                 </button>
               )}
             </>
@@ -645,7 +646,7 @@ export default function DiceWidget() {
       {/* Opcións avanzadas: cor e tipografía (estética, non esencial para o uso habitual) */}
       <div className="border-t border-xogun-border pt-3">
         <button onClick={() => setAdvancedOpen(a => !a)} className="text-xogun-muted text-xs font-mono uppercase tracking-wider flex items-center gap-1 hover:text-xogun-accent transition-colors">
-          Opcións avanzadas <span className={`transition-transform ${advancedOpen ? 'rotate-180' : ''}`}>▾</span>
+          {tx("Opcións avanzadas")} <span className={`transition-transform ${advancedOpen ? 'rotate-180' : ''}`}>▾</span>
         </button>
 
         {advancedOpen && (
@@ -653,12 +654,12 @@ export default function DiceWidget() {
             {/* Color */}
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xogun-muted text-xs font-mono uppercase tracking-wider">Cor</span>
+                <span className="text-xogun-muted text-xs font-mono uppercase tracking-wider">{tx("Cor")}</span>
                 <div className="flex rounded-lg overflow-hidden border border-xogun-border">
                   {['solid', 'gradient'].map(m => (
                     <button key={m} onClick={() => setMode(m)}
                       className={`px-3 py-1 text-xs font-semibold transition-colors ${ui.mode === m ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-surface text-xogun-muted'}`}>
-                      {m === 'solid' ? 'Sólida' : 'Degradado'}
+                      {m === 'solid' ? tx("Sólida") : tx("Degradado")}
                     </button>
                   ))}
                 </div>
@@ -687,7 +688,7 @@ export default function DiceWidget() {
 
             {/* Font */}
             <div>
-              <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-2">Tipografía</div>
+              <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-2">{tx("Tipografía")}</div>
               <div className="flex gap-1.5 flex-wrap">
                 {FONTS.map(f => (
                   <button key={f.name} onClick={() => setFont(f.name)}
@@ -706,14 +707,14 @@ export default function DiceWidget() {
       <div className="border-t border-xogun-border pt-3">
         <div className="flex items-center justify-between mb-2">
           <button onClick={() => setHistOpen(h => !h)} className="text-xogun-muted text-xs font-mono uppercase tracking-wider flex items-center gap-1 hover:text-xogun-accent transition-colors">
-            Historial <span className={`transition-transform ${histOpen ? 'rotate-180' : ''}`}>▾</span>
+            {tx("Historial")} <span className={`transition-transform ${histOpen ? 'rotate-180' : ''}`}>▾</span>
           </button>
-          {ui.history.length > 0 && <button onClick={() => { stateRef.current.history = []; setUi(prev => ({ ...prev, history: [] })) }} className="text-xogun-muted text-xs hover:text-xogun-red transition-colors underline">Limpar</button>}
+          {ui.history.length > 0 && <button onClick={() => { stateRef.current.history = []; setUi(prev => ({ ...prev, history: [] })) }} className="text-xogun-muted text-xs hover:text-xogun-red transition-colors underline">{tx("Limpar")}</button>}
         </div>
         {histOpen && (
           <div className="space-y-1 max-h-40 overflow-y-auto">
             {ui.history.length === 0
-              ? <p className="text-xogun-muted text-xs font-mono text-center py-2">Aínda sen tiradas</p>
+              ? <p className="text-xogun-muted text-xs font-mono text-center py-2">{tx("Aínda sen tiradas")}</p>
               : ui.history.map((h, i) => (
                 <div key={i} className="flex justify-between text-xs font-mono py-1 border-b border-xogun-border/50">
                   <span className="text-xogun-muted">{h.name}{h.parts.length > 1 ? ' ×' + h.parts.length : ''}  →  {h.parts.join(', ')}</span>
@@ -727,7 +728,7 @@ export default function DiceWidget() {
 
       {editingFace && (
         <CoinFaceEditor
-          label={editingFace === 'cara' ? 'Cara' : 'Cruz'}
+          label={editingFace === 'cara' ? tx("Cara") : tx("Cruz")}
           initialDataUrl={ui.coinFaces?.[editingFace]}
           onSave={dataUrl => saveCoinFace(editingFace, dataUrl)}
           onClose={() => setEditingFace(null)}

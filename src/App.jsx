@@ -38,6 +38,7 @@ import AdminFeedback from './pages/admin/AdminFeedback'
 import FeedbackButton from './components/shared/FeedbackButton'
 import ConfirmHost from './components/shared/ConfirmHost'
 import { useAppConfig } from './contexts/AppConfigContext'
+import { tx } from './i18n'
 
 function Splash() {
   return (
@@ -50,7 +51,7 @@ function Splash() {
             <circle style={{ fill: 'currentColor' }} cx="98.320282" cy="96.699623" r="12.425092" />
           </g>
         </svg>
-        <span className="font-display text-xl text-xogun-accent tracking-wider">Xōgun</span>
+        <span className="font-display text-xl text-xogun-accent tracking-wider">{tx("Xōgun")}</span>
       </div>
     </div>
   )
@@ -61,9 +62,9 @@ function MaintenanceScreen() {
     <div className="min-h-screen flex items-center justify-center bg-xogun-bg px-4">
       <div className="text-center max-w-sm">
         <span className="text-5xl">🚧</span>
-        <h1 className="font-display text-2xl text-xogun-accent mt-4">Volvemos enseguida</h1>
+        <h1 className="font-display text-2xl text-xogun-accent mt-4">{tx("Volvemos enseguida")}</h1>
         <p className="text-xogun-muted text-sm mt-2">
-          Xōgun está en mantemento neste momento. Proba de novo en uns minutos.
+          {tx("Xōgun está en mantemento neste momento. Proba de novo en uns minutos.")}
         </p>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { Plus, Minus, Trash2, RotateCcw } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState } from '../../hooks/useToolState'
 import { confirmDialog } from '../shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 const RESOURCE_ICONS = ['💰', '🌾', '🪵', '🧱', '🐑', '⭐', '⚡', '💎', '🔧', '📦']
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -59,7 +60,7 @@ export default function ResourceBankWidget() {
   }
 
   async function resetAll() {
-    if (!(await confirmDialog('Reiniciar todos os recursos a cero?', { confirmLabel: 'Reiniciar', danger: true }))) return
+    if (!(await confirmDialog(tx("Reiniciar todos os recursos a cero?"), { confirmLabel: tx("Reiniciar"), danger: true }))) return
     setCounts({})
   }
 
@@ -67,7 +68,7 @@ export default function ResourceBankWidget() {
     <div className="space-y-4">
       {hasSession && (
         <p className="text-xogun-muted text-xs -mt-1">
-          Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+          {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
         </p>
       )}
 
@@ -84,7 +85,7 @@ export default function ResourceBankWidget() {
           </div>
         ))}
         <button onClick={() => setShowAddResource(s => !s)} className="btn-ghost flex items-center gap-1 text-xs">
-          <Plus size={12} /> Recurso
+          <Plus size={12} /> {tx("Recurso")}
         </button>
       </div>
 
@@ -93,9 +94,9 @@ export default function ResourceBankWidget() {
           <select className="input w-20" value={newResourceIcon} onChange={e => setNewResourceIcon(e.target.value)}>
             {RESOURCE_ICONS.map(i => <option key={i} value={i}>{i}</option>)}
           </select>
-          <input className="input flex-1" placeholder="Nome do recurso" value={newResourceName}
+          <input className="input flex-1" placeholder={tx("Nome do recurso")} value={newResourceName}
             onChange={e => setNewResourceName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addResource()} />
-          <button onClick={addResource} className="btn-primary text-xs px-3">Engadir</button>
+          <button onClick={addResource} className="btn-primary text-xs px-3">{tx("Engadir")}</button>
         </div>
       )}
 
@@ -127,7 +128,7 @@ export default function ResourceBankWidget() {
       </div>
 
       <button onClick={resetAll} className="btn-secondary flex items-center gap-1.5 text-xs">
-        <RotateCcw size={12} /> Reiniciar todo
+        <RotateCcw size={12} /> {tx("Reiniciar todo")}
       </button>
     </div>
   )

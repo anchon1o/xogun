@@ -9,11 +9,12 @@ import { UserAvatar } from '../hooks/useAvatars'
 import { displayName } from '../hooks/useGroups'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
+import { tx } from '../i18n'
 
 const TABS = [
-  { id: 'owned',    label: 'Ten' },
-  { id: 'wishlist', label: 'Quere' },
-  { id: 'favorite', label: 'Favoritos' },
+  { id: 'owned',    label: tx("Ten") },
+  { id: 'wishlist', label: tx("Quere") },
+  { id: 'favorite', label: tx("Favoritos") },
 ]
 
 // Colección doutra persoa (só o que esa persoa deixa ver)
@@ -54,19 +55,19 @@ export default function UserCollectionPage() {
 
   const shared = entries.filter(e => e.status === 'owned' && hasGame(e.games.id)).length
 
-  if (loading) return <p className="text-xogun-muted text-sm">Cargando…</p>
-  if (!person) return <p className="text-xogun-muted text-sm">Non se atopou esta persoa.</p>
+  if (loading) return <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p>
+  if (!person) return <p className="text-xogun-muted text-sm">{tx("Non se atopou esta persoa.")}</p>
 
   return (
     <div className="space-y-5">
-      <button onClick={() => window.history.back()} className="btn-ghost text-xs inline-flex items-center gap-1"><ChevronLeft size={14} /> Volver</button>
+      <button onClick={() => window.history.back()} className="btn-ghost text-xs inline-flex items-center gap-1"><ChevronLeft size={14} /> {tx("Volver")}</button>
 
       <div className="flex items-center gap-4">
         <UserAvatar profile={person} size={64} />
         <div>
           <h1 className="font-display text-2xl text-xogun-accent">{displayName(person)}</h1>
           <p className="text-xogun-muted text-sm">
-            {entries.filter(e => e.status === 'owned').length} xogos · {shared} en común contigo
+            {entries.filter(e => e.status === 'owned').length} {tx("xogos ·")} {shared} {tx("en común contigo")}
           </p>
           {person.city && <p className="text-xogun-muted text-xs">{person.city}</p>}
         </div>
@@ -83,16 +84,16 @@ export default function UserCollectionPage() {
         </div>
         <div className="relative flex-1 min-w-[160px]">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-          <input className="input pl-8" placeholder="Buscar" value={query} onChange={e => setQuery(e.target.value)} />
+          <input className="input pl-8" placeholder={tx("Buscar")} value={query} onChange={e => setQuery(e.target.value)} />
         </div>
       </div>
 
       {entries.length === 0 ? (
         <div className="card text-center py-8 text-xogun-muted text-sm flex flex-col items-center gap-2">
-          <Lock size={20} /> Esta colección é privada ou aínda está baleira.
+          <Lock size={20} /> {tx("Esta colección é privada ou aínda está baleira.")}
         </div>
       ) : list.length === 0 ? (
-        <p className="text-xogun-muted text-sm">Nada nesta lista.</p>
+        <p className="text-xogun-muted text-sm">{tx("Nada nesta lista.")}</p>
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
           {list.map(e => {
@@ -101,12 +102,12 @@ export default function UserCollectionPage() {
               <button key={g.id} onClick={() => setDetail(g)} className="card-hover text-left p-1.5">
                 <div className="aspect-square rounded-md overflow-hidden bg-xogun-surface mb-2 relative">
                   <ImagePreview src={g.images?.[0]} alt={g.name} fill fallbackIcon="🎲" />
-                  {hasGame(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 rounded bg-xogun-accent text-xogun-bg">Ti tamén</span>}
+                  {hasGame(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 rounded bg-xogun-accent text-xogun-bg">{tx("Ti tamén")}</span>}
                   {e.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-white">📦</span>}
                 </div>
                 <p className="text-[11px] font-medium leading-tight line-clamp-2 min-h-[2.2em]">{g.name}</p>
                 <p className="text-[10px] text-xogun-muted mt-0.5 truncate">
-                  {e.personal_rating ? `A súa nota: ${e.personal_rating}` : r?.avg ? `★ ${r.avg.toFixed(1)} en Xōgun` : ' '}
+                  {e.personal_rating ? tx("A súa nota: {0}", e.personal_rating) : r?.avg ? tx("★ {0} en Xōgun", r.avg.toFixed(1)) : ' '}
                 </p>
               </button>
             )

@@ -5,6 +5,7 @@ import { useGames } from '../../hooks/useGames'
 import { VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import GameListRow from '../shared/GameListRow'
 import { confirmDialog } from '../shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 const EMOJI_OPTIONS = ['📋', '🎒', '🚗', '🏕️', '🎉', '🏠', '✈️', '🎯']
 
@@ -19,11 +20,11 @@ function NewListForm({ onCreate, onCancel }) {
         <select className="input w-16 text-center" value={emoji} onChange={e => setEmoji(e.target.value)}>
           {EMOJI_OPTIONS.map(e => <option key={e} value={e}>{e}</option>)}
         </select>
-        <input className="input flex-1" placeholder="Nome da lista (ex: Excursión agosto)" value={name}
+        <input className="input flex-1" placeholder={tx("Nome da lista (ex: Excursión agosto)")} value={name}
           onChange={e => setName(e.target.value)} autoFocus />
       </div>
       <div>
-        <label className="label">Visibilidade</label>
+        <label className="label">{tx("Visibilidade")}</label>
         <div className="flex gap-2">
           {VISIBILITY_OPTIONS.map(v => (
             <button key={v.id} onClick={() => setVisibility(v.id)}
@@ -34,9 +35,9 @@ function NewListForm({ onCreate, onCancel }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={onCancel} className="btn-secondary flex-1">Cancelar</button>
+        <button onClick={onCancel} className="btn-secondary flex-1">{tx("Cancelar")}</button>
         <button onClick={() => name.trim() && onCreate(name.trim(), emoji, visibility)} disabled={!name.trim()}
-          className="btn-primary flex-1 disabled:opacity-50">Crear lista</button>
+          className="btn-primary flex-1 disabled:opacity-50">{tx("Crear lista")}</button>
       </div>
     </div>
   )
@@ -57,7 +58,7 @@ function AddGameToList({ listId, onAdded, excludeIds }) {
     <div className="space-y-2">
       <div className="relative">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-        <input className="input pl-8" placeholder="Buscar xogo para engadir..." value={search} onChange={e => setSearch(e.target.value)} />
+        <input className="input pl-8" placeholder={tx("Buscar xogo para engadir...")} value={search} onChange={e => setSearch(e.target.value)} />
       </div>
       {search && (
         <div className="space-y-1 max-h-48 overflow-y-auto">
@@ -69,7 +70,7 @@ function AddGameToList({ listId, onAdded, excludeIds }) {
               <Plus size={12} className="ml-auto text-xogun-muted" />
             </button>
           ))}
-          {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">Sen resultados</p>}
+          {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">{tx("Sen resultados")}</p>}
         </div>
       )}
     </div>
@@ -81,7 +82,7 @@ function ListDetail({ list, onBack, onDeleted }) {
   const { deleteList } = useGameLists()
 
   async function handleDelete() {
-    if (!(await confirmDialog(`Eliminar a lista "${list.name}"?`, { confirmLabel: 'Eliminar', danger: true }))) return
+    if (!(await confirmDialog(tx("Eliminar a lista \"{0}\"?", list.name), { confirmLabel: tx("Eliminar"), danger: true }))) return
     await deleteList(list.id)
     onDeleted?.()
   }
@@ -89,18 +90,18 @@ function ListDetail({ list, onBack, onDeleted }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <button onClick={onBack} className="btn-ghost text-xs">← Volver</button>
+        <button onClick={onBack} className="btn-ghost text-xs">{tx("← Volver")}</button>
         <h2 className="font-display text-lg text-xogun-accent flex-1 truncate">{list.emoji} {list.name}</h2>
         <button onClick={handleDelete} className="btn-ghost p-1.5 hover:text-xogun-red"><Trash2 size={14} /></button>
       </div>
 
       <div className="card">
-        <label className="label flex items-center gap-1.5"><ListPlus size={12} /> Engadir xogo á lista</label>
+        <label className="label flex items-center gap-1.5"><ListPlus size={12} /> {tx("Engadir xogo á lista")}</label>
         <AddGameToList listId={list.id} excludeIds={items.map(i => i.game_id)} />
       </div>
 
       {items.length === 0 ? (
-        <p className="text-xogun-muted text-sm text-center py-10">Esta lista está baleira. Busca un xogo arriba para engadilo.</p>
+        <p className="text-xogun-muted text-sm text-center py-10">{tx("Esta lista está baleira. Busca un xogo arriba para engadilo.")}</p>
       ) : (
         <div className="space-y-2">
           {items.map(item => (
@@ -136,18 +137,18 @@ export default function GameListsPanel({ userId }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-xogun-muted text-sm">Listas para agrupar xogos con calquera propósito — unha excursión, unha quedada, o que queiras.</p>
+        <p className="text-xogun-muted text-sm">{tx("Listas para agrupar xogos con calquera propósito — unha excursión, unha quedada, o que queiras.")}</p>
         <button onClick={() => setShowNew(s => !s)} className="btn-secondary flex items-center gap-1.5 text-xs flex-shrink-0">
-          <Plus size={13} /> Nova lista
+          <Plus size={13} /> {tx("Nova lista")}
         </button>
       </div>
 
       {showNew && <NewListForm onCreate={handleCreate} onCancel={() => setShowNew(false)} />}
 
       {loading ? (
-        <p className="text-xogun-muted text-sm text-center py-10">Cargando...</p>
+        <p className="text-xogun-muted text-sm text-center py-10">{tx("Cargando...")}</p>
       ) : lists.length === 0 ? (
-        <p className="text-xogun-muted text-sm text-center py-10">Aínda non tes listas. Crea a primeira arriba.</p>
+        <p className="text-xogun-muted text-sm text-center py-10">{tx("Aínda non tes listas. Crea a primeira arriba.")}</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {lists.map(l => (

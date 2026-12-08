@@ -11,6 +11,7 @@ import { youtubeSearchUrl } from './QuickGuide'
 import { GUIDE_SECTIONS, parseGuide, explainerSeconds, fmtDuration } from './explainer'
 import TableLayout, { parseLayout } from './TableLayout'
 import { parseSleeves, sleevesToText, sizeLabel, sleeveName } from '../../lib/sleeves'
+import { tx } from '../../i18n'
 
 // Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
 function parseBggId(v) {
@@ -68,9 +69,9 @@ export default function GameForm({ game, onClose, onSaved }) {
   function removeVideo(idx) { setForm(f => ({ ...f, videos: f.videos.filter((_, i) => i !== idx) })) }
 
   async function handleSave() {
-    if (!form.name.trim()) { setError('O nome é obrigatorio'); return }
+    if (!form.name.trim()) { setError(tx("O nome é obrigatorio")); return }
     const bggId = parseBggId(form.bgg_id)
-    if (bggId === undefined) { setError('O enlace de BGG non é válido: pega a dirección da ficha do xogo ou o seu número'); return }
+    if (bggId === undefined) { setError(tx("O enlace de BGG non é válido: pega a dirección da ficha do xogo ou o seu número")); return }
     const f0 = { ...form, bgg_id: bggId ?? '' }
     for (const g of GUIDE_SECTIONS) f0[g.field] = form[g.field]?.trim() ? form[g.field].trim() : null
     f0.guide_layout = form.guide_layout?.trim() ? form.guide_layout.trim() : null
@@ -139,8 +140,8 @@ export default function GameForm({ game, onClose, onSaved }) {
       <div className="modal max-w-sm">
         <div className="p-8 text-center">
           <div className="text-4xl mb-3">✅</div>
-          <p className="font-display text-lg text-xogun-accent mb-1">Suxestión enviada</p>
-          <p className="text-xogun-muted text-sm">Un administrador revisará os teus cambios antes de que se apliquen.</p>
+          <p className="font-display text-lg text-xogun-accent mb-1">{tx("Suxestión enviada")}</p>
+          <p className="text-xogun-muted text-sm">{tx("Un administrador revisará os teus cambios antes de que se apliquen.")}</p>
         </div>
       </div>
     </div>
@@ -150,19 +151,19 @@ export default function GameForm({ game, onClose, onSaved }) {
     <div className="modal-backdrop">
       <div className="modal max-w-md">
         <div className="modal-header">
-          <h2 className="font-display text-lg text-xogun-accent">Xogo xa existente</h2>
+          <h2 className="font-display text-lg text-xogun-accent">{tx("Xogo xa existente")}</h2>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5 space-y-3">
-          <p className="text-sm text-xogun-muted">Este xogo xa está no catálogo:</p>
+          <p className="text-sm text-xogun-muted">{tx("Este xogo xa está no catálogo:")}</p>
           <div className="card"><p className="font-medium">{duplicate.name}</p>
-            <p className="text-xs mt-1">{duplicate.approved ? '✅ Aprobado' : '⏳ Pendente de aprobación'}</p>
+            <p className="text-xs mt-1">{duplicate.approved ? tx("✅ Aprobado") : tx("⏳ Pendente de aprobación")}</p>
           </div>
-          <p className="text-sm">Queres engadir este xogo á túa colección en vez de crear un duplicado?</p>
+          <p className="text-sm">{tx("Queres engadir este xogo á túa colección en vez de crear un duplicado?")}</p>
         </div>
         <div className="modal-footer">
-          <button onClick={() => setDuplicate(null)} className="btn-secondary">Cancelar</button>
-          <button onClick={() => { onSaved?.(duplicate); onClose() }} className="btn-primary">Engadir á colección</button>
+          <button onClick={() => setDuplicate(null)} className="btn-secondary">{tx("Cancelar")}</button>
+          <button onClick={() => { onSaved?.(duplicate); onClose() }} className="btn-primary">{tx("Engadir á colección")}</button>
         </div>
       </div>
     </div>
@@ -172,44 +173,44 @@ export default function GameForm({ game, onClose, onSaved }) {
     <div className="modal-backdrop">
       <div className="modal">
         <div className="modal-header">
-          <h2 className="font-display text-lg text-xogun-accent">{!game ? 'Engadir xogo ao catálogo' : isAdmin ? 'Editar xogo' : 'Suxerir edición'}</h2>
+          <h2 className="font-display text-lg text-xogun-accent">{!game ? tx("Engadir xogo ao catálogo") : isAdmin ? tx("Editar xogo") : tx("Suxerir edición")}</h2>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5 space-y-4">
           {!isAdmin && !game && (
             <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 text-xs text-xogun-accent">
-              ℹ️ O xogo quedará pendente de aprobación polo administrador antes de aparecer no catálogo.
+              {tx("ℹ️ O xogo quedará pendente de aprobación polo administrador antes de aparecer no catálogo.")}
             </div>
           )}
           {!isAdmin && game && (
             <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 text-xs text-xogun-accent">
-              ℹ️ Como non es administrador, os teus cambios enviaranse como suxestión de edición para revisión.
+              {tx("ℹ️ Como non es administrador, os teus cambios enviaranse como suxestión de edición para revisión.")}
             </div>
           )}
 
-          <div><label className="label">Nome *</label>
-            <input className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder="Nome do xogo" /></div>
+          <div><label className="label">{tx("Nome *")}</label>
+            <input className="input" value={form.name} onChange={e => set('name', e.target.value)} placeholder={tx("Nome do xogo")} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">Editorial</label><input className="input" value={form.publisher} onChange={e => set('publisher', e.target.value)} /></div>
-            <div><label className="label">Deseñador</label><input className="input" value={form.designer} onChange={e => set('designer', e.target.value)} /></div>
+            <div><label className="label">{tx("Editorial")}</label><input className="input" value={form.publisher} onChange={e => set('publisher', e.target.value)} /></div>
+            <div><label className="label">{tx("Deseñador")}</label><input className="input" value={form.designer} onChange={e => set('designer', e.target.value)} /></div>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div><label className="label">Ano</label><input className="input" type="number" value={form.year_published} onChange={e => set('year_published', e.target.value)} /></div>
-            <div><label className="label">Idade</label><input className="input" type="number" value={form.age} onChange={e => set('age', e.target.value)} placeholder="8+" /></div>
-            <div><label className="label">Complexidade (1-5)</label><input className="input" type="number" step="0.1" min={1} max={5} value={form.complexity} onChange={e => set('complexity', e.target.value)} /></div>
+            <div><label className="label">{tx("Ano")}</label><input className="input" type="number" value={form.year_published} onChange={e => set('year_published', e.target.value)} /></div>
+            <div><label className="label">{tx("Idade")}</label><input className="input" type="number" value={form.age} onChange={e => set('age', e.target.value)} placeholder="8+" /></div>
+            <div><label className="label">{tx("Complexidade (1-5)")}</label><input className="input" type="number" step="0.1" min={1} max={5} value={form.complexity} onChange={e => set('complexity', e.target.value)} /></div>
           </div>
           <div className="grid grid-cols-4 gap-2">
-            <div><label className="label">Xog. mín.</label><input className="input" type="number" min={1} value={form.min_players} onChange={e => set('min_players', e.target.value)} /></div>
-            <div><label className="label">Xog. máx.</label><input className="input" type="number" min={1} value={form.max_players} onChange={e => set('max_players', e.target.value)} /></div>
-            <div><label className="label">Dur. mín.</label><input className="input" type="number" value={form.min_duration} onChange={e => set('min_duration', e.target.value)} placeholder="min" /></div>
-            <div><label className="label">Dur. máx.</label><input className="input" type="number" value={form.max_duration} onChange={e => set('max_duration', e.target.value)} placeholder="min" /></div>
+            <div><label className="label">{tx("Xog. mín.")}</label><input className="input" type="number" min={1} value={form.min_players} onChange={e => set('min_players', e.target.value)} /></div>
+            <div><label className="label">{tx("Xog. máx.")}</label><input className="input" type="number" min={1} value={form.max_players} onChange={e => set('max_players', e.target.value)} /></div>
+            <div><label className="label">{tx("Dur. mín.")}</label><input className="input" type="number" value={form.min_duration} onChange={e => set('min_duration', e.target.value)} placeholder="min" /></div>
+            <div><label className="label">{tx("Dur. máx.")}</label><input className="input" type="number" value={form.max_duration} onChange={e => set('max_duration', e.target.value)} placeholder="min" /></div>
           </div>
-          <div><label className="label">Ficha en BoardGameGeek (opcional)</label>
+          <div><label className="label">{tx("Ficha en BoardGameGeek (opcional)")}</label>
             <input className="input" value={form.bgg_id} onChange={e => set('bgg_id', e.target.value)}
-              placeholder="Pega o enlace: boardgamegeek.com/boardgame/13/catan" />
-            <p className="text-xogun-muted text-[11px] mt-1">Só para poñer o botón «Ver en BoardGameGeek» na ficha.</p>
+              placeholder={tx("Pega o enlace: boardgamegeek.com/boardgame/13/catan")} />
+            <p className="text-xogun-muted text-[11px] mt-1">{tx("Só para poñer o botón «Ver en BoardGameGeek» na ficha.")}</p>
           </div>
-          <div><label className="label">Imaxes (URLs)</label>
+          <div><label className="label">{tx("Imaxes (URLs)")}</label>
             <div className="space-y-2">
               {form.images.map((url, i) => (
                 <div key={i} className="flex gap-2 items-center">
@@ -223,30 +224,30 @@ export default function GameForm({ game, onClose, onSaved }) {
                 {form.name.trim() && (
                   <a href={`https://www.google.com/search?q=${encodeURIComponent(form.name.trim() + ' xogo de mesa')}&tbm=isch`}
                     target="_blank" rel="noopener noreferrer"
-                    className="btn-secondary px-3 flex-shrink-0" title="Buscar imaxe en Google">
+                    className="btn-secondary px-3 flex-shrink-0" title={tx("Buscar imaxe en Google")}>
                     <Search size={14} />
                   </a>
                 )}
                 <input className="input flex-1" placeholder="https://..." value={newImageUrl} onChange={e => setNewImageUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addImage()} />
                 <button onClick={addImage} className="btn-secondary px-3"><Plus size={14} /></button>
               </div>
-              <CoverUploadButton gameKey={game?.bgg_id || game?.id || 'novo'} label="Facer ou subir foto da caixa"
+              <CoverUploadButton gameKey={game?.bgg_id || game?.id || 'novo'} label={tx("Facer ou subir foto da caixa")}
                 onUploaded={url => setForm(f => ({ ...f, images: [url, ...f.images] }))} className="btn-secondary w-full justify-center" />
             </div>
           </div>
 
-          <div><label className="label">Manual de instrucións (URL)</label>
+          <div><label className="label">{tx("Manual de instrucións (URL)")}</label>
             <input className="input" placeholder="https://... (PDF ou web da editorial)" value={form.rules_url} onChange={e => set('rules_url', e.target.value)} />
           </div>
 
           <SleevesEditor value={form.sleeves} onChange={v => set('sleeves', v)} />
 
-          <div><label className="label">Vídeos (tutoriais, gameplays, reseñas...)</label>
+          <div><label className="label">{tx("Vídeos (tutoriais, gameplays, reseñas...)")}</label>
             <div className="space-y-2">
               {form.name.trim() && (
                 <a href={youtubeSearchUrl(form.name.trim())} target="_blank" rel="noopener noreferrer"
                   className="btn-ghost text-xs inline-flex items-center gap-1.5">
-                  <Search size={13} /> Buscar «como se xoga» en YouTube e pegar aquí a dirección
+                  <Search size={13} /> {tx("Buscar «como se xoga» en YouTube e pegar aquí a dirección")}
                 </a>
               )}
               {form.videos.map((v, i) => (
@@ -258,19 +259,19 @@ export default function GameForm({ game, onClose, onSaved }) {
               ))}
               <div className="flex gap-2 flex-wrap">
                 <select className="input w-32 flex-shrink-0" value={newVideoType} onChange={e => setNewVideoType(e.target.value)}>
-                  <option value="tutorial">Tutorial</option>
-                  <option value="gameplay">Gameplay</option>
-                  <option value="review">Reseña</option>
-                  <option value="quick">Partida rápida</option>
+                  <option value="tutorial">{tx("Tutorial")}</option>
+                  <option value="gameplay">{tx("Gameplay")}</option>
+                  <option value="review">{tx("Reseña")}</option>
+                  <option value="quick">{tx("Partida rápida")}</option>
                 </select>
-                <input className="input flex-1 min-w-[120px]" placeholder="Título" value={newVideoTitle} onChange={e => setNewVideoTitle(e.target.value)} />
-                <input className="input flex-1 min-w-[160px]" placeholder="URL de YouTube" value={newVideoUrl} onChange={e => setNewVideoUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addVideo()} />
+                <input className="input flex-1 min-w-[120px]" placeholder={tx("Título")} value={newVideoTitle} onChange={e => setNewVideoTitle(e.target.value)} />
+                <input className="input flex-1 min-w-[160px]" placeholder={tx("URL de YouTube")} value={newVideoUrl} onChange={e => setNewVideoUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addVideo()} />
                 <button onClick={addVideo} className="btn-secondary px-3 flex-shrink-0"><Plus size={14} /></button>
               </div>
             </div>
           </div>
 
-          <div><label className="label">Categorías</label>
+          <div><label className="label">{tx("Categorías")}</label>
             <div className="flex flex-wrap gap-1.5">
               {categories.map(c => (
                 <button key={c.id} onClick={() => toggleArray('category_ids', c.id)}
@@ -280,7 +281,7 @@ export default function GameForm({ game, onClose, onSaved }) {
               ))}
             </div>
           </div>
-          <div><label className="label">Mecánicas</label>
+          <div><label className="label">{tx("Mecánicas")}</label>
             <div className="flex flex-wrap gap-1.5">
               {mechanics.map(m => (
                 <button key={m.id} onClick={() => toggleArray('mechanic_ids', m.id)}
@@ -290,21 +291,21 @@ export default function GameForm({ game, onClose, onSaved }) {
               ))}
             </div>
           </div>
-          <div><label className="label">Descrición</label>
-            <textarea className="input" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Breve descrición do xogo..." /></div>
+          <div><label className="label">{tx("Descrición")}</label>
+            <textarea className="input" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder={tx("Breve descrición do xogo...")} /></div>
 
           <div className="border-t border-xogun-border pt-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="label mb-0.5">Como se xoga (explicación en pasos)</p>
-                <p className="text-xogun-muted text-[11px]">Vese como pantallas grandes que avanzan soas, e pódese escoitar. Unha idea por liña, frases curtas. Obxectivo: entre 1 e 5 minutos.</p>
+                <p className="label mb-0.5">{tx("Como se xoga (explicación en pasos)")}</p>
+                <p className="text-xogun-muted text-[11px]">{tx("Vese como pantallas grandes que avanzan soas, e pódese escoitar. Unha idea por liña, frases curtas. Obxectivo: entre 1 e 5 minutos.")}</p>
               </div>
               {(() => {
                 const secs = explainerSeconds(form)
                 const over = secs > 300
                 return secs > 0 && (
                   <span className={`badge flex-shrink-0 ${over ? 'border-xogun-red text-xogun-red' : 'border-xogun-accent text-xogun-accent'}`}>
-                    ≈ {fmtDuration(secs)}{over ? ' · demasiado longa' : ''}
+                    ≈ {fmtDuration(secs)}{over ? tx(" · demasiado longa") : ''}
                   </span>
                 )
               })()}
@@ -316,7 +317,7 @@ export default function GameForm({ game, onClose, onSaved }) {
               return (
                 <div key={s.field}>
                   <label className="label flex items-center gap-1.5"><Icon size={12} /> {s.label}
-                    {lines.length > 0 && <span className={`ml-auto text-[10px] ${lines.length > s.max ? 'text-xogun-red' : 'text-xogun-muted'}`}>{lines.length}/{s.max} liñas</span>}
+                    {lines.length > 0 && <span className={`ml-auto text-[10px] ${lines.length > s.max ? 'text-xogun-red' : 'text-xogun-muted'}`}>{lines.length}/{s.max} {tx("liñas")}</span>}
                   </label>
                   <textarea className="input" rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[s.field]} onChange={e => set(s.field, e.target.value)}
                     placeholder={s.hint} />
@@ -324,16 +325,16 @@ export default function GameForm({ game, onClose, onSaved }) {
                     {form.guide_images?.[s.field] ? (
                       <>
                         <ImagePreview src={form.guide_images[s.field]} size={40} className="rounded" />
-                        <span className="text-[11px] text-xogun-muted flex-1">Foto en vez da ilustración</span>
-                        <button type="button" className="text-[11px] text-xogun-red" onClick={() => setForm(f => { const gi = { ...(f.guide_images || {}) }; delete gi[s.field]; return { ...f, guide_images: gi } })}>Quitar foto</button>
+                        <span className="text-[11px] text-xogun-muted flex-1">{tx("Foto en vez da ilustración")}</span>
+                        <button type="button" className="text-[11px] text-xogun-red" onClick={() => setForm(f => { const gi = { ...(f.guide_images || {}) }; delete gi[s.field]; return { ...f, guide_images: gi } })}>{tx("Quitar foto")}</button>
                       </>
                     ) : (
-                      <CoverUploadButton gameKey={`${game?.bgg_id || game?.id || 'novo'}-${s.field.replace('guide_', '')}`} label="Foto (opcional)"
+                      <CoverUploadButton gameKey={`${game?.bgg_id || game?.id || 'novo'}-${s.field.replace('guide_', '')}`} label={tx("Foto (opcional)")}
                         className="btn-ghost text-[11px] py-1"
                         onUploaded={url => setForm(f => ({ ...f, guide_images: { ...(f.guide_images || {}), [s.field]: url } }))} />
                     )}
                   </div>
-                  {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} liña{long > 1 ? 's' : ''} moi longa{long > 1 ? 's' : ''}: mellor partila.</p>}
+                  {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} {tx("liña")}{long > 1 ? 's' : ''} {tx("moi longa")}{long > 1 ? 's' : ''}: mellor partila.</p>}
                 </div>
               )
             })}
@@ -342,9 +343,9 @@ export default function GameForm({ game, onClose, onSaved }) {
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">Cancelar</button>
+          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50">
-            {saving ? 'Gardando...' : !game ? 'Engadir ao catálogo' : isAdmin ? 'Gardar cambios' : 'Enviar suxestión'}
+            {saving ? tx("Gardando...") : !game ? tx("Engadir ao catálogo") : isAdmin ? tx("Gardar cambios") : tx("Enviar suxestión")}
           </button>
         </div>
       </div>
@@ -357,12 +358,12 @@ function LayoutEditor({ form, set }) {
   const layout = parseLayout(form.guide_layout)
   return (
     <div className="pt-2 border-t border-xogun-border">
-      <label className="label">Disposición na mesa (opcional)</label>
+      <label className="label">{tx("Disposición na mesa (opcional)")}</label>
       <textarea className="input font-mono text-xs" rows={Math.min(9, Math.max(3, layout.items.length + 2))} value={form.guide_layout}
         onChange={e => set('guide_layout', e.target.value)}
-        placeholder={'centro: taboleiro Illa\narriba: mazo Cartas de desenvolvemento\nxogador: man 7 cartas\nxogadores: 4'} />
+        placeholder={tx("centro: taboleiro Illa\narriba: mazo Cartas de desenvolvemento\nxogador: man 7 cartas\nxogadores: 4")} />
       <p className="text-[10px] text-xogun-muted mt-1 leading-relaxed">
-        Unha peza por liña: <b>zona: tipo [número] texto</b>. Zonas: centro, arriba, abaixo, esquerda, dereita, xogador.
+        {tx("Unha peza por liña:")} <b>{tx("zona: tipo [número] texto")}</b>. Zonas: centro, arriba, abaixo, esquerda, dereita, xogador.
         Tipos: taboleiro, mazo, fila, cuadricula 5x5, man, fichas, moedas, losetas, hexagonos, figuras, dados, bolsa, expositores, marcador, ampulleta, descarte, tarxeta.
       </p>
       {layout.items.length > 0 && (
@@ -378,11 +379,11 @@ function SleevesEditor({ value, onChange }) {
   const parsed = parseSleeves(text)
   return (
     <div>
-      <label className="label">Fundas (opcional)</label>
+      <label className="label">{tx("Fundas (opcional)")}</label>
       <textarea className="input font-mono text-xs" rows={Math.max(2, parsed.length + 1)} value={text}
         onChange={e => { setText(e.target.value); onChange(parseSleeves(e.target.value)) }}
-        placeholder={'110 63.5x88 Cartas\n24 ? Cartas grandes'} />
-      <p className="text-[10px] text-xogun-muted mt-1">Unha liña por tamaño: número de cartas, medida en mm (ou ?) e texto.</p>
+        placeholder={tx("110 63.5x88 Cartas\n24 ? Cartas grandes")} />
+      <p className="text-[10px] text-xogun-muted mt-1">{tx("Unha liña por tamaño: número de cartas, medida en mm (ou ?) e texto.")}</p>
       {parsed.length > 0 && (
         <ul className="text-[11px] text-xogun-muted mt-1 space-y-0.5">
           {parsed.map((s, i) => <li key={i}>• {s.count} × {sizeLabel(s)}{sleeveName(s.w, s.h) ? ` · ${sleeveName(s.w, s.h)}` : ''}{s.label ? ` — ${s.label}` : ''}</li>)}

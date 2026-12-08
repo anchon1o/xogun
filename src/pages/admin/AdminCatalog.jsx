@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Plus, Edit2, Trash2, GripVertical } from 'lucide-react'
 import { confirmDialog } from '../../components/shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 function MetaSection({ title, table, emojiCol = false }) {
   const [items, setItems]     = useState([])
@@ -29,7 +30,7 @@ function MetaSection({ title, table, emojiCol = false }) {
   }
 
   async function handleDelete(id) {
-    if (!(await confirmDialog('Eliminar este elemento?', { danger: true }))) return
+    if (!(await confirmDialog(tx("Eliminar este elemento?"), { danger: true }))) return
     await supabase.from(table).delete().eq('id', id); fetch()
   }
 
@@ -41,9 +42,9 @@ function MetaSection({ title, table, emojiCol = false }) {
     <div className="card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-display text-base text-xogun-accent">{title}</h3>
-        <button onClick={openCreate} className="btn-secondary flex items-center gap-1 text-xs py-1"><Plus size={12} /> Engadir</button>
+        <button onClick={openCreate} className="btn-secondary flex items-center gap-1 text-xs py-1"><Plus size={12} /> {tx("Engadir")}</button>
       </div>
-      {loading ? <p className="text-xogun-muted text-xs">Cargando...</p> : (
+      {loading ? <p className="text-xogun-muted text-xs">{tx("Cargando...")}</p> : (
         <div className="space-y-1">
           {items.map(item => (
             <div key={item.id} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors ${item.active ? '' : 'opacity-40'}`}>
@@ -51,7 +52,7 @@ function MetaSection({ title, table, emojiCol = false }) {
               {emojiCol && <span>{item.emoji}</span>}
               <span className="text-sm flex-1">{item.name}</span>
               <button onClick={() => toggleActive(item)} className={`text-xs px-2 py-0.5 rounded border transition-colors ${item.active ? 'border-green-500/30 text-green-400 hover:border-xogun-red/30 hover:text-xogun-red' : 'border-xogun-border text-xogun-muted hover:border-green-500/30 hover:text-green-400'}`}>
-                {item.active ? 'Activo' : 'Inactivo'}
+                {item.active ? tx("Activo") : tx("Inactivo")}
               </button>
               <button onClick={() => openEdit(item)} className="btn-ghost p-1"><Edit2 size={12} /></button>
               <button onClick={() => handleDelete(item.id)} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={12} /></button>
@@ -63,16 +64,16 @@ function MetaSection({ title, table, emojiCol = false }) {
         <div className="modal-backdrop">
           <div className="modal max-w-sm">
             <div className="modal-header">
-              <h3 className="font-display text-base text-xogun-accent">{editItem ? 'Editar' : 'Engadir'} {title.toLowerCase()}</h3>
+              <h3 className="font-display text-base text-xogun-accent">{editItem ? tx("Editar") : tx("Engadir")} {title.toLowerCase()}</h3>
               <button onClick={() => setShowForm(false)} className="text-xogun-muted text-xl">×</button>
             </div>
             <div className="p-4 space-y-3">
-              {emojiCol && <div><label className="label">Emoji</label><input className="input" value={form.emoji} onChange={e => setForm(f=>({...f,emoji:e.target.value}))} placeholder="🎲" /></div>}
-              <div><label className="label">Nome</label><input className="input" value={form.name} onChange={e => setForm(f=>({...f,name:e.target.value}))} autoFocus /></div>
+              {emojiCol && <div><label className="label">{tx("Emoji")}</label><input className="input" value={form.emoji} onChange={e => setForm(f=>({...f,emoji:e.target.value}))} placeholder="🎲" /></div>}
+              <div><label className="label">{tx("Nome")}</label><input className="input" value={form.name} onChange={e => setForm(f=>({...f,name:e.target.value}))} autoFocus /></div>
             </div>
             <div className="modal-footer">
-              <button onClick={() => setShowForm(false)} className="btn-secondary">Cancelar</button>
-              <button onClick={handleSave} className="btn-primary">Gardar</button>
+              <button onClick={() => setShowForm(false)} className="btn-secondary">{tx("Cancelar")}</button>
+              <button onClick={handleSave} className="btn-primary">{tx("Gardar")}</button>
             </div>
           </div>
         </div>
@@ -84,10 +85,10 @@ function MetaSection({ title, table, emojiCol = false }) {
 export default function AdminCatalog() {
   return (
     <div>
-      <h2 className="font-display text-xl text-xogun-accent mb-5">Estrutura do catálogo</h2>
+      <h2 className="font-display text-xl text-xogun-accent mb-5">{tx("Estrutura do catálogo")}</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <MetaSection title="Categorías" table="game_categories" emojiCol={true} />
-        <MetaSection title="Mecánicas" table="game_mechanics" emojiCol={false} />
+        <MetaSection title={tx("Categorías")} table="game_categories" emojiCol={true} />
+        <MetaSection title={tx("Mecánicas")} table="game_mechanics" emojiCol={false} />
       </div>
     </div>
   )

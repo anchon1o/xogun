@@ -1,4 +1,5 @@
 import TableLayout, { hasLayout } from './TableLayout'
+import { tx } from '../../i18n'
 
 // Ilustracións das diapositivas «como se xoga». SVG propios, sen dependencias.
 // Cada paso ten a súa infografía; se o paso ten foto (guide_images), amósase a foto.
@@ -77,7 +78,7 @@ function SetupArt({ game }) {
       })}
       {seats.map((s, i) => <Meeple key={i} x={s.x} y={s.y} size={32} color={SEAT_COLORS[i % SEAT_COLORS.length]} />)}
       <text x="120" y="194" textAnchor="middle" fontSize="13" fill="rgba(255,255,255,.75)">
-        {min === max ? `${min} xogadores` : `de ${min} a ${max} xogadores`}
+        {min === max ? tx("{0} xogadores", min) : tx("de {0} a {1} xogadores", min, max)}
       </text>
     </svg>
   )

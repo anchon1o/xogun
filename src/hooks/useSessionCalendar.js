@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
+import { tx } from '../i18n'
 
 export function useSessionCalendar(userId) {
   const [sessions, setSessions] = useState([])
@@ -55,7 +56,7 @@ export function useSessionCalendar(userId) {
       inviteUserIds.forEach(uid => {
         notifyUser(uid, {
           type: 'session_reminder',
-          title: 'Convite a unha sesión',
+          title: tx("Convite a unha sesión"),
           body: `${me?.display_name || 'Alguén'} convidoute a xogar ${gameName || 'algo'}`,
           link: '/calendario',
         })

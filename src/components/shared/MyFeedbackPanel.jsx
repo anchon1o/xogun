@@ -1,6 +1,7 @@
 import { Trash2, Clock } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFeedback, statusMeta, kindMeta } from '../../hooks/useFeedback'
+import { tx, locale } from '../../i18n'
 
 export default function MyFeedbackPanel() {
   const { user } = useAuth()
@@ -11,17 +12,17 @@ export default function MyFeedbackPanel() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="font-display text-sm text-xogun-accent">Os meus envíos</h3>
+        <h3 className="font-display text-sm text-xogun-accent">{tx("Os meus envíos")}</h3>
         <p className="text-xogun-muted text-xs mt-0.5">
-          Fallos reportados e propostas de mellora que enviaches.
+          {tx("Fallos reportados e propostas de mellora que enviaches.")}
         </p>
       </div>
 
       {loading ? (
-        <p className="text-xogun-muted text-xs py-4">Cargando...</p>
+        <p className="text-xogun-muted text-xs py-4">{tx("Cargando...")}</p>
       ) : items.length === 0 ? (
         <p className="text-xogun-muted text-xs py-6 text-center">
-          Aínda non enviaches nada. Usa o botón da esquina inferior dereita para reportar un fallo ou propoñer unha mellora.
+          {tx("Aínda non enviaches nada. Usa o botón da esquina inferior dereita para reportar un fallo ou propoñer unha mellora.")}
         </p>
       ) : (
         <div className="space-y-2">
@@ -51,13 +52,13 @@ export default function MyFeedbackPanel() {
                   </span>
                   <span className="text-xogun-muted text-[10px] flex items-center gap-1">
                     <Clock size={9} />
-                    {new Date(f.created_at).toLocaleDateString('gl', { day: '2-digit', month: 'short' })}
+                    {new Date(f.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short' })}
                   </span>
                 </div>
 
                 {f.admin_note && (
                   <div className="bg-xogun-accent/5 border border-xogun-accent/20 rounded-lg p-2">
-                    <p className="text-xogun-muted text-[10px] mb-0.5">Resposta:</p>
+                    <p className="text-xogun-muted text-[10px] mb-0.5">{tx("Resposta:")}</p>
                     <p className="text-xogun-text text-xs">{f.admin_note}</p>
                   </div>
                 )}

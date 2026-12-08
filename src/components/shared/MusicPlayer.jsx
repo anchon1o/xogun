@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Music, X, Square, Volume2 } from 'lucide-react'
 import { ambient, MOODS } from '../../lib/ambient'
+import { tx } from '../../i18n'
 
 // Botón flotante de música de fondo. Segue soando aínda que cambies de páxina.
 export default function MusicPlayer() {
@@ -27,8 +28,8 @@ export default function MusicPlayer() {
       {open && (
         <div className="card p-3 w-64 shadow-2xl animate-fade-in">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium flex items-center gap-1.5"><Music size={14} className="text-xogun-accent" /> Música de fondo</p>
-            <button onClick={() => setOpen(false)} className="btn-ghost p-1" aria-label="Pechar"><X size={14} /></button>
+            <p className="text-sm font-medium flex items-center gap-1.5"><Music size={14} className="text-xogun-accent" /> {tx("Música de fondo")}</p>
+            <button onClick={() => setOpen(false)} className="btn-ghost p-1" aria-label={tx("Pechar")}><X size={14} /></button>
           </div>
           <div className="grid grid-cols-1 gap-1">
             {MOODS.map(m => (
@@ -44,10 +45,10 @@ export default function MusicPlayer() {
             <Volume2 size={14} />
             <input type="range" min="0" max="1" step="0.05" value={volume} onChange={e => setVolume(parseFloat(e.target.value))} className="flex-1 accent-[var(--xogun-accent)]" />
           </label>
-          <p className="text-[10px] text-xogun-muted mt-2">Xérase no momento: nunca se repite igual.</p>
+          <p className="text-[10px] text-xogun-muted mt-2">{tx("Xérase no momento: nunca se repite igual.")}</p>
         </div>
       )}
-      <button onClick={() => setOpen(o => !o)} aria-label="Música de fondo"
+      <button onClick={() => setOpen(o => !o)} aria-label={tx("Música de fondo")}
         className={`w-11 h-11 rounded-full shadow-xl flex items-center justify-center border transition-colors
           ${playing ? 'bg-xogun-accent text-xogun-bg border-xogun-accent' : 'bg-xogun-card text-xogun-muted border-xogun-border hover:text-xogun-accent'}`}>
         {current ? <span className="text-lg">{current.emoji}</span> : <Music size={18} />}

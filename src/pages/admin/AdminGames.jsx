@@ -5,6 +5,7 @@ import { notifyUser } from '../../hooks/useNotifications'
 import { logActivity } from '../../hooks/useActivityLog'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { confirmDialog } from '../../components/shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 export default function AdminGames() {
   const { user } = useAuth()
@@ -16,7 +17,7 @@ export default function AdminGames() {
     if (game.added_by) {
       notifyUser(game.added_by, {
         type: 'game_approved',
-        title: 'Xogo aprobado',
+        title: tx("Xogo aprobado"),
         body: `"${game.name}" xa está dispoñible no catálogo`,
         link: '/catalogo',
       })
@@ -24,12 +25,12 @@ export default function AdminGames() {
     refetch()
   }
   async function reject(game) {
-    if (!(await confirmDialog(`Rexeitar e eliminar "${game.name}"?`, { danger: true }))) return
+    if (!(await confirmDialog(tx("Rexeitar e eliminar \"{0}\"?", game.name), { danger: true }))) return
     logActivity(user.id, { action: 'game_rejected', targetType: 'game', targetName: game.name })
     if (game.added_by) {
       notifyUser(game.added_by, {
         type: 'game_approved',
-        title: 'Xogo rexeitado',
+        title: tx("Xogo rexeitado"),
         body: `"${game.name}" non foi aprobado para o catálogo`,
       })
     }
@@ -39,9 +40,9 @@ export default function AdminGames() {
 
   return (
     <div>
-      <h2 className="font-display text-xl text-xogun-accent mb-5">Xogos pendentes de aprobación</h2>
-      {loading ? <p className="text-xogun-muted text-sm">Cargando...</p> :
-        games.length === 0 ? <p className="text-xogun-muted text-sm">Non hai xogos pendentes. ✅</p> : (
+      <h2 className="font-display text-xl text-xogun-accent mb-5">{tx("Xogos pendentes de aprobación")}</h2>
+      {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando...")}</p> :
+        games.length === 0 ? <p className="text-xogun-muted text-sm">{tx("Non hai xogos pendentes. ✅")}</p> : (
           <div className="space-y-3">
             {games.map(g => (
               <div key={g.id} className="card flex items-start gap-4">
@@ -49,15 +50,15 @@ export default function AdminGames() {
                 <div className="flex-1 min-w-0">
                   <p className="font-medium">{g.name}</p>
                   {g.year_published && <p className="text-xogun-muted text-xs">{g.year_published}</p>}
-                  <p className="text-xogun-muted text-xs mt-1">Engadido por: {g.profiles?.display_name || 'Descoñecido'}</p>
+                  <p className="text-xogun-muted text-xs mt-1">{tx("Engadido por:")} {g.profiles?.display_name || tx("Descoñecido")}</p>
                   {g.description && <p className="text-xogun-muted text-xs mt-1 line-clamp-2">{g.description}</p>}
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   <button onClick={() => approve(g)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-green-500/30 text-green-400 hover:bg-green-500/10 transition-colors">
-                    <CheckCircle size={13} /> Aprobar
+                    <CheckCircle size={13} /> {tx("Aprobar")}
                   </button>
                   <button onClick={() => reject(g)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-xogun-red/30 text-xogun-red hover:bg-xogun-red/10 transition-colors">
-                    <XCircle size={13} /> Rexeitar
+                    <XCircle size={13} /> {tx("Rexeitar")}
                   </button>
                 </div>
               </div>

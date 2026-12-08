@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SOUND_EFFECTS, playSoundEffect } from '../../lib/soundEffects'
+import { tx } from '../../i18n'
 
 export default function SoundboardWidget() {
   const [pressed, setPressed] = useState(null)
@@ -13,7 +14,7 @@ export default function SoundboardWidget() {
   return (
     <div className="space-y-4">
       <p className="text-xogun-muted text-xs text-center">
-        Efectos de sonido curtos — soan á vez que a música, sen interromperse mutuamente.
+        {tx("Efectos de sonido curtos — soan á vez que a música, sen interromperse mutuamente.")}
       </p>
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {SOUND_EFFECTS.map(fx => (

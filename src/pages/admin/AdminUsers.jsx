@@ -4,6 +4,7 @@ import { adminApi, randomPassword } from '../../lib/adminApi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { Plus, Edit2, Trash2, Shield, UserX, UserCheck, KeyRound, Search, Copy, Dices } from 'lucide-react'
+import { tx, locale } from '../../i18n'
 
 const USERNAME_DOMAIN = '@xogun.app'
 const toUsername = email => email?.replace(USERNAME_DOMAIN, '') || ''
@@ -25,7 +26,7 @@ function Modal({ title, onClose, children, footer }) {
       <div className="modal max-w-md">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{title}</h2>
-          <button onClick={onClose} className="text-xogun-muted hover:text-xogun-text text-xl" aria-label="Pechar">×</button>
+          <button onClick={onClose} className="text-xogun-muted hover:text-xogun-text text-xl" aria-label={tx("Pechar")}>×</button>
         </div>
         <div className="p-5 space-y-4">{children}</div>
         <div className="modal-footer">{footer}</div>
@@ -38,8 +39,8 @@ function Modal({ title, onClose, children, footer }) {
 function PasswordField({ value, onChange, label }) {
   const toast = useToast()
   async function copy() {
-    try { await navigator.clipboard.writeText(value); toast.success('Contrasinal copiado') }
-    catch { toast.error('Non se puido copiar') }
+    try { await navigator.clipboard.writeText(value); toast.success(tx("Contrasinal copiado")) }
+    catch { toast.error(tx("Non se puido copiar")) }
   }
   return (
     <div>
@@ -47,11 +48,11 @@ function PasswordField({ value, onChange, label }) {
       <div className="flex gap-2">
         <input className="input flex-1 font-mono" type="text" value={value} autoComplete="new-password"
           autoCapitalize="none" autoCorrect="off" spellCheck={false}
-          onChange={e => onChange(e.target.value)} placeholder="mínimo 6 caracteres" />
-        <button type="button" onClick={() => onChange(randomPassword())} className="btn-secondary px-3" title="Xerar un contrasinal">
+          onChange={e => onChange(e.target.value)} placeholder={tx("mínimo 6 caracteres")} />
+        <button type="button" onClick={() => onChange(randomPassword())} className="btn-secondary px-3" title={tx("Xerar un contrasinal")}>
           <Dices size={15} />
         </button>
-        <button type="button" onClick={copy} disabled={!value} className="btn-secondary px-3 disabled:opacity-40" title="Copiar">
+        <button type="button" onClick={copy} disabled={!value} className="btn-secondary px-3 disabled:opacity-40" title={tx("Copiar")}>
           <Copy size={15} />
         </button>
       </div>
@@ -96,19 +97,19 @@ export default function AdminUsers() {
   }
 
   function save() {
-    if (!form.username) return setError('Pon un nome de usuario')
+    if (!form.username) return setError(tx("Pon un nome de usuario"))
     if (mode === 'create') {
-      if (form.password.length < 6) return setError('O contrasinal debe ter polo menos 6 caracteres')
+      if (form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
       return run('admin-create-user', form, `Usuario "${form.username}" creado`)
     }
-    if (form.password && form.password.length < 6) return setError('O contrasinal debe ter polo menos 6 caracteres')
+    if (form.password && form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
     const body = { userId: target.id, username: form.username, display_name: form.display_name, is_admin: form.is_admin, avatar_color: form.avatar_color }
     if (form.password) body.password = form.password
     return run('admin-update-user', body, 'Usuario actualizado')
   }
 
   function savePassword() {
-    if (form.password.length < 6) return setError('O contrasinal debe ter polo menos 6 caracteres')
+    if (form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
     return run('admin-update-user', { userId: target.id, password: form.password }, `Contrasinal de "${toUsername(target.email)}" cambiado`)
   }
 
@@ -126,21 +127,21 @@ export default function AdminUsers() {
     <div>
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="font-display text-xl text-xogun-accent">Usuarios</h2>
-          <p className="text-xogun-muted text-xs">{users.length} {users.length === 1 ? 'persoa' : 'persoas'} · entran só co nome de usuario</p>
+          <h2 className="font-display text-xl text-xogun-accent">{tx("Usuarios")}</h2>
+          <p className="text-xogun-muted text-xs">{users.length} {users.length === 1 ? 'persoa' : 'persoas'} {tx("· entran só co nome de usuario")}</p>
         </div>
-        <button onClick={() => open('create')} className="btn-primary flex items-center gap-1.5 text-sm"><Plus size={15} /> Novo usuario</button>
+        <button onClick={() => open('create')} className="btn-primary flex items-center gap-1.5 text-sm"><Plus size={15} /> {tx("Novo usuario")}</button>
       </div>
 
       {users.length > 5 && (
         <div className="relative mb-4">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-          <input className="input pl-9" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar usuario" />
+          <input className="input pl-9" value={query} onChange={e => setQuery(e.target.value)} placeholder={tx("Buscar usuario")} />
         </div>
       )}
 
-      {loading ? <p className="text-xogun-muted text-sm">Cargando...</p> : shown.length === 0 ? (
-        <p className="text-xogun-muted text-sm">{q ? 'Ningún usuario coincide coa busca.' : 'Aínda non hai usuarios.'}</p>
+      {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando...")}</p> : shown.length === 0 ? (
+        <p className="text-xogun-muted text-sm">{q ? tx("Ningún usuario coincide coa busca.") : tx("Aínda non hai usuarios.")}</p>
       ) : (
         <div className="space-y-2">
           {shown.map(u => (
@@ -149,20 +150,20 @@ export default function AdminUsers() {
               <div className="flex-1 min-w-[140px]">
                 <p className="text-sm font-medium flex items-center gap-1.5 flex-wrap">
                   {u.display_name || toUsername(u.email)}
-                  {u.is_admin && <span className="badge border-xogun-accent/30 text-xogun-accent text-xs"><Shield size={10} className="inline mr-0.5" />Admin</span>}
-                  {u.is_active === false && <span className="badge border-xogun-red/30 text-xogun-red text-xs">Inactivo</span>}
-                  {isMe(u) && <span className="text-xogun-muted text-xs">(ti)</span>}
+                  {u.is_admin && <span className="badge border-xogun-accent/30 text-xogun-accent text-xs"><Shield size={10} className="inline mr-0.5" />{tx("Admin")}</span>}
+                  {u.is_active === false && <span className="badge border-xogun-red/30 text-xogun-red text-xs">{tx("Inactivo")}</span>}
+                  {isMe(u) && <span className="text-xogun-muted text-xs">{tx("(ti)")}</span>}
                 </p>
-                <p className="text-xogun-muted text-xs">@{toUsername(u.email)} · {u.last_seen ? `Última conexión: ${new Date(u.last_seen).toLocaleDateString('gl')}` : 'Nunca conectado'}</p>
+                <p className="text-xogun-muted text-xs">@{toUsername(u.email)} · {u.last_seen ? tx("Última conexión: {0}", new Date(u.last_seen).toLocaleDateString(locale)) : tx("Nunca conectado")}</p>
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
-                <button onClick={() => open('password', u)} className="btn-ghost p-2" title="Cambiar contrasinal"><KeyRound size={15} /></button>
-                <button onClick={() => open('edit', u)} className="btn-ghost p-2" title="Editar"><Edit2 size={15} /></button>
+                <button onClick={() => open('password', u)} className="btn-ghost p-2" title={tx("Cambiar contrasinal")}><KeyRound size={15} /></button>
+                <button onClick={() => open('edit', u)} className="btn-ghost p-2" title={tx("Editar")}><Edit2 size={15} /></button>
                 {!isMe(u) && <>
-                  <button onClick={() => toggleActive(u)} className="btn-ghost p-2" title={u.is_active === false ? 'Activar' : 'Desactivar'}>
+                  <button onClick={() => toggleActive(u)} className="btn-ghost p-2" title={u.is_active === false ? tx("Activar") : tx("Desactivar")}>
                     {u.is_active === false ? <UserCheck size={15} /> : <UserX size={15} />}
                   </button>
-                  <button onClick={() => open('delete', u)} className="btn-ghost p-2 hover:text-xogun-red" title="Eliminar"><Trash2 size={15} /></button>
+                  <button onClick={() => open('delete', u)} className="btn-ghost p-2 hover:text-xogun-red" title={tx("Eliminar")}><Trash2 size={15} /></button>
                 </>}
               </div>
             </div>
@@ -171,45 +172,45 @@ export default function AdminUsers() {
       )}
 
       {(mode === 'create' || mode === 'edit') && (
-        <Modal title={mode === 'create' ? 'Novo usuario' : 'Editar usuario'} onClose={close}
+        <Modal title={mode === 'create' ? tx("Novo usuario") : tx("Editar usuario")} onClose={close}
           footer={<>
-            <button onClick={close} className="btn-secondary">Cancelar</button>
-            <button onClick={save} disabled={saving} className="btn-primary disabled:opacity-50">{saving ? 'Gardando...' : 'Gardar'}</button>
+            <button onClick={close} className="btn-secondary">{tx("Cancelar")}</button>
+            <button onClick={save} disabled={saving} className="btn-primary disabled:opacity-50">{saving ? tx("Gardando...") : tx("Gardar")}</button>
           </>}>
           <div>
-            <label className="label">Nome de usuario *</label>
+            <label className="label">{tx("Nome de usuario *")}</label>
             <input className="input" type="text" value={form.username} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-              onChange={e => setForm(f => ({ ...f, username: cleanUsername(e.target.value) }))} placeholder="por exemplo, uxia" />
-            <p className="text-xogun-muted text-xs mt-1">Co que entra na app. Só minúsculas, números, punto e guións.</p>
+              onChange={e => setForm(f => ({ ...f, username: cleanUsername(e.target.value) }))} placeholder={tx("por exemplo, uxia")} />
+            <p className="text-xogun-muted text-xs mt-1">{tx("Co que entra na app. Só minúsculas, números, punto e guións.")}</p>
           </div>
           <div>
-            <label className="label">Nome para mostrar</label>
-            <input className="input" value={form.display_name} onChange={e => setForm(f => ({ ...f, display_name: e.target.value }))} placeholder="Uxía" />
+            <label className="label">{tx("Nome para mostrar")}</label>
+            <input className="input" value={form.display_name} onChange={e => setForm(f => ({ ...f, display_name: e.target.value }))} placeholder={tx("Uxía")} />
           </div>
-          <PasswordField label={mode === 'create' ? 'Contrasinal *' : 'Novo contrasinal (baleiro = non cambiar)'}
+          <PasswordField label={mode === 'create' ? tx("Contrasinal *") : 'Novo contrasinal (baleiro = non cambiar)'}
             value={form.password} onChange={v => setForm(f => ({ ...f, password: v }))} />
           <div className="flex items-center gap-3">
             <input type="color" value={form.avatar_color} onChange={e => setForm(f => ({ ...f, avatar_color: e.target.value }))}
-              className="w-10 h-10 rounded-lg border-2 border-xogun-border cursor-pointer p-0" aria-label="Cor do avatar" />
+              className="w-10 h-10 rounded-lg border-2 border-xogun-border cursor-pointer p-0" aria-label={tx("Cor do avatar")} />
             <Avatar name={form.display_name || form.username} color={form.avatar_color} size="w-10 h-10" />
-            <span className="text-xogun-muted text-xs">Cor do avatar</span>
+            <span className="text-xogun-muted text-xs">{tx("Cor do avatar")}</span>
           </div>
           {!(mode === 'edit' && isMe(target)) && (
             <label className="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" checked={form.is_admin} onChange={e => setForm(f => ({ ...f, is_admin: e.target.checked }))} className="accent-xogun-accent" />
-              <span className="text-sm">Administrador</span>
+              <span className="text-sm">{tx("Administrador")}</span>
             </label>
           )}
-          {mode === 'create' && <p className="text-xogun-muted text-xs">Copia o contrasinal antes de gardar para pasarllo á persoa.</p>}
+          {mode === 'create' && <p className="text-xogun-muted text-xs">{tx("Copia o contrasinal antes de gardar para pasarllo á persoa.")}</p>}
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </Modal>
       )}
 
       {mode === 'password' && target && (
-        <Modal title="Cambiar contrasinal" onClose={close}
+        <Modal title={tx("Cambiar contrasinal")} onClose={close}
           footer={<>
-            <button onClick={close} className="btn-secondary">Cancelar</button>
-            <button onClick={savePassword} disabled={saving} className="btn-primary disabled:opacity-50">{saving ? 'Gardando...' : 'Cambiar'}</button>
+            <button onClick={close} className="btn-secondary">{tx("Cancelar")}</button>
+            <button onClick={savePassword} disabled={saving} className="btn-primary disabled:opacity-50">{saving ? tx("Gardando...") : tx("Cambiar")}</button>
           </>}>
           <div className="flex items-center gap-3">
             <Avatar name={target.display_name || toUsername(target.email)} color={target.avatar_color} />
@@ -218,21 +219,21 @@ export default function AdminUsers() {
               <p className="text-xogun-muted text-xs">@{toUsername(target.email)}</p>
             </div>
           </div>
-          <PasswordField label="Novo contrasinal" value={form.password} onChange={v => setForm(f => ({ ...f, password: v }))} />
-          <p className="text-xogun-muted text-xs">O contrasinal anterior deixa de funcionar ao momento. Cópiao e pásallo á persoa.</p>
+          <PasswordField label={tx("Novo contrasinal")} value={form.password} onChange={v => setForm(f => ({ ...f, password: v }))} />
+          <p className="text-xogun-muted text-xs">{tx("O contrasinal anterior deixa de funcionar ao momento. Cópiao e pásallo á persoa.")}</p>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </Modal>
       )}
 
       {mode === 'delete' && target && (
-        <Modal title="Eliminar usuario" onClose={close}
+        <Modal title={tx("Eliminar usuario")} onClose={close}
           footer={<>
-            <button onClick={close} className="btn-secondary">Cancelar</button>
+            <button onClick={close} className="btn-secondary">{tx("Cancelar")}</button>
             <button onClick={() => run('admin-delete-user', { userId: target.id }, 'Usuario eliminado')} disabled={saving}
-              className="btn-primary bg-xogun-red border-xogun-red disabled:opacity-50">{saving ? 'Eliminando...' : 'Eliminar'}</button>
+              className="btn-primary bg-xogun-red border-xogun-red disabled:opacity-50">{saving ? tx("Eliminando...") : tx("Eliminar")}</button>
           </>}>
-          <p className="text-sm">Vas eliminar a <b>{target.display_name || toUsername(target.email)}</b> (@{toUsername(target.email)}).</p>
-          <p className="text-xogun-muted text-sm">Bórranse tamén a súa colección, listas, partidas e valoracións. Non se pode desfacer. Se só queres que non entre, mellor desactívao.</p>
+          <p className="text-sm">{tx("Vas eliminar a")} <b>{target.display_name || toUsername(target.email)}</b> (@{toUsername(target.email)}).</p>
+          <p className="text-xogun-muted text-sm">{tx("Bórranse tamén a súa colección, listas, partidas e valoracións. Non se pode desfacer. Se só queres que non entre, mellor desactívao.")}</p>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </Modal>
       )}

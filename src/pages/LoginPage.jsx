@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import Logo from '../components/shared/Logo'
+import { tx } from '../i18n'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -24,34 +25,34 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Logo size={64} className="mx-auto mb-4" />
-          <h1 className="font-display text-3xl text-xogun-accent tracking-wider">Xōgun</h1>
-          <p className="text-xogun-muted text-sm mt-1">Inicia sesión para acceder á túa colección</p>
+          <h1 className="font-display text-3xl text-xogun-accent tracking-wider">{tx("Xōgun")}</h1>
+          <p className="text-xogun-muted text-sm mt-1">{tx("Inicia sesión para acceder á túa colección")}</p>
         </div>
         <div className="card">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="label">Nome de usuario</label>
-              <input className="input" type="text" placeholder="o teu usuario"
+              <label className="label">{tx("Nome de usuario")}</label>
+              <input className="input" type="text" placeholder={tx("o teu usuario")}
                 value={username} onChange={e => setUsername(e.target.value)}
                 required autoFocus autoCapitalize="none" autoCorrect="off" />
             </div>
             <div>
-              <label className="label">Contrasinal</label>
+              <label className="label">{tx("Contrasinal")}</label>
               <input className="input" type="password" placeholder="••••••••"
                 value={password} onChange={e => setPassword(e.target.value)} required />
             </div>
             {error && <p className="text-xogun-red text-sm text-center">{error}</p>}
             <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
-              {loading ? 'Entrando...' : 'Entrar'}
+              {loading ? tx("Entrando...") : tx("Entrar")}
             </button>
           </form>
         </div>
         <p className="text-center text-xogun-muted text-xs mt-4">
-          Non tes conta? Fala co administrador da aplicación.
+          {tx("Non tes conta? Fala co administrador da aplicación.")}
         </p>
         <div className="text-center mt-2">
           <Link to="/" className="text-xogun-muted text-xs hover:text-xogun-accent transition-colors">
-            ← Volver ao inicio
+            {tx("← Volver ao inicio")}
           </Link>
         </div>
       </div>

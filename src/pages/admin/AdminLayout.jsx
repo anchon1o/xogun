@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
 import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown, RefreshCw, MessageSquare } from 'lucide-react'
+import { tx } from '../../i18n'
 
 const adminNav = [
-  { to: '/admin/usuarios',    icon: Users,          label: 'Usuarios' },
-  { to: '/admin/catalogo',    icon: BookOpen,       label: 'Catálogo' },
-  { to: '/admin/xogos',       icon: Gamepad2,       label: 'Xogos pendentes' },
-  { to: '/admin/imaxes',      icon: Image,          label: 'Completar portadas' },
-  { to: '/admin/suxestions',  icon: GitPullRequest, label: 'Suxestións' },
-  { to: '/admin/presets',     icon: Dices,          label: 'Presets' },
-  { to: '/admin/avatares',    icon: Smile,          label: 'Avatares' },
-  { to: '/admin/funcions',    icon: Settings,       label: 'Funcionalidades' },
-  { to: '/admin/aparencia',   icon: Palette,        label: 'Aparencia' },
-  { to: '/admin/actividade',  icon: History,        label: 'Actividade' },
-  { to: '/admin/feedback',    icon: MessageSquare,  label: 'Feedback' },
+  { to: '/admin/usuarios',    icon: Users,          label: tx("Usuarios") },
+  { to: '/admin/catalogo',    icon: BookOpen,       label: tx("Catálogo") },
+  { to: '/admin/xogos',       icon: Gamepad2,       label: tx("Xogos pendentes") },
+  { to: '/admin/imaxes',      icon: Image,          label: tx("Completar portadas") },
+  { to: '/admin/suxestions',  icon: GitPullRequest, label: tx("Suxestións") },
+  { to: '/admin/presets',     icon: Dices,          label: tx("Presets") },
+  { to: '/admin/avatares',    icon: Smile,          label: tx("Avatares") },
+  { to: '/admin/funcions',    icon: Settings,       label: tx("Funcionalidades") },
+  { to: '/admin/aparencia',   icon: Palette,        label: tx("Aparencia") },
+  { to: '/admin/actividade',  icon: History,        label: tx("Actividade") },
+  { to: '/admin/feedback',    icon: MessageSquare,  label: tx("Feedback") },
 ]
 
 export default function AdminLayout() {
@@ -51,7 +52,7 @@ export default function AdminLayout() {
       <aside className="hidden lg:block w-48 flex-shrink-0">
         <div className="flex items-center gap-2 mb-4 px-2">
           <Shield size={16} className="text-xogun-accent" />
-          <span className="font-display text-sm text-xogun-accent">Administración</span>
+          <span className="font-display text-sm text-xogun-accent">{tx("Administración")}</span>
         </div>
         <nav className="space-y-1">
           {adminNav.map(({ to, icon: Icon, label }) => (

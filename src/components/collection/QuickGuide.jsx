@@ -3,6 +3,7 @@ import { BookOpen, FileText, Youtube, ExternalLink, Play, Search, Sparkles, Edit
 import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration, parseGuide } from './explainer'
 import TableLayout, { hasLayout } from './TableLayout'
 import ExplainerPlayer from './ExplainerPlayer'
+import { tx } from '../../i18n'
 
 export { GUIDE_SECTIONS }
 
@@ -22,7 +23,7 @@ export function VideoEmbed({ video, autoPlay = false }) {
   if (!id) {
     return (
       <a href={video.url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs flex items-center gap-1.5 w-fit">
-        <Youtube size={13} /> {video.title || 'Vídeo'} <ExternalLink size={11} />
+        <Youtube size={13} /> {video.title || tx("Vídeo")} <ExternalLink size={11} />
       </a>
     )
   }
@@ -30,14 +31,14 @@ export function VideoEmbed({ video, autoPlay = false }) {
     <div className="rounded-xl overflow-hidden border border-xogun-border bg-black aspect-video relative">
       {playing ? (
         <iframe className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-          title={video.title || 'Vídeo'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          title={video.title || tx("Vídeo")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
       ) : (
-        <button onClick={() => setPlaying(true)} className="absolute inset-0 w-full h-full group" aria-label={`Reproducir ${video.title || 'vídeo'}`}>
+        <button onClick={() => setPlaying(true)} className="absolute inset-0 w-full h-full group" aria-label={tx("Reproducir {0}", video.title || 'vídeo')}>
           <img src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
           <span className="absolute inset-0 flex items-center justify-center">
             <span className="w-14 h-14 rounded-full bg-white/90 text-black flex items-center justify-center shadow-lg"><Play size={24} fill="currentColor" /></span>
           </span>
-          <span className="absolute left-0 right-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/80 text-left text-white text-xs truncate">{video.title || 'Vídeo'}</span>
+          <span className="absolute left-0 right-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/80 text-left text-white text-xs truncate">{video.title || tx("Vídeo")}</span>
         </button>
       )}
     </div>
@@ -65,15 +66,15 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
             <Play size={24} fill="currentColor" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-display text-lg leading-tight">Como se xoga</span>
-            <span className="block text-xs text-xogun-muted mt-0.5">{steps.length} pasos · uns {fmtDuration(explainerSeconds(game))} · podes escoitalo</span>
+            <span className="block font-display text-lg leading-tight">{tx("Como se xoga")}</span>
+            <span className="block text-xs text-xogun-muted mt-0.5">{steps.length} {tx("pasos · uns")} {fmtDuration(explainerSeconds(game))} {tx("· podes escoitalo")}</span>
           </span>
         </button>
       ) : !compact && (
         <div className="card border-dashed text-center py-4 space-y-2">
           <Sparkles size={18} className="mx-auto text-xogun-muted" />
-          <p className="text-sm text-xogun-muted">Aínda non hai explicación «como se xoga» para este xogo.</p>
-          {onEdit && <button onClick={onEdit} className="btn-secondary text-xs inline-flex items-center gap-1.5"><Edit2 size={13} /> Escribila</button>}
+          <p className="text-sm text-xogun-muted">{tx("Aínda non hai explicación «como se xoga» para este xogo.")}</p>
+          {onEdit && <button onClick={onEdit} className="btn-secondary text-xs inline-flex items-center gap-1.5"><Edit2 size={13} /> {tx("Escribila")}</button>}
         </div>
       )}
 
@@ -96,14 +97,14 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
       <div className={hasLayout(game) && !compact && tutorial ? 'grid gap-3 lg:grid-cols-2 lg:items-start' : 'space-y-3'}>
         {hasLayout(game) && !compact && (
           <div className="card p-3">
-            <p className="label mb-1">Disposición na mesa</p>
+            <p className="label mb-1">{tx("Disposición na mesa")}</p>
             <div className="h-64 md:h-72"><TableLayout game={game} /></div>
           </div>
         )}
 
         {tutorial && (
           <div className="space-y-1.5">
-            {explainer && !compact && <p className="label mb-0 flex items-center gap-1.5"><Youtube size={12} /> Vídeo</p>}
+            {explainer && !compact && <p className="label mb-0 flex items-center gap-1.5"><Youtube size={12} /> {tx("Vídeo")}</p>}
             <VideoEmbed video={tutorial} autoPlay={showVideo} key={showVideo ? 'on' : 'off'} />
           </div>
         )}
@@ -112,22 +113,22 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
       <div className="flex flex-wrap gap-2">
         {game?.rules_url && (
           <a href={game.rules_url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs flex items-center gap-1.5">
-            <FileText size={13} /> Manual <ExternalLink size={11} />
+            <FileText size={13} /> {tx("Manual")} <ExternalLink size={11} />
           </a>
         )}
         {!tutorial && game?.name && (
           <a href={youtubeSearchUrl(game.name)} target="_blank" rel="noopener noreferrer" className="btn-ghost text-xs flex items-center gap-1.5">
-            <Search size={13} /> Buscar vídeo en YouTube
+            <Search size={13} /> {tx("Buscar vídeo en YouTube")}
           </a>
         )}
         {explainer && onEdit && !compact && (
-          <button onClick={onEdit} className="btn-ghost text-xs flex items-center gap-1.5 ml-auto"><Edit2 size={13} /> Editar explicación</button>
+          <button onClick={onEdit} className="btn-ghost text-xs flex items-center gap-1.5 ml-auto"><Edit2 size={13} /> {tx("Editar explicación")}</button>
         )}
       </div>
 
       {!compact && otherVideos.length > 0 && (
         <div className="space-y-2">
-          <p className="label mb-0">Máis vídeos</p>
+          <p className="label mb-0">{tx("Máis vídeos")}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {otherVideos.map((v, i) => <VideoEmbed key={i} video={v} />)}
           </div>
@@ -135,7 +136,7 @@ export default function QuickGuide({ game, onEdit, compact = false }) {
       )}
 
       {!explainer && !tutorial && !game?.rules_url && compact && (
-        <p className="text-xogun-muted text-sm flex items-center gap-2"><BookOpen size={14} /> Este xogo aínda non ten explicación nin vídeo.</p>
+        <p className="text-xogun-muted text-sm flex items-center gap-2"><BookOpen size={14} /> {tx("Este xogo aínda non ten explicación nin vídeo.")}</p>
       )}
 
       {player !== null && (

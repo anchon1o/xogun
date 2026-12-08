@@ -1,3 +1,4 @@
+import { tx } from '../i18n'
 import { useMemo } from 'react'
 
 export function useStats(matches, userId, userName) {
@@ -24,7 +25,7 @@ export function useStats(matches, userId, userName) {
 
     const gameCounts = {}
     finished.forEach(m => {
-      const name = m.game_name || m.games?.name || 'Sen xogo'
+      const name = m.game_name || m.games?.name || tx("Sen xogo")
       gameCounts[name] = (gameCounts[name] || 0) + 1
     })
     const gamesPlayed = Object.entries(gameCounts)

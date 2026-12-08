@@ -3,6 +3,7 @@ import { X, Pause, Play, Volume2, VolumeX, ChevronLeft, ChevronRight, FileText, 
 import { GUIDE_SECTIONS, parseGuide, slideSeconds } from './explainer'
 import ExplainerArt, { Highlight } from './ExplainerArt'
 import { hasLayout } from './TableLayout'
+import { tx } from '../../i18n'
 
 // Explicación «como se xoga» en formato historias: pantallas curtas que avanzan soas,
 // con iconas grandes e frases breves. Pódese escoitar (voz do navegador).
@@ -98,7 +99,7 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
   const Icon = slide?.icon
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black text-white flex flex-col select-none" role="dialog" aria-label={`Como se xoga ${game?.name}`}>
+    <div className="fixed inset-0 z-[80] bg-black text-white flex flex-col select-none" role="dialog" aria-label={tx("Como se xoga {0}", game?.name)}>
       {cover && <div className="absolute inset-0 bg-cover bg-center opacity-25 blur-2xl scale-110" style={{ backgroundImage: `url(${cover})` }} />}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-black/90" />
 
@@ -114,16 +115,16 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
       {/* Cabeceira */}
       <div className="relative z-10 flex items-center gap-3 px-4 py-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-white/60">Como se xoga</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/60">{tx("Como se xoga")}</p>
           <p className="font-display text-lg truncate">{game?.name}</p>
         </div>
-        <button onClick={toggleVoice} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label={voice ? 'Silenciar voz' : 'Escoitar'}>
+        <button onClick={toggleVoice} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label={voice ? tx("Silenciar voz") : tx("Escoitar")}>
           {voice ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </button>
-        <button onClick={() => setPaused(p => !p)} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label={paused ? 'Continuar' : 'Pausa'}>
+        <button onClick={() => setPaused(p => !p)} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label={paused ? tx("Continuar") : tx("Pausa")}>
           {paused ? <Play size={18} /> : <Pause size={18} />}
         </button>
-        <button onClick={onClose} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label="Pechar"><X size={20} /></button>
+        <button onClick={onClose} className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center" aria-label={tx("Pechar")}><X size={20} /></button>
       </div>
 
       {/* Contido */}
@@ -163,29 +164,29 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
         ) : (
           <div className="w-full max-w-md text-center space-y-6 animate-fade-in">
             <p className="text-6xl" aria-hidden="true">🎲</p>
-            <h2 className="font-display text-3xl">A xogar!</h2>
+            <h2 className="font-display text-3xl">{tx("A xogar!")}</h2>
             <div className="flex flex-col gap-2">
               {game.rules_url && (
-                <a href={game.rules_url} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center flex items-center gap-2 py-3"><FileText size={16} /> Ler o manual</a>
+                <a href={game.rules_url} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center flex items-center gap-2 py-3"><FileText size={16} /> {tx("Ler o manual")}</a>
               )}
               {onVideo && (
-                <button onClick={() => { onClose(); onVideo() }} className="btn-secondary justify-center flex items-center gap-2 py-3"><Youtube size={16} /> Ver un vídeo</button>
+                <button onClick={() => { onClose(); onVideo() }} className="btn-secondary justify-center flex items-center gap-2 py-3"><Youtube size={16} /> {tx("Ver un vídeo")}</button>
               )}
-              <button onClick={() => go(0)} className="btn-ghost justify-center flex items-center gap-2"><RotateCcw size={14} /> Volver ver</button>
-              <button onClick={onClose} className="btn-primary justify-center py-3">Pechar</button>
+              <button onClick={() => go(0)} className="btn-ghost justify-center flex items-center gap-2"><RotateCcw size={14} /> {tx("Volver ver")}</button>
+              <button onClick={onClose} className="btn-primary justify-center py-3">{tx("Pechar")}</button>
             </div>
           </div>
         )}
       </div>
 
       {/* Frechas para ordenador */}
-      <button onClick={() => go(index - 1)} disabled={index === 0} aria-label="Anterior"
+      <button onClick={() => go(index - 1)} disabled={index === 0} aria-label={tx("Anterior")}
         className="hidden md:flex absolute left-4 top-1/2 z-10 w-12 h-12 rounded-full bg-white/10 items-center justify-center disabled:opacity-0"><ChevronLeft /></button>
       {!isEnd && (
-        <button onClick={() => go(index + 1)} aria-label="Seguinte"
+        <button onClick={() => go(index + 1)} aria-label={tx("Seguinte")}
           className="hidden md:flex absolute right-4 top-1/2 z-10 w-12 h-12 rounded-full bg-white/10 items-center justify-center"><ChevronRight /></button>
       )}
-      {paused && !isEnd && <p className="absolute bottom-6 inset-x-0 text-center text-xs text-white/60 z-10">En pausa · toca para seguir</p>}
+      {paused && !isEnd && <p className="absolute bottom-6 inset-x-0 text-center text-xs text-white/60 z-10">{tx("En pausa · toca para seguir")}</p>}
     </div>
   )
 }

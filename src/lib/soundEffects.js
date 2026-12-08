@@ -1,3 +1,4 @@
+import { tx } from '../i18n'
 let audioCtx = null
 function getContext() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)()
@@ -35,16 +36,16 @@ function noise(duration, startTime = 0, gainValue = 0.1) {
 }
 
 export const SOUND_EFFECTS = [
-  { id: 'ding',      emoji: '🔔', label: 'Campá',     play: () => tone(1200, 0.4, 'sine') },
-  { id: 'success',   emoji: '✅', label: 'Acerto',    play: () => { tone(880, 0.15, 'sine', 0); tone(1320, 0.25, 'sine', 0.1) } },
-  { id: 'fail',      emoji: '❌', label: 'Fallo',     play: () => { tone(220, 0.3, 'sawtooth', 0, 0.12); tone(160, 0.4, 'sawtooth', 0.1, 0.12) } },
-  { id: 'applause',  emoji: '👏', label: 'Aplauso',   play: () => { for (let i = 0; i < 8; i++) noise(0.12, i * 0.05, 0.08) } },
-  { id: 'drumroll',  emoji: '🥁', label: 'Redobre',   play: () => { for (let i = 0; i < 12; i++) noise(0.08, i * 0.09, 0.1) } },
-  { id: 'fanfare',   emoji: '📯', label: 'Fanfarria', play: () => { tone(523, 0.15, 'square', 0); tone(659, 0.15, 'square', 0.15); tone(784, 0.35, 'square', 0.3) } },
-  { id: 'buzzer',    emoji: '🚨', label: 'Bucina',    play: () => tone(150, 0.6, 'sawtooth', 0, 0.15) },
-  { id: 'click',     emoji: '👆', label: 'Clic',      play: () => tone(600, 0.05, 'square', 0, 0.1) },
-  { id: 'coin',      emoji: '🪙', label: 'Moeda',     play: () => { tone(1400, 0.08, 'sine', 0); tone(1800, 0.15, 'sine', 0.06) } },
-  { id: 'whoosh',    emoji: '💨', label: 'Whoosh',    play: () => noise(0.3, 0, 0.15) },
+  { id: 'ding',      emoji: '🔔', label: tx("Campá"),     play: () => tone(1200, 0.4, 'sine') },
+  { id: 'success',   emoji: '✅', label: tx("Acerto"),    play: () => { tone(880, 0.15, 'sine', 0); tone(1320, 0.25, 'sine', 0.1) } },
+  { id: 'fail',      emoji: '❌', label: tx("Fallo"),     play: () => { tone(220, 0.3, 'sawtooth', 0, 0.12); tone(160, 0.4, 'sawtooth', 0.1, 0.12) } },
+  { id: 'applause',  emoji: '👏', label: tx("Aplauso"),   play: () => { for (let i = 0; i < 8; i++) noise(0.12, i * 0.05, 0.08) } },
+  { id: 'drumroll',  emoji: '🥁', label: tx("Redobre"),   play: () => { for (let i = 0; i < 12; i++) noise(0.08, i * 0.09, 0.1) } },
+  { id: 'fanfare',   emoji: '📯', label: tx("Fanfarria"), play: () => { tone(523, 0.15, 'square', 0); tone(659, 0.15, 'square', 0.15); tone(784, 0.35, 'square', 0.3) } },
+  { id: 'buzzer',    emoji: '🚨', label: tx("Bucina"),    play: () => tone(150, 0.6, 'sawtooth', 0, 0.15) },
+  { id: 'click',     emoji: '👆', label: tx("Clic"),      play: () => tone(600, 0.05, 'square', 0, 0.1) },
+  { id: 'coin',      emoji: '🪙', label: tx("Moeda"),     play: () => { tone(1400, 0.08, 'sine', 0); tone(1800, 0.15, 'sine', 0.06) } },
+  { id: 'whoosh',    emoji: '💨', label: tx("Whoosh"),    play: () => noise(0.3, 0, 0.15) },
 ]
 
 export function playSoundEffect(id) {

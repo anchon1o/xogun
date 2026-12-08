@@ -3,6 +3,7 @@ import { Shuffle, Users2, Plus, Trash2, Scale } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useAuth } from '../../contexts/AuthContext'
 import { useMatches } from '../../hooks/useMatches'
+import { tx } from '../../i18n'
 
 const TEAM_COLORS = ['#c8a96e', '#6e8dc8', '#6ec87e', '#c86e6e']
 const TEAM_NAMES = ['Equipo Dourado', 'Equipo Azul', 'Equipo Verde', 'Equipo Vermello']
@@ -72,26 +73,26 @@ export default function TeamGeneratorWidget() {
     <div className="space-y-5">
       {hasSession ? (
         <p className="text-xogun-muted text-xs">
-          Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+          {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
         </p>
       ) : (
         <div className="space-y-2 max-w-xs">
           {localNames.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n} onChange={e => updatePlayer(i, e.target.value)} />
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
                 <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
               )}
             </div>
           ))}
           <button onClick={addPlayer} className="btn-ghost flex items-center gap-1.5 text-xs">
-            <Plus size={12} /> Engadir xogador
+            <Plus size={12} /> {tx("Engadir xogador")}
           </button>
         </div>
       )}
 
       <div className="flex items-center gap-3">
-        <label className="text-xogun-muted text-xs uppercase tracking-wider">Nº de equipos</label>
+        <label className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Nº de equipos")}</label>
         <div className="flex items-center gap-2">
           <button onClick={() => setNumTeams(n => Math.max(2, n - 1))} className="w-7 h-7 rounded-lg bg-xogun-surface border border-xogun-border text-xogun-text">−</button>
           <span className="font-display font-bold w-6 text-center">{numTeams}</span>
@@ -101,29 +102,29 @@ export default function TeamGeneratorWidget() {
 
       {user && (
         <div>
-          <label className="text-xogun-muted text-xs uppercase tracking-wider block mb-1.5">Modo de reparto</label>
+          <label className="text-xogun-muted text-xs uppercase tracking-wider block mb-1.5">{tx("Modo de reparto")}</label>
           <div className="flex rounded-lg overflow-hidden border border-xogun-border w-fit">
             <button onClick={() => setMode('random')}
               className={`px-3 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 ${mode === 'random' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text bg-xogun-surface'}`}>
-              <Shuffle size={11} /> Aleatorio
+              <Shuffle size={11} /> {tx("Aleatorio")}
             </button>
             <button onClick={() => setMode('balanced')}
               className={`px-3 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 ${mode === 'balanced' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text bg-xogun-surface'}`}>
-              <Scale size={11} /> Equilibrado
+              <Scale size={11} /> {tx("Equilibrado")}
             </button>
           </div>
           {mode === 'balanced' && !hasHistory && (
-            <p className="text-xogun-muted text-[11px] mt-1">Sen historial de vitorias aínda para estes nomes — o reparto será igual ao aleatorio.</p>
+            <p className="text-xogun-muted text-[11px] mt-1">{tx("Sen historial de vitorias aínda para estes nomes — o reparto será igual ao aleatorio.")}</p>
           )}
         </div>
       )}
 
       <button onClick={generate} disabled={players.length < numTeams}
         className="btn-primary flex items-center gap-2 disabled:opacity-50">
-        <Shuffle size={15} /> Xerar equipos
+        <Shuffle size={15} /> {tx("Xerar equipos")}
       </button>
       {players.length < numTeams && (
-        <p className="text-xogun-muted text-xs">Necesitas polo menos {numTeams} xogadores</p>
+        <p className="text-xogun-muted text-xs">{tx("Necesitas polo menos")} {numTeams} xogadores</p>
       )}
 
       {teams && (

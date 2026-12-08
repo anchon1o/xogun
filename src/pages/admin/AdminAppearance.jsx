@@ -3,6 +3,7 @@ import { Trash2, Plus } from 'lucide-react'
 import { useAppConfig } from '../../contexts/AppConfigContext'
 import { useToast } from '../../contexts/ToastContext'
 import Logo from '../../components/shared/Logo'
+import { tx } from '../../i18n'
 
 export default function AdminAppearance() {
   const { config, updateConfig } = useAppConfig()
@@ -24,12 +25,12 @@ export default function AdminAppearance() {
 
   async function saveName() {
     await updateConfig('app_name', appName)
-    toast.success('Nome gardado')
+    toast.success(tx("Nome gardado"))
   }
 
   async function saveLogo() {
     await updateConfig('logo_url', logoUrl || null)
-    toast.success('Logo gardado')
+    toast.success(tx("Logo gardado"))
   }
 
   function resetLogo() {
@@ -43,7 +44,7 @@ export default function AdminAppearance() {
   }
 
   const FIELD_LABELS = {
-    description: 'Descrición', min_players: 'Xogadores mínimos', max_players: 'Xogadores máximos',
+    description: tx("Descrición"), min_players: 'Xogadores mínimos', max_players: 'Xogadores máximos',
     min_duration: 'Duración mínima', max_duration: 'Duración máxima', age: 'Idade',
     complexity: 'Complexidade', bgg_id: 'ID de BGG',
     categories: 'Categorías', mechanics: 'Mecánicas', images: 'Imaxes',
@@ -52,27 +53,26 @@ export default function AdminAppearance() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-display text-xl text-xogun-accent">Aparencia</h2>
+      <h2 className="font-display text-xl text-xogun-accent">{tx("Aparencia")}</h2>
 
       <div className="card space-y-4">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Logo</h3>
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Logo")}</h3>
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-xl bg-xogun-surface border border-xogun-border flex items-center justify-center">
             <Logo size={40} />
           </div>
           <div className="flex-1 space-y-2">
             <p className="text-xogun-muted text-xs">
-              Por defecto úsase o selo de Xōgun, que se adapta automaticamente á cor de acento do tema.
-              Podes subilo a calquera servizo de imaxes (imgur, etc.) e pegar aquí a URL para usar un logo personalizado.
+              {tx("Por defecto úsase o selo de Xōgun, que se adapta automaticamente á cor de acento do tema. Podes subilo a calquera servizo de imaxes (imgur, etc.) e pegar aquí a URL para usar un logo personalizado.")}
             </p>
             <div className="flex gap-2">
               <input className="input flex-1" placeholder="https://... (URL da imaxe do logo)"
                 value={logoUrl} onChange={e => setLogoUrl(e.target.value)} />
-              <button onClick={saveLogo} className="btn-primary flex-shrink-0">Gardar</button>
+              <button onClick={saveLogo} className="btn-primary flex-shrink-0">{tx("Gardar")}</button>
             </div>
             {config.logo_url && (
               <button onClick={resetLogo} className="text-xogun-muted text-xs hover:text-xogun-red transition-colors underline">
-                Restaurar selo por defecto
+                {tx("Restaurar selo por defecto")}
               </button>
             )}
           </div>
@@ -80,9 +80,9 @@ export default function AdminAppearance() {
       </div>
 
       <div className="card space-y-4">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Paleta de cores dispoñibles</h3>
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Paleta de cores dispoñibles")}</h3>
         <p className="text-xogun-muted text-xs">
-          Cores que os usuarios poden elixir como cor de acento no seu perfil.
+          {tx("Cores que os usuarios poden elixir como cor de acento no seu perfil.")}
         </p>
         <div className="flex flex-wrap gap-2">
           {accentPresets.map(color => (
@@ -99,21 +99,21 @@ export default function AdminAppearance() {
           <input type="color" value={newColor} onChange={e => setNewColor(e.target.value)}
             className="w-10 h-10 rounded-lg border-2 border-xogun-border cursor-pointer p-0" />
           <button onClick={addColor} className="btn-secondary flex items-center gap-1.5 text-xs">
-            <Plus size={12} /> Engadir cor
+            <Plus size={12} /> {tx("Engadir cor")}
           </button>
         </div>
       </div>
 
       <div className="card space-y-4">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Nome da aplicación</h3>
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Nome da aplicación")}</h3>
         <div className="flex gap-2">
           <input className="input flex-1" value={appName} onChange={e => setAppName(e.target.value)} />
-          <button onClick={saveName} className="btn-primary">Gardar</button>
+          <button onClick={saveName} className="btn-primary">{tx("Gardar")}</button>
         </div>
       </div>
 
       <div className="card space-y-4">
-        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">Campos visibles nas fichas de xogo</h3>
+        <h3 className="font-medium text-sm text-xogun-muted uppercase tracking-wider">{tx("Campos visibles nas fichas de xogo")}</h3>
         <div className="grid grid-cols-2 gap-2">
           {Object.entries(FIELD_LABELS).map(([key, label]) => (
             <label key={key} className="flex items-center gap-2 cursor-pointer">

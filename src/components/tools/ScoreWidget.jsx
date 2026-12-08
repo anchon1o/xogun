@@ -9,6 +9,7 @@ import { loadFeltPreference, getFelt } from '../../lib/feltPreference'
 import { useToast } from '../../contexts/ToastContext'
 import ScoreTemplateCreator from './ScoreTemplateCreator'
 import { confirmDialog } from '../shared/ConfirmHost'
+import { tx } from '../../i18n'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -55,7 +56,7 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
       }, matchPlayers))
     }
     setSaving(false)
-    if (error) toast.error('Non se puido gardar a partida — téntao de novo')
+    if (error) toast.error(tx("Non se puido gardar a partida — téntao de novo"))
     else { onSaved?.(); onClose() }
   }
 
@@ -63,12 +64,12 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Gardar como partida</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Gardar como partida")}</h3>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 space-y-3">
-          {gameName && <p className="text-xogun-muted text-xs">Xogo: <span className="text-xogun-text">{gameName}</span></p>}
-          <p className="label mb-1">Quen gañou?</p>
+          {gameName && <p className="text-xogun-muted text-xs">{tx("Xogo:")} <span className="text-xogun-text">{gameName}</span></p>}
+          <p className="label mb-1">{tx("Quen gañou?")}</p>
           <div className="space-y-1">
             {sorted.map(p => (
               <label key={p.id} className="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-xogun-surface cursor-pointer">
@@ -81,9 +82,9 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
           </div>
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">Cancelar</button>
+          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50">
-            {saving ? 'Gardando...' : 'Gardar partida'}
+            {saving ? tx("Gardando...") : tx("Gardar partida")}
           </button>
         </div>
       </div>
@@ -127,7 +128,7 @@ function SaveInProgressButton({ players, totals, gameId, gameName, matchId, onSa
     }
     setSaving(false)
     if (hadError) {
-      toast.error('Non se puido gardar o progreso — téntao de novo')
+      toast.error(tx("Non se puido gardar o progreso — téntao de novo"))
     } else {
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
@@ -136,7 +137,7 @@ function SaveInProgressButton({ players, totals, gameId, gameName, matchId, onSa
 
   return (
     <button onClick={handleSave} disabled={saving} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 disabled:opacity-50">
-      <Bookmark size={12} /> {saving ? 'Gardando...' : saved ? '✓ Gardada' : 'Gardar e continuar despois'}
+      <Bookmark size={12} /> {saving ? tx("Gardando...") : saved ? tx("✓ Gardada") : tx("Gardar e continuar despois")}
     </button>
   )
 }
@@ -219,7 +220,7 @@ export default function ScoreWidget() {
   }
 
   async function reset() {
-    if (!(await confirmDialog('Reiniciar todas as puntuacións?', { confirmLabel: 'Reiniciar', danger: true }))) return
+    if (!(await confirmDialog(tx("Reiniciar todas as puntuacións?"), { confirmLabel: tx("Reiniciar"), danger: true }))) return
     setPlayers(p => p.map(x => ({ ...x, scores: [], sections: {} })))
     setActiveMatchId(null)
   }
@@ -241,15 +242,15 @@ export default function ScoreWidget() {
       {resumableMatch && (
         <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 flex items-center gap-2 animate-fade-in">
           <Bookmark size={14} className="text-xogun-accent flex-shrink-0" />
-          <p className="text-xs flex-1">Hai unha partida deste xogo gardada para continuar.</p>
-          <button onClick={resumeMatch} className="text-xogun-accent text-xs font-medium hover:underline flex-shrink-0">Retomar</button>
+          <p className="text-xs flex-1">{tx("Hai unha partida deste xogo gardada para continuar.")}</p>
+          <button onClick={resumeMatch} className="text-xogun-accent text-xs font-medium hover:underline flex-shrink-0">{tx("Retomar")}</button>
           <button onClick={dismissResumable} className="text-xogun-muted hover:text-xogun-text flex-shrink-0"><X size={13} /></button>
         </div>
       )}
 
       {hasSession && (
         <p className="text-xogun-muted text-xs -mt-1 flex items-center gap-1.5">
-          Usando xogadores da sesión activa {session.game ? `· ${session.game.name}` : ''}
+          {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
           {hasSections && <span className="flex items-center gap-1 text-xogun-accent"><LayoutList size={10} /> {template.name}</span>}
         </p>
       )}
@@ -319,7 +320,7 @@ export default function ScoreWidget() {
                   onKeyDown={e => e.key === 'Enter' && addScore(p.id)} />
                 <button onClick={() => addScore(p.id)} className="w-8 h-8 rounded-lg flex items-center justify-center text-xogun-bg text-sm font-bold flex-shrink-0"
                   style={{ background: `linear-gradient(135deg, ${p.color}, ${p.color}99)` }}>+</button>
-                <button onClick={() => undoScore(p.id)} className="text-xogun-muted hover:text-xogun-text transition-colors text-xs px-1" title="Desfacer">↩</button>
+                <button onClick={() => undoScore(p.id)} className="text-xogun-muted hover:text-xogun-text transition-colors text-xs px-1" title={tx("Desfacer")}>↩</button>
                 <button onClick={() => removePlayer(p.id)} className="text-xogun-muted hover:text-xogun-red transition-colors"><Trash2 size={13} /></button>
               </div>
             )
@@ -333,14 +334,14 @@ export default function ScoreWidget() {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-xogun-border">
-                <th className="text-left py-1 pr-2 text-xogun-muted font-medium">Rolda</th>
+                <th className="text-left py-1 pr-2 text-xogun-muted font-medium">{tx("Rolda")}</th>
                 {players.map(p => <th key={p.id} className="text-center px-1 text-xogun-muted font-medium" style={{ color: p.color }}>{p.name.split(' ')[0]}</th>)}
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: Math.max(...players.map(p => p.scores.length)) }, (_, i) => (
                 <tr key={i} className="border-b border-xogun-border/30">
-                  <td className="py-1 pr-2 text-xogun-muted">R{i + 1}</td>
+                  <td className="py-1 pr-2 text-xogun-muted">{tx("R")}{i + 1}</td>
                   {players.map(p => <td key={p.id} className="text-center px-1 text-xogun-text">{p.scores[i] ?? '—'}</td>)}
                 </tr>
               ))}
@@ -351,24 +352,24 @@ export default function ScoreWidget() {
 
       {/* Actions */}
       <div className="flex gap-2 pt-1 flex-wrap items-center">
-        {!hasSections && <button onClick={addPlayer} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5"><Plus size={12} /> Xogador</button>}
+        {!hasSections && <button onClick={addPlayer} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5"><Plus size={12} /> {tx("Xogador")}</button>}
         {user && !hasSections && session?.game && (
           <button onClick={() => setShowTemplateCreator(true)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
-            <LayoutList size={12} /> Crear plantilla
+            <LayoutList size={12} /> {tx("Crear plantilla")}
           </button>
         )}
         {user && hasScores && (
           <button onClick={() => setShowSaveModal(true)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
-            <Save size={12} /> Gardar como partida
+            <Save size={12} /> {tx("Gardar como partida")}
           </button>
         )}
         {user && session?.game && hasScores && (
           <SaveInProgressButton players={players} totals={totals} gameId={session?.game?.id} gameName={session?.game?.name}
             matchId={activeMatchId} onSaved={setActiveMatchId} />
         )}
-        {savedMsg && <span className="text-xogun-accent text-xs">✓ Partida gardada</span>}
+        {savedMsg && <span className="text-xogun-accent text-xs">{tx("✓ Partida gardada")}</span>}
         {templateMsg && <span className="text-xogun-accent text-xs">{templateMsg}</span>}
-        <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 ml-auto"><RotateCcw size={12} /> Reiniciar</button>
+        <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 ml-auto"><RotateCcw size={12} /> {tx("Reiniciar")}</button>
       </div>
 
       {showSaveModal && (

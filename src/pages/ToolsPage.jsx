@@ -26,6 +26,7 @@ import { Gamepad2, X, ChevronDown, Users, Save, Bookmark, BookOpen } from 'lucid
 import { useWakeLock } from '../hooks/useWakeLock'
 import { supabase } from '../lib/supabase'
 import QuickGuide from '../components/collection/QuickGuide'
+import { tx } from '../i18n'
 
 // Guía rápida do xogo da sesión, a man durante a partida
 function GuideModal({ gameId, onClose }) {
@@ -40,11 +41,11 @@ function GuideModal({ gameId, onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><BookOpen size={16} /> {game?.name || 'Guía'}</h2>
-          <button onClick={onClose} aria-label="Pechar"><X size={18} className="text-xogun-muted" /></button>
+          <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><BookOpen size={16} /> {game?.name || tx("Guía")}</h2>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 max-h-[70vh] overflow-y-auto">
-          {game ? <QuickGuide game={game} compact /> : <p className="text-xogun-muted text-sm">Cargando…</p>}
+          {game ? <QuickGuide game={game} compact /> : <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p>}
         </div>
       </div>
     </div>
@@ -61,22 +62,22 @@ function loadActiveTools(sessionId) {
 }
 
 const ALL_WIDGETS = [
-  { id: 'dice',       label: 'Dados',        emoji: '🎲', component: DiceWidget },
-  { id: 'scoreboard', label: 'Marcador',     emoji: '🏆', component: ScoreWidget },
-  { id: 'timer',      label: 'Temporizador', emoji: '⏱️', component: TimerWidget },
-  { id: 'turns',      label: 'Turnos',       emoji: '🔄', component: TurnWidget },
-  { id: 'music',      label: 'Música',       emoji: '🎵', component: MusicWidget },
-  { id: 'soundboard', label: 'Sons',         emoji: '🔊', component: SoundboardWidget },
-  { id: 'resource_bank',      label: 'Banco de recursos', emoji: '🏦', component: ResourceBankWidget },
-  { id: 'objective_counter',  label: 'Obxectivos',        emoji: '✅', component: ObjectiveCounterWidget },
-  { id: 'match_notes',        label: 'Notas',             emoji: '📝', component: MatchNotesWidget },
-  { id: 'team_generator',     label: 'Equipos',           emoji: '👥', component: TeamGeneratorWidget },
-  { id: 'role_dealer',        label: 'Roles',             emoji: '🎴', component: RoleDealerWidget },
-  { id: 'character_sheet',    label: 'Personaxes',        emoji: '📜', component: CharacterSheetWidget },
-  { id: 'social_game_launcher', label: 'Xogo social',     emoji: '🐺', component: SocialGameLauncherWidget },
-  { id: 'wavelength_launcher',  label: 'Escala',          emoji: '🎯', component: WavelengthLauncherWidget },
-  { id: 'top10_launcher',       label: 'Top 10',          emoji: '🔟', component: Top10LauncherWidget },
-  { id: 'first_player', label: 'Xogador inicial', emoji: '🎯', component: FirstPlayerWidget },
+  { id: 'dice',       label: tx("Dados"),        emoji: '🎲', component: DiceWidget },
+  { id: 'scoreboard', label: tx("Marcador"),     emoji: '🏆', component: ScoreWidget },
+  { id: 'timer',      label: tx("Temporizador"), emoji: '⏱️', component: TimerWidget },
+  { id: 'turns',      label: tx("Turnos"),       emoji: '🔄', component: TurnWidget },
+  { id: 'music',      label: tx("Música"),       emoji: '🎵', component: MusicWidget },
+  { id: 'soundboard', label: tx("Sons"),         emoji: '🔊', component: SoundboardWidget },
+  { id: 'resource_bank',      label: tx("Banco de recursos"), emoji: '🏦', component: ResourceBankWidget },
+  { id: 'objective_counter',  label: tx("Obxectivos"),        emoji: '✅', component: ObjectiveCounterWidget },
+  { id: 'match_notes',        label: tx("Notas"),             emoji: '📝', component: MatchNotesWidget },
+  { id: 'team_generator',     label: tx("Equipos"),           emoji: '👥', component: TeamGeneratorWidget },
+  { id: 'role_dealer',        label: tx("Roles"),             emoji: '🎴', component: RoleDealerWidget },
+  { id: 'character_sheet',    label: tx("Personaxes"),        emoji: '📜', component: CharacterSheetWidget },
+  { id: 'social_game_launcher', label: tx("Xogo social"),     emoji: '🐺', component: SocialGameLauncherWidget },
+  { id: 'wavelength_launcher',  label: tx("Escala"),          emoji: '🎯', component: WavelengthLauncherWidget },
+  { id: 'top10_launcher',       label: tx("Top 10"),          emoji: '🔟', component: Top10LauncherWidget },
+  { id: 'first_player', label: tx("Xogador inicial"), emoji: '🎯', component: FirstPlayerWidget },
 ]
 
 // Breakpoints: móbil (<768), táboa/iPad vertical (768–1100 en columna única), escritorio (>1100 en grid)
@@ -102,16 +103,16 @@ function SavePresetModal({ onSave, onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Gardar preset</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Gardar preset")}</h3>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 space-y-3">
-          <p className="text-xogun-muted text-xs">Gardarase a configuración actual de ferramentas para este xogo.</p>
-          <input className="input" placeholder="Nome do preset (ex: Catán rápido)" value={name} onChange={e => setName(e.target.value)} autoFocus />
+          <p className="text-xogun-muted text-xs">{tx("Gardarase a configuración actual de ferramentas para este xogo.")}</p>
+          <input className="input" placeholder={tx("Nome do preset (ex: Catán rápido)")} value={name} onChange={e => setName(e.target.value)} autoFocus />
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">Cancelar</button>
-          <button onClick={() => name.trim() && onSave(name.trim())} disabled={!name.trim()} className="btn-primary disabled:opacity-50">Gardar</button>
+          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
+          <button onClick={() => name.trim() && onSave(name.trim())} disabled={!name.trim()} className="btn-primary disabled:opacity-50">{tx("Gardar")}</button>
         </div>
       </div>
     </div>
@@ -162,7 +163,7 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
         <div className="modal-backdrop" onClick={() => setShowConfig(false)}>
           <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="font-display text-sm text-xogun-accent">Ferramentas activas</h3>
+              <h3 className="font-display text-sm text-xogun-accent">{tx("Ferramentas activas")}</h3>
               <button onClick={() => setShowConfig(false)}><X size={18} className="text-xogun-muted" /></button>
             </div>
             <div className="p-4 flex flex-col gap-2">
@@ -182,7 +183,7 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
           <WidgetErrorBoundary key={widgets[active]?.id} label={widgets[active]?.label}>
             <ActiveComponent />
           </WidgetErrorBoundary>
-        ) : <p className="text-xogun-muted text-center py-10 text-sm">Ningunha ferramenta activada. Toca a frecha arriba para elixir.</p>}
+        ) : <p className="text-xogun-muted text-center py-10 text-sm">{tx("Ningunha ferramenta activada. Toca a frecha arriba para elixir.")}</p>}
       </div>
       {widgets.length > 0 && (
         <div className="flex justify-center gap-2 py-2 bg-xogun-surface border-t border-xogun-border">
@@ -229,7 +230,7 @@ function GridView({ widgets, allWidgets, activeIds, onToggle }) {
         ))}
       </div>
       {widgets.length === 0 ? (
-        <p className="text-xogun-muted text-sm text-center py-10">Selecciona polo menos unha ferramenta arriba.</p>
+        <p className="text-xogun-muted text-sm text-center py-10">{tx("Selecciona polo menos unha ferramenta arriba.")}</p>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {widgets.map(w => <WidgetCard key={w.id} w={w} onToggle={onToggle} />)}
@@ -305,25 +306,25 @@ export default function ToolsPage() {
     <div>
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <div>
-          <h1 className="section-title">Ferramentas de partida</h1>
+          <h1 className="section-title">{tx("Ferramentas de partida")}</h1>
           <p className="section-subtitle flex items-center gap-2 flex-wrap">
             {session?.game && <span>🎲 {session.game.name}</span>}
             {session?.players?.length > 0 && (
               <span className="flex items-center gap-1"><Users size={11} /> {session.players.map(p => p.name).join(', ')}</span>
             )}
-            {!session?.game && !session?.players?.length && 'Utilidades para as túas sesións de xogo'}
+            {!session?.game && !session?.players?.length && tx("Utilidades para as túas sesións de xogo")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {saveMsg && <span className="text-xogun-accent text-xs">{saveMsg}</span>}
           {session?.game?.id && (
             <button onClick={() => setShowGuide(true)} className="btn-secondary flex items-center gap-1.5 text-xs">
-              <BookOpen size={13} /> Guía
+              <BookOpen size={13} /> {tx("Guía")}
             </button>
           )}
           {user && session?.game && (
             <button onClick={() => setShowSaveModal(true)} className="btn-ghost flex items-center gap-1.5 text-xs">
-              <Save size={13} /> Gardar preset
+              <Save size={13} /> {tx("Gardar preset")}
             </button>
           )}
           {presets.length > 0 && (
@@ -332,7 +333,7 @@ export default function ToolsPage() {
             </span>
           )}
           <button onClick={endSession} className="btn-ghost flex items-center gap-1.5 text-xs">
-            <Gamepad2 size={13} /> Nova sesión
+            <Gamepad2 size={13} /> {tx("Nova sesión")}
           </button>
         </div>
       </div>

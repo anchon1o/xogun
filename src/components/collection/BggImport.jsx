@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { X, Upload, CheckCircle } from 'lucide-react'
+import { tx } from '../../i18n'
 
 export default function BggImport({ onClose, onImported, userId }) {
   const [step, setStep]     = useState('upload')
@@ -42,9 +43,9 @@ export default function BggImport({ onClose, onImported, userId }) {
     reader.onload = ev => {
       try {
         const parsed = parseXml(ev.target.result)
-        if (!parsed.length) { setError('Non se atoparon xogos marcados como "poseídos".'); return }
+        if (!parsed.length) { setError(tx("Non se atoparon xogos marcados como \"poseídos\".")); return }
         setGames(parsed); setSelected(new Set(parsed.map((_, i) => i))); setStep('preview')
-      } catch { setError('Erro ao procesar o arquivo XML.') }
+      } catch { setError(tx("Erro ao procesar o arquivo XML.")) }
     }
     reader.readAsText(file)
   }
@@ -70,23 +71,23 @@ export default function BggImport({ onClose, onImported, userId }) {
     <div className="modal-backdrop">
       <div className="modal">
         <div className="modal-header">
-          <h2 className="font-display text-lg text-xogun-accent">Importar desde BoardGameGeek</h2>
+          <h2 className="font-display text-lg text-xogun-accent">{tx("Importar desde BoardGameGeek")}</h2>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5">
           {step === 'upload' && (
             <div className="space-y-4">
               <div className="bg-xogun-surface rounded-lg p-4 text-sm text-xogun-muted space-y-1">
-                <p className="font-medium text-xogun-text">Como exportar de BGG:</p>
+                <p className="font-medium text-xogun-text">{tx("Como exportar de BGG:")}</p>
                 <ol className="list-decimal list-inside space-y-1">
-                  <li>Vai a boardgamegeek.com → o teu perfil</li>
-                  <li>Abre a túa colección → exportar como XML</li>
-                  <li>Sube o arquivo aquí</li>
+                  <li>{tx("Vai a boardgamegeek.com → o teu perfil")}</li>
+                  <li>{tx("Abre a túa colección → exportar como XML")}</li>
+                  <li>{tx("Sube o arquivo aquí")}</li>
                 </ol>
               </div>
               <label className="flex flex-col items-center justify-center border-2 border-dashed border-xogun-border rounded-xl p-8 cursor-pointer hover:border-xogun-accent transition-colors">
                 <Upload size={24} className="text-xogun-muted mb-2" />
-                <span className="text-xogun-muted text-sm">Seleccionar arquivo XML de BGG</span>
+                <span className="text-xogun-muted text-sm">{tx("Seleccionar arquivo XML de BGG")}</span>
                 <input type="file" accept=".xml" className="hidden" onChange={handleFile} />
               </label>
               {error && <p className="text-xogun-red text-sm">{error}</p>}
@@ -95,9 +96,9 @@ export default function BggImport({ onClose, onImported, userId }) {
           {step === 'preview' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-xogun-muted">{selected.size} de {games.length} xogos seleccionados</p>
+                <p className="text-sm text-xogun-muted">{selected.size} de {games.length} {tx("xogos seleccionados")}</p>
                 <button onClick={() => selected.size === games.length ? setSelected(new Set()) : setSelected(new Set(games.map((_,i)=>i)))} className="btn-ghost text-xs">
-                  {selected.size === games.length ? 'Deseleccionar todo' : 'Seleccionar todo'}
+                  {selected.size === games.length ? tx("Deseleccionar todo") : tx("Seleccionar todo")}
                 </button>
               </div>
               <div className="space-y-1 max-h-80 overflow-y-auto">
@@ -115,19 +116,19 @@ export default function BggImport({ onClose, onImported, userId }) {
           {step === 'done' && (
             <div className="text-center py-8">
               <CheckCircle size={48} className="text-green-400 mx-auto mb-3" />
-              <p className="font-display text-xl">{result} xogos importados</p>
-              <p className="text-xogun-muted text-sm mt-1">Engadidos ao catálogo e á túa colección</p>
+              <p className="font-display text-xl">{result} {tx("xogos importados")}</p>
+              <p className="text-xogun-muted text-sm mt-1">{tx("Engadidos ao catálogo e á túa colección")}</p>
             </div>
           )}
         </div>
         <div className="modal-footer">
-          {step === 'done' ? <button onClick={onClose} className="btn-primary">Pechar</button>
+          {step === 'done' ? <button onClick={onClose} className="btn-primary">{tx("Pechar")}</button>
           : step === 'preview' ? <>
-            <button onClick={() => setStep('upload')} className="btn-secondary">Atrás</button>
+            <button onClick={() => setStep('upload')} className="btn-secondary">{tx("Atrás")}</button>
             <button onClick={handleImport} disabled={importing||!selected.size} className="btn-primary disabled:opacity-50">
-              {importing ? 'Importando...' : `Importar ${selected.size} xogos`}
+              {importing ? tx("Importando...") : tx("Importar {0} xogos", selected.size)}
             </button>
-          </> : <button onClick={onClose} className="btn-secondary">Cancelar</button>}
+          </> : <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>}
         </div>
       </div>
     </div>

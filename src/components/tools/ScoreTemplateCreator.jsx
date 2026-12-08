@@ -3,6 +3,7 @@ import { X, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { TEMPLATE_PRESETS } from '../../lib/scoreTemplates'
+import { tx } from '../../i18n'
 
 export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCreated }) {
   const { user, profile } = useAuth()
@@ -39,17 +40,16 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
       <div className="modal-backdrop" onClick={onClose}>
         <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
           <div className="modal-header">
-            <h3 className="font-display text-sm text-xogun-accent">Plantilla de marcador</h3>
+            <h3 className="font-display text-sm text-xogun-accent">{tx("Plantilla de marcador")}</h3>
             <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
           </div>
           <div className="p-4">
             <p className="text-xogun-muted text-sm">
-              Para crear unha plantilla precisas ter un xogo seleccionado na sesión.
-              Volve a "Configurar sesión" e elixe un xogo primeiro.
+              {tx("Para crear unha plantilla precisas ter un xogo seleccionado na sesión. Volve a \"Configurar sesión\" e elixe un xogo primeiro.")}
             </p>
           </div>
           <div className="modal-footer">
-            <button onClick={onClose} className="btn-primary">Entendido</button>
+            <button onClick={onClose} className="btn-primary">{tx("Entendido")}</button>
           </div>
         </div>
       </div>
@@ -60,14 +60,14 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-md" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">Nova plantilla de marcador</h3>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Nova plantilla de marcador")}</h3>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 space-y-4">
-          <p className="text-xogun-muted text-xs">Para: <span className="text-xogun-text">{gameName}</span></p>
+          <p className="text-xogun-muted text-xs">{tx("Para:")} <span className="text-xogun-text">{gameName}</span></p>
 
           <div>
-            <label className="label">Partir dun preset (opcional)</label>
+            <label className="label">{tx("Partir dun preset (opcional)")}</label>
             <div className="flex gap-1.5 flex-wrap">
               {TEMPLATE_PRESETS.filter(p => p.scoreSections.length > 0).map(p => (
                 <button key={p.name} onClick={() => applyPreset(p)} className="btn-secondary text-xs">{p.name}</button>
@@ -76,16 +76,16 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
           </div>
 
           <div>
-            <label className="label">Nome da plantilla</label>
-            <input className="input" placeholder="Ex: Marcador oficial" value={name} onChange={e => setName(e.target.value)} />
+            <label className="label">{tx("Nome da plantilla")}</label>
+            <input className="input" placeholder={tx("Ex: Marcador oficial")} value={name} onChange={e => setName(e.target.value)} />
           </div>
 
           <div>
-            <label className="label">Categorías de puntuación</label>
+            <label className="label">{tx("Categorías de puntuación")}</label>
             <div className="space-y-2">
               {sections.map((s, i) => (
                 <div key={s.id} className="flex gap-2">
-                  <input className="input flex-1" placeholder={`Categoría ${i + 1} (ex: Puntos de vitoria)`}
+                  <input className="input flex-1" placeholder={tx("Categoría {0} (ex: Puntos de vitoria)", i + 1)}
                     value={s.label} onChange={e => updateSection(s.id, e.target.value)} />
                   {sections.length > 1 && (
                     <button onClick={() => removeSection(s.id)} className="text-xogun-muted hover:text-xogun-red px-1"><Trash2 size={13} /></button>
@@ -94,20 +94,20 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
               ))}
             </div>
             <button onClick={addSection} className="btn-ghost flex items-center gap-1.5 text-xs mt-2">
-              <Plus size={12} /> Engadir categoría
+              <Plus size={12} /> {tx("Engadir categoría")}
             </button>
           </div>
 
           {!profile?.is_admin && (
             <p className="text-xogun-accent text-xs bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2">
-              ℹ️ Quedará pendente de aprobación antes de estar dispoñible para todos.
+              {tx("ℹ️ Quedará pendente de aprobación antes de estar dispoñible para todos.")}
             </p>
           )}
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">Cancelar</button>
+          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
           <button onClick={handleSave} disabled={saving || !name.trim()} className="btn-primary disabled:opacity-50">
-            {saving ? 'Gardando...' : 'Gardar plantilla'}
+            {saving ? tx("Gardando...") : tx("Gardar plantilla")}
           </button>
         </div>
       </div>

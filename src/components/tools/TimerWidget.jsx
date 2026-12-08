@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Play, Pause, RefreshCw, Plus } from 'lucide-react'
 import { useToolState } from '../../hooks/useToolState'
+import { tx } from '../../i18n'
 
 const PRESETS = [
   { label: '30s', secs: 30 },
@@ -97,7 +98,7 @@ export default function TimerWidget() {
     <div className="space-y-5">
       {/* Mode */}
       <div className="flex rounded-lg overflow-hidden border border-xogun-border w-fit mx-auto">
-        {[['countdown', 'Conta atrás'], ['stopwatch', 'Cronómetro']].map(([m, label]) => (
+        {[['countdown', tx("Conta atrás")], ['stopwatch', tx("Cronómetro")]].map(([m, label]) => (
           <button key={m} onClick={() => switchMode(m)}
             className={`px-4 py-2 text-sm font-medium transition-colors ${mode === m ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text bg-xogun-surface'}`}>
             {label}
@@ -117,7 +118,7 @@ export default function TimerWidget() {
             ))}
             <button onClick={() => setShowCustom(s => !s)}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1 ${showCustom ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-surface text-xogun-muted border border-xogun-border hover:border-xogun-accent'}`}>
-              <Plus size={11} /> Personalizado
+              <Plus size={11} /> {tx("Personalizado")}
             </button>
           </div>
           {showCustom && (
@@ -129,7 +130,7 @@ export default function TimerWidget() {
               <input type="number" min={0} max={59} placeholder="seg" value={customSec}
                 onChange={e => setCustomSec(e.target.value)}
                 className="input w-16 text-center" />
-              <button onClick={applyCustom} className="btn-secondary text-xs px-3">Usar</button>
+              <button onClick={applyCustom} className="btn-secondary text-xs px-3">{tx("Usar")}</button>
             </div>
           )}
         </div>
@@ -154,7 +155,7 @@ export default function TimerWidget() {
               {mins}:{secs}
             </span>
             <span className="text-xogun-muted text-xs font-mono tabular-nums mt-0.5">.{centis}</span>
-            {done && <span className="text-xogun-red text-xs mt-1 font-medium">⏰ Tempo!</span>}
+            {done && <span className="text-xogun-red text-xs mt-1 font-medium">{tx("⏰ Tempo!")}</span>}
           </div>
         </div>
 

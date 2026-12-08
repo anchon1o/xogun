@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2, MessageSquare, Filter } from 'lucide-react'
 import { useAdminFeedback, FEEDBACK_STATUSES, statusMeta, kindMeta } from '../../hooks/useFeedback'
+import { tx, locale } from '../../i18n'
 
 export default function AdminFeedback() {
   const { items, loading, updateStatus, deleteFeedback } = useAdminFeedback()
@@ -21,9 +22,9 @@ export default function AdminFeedback() {
 
   return (
     <div>
-      <h2 className="font-display text-xl text-xogun-accent mb-1">Feedback dos usuarios</h2>
+      <h2 className="font-display text-xl text-xogun-accent mb-1">{tx("Feedback dos usuarios")}</h2>
       <p className="text-xogun-muted text-sm mb-5">
-        Fallos reportados e propostas de mellora enviadas desde a app.
+        {tx("Fallos reportados e propostas de mellora enviadas desde a app.")}
       </p>
 
       {/* Filtros por estado */}
@@ -32,7 +33,7 @@ export default function AdminFeedback() {
           className={`badge transition-colors ${filter === 'all'
             ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10'
             : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
-          <Filter size={10} className="inline mr-1" />Todos ({items.length})
+          <Filter size={10} className="inline mr-1" />{tx("Todos (")}{items.length})
         </button>
         {FEEDBACK_STATUSES.map(s => (
           <button key={s.id} onClick={() => setFilter(s.id)}
@@ -45,10 +46,10 @@ export default function AdminFeedback() {
       </div>
 
       {loading ? (
-        <p className="text-xogun-muted text-sm">Cargando...</p>
+        <p className="text-xogun-muted text-sm">{tx("Cargando...")}</p>
       ) : filtered.length === 0 ? (
         <p className="text-xogun-muted text-sm">
-          {filter === 'all' ? 'Aínda non hai feedback dos usuarios. ✅' : 'Non hai nada neste estado.'}
+          {filter === 'all' ? tx("Aínda non hai feedback dos usuarios. ✅") : tx("Non hai nada neste estado.")}
         </p>
       ) : (
         <div className="space-y-3">
@@ -64,9 +65,9 @@ export default function AdminFeedback() {
                       <span className="mr-1">{kd.emoji}</span>{f.title}
                     </p>
                     <p className="text-xogun-muted text-xs mt-0.5">
-                      {f.profiles?.display_name || 'Anónimo'}
+                      {f.profiles?.display_name || tx("Anónimo")}
                       {f.page && <> · <span className="font-mono text-[10px]">{f.page}</span></>}
-                      {' · '}{new Date(f.created_at).toLocaleDateString('gl', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {' · '}{new Date(f.created_at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -91,7 +92,7 @@ export default function AdminFeedback() {
                 {f.admin_note && (
                   <div className="bg-xogun-accent/5 border border-xogun-accent/20 rounded-lg p-2.5">
                     <p className="text-xogun-muted text-[10px] mb-0.5 flex items-center gap-1">
-                      <MessageSquare size={9} /> Resposta enviada:
+                      <MessageSquare size={9} /> {tx("Resposta enviada:")}
                     </p>
                     <p className="text-xogun-text text-xs">{f.admin_note}</p>
                   </div>
@@ -99,7 +100,7 @@ export default function AdminFeedback() {
 
                 {/* Campo de nota */}
                 <input className="input text-xs"
-                  placeholder="Nota ou resposta para o usuario (opcional)..."
+                  placeholder={tx("Nota ou resposta para o usuario (opcional)...")}
                   value={noteDraft[f.id] ?? ''}
                   onChange={e => setNoteDraft(prev => ({ ...prev, [f.id]: e.target.value }))} />
 

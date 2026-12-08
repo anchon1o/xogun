@@ -3,6 +3,7 @@ import { Gamepad2, Plus, X, Users, LayoutList } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolPresets } from '../../hooks/useToolPresets'
+import { tx } from '../../i18n'
 
 export default function SessionSetup({ onDone, onSkip }) {
   const { startSession } = useGameSession()
@@ -33,13 +34,13 @@ export default function SessionSetup({ onDone, onSkip }) {
     <div className="max-w-md mx-auto py-8">
       <div className="text-center mb-6">
         <Gamepad2 size={40} className="text-xogun-accent mx-auto mb-3" />
-        <h2 className="font-display text-xl text-xogun-text mb-1">Configurar sesión</h2>
-        <p className="text-xogun-muted text-sm">O xogo e os xogadores compartiranse en todas as ferramentas.</p>
+        <h2 className="font-display text-xl text-xogun-text mb-1">{tx("Configurar sesión")}</h2>
+        <p className="text-xogun-muted text-sm">{tx("O xogo e os xogadores compartiranse en todas as ferramentas.")}</p>
       </div>
 
       {/* Game picker */}
       <div className="mb-5">
-        <label className="label">Xogo (opcional)</label>
+        <label className="label">{tx("Xogo (opcional)")}</label>
         {selectedGame ? (
           <div className="flex items-center gap-2 card py-2">
             {selectedGame.images?.[0]
@@ -50,7 +51,7 @@ export default function SessionSetup({ onDone, onSkip }) {
           </div>
         ) : (
           <>
-            <input className="input" placeholder="Buscar xogo..." value={search} onChange={e => setSearch(e.target.value)} />
+            <input className="input" placeholder={tx("Buscar xogo...")} value={search} onChange={e => setSearch(e.target.value)} />
             {search && (
               <div className="mt-1 space-y-1 max-h-40 overflow-y-auto">
                 {games.slice(0, 6).map(g => (
@@ -60,7 +61,7 @@ export default function SessionSetup({ onDone, onSkip }) {
                     {g.name}
                   </button>
                 ))}
-                {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">Sen resultados</p>}
+                {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">{tx("Sen resultados")}</p>}
               </div>
             )}
           </>
@@ -70,11 +71,11 @@ export default function SessionSetup({ onDone, onSkip }) {
       {/* Score template picker (only if game selected and has templates) */}
       {selectedGame && scoreTemplates.length > 0 && (
         <div className="mb-5">
-          <label className="label flex items-center gap-1.5"><LayoutList size={11} /> Plantilla de marcador</label>
+          <label className="label flex items-center gap-1.5"><LayoutList size={11} /> {tx("Plantilla de marcador")}</label>
           <div className="space-y-1.5">
             <button onClick={() => setSelectedTemplateId(null)}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm border transition-colors ${!selectedTemplateId ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
-              Xenérico (rondas simples)
+              {tx("Xenérico (rondas simples)")}
             </button>
             {scoreTemplates.map(t => (
               <button key={t.id} onClick={() => setSelectedTemplateId(t.id)}
@@ -88,11 +89,11 @@ export default function SessionSetup({ onDone, onSkip }) {
 
       {/* Players */}
       <div className="mb-6">
-        <label className="label flex items-center gap-1.5"><Users size={11} /> Xogadores</label>
+        <label className="label flex items-center gap-1.5"><Users size={11} /> {tx("Xogadores")}</label>
         <div className="space-y-2">
           {names.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={`Xogador ${i + 1}`} value={n}
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n}
                 onChange={e => updateName(i, e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSlot()} />
               {names.length > 1 && (
@@ -102,13 +103,13 @@ export default function SessionSetup({ onDone, onSkip }) {
           ))}
         </div>
         <button onClick={addSlot} className="btn-ghost flex items-center gap-1 text-xs mt-2">
-          <Plus size={12} /> Engadir xogador
+          <Plus size={12} /> {tx("Engadir xogador")}
         </button>
       </div>
 
       <div className="flex gap-2">
-        {onSkip && <button onClick={onSkip} className="btn-secondary flex-1">Omitir</button>}
-        <button onClick={confirm} className="btn-primary flex-1">Comezar sesión</button>
+        {onSkip && <button onClick={onSkip} className="btn-secondary flex-1">{tx("Omitir")}</button>}
+        <button onClick={confirm} className="btn-primary flex-1">{tx("Comezar sesión")}</button>
       </div>
     </div>
   )
