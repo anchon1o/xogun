@@ -53,9 +53,10 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
     const text = `${slide.label}. ${slide.items.join('. ')}`
     const u = new SpeechSynthesisUtterance(text)
     const voices = synth.getVoices()
-    const v = voices.find(x => x.lang?.toLowerCase().startsWith('gl')) || voices.find(x => x.lang?.toLowerCase().startsWith('es'))
+    const pref = game?.guide_lang === 'es' ? ['es', 'gl'] : ['gl', 'es']
+    const v = voices.find(x => x.lang?.toLowerCase().startsWith(pref[0])) || voices.find(x => x.lang?.toLowerCase().startsWith(pref[1]))
     if (v) u.voice = v
-    u.lang = v?.lang || 'gl-ES'
+    u.lang = v?.lang || (game?.guide_lang === 'es' ? 'es-ES' : 'gl-ES')
     u.rate = 1.02
     const started = performance.now()
     const est = Math.max(3000, text.split(/\s+/).length * 380)

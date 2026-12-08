@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { BookOpen, FileText, Youtube, ExternalLink, Play, Search, Sparkles, Edit2 } from 'lucide-react'
-import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration, parseGuide } from './explainer'
+import { GUIDE_SECTIONS, hasExplainer, explainerSeconds, fmtDuration, parseGuide, localizeGuide } from './explainer'
 import TableLayout, { hasLayout } from './TableLayout'
 import ExplainerPlayer from './ExplainerPlayer'
 import { tx } from '../../i18n'
@@ -48,7 +48,8 @@ export function VideoEmbed({ video, autoPlay = false }) {
 export function hasGuide(game) { return hasExplainer(game) }
 
 // Bloque «Como se xoga»: explicación gráfica propia + vídeo + manual
-export default function QuickGuide({ game, onEdit, compact = false }) {
+export default function QuickGuide({ game: rawGame, onEdit, compact = false }) {
+  const game = useMemo(() => localizeGuide(rawGame), [rawGame])
   const [player, setPlayer] = useState(null) // índice da diapositiva inicial
   const [showVideo, setShowVideo] = useState(false)
   const steps = GUIDE_SECTIONS.filter(s => game?.[s.field]?.trim())
