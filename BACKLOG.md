@@ -55,9 +55,44 @@
 | P33 | Estatísticas por xogo (partidas, quen gaña máis, récord, duración media) | Baixo | 🧪 | `useGameStats` |
 | P34 | Menú inferior no móbil e tarxetas táctiles (botóns visibles sen rato) | Medio | 🔵 | Seguinte |
 | P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🔵 | |
-| P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🔵 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
+| P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🟠 Plan 1.1–1.3 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
 | P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
+
+---
+
+## 🗺️ Plan de traballo (decidido por Antonio, dec 2026)
+
+Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xogar**. A tarefa diaria fai o primeiro paso pendente (⬜) da fase activa, márcao ✔️ aquí e pasa ao seguinte. Os contidos das fichas (guías, vídeos, regras, fundas) complétaos á parte a tarefa horaria «completar xogos».
+
+**Fase 1 · Colección**
+- ✔️ 1.0 Comprobar Supabase: `cousas-6`, `-7`, `-8` e `-9` xa están aplicados (dec 2026)
+- 🟠 1.1 Escáner, base de datos: `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` código ↔ xogo). Ficheiro feito (sen DROP, idempotente); falta aplicalo. A tarefa diaria apícao con execute_sql se a táboa non existe; se Supabase pide confirmación, avisa a Antonio para executalo no SQL Editor
+- ⬜ 1.2 Escáner, interface (P24): botón «Escanear» en Engadir xogo. Cámara con `BarcodeDetector` (Chrome/Android); se o navegador non o ten (iPhone), escribir os números. Código coñecido → ficha e «Engadir á miña colección»; descoñecido → buscar o xogo no catálogo e vincular (insert en `game_barcodes`)
+- ⬜ 1.3 Escáner na ficha: «Vincular código de barras» e ver o código gardado (admin pode corrixir)
+- ⬜ 1.4 «Eu tamén o teño» cun toque na ludoteca do grupo e na colección doutra persoa (P35)
+- ⬜ 1.5 Revisar o comparador (P08) e arranxar o que falle no móbil
+
+**Fase 2 · Ferramentas para a partida**
+- ⬜ 2.1 PWA instalable (P09, sen push): `manifest.webmanifest`, iconas 192/512 desde o favicon, `theme-color`, service worker mínimo (cache do shell; nunca cachear `/api` nin Supabase)
+- ⬜ 2.2 Aviso «Instalar Xōgun» discreto no inicio (Android: `beforeinstallprompt`; iPhone: instrucións «Compartir → Engadir á pantalla de inicio»)
+- ⬜ 2.3 Editor visual de guías con vista previa en directo (ExplainerPlayer ao lado / debaixo no móbil)
+- ⬜ 2.4 Editor das explicacións en castelán (`guide_*_es`) no mesmo editor, con pestana GL/ES
+
+**Fase 3 · Organizar a que xogar**
+- ⬜ 3.1 Recomendacións (P11) na ficha: «Se che gusta este…» por categorías/mecánicas comúns e Media Xōgun
+- ⬜ 3.2 «Que xogamos?»: marcar os recomendados que ninguén xogou aínda (novidades da ludoteca)
+- 🔵 3.3 Subscrición ao calendario (enlace .ics que se actualiza só) — **decide Antonio**: precisa unha función /api nova e un enlace secreto por usuario
+
+### 📱 Para probar no móbil (o máis importante marcado 🧪)
+- Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
+- Ficha: pestanas, explicación con voz, vídeo, disposición na mesa, fundas
+- Préstamos: prestar un xogo, ver o distintivo e o filtro «Prestados»
+- Grupos: crear un, entrar co código noutro usuario, ver a ludoteca combinada
+- «Que xogamos?» con 4 persoas e 90 min
+- Ferramentas: marcador, recargar a páxina e comprobar que lembra a partida
+- Cambiar a castelán coa bandeira e volver
+- Calendario: «Engadir ao meu calendario» e cambiar Vou/Non vou
 
 ---
 

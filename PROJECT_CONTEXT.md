@@ -20,9 +20,12 @@ Pendente de confirmar con Antonio:
 - [ ] Repo substituído por esta versión e build de Vercel OK
 - [ ] Probado: login, colección (311 + 109), panel Admin → Usuarios, feedback, Top 10
 - [x] Executado `sql/cousas-5-valoracions-e-capas.sql`
-- [ ] Executar `sql/cousas-6-guias-e-partidas.sql` (guía rápida e partidas visibles para quen xogou)
-- [ ] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
-- [ ] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
+- [x] Executar `sql/cousas-6-guias-e-partidas.sql` (guía rápida e partidas visibles para quen xogou)
+- [x] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
+- [x] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
+- [ ] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
+
+**Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
 ---
 
@@ -173,6 +176,7 @@ Detalle e estados en **BACKLOG.md**.
 - P43: Fundas en games.sleeves [{w,h,count,label}] (mm; w/h null = medida descoñecida). /fundas suma as dos xogos que tes.
 - P44: Música de fondo sen ficheiros: Web Audio xerativo (src/lib/ambient.js), botón flotante á esquerda; segue soando ao cambiar de páxina.
 - P45: Idiomas: galego (por defecto) e castelán. Todo texto de interface vai con `tx("texto galego")` (src/i18n) e a súa tradución en src/i18n/es.js; con variables, `tx("Quedan {0} xogos", n)`. O selector de bandeira (só a actual á vista) cambia o idioma e recarga a páxina. As datas usan `locale` de src/i18n. As explicacións teñen versión castelá en games.guide_*_es (theme, goal, setup, turn, end, tips, layout); localizeGuide() úsaas cando o idioma é castelán e existe guide_goal_es; se non, amósase o galego. Na disposición en castelán as palabras clave (zona e tipo) van en galego e só se traducen os textos. Os nomes dos xogos NUNCA se traducen (quedan como na edición que se ten). Os textos do catálogo gardados en galego na base de datos (categorías, mecánicas, avatares, frases de Top 10, conceptos de Onda, roles dos xogos sociais) tradúcense ao amosalos con tx() e entradas en es.js; as mensaxes de erro das /api tradúcense en src/lib/adminApi.js. As fundas levan label (galego) e label_es; amósanse con sleeveLabel().
+- P46: Códigos de barras sen BGG: táboa `game_barcodes` (code EAN/UPC 8–14 díxitos → game_id). Calquera membro vincula un código novo; corrixir só quen o creou ou admin. Escáner con `BarcodeDetector` do navegador e, se non existe (iPhone), escribir os números.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
