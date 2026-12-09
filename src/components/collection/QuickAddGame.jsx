@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { adminApi } from '../../lib/adminApi'
 import { normalizeText } from '../../hooks/useGames'
-import { X, Search, Loader2, Check, PenLine, ListPlus, Users, Clock, ArrowLeft, Library } from 'lucide-react'
+import { X, Search, Loader2, Check, PenLine, ListPlus, Users, Clock, ArrowLeft, Library, ScanLine } from 'lucide-react'
+import BarcodeScan from './BarcodeScan'
 import { tx } from '../../i18n'
 
 // Engadir xogos rápido: escribes o nome (ou pegas a ligazón de BGG), tocas o bo e listo.
@@ -65,7 +66,7 @@ export default function QuickAddGame({ onClose, onSaved, onManual, user, profile
 
         <div className="px-4 flex gap-2 flex-wrap">
           <div className="flex rounded-lg border border-xogun-border overflow-hidden text-xs">
-            {[['one', Search, tx("Un xogo")], ['many', ListPlus, tx("Varios")]].map(([k, Icon, l]) => (
+            {[['one', Search, tx("Un xogo")], ['scan', ScanLine, tx("Escanear")], ['many', ListPlus, tx("Varios")]].map(([k, Icon, l]) => (
               <button key={k} onClick={() => setTab(k)}
                 className={`px-3 py-1.5 flex items-center gap-1 ${tab === k ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted'}`}><Icon size={13} />{l}</button>
             ))}
@@ -81,7 +82,9 @@ export default function QuickAddGame({ onClose, onSaved, onManual, user, profile
         <div className="flex-1 overflow-y-auto p-4">
           {tab === 'one'
             ? <OneGame {...{ catalog, user, isAdmin, status, addToMine, hasGame, toast, onSaved: saved }} />
-            : <ManyGames {...{ catalog, user, isAdmin, status, addToMine, toast, onSaved: saved }} />}
+            : tab === 'scan'
+              ? <BarcodeScan {...{ catalog, user, status, addToMine, hasGame, toast, onSaved: saved }} />
+              : <ManyGames {...{ catalog, user, isAdmin, status, addToMine, toast, onSaved: saved }} />}
         </div>
 
         <div className="px-4 py-3 border-t border-xogun-border flex items-center justify-between text-xs text-xogun-muted">

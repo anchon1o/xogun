@@ -67,8 +67,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 1 · Colección**
 - ✔️ 1.0 Comprobar Supabase: `cousas-6`, `-7`, `-8` e `-9` xa están aplicados (dec 2026)
-- 🟠 1.1 Escáner, base de datos: `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` código ↔ xogo). Ficheiro feito (sen DROP, idempotente); falta aplicalo. A tarefa diaria apícao con execute_sql se a táboa non existe; se Supabase pide confirmación, avisa a Antonio para executalo no SQL Editor
-- ⬜ 1.2 Escáner, interface (P24): botón «Escanear» en Engadir xogo. Cámara con `BarcodeDetector` (Chrome/Android); se o navegador non o ten (iPhone), escribir os números. Código coñecido → ficha e «Engadir á miña colección»; descoñecido → buscar o xogo no catálogo e vincular (insert en `game_barcodes`)
+- ✔️ 1.1 Escáner, base de datos: `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` código ↔ xogo), aplicado en Supabase (dec 2026)
+- ✔️ 1.2 Escáner, interface (P24, `BarcodeScan.jsx`, pestana «Escanear»): botón «Escanear» en Engadir xogo. Cámara con `BarcodeDetector` (Chrome/Android); se o navegador non o ten (iPhone), escribir os números. Código coñecido → ficha e «Engadir á miña colección»; descoñecido → buscar o xogo no catálogo e vincular (insert en `game_barcodes`)
 - ⬜ 1.3 Escáner na ficha: «Vincular código de barras» e ver o código gardado (admin pode corrixir)
 - ⬜ 1.4 «Eu tamén o teño» cun toque na ludoteca do grupo e na colección doutra persoa (P35)
 - ⬜ 1.5 Revisar o comparador (P08) e arranxar o que falle no móbil
@@ -93,6 +93,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Ferramentas: marcador, recargar a páxina e comprobar que lembra a partida
 - Cambiar a castelán coa bandeira e volver
 - Calendario: «Engadir ao meu calendario» e cambiar Vou/Non vou
+- Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
@@ -114,6 +115,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Escáner de códigos de barras en Engadir xogo: cámara (BarcodeDetector) ou números a man; código coñecido → engadir á colección; novo → vincular a un xogo do catálogo (`game_barcodes`) | Dec 2026 |
 | 🧪 Calendario: botón «Engadir ao meu calendario» (.ics) en cada sesión, confirmación antes de eliminar unha sesión, cambiar a resposta Vou/Non vou despois de responder, botóns máis grandes e con aria-label | Dec 2026 |
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |
 | 🧪 Disposición na mesa (TableLayout.jsx, games.guide_layout): vista cenital na diapositiva de Preparación, na ficha e con vista previa no editor | Nov 2026 |

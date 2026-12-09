@@ -23,7 +23,7 @@ Pendente de confirmar con Antonio:
 - [x] Executar `sql/cousas-6-guias-e-partidas.sql` (guía rápida e partidas visibles para quen xogou)
 - [x] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
 - [x] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
-- [ ] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
+- [x] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
