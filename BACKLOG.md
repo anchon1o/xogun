@@ -30,7 +30,7 @@
 | P05 | `ErrorBoundary` por widget en ToolsPage | Medio | 🧪 | |
 | P06 | Sistema de feedback in-app | Alto | 🧪 | Táboa `feedback`, botón flotante, perfil, `/admin/feedback` |
 | P07 | Top 10 — xogo party con xuíz rotativo | Medio | 🧪 | `/top10`, mín. 3 xogadores |
-| P08 | Verificar o comparador de xogos | Baixo | 🟡 Revisar | `GameCompareModal` existe |
+| P08 | Verificar o comparador de xogos | Baixo | 🧪 | Plan 1.5 |
 | P09 | PWA instalable | Alto | 🔵 | Push reais, audio en 2º plano |
 | P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
 | P11 | Recomendacións | Medio | 🔵 | Heurística por categorías/mecánicas |
@@ -71,7 +71,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 1.2 Escáner, interface (P24, `BarcodeScan.jsx`, pestana «Escanear»): botón «Escanear» en Engadir xogo. Cámara con `BarcodeDetector` (Chrome/Android); se o navegador non o ten (iPhone), escribir os números. Código coñecido → ficha e «Engadir á miña colección»; descoñecido → buscar o xogo no catálogo e vincular (insert en `game_barcodes`)
 - ✔️ 1.3 Escáner na ficha (`GameBarcodes.jsx`, pestana Info): ver os códigos gardados, «Vincular» coa cámara ou os números; se o código xa é doutro xogo, quen o vinculou ou un admin pode «Movelo a este xogo»; lapis para corrixir os números (dec 2026)
 - ✔️ 1.4 «Eu tamén o teño» cun toque (`AlsoHaveButton`, botón «+ Teño» na tarxeta) na ludoteca do grupo e na colección doutra persoa; se o tiñas como Quero/Favorito pasa a Teño. «Ti tamén» e «en común» contan só os «Teño» (dec 2026)
-- ⬜ 1.5 Revisar o comparador (P08) e arranxar o que falle no móbil
+- ✔️ 1.5 Comparador (P08) revisado: xa non descarga o catálogo enteiro en cada letra; pantalla completa no móbil sen táboa ancha (etiqueta enriba, un valor por columna); resalta a mellor Media Xōgun e as categorías/mecánicas en común; botóns de quitar grandes e con aria-label; Escape pecha (dec 2026)
 
 **Fase 2 · Ferramentas para a partida**
 - ⬜ 2.1 PWA instalable (P09, sen push): `manifest.webmanifest`, iconas 192/512 desde o favicon, `theme-color`, service worker mínimo (cache do shell; nunca cachear `/api` nin Supabase)
@@ -95,6 +95,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Calendario: «Engadir ao meu calendario» e cambiar Vou/Non vou
 - Ficha → Info → «Código de barras» → «Vincular»: escanear ou escribir os números; probar cun código xa vinculado a outro xogo
 - Grupo ou colección dun amigo: tocar «+ Teño» nun xogo que non tes e comprobar que aparece na túa colección
+- Xogos → «Comparar»: engadir 3 xogos e comprobar que todo cabe sen mover a pantalla de lado
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -117,6 +118,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Comparador revisado para o móbil (pantalla completa, sen scroll lateral, mellor nota e etiquetas en común resaltadas, busca sen recargar o catálogo) | Dec 2026 |
 | 🧪 Ficha → Info → «Código de barras»: ver, vincular, corrixir os números e mover un código mal vinculado (quen o creou ou admin) | Dec 2026 |
 | 🧪 «+ Teño» nas tarxetas da ludoteca do grupo e da colección doutra persoa | Dec 2026 |
 | 🧪 Escáner de códigos de barras en Engadir xogo: cámara (BarcodeDetector) ou números a man; código coñecido → engadir á colección; novo → vincular a un xogo do catálogo (`game_barcodes`) | Dec 2026 |

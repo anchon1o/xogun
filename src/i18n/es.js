@@ -1013,4 +1013,7 @@ export default {
   "Cargando…": "Cargando…",
   "Eu tamén teño {0}": "Yo también tengo {0}",
   "Eu tamén o teño": "Yo también lo tengo",
+  "en común resaltadas": "en común resaltadas",
+  "Quitar {0} da comparación": "Quitar {0} de la comparación",
+  "Engade outro xogo para comparar.": "Añade otro juego para comparar.",
 }
