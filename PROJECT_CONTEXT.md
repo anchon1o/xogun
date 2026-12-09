@@ -179,6 +179,7 @@ Detalle e estados en **BACKLOG.md**.
 - P46: Códigos de barras sen BGG: táboa `game_barcodes` (code EAN/UPC 8–14 díxitos → game_id). Calquera membro vincula un código novo; corrixir só quen o creou ou admin. Escáner con `BarcodeDetector` do navegador e, se non existe (iPhone), escribir os números.
 - P47: Na ficha (pestana Info) vense e vincúlanse os códigos de barras (`GameBarcodes`). Non se borran vínculos (non hai política DELETE): un código mal vinculado móvese ao xogo correcto (update de game_id) ou córrixense os números, só quen o vinculou ou admin. `BarcodeInput` (cámara + números) compártese co escáner de Engadir xogo.
 - P48: «Eu tamén o teño» = botón «+ Teño» fóra do botón da tarxeta (`AlsoHaveButton`); se o xogo estaba como Quero/Favorito, pasa a Teño.
+- P49: PWA sen push: `public/sw.js` só garda o shell (index.html e `/assets/` con hash) e iconas; NUNCA `/api` nin outros dominios (Supabase, fontes, YouTube). Navegacións primeiro á rede (cada despregue vese ao recargar). Ao cambiar a estratexia, subir `CACHE` (`xogun-shell-vN`). O rexistro vai nun script en `index.html` (fóra do bundle) e sáltase en localhost; `?sw=1` forza o rexistro para probar.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

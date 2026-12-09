@@ -31,7 +31,7 @@
 | P06 | Sistema de feedback in-app | Alto | 🧪 | Táboa `feedback`, botón flotante, perfil, `/admin/feedback` |
 | P07 | Top 10 — xogo party con xuíz rotativo | Medio | 🧪 | `/top10`, mín. 3 xogadores |
 | P08 | Verificar o comparador de xogos | Baixo | 🧪 | Plan 1.5 |
-| P09 | PWA instalable | Alto | 🔵 | Push reais, audio en 2º plano |
+| P09 | PWA instalable | Alto | 🟠 | Instalable e abre sen rede (Plan 2.1) 🧪; falta o aviso «Instalar» (2.2). Push reais e audio en 2º plano: fóra do plan |
 | P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
 | P11 | Recomendacións | Medio | 🔵 | Heurística por categorías/mecánicas |
 | P12 | Exportar calendario a `.ics` | Baixo | 🧪 | Botón por sesión en `/calendario` (aviso 2 h antes) |
@@ -74,7 +74,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 1.5 Comparador (P08) revisado: xa non descarga o catálogo enteiro en cada letra; pantalla completa no móbil sen táboa ancha (etiqueta enriba, un valor por columna); resalta a mellor Media Xōgun e as categorías/mecánicas en común; botóns de quitar grandes e con aria-label; Escape pecha (dec 2026)
 
 **Fase 2 · Ferramentas para a partida**
-- ⬜ 2.1 PWA instalable (P09, sen push): `manifest.webmanifest`, iconas 192/512 desde o favicon, `theme-color`, service worker mínimo (cache do shell; nunca cachear `/api` nin Supabase)
+- ✔️ 2.1 PWA instalable (P09, sen push): `public/manifest.webmanifest`, iconas 192/512/maskable e apple-touch-icon (casco centrado) en `public/icons/`, `theme-color` e metas de iPhone, `public/sw.js` (páxinas: primeiro a rede; `/assets/`: caché e limpeza da versión vella en cada despregue; nunca `/api` nin outros dominios). Rexístrase desde `index.html`, non en localhost (dec 2026)
 - ⬜ 2.2 Aviso «Instalar Xōgun» discreto no inicio (Android: `beforeinstallprompt`; iPhone: instrucións «Compartir → Engadir á pantalla de inicio»)
 - ⬜ 2.3 Editor visual de guías con vista previa en directo (ExplainerPlayer ao lado / debaixo no móbil)
 - ⬜ 2.4 Editor das explicacións en castelán (`guide_*_es`) no mesmo editor, con pestana GL/ES
@@ -95,6 +95,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Calendario: «Engadir ao meu calendario» e cambiar Vou/Non vou
 - Ficha → Info → «Código de barras» → «Vincular»: escanear ou escribir os números; probar cun código xa vinculado a outro xogo
 - Grupo ou colección dun amigo: tocar «+ Teño» nun xogo que non tes e comprobar que aparece na túa colección
+- Instalar Xōgun: Android/Chrome → menú ⋮ → «Instalar app»; iPhone/Safari → Compartir → «Engadir á pantalla de inicio». Abrila desde a icona (sen barra do navegador) e, en modo avión, comprobar que abre
 - Xogos → «Comparar»: engadir 3 xogos e comprobar que todo cabe sen mover a pantalla de lado
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
@@ -118,6 +119,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 PWA: Xōgun instalable na pantalla de inicio (manifest, iconas, service worker que abre a app sen rede e non garda datos) | Dec 2026 |
 | 🧪 Comparador revisado para o móbil (pantalla completa, sen scroll lateral, mellor nota e etiquetas en común resaltadas, busca sen recargar o catálogo) | Dec 2026 |
 | 🧪 Ficha → Info → «Código de barras»: ver, vincular, corrixir os números e mover un código mal vinculado (quen o creou ou admin) | Dec 2026 |
 | 🧪 «+ Teño» nas tarxetas da ludoteca do grupo e da colección doutra persoa | Dec 2026 |
