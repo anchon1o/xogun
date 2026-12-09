@@ -54,8 +54,8 @@
 | P32 | Ficha nova: pantalla completa no móbil, 2 columnas en tablet/ordenador, pestanas Xogar/Notas/Partidas/Info | Medio | 🧪 | |
 | P33 | Estatísticas por xogo (partidas, quen gaña máis, récord, duración media) | Baixo | 🧪 | `useGameStats` |
 | P34 | Menú inferior no móbil e tarxetas táctiles (botóns visibles sen rato) | Medio | 🔵 | Seguinte |
-| P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🔵 | |
-| P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🟠 Plan 1.1–1.3 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
+| P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🟠 | «Eu tamén o teño» feito (Plan 1.4); modo «Varios» en Engadir xogo | |
+| P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🧪 Plan 1.1–1.3 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
 | P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
 
@@ -69,8 +69,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 1.0 Comprobar Supabase: `cousas-6`, `-7`, `-8` e `-9` xa están aplicados (dec 2026)
 - ✔️ 1.1 Escáner, base de datos: `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` código ↔ xogo), aplicado en Supabase (dec 2026)
 - ✔️ 1.2 Escáner, interface (P24, `BarcodeScan.jsx`, pestana «Escanear»): botón «Escanear» en Engadir xogo. Cámara con `BarcodeDetector` (Chrome/Android); se o navegador non o ten (iPhone), escribir os números. Código coñecido → ficha e «Engadir á miña colección»; descoñecido → buscar o xogo no catálogo e vincular (insert en `game_barcodes`)
-- ⬜ 1.3 Escáner na ficha: «Vincular código de barras» e ver o código gardado (admin pode corrixir)
-- ⬜ 1.4 «Eu tamén o teño» cun toque na ludoteca do grupo e na colección doutra persoa (P35)
+- ✔️ 1.3 Escáner na ficha (`GameBarcodes.jsx`, pestana Info): ver os códigos gardados, «Vincular» coa cámara ou os números; se o código xa é doutro xogo, quen o vinculou ou un admin pode «Movelo a este xogo»; lapis para corrixir os números (dec 2026)
+- ✔️ 1.4 «Eu tamén o teño» cun toque (`AlsoHaveButton`, botón «+ Teño» na tarxeta) na ludoteca do grupo e na colección doutra persoa; se o tiñas como Quero/Favorito pasa a Teño. «Ti tamén» e «en común» contan só os «Teño» (dec 2026)
 - ⬜ 1.5 Revisar o comparador (P08) e arranxar o que falle no móbil
 
 **Fase 2 · Ferramentas para a partida**
@@ -93,6 +93,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Ferramentas: marcador, recargar a páxina e comprobar que lembra a partida
 - Cambiar a castelán coa bandeira e volver
 - Calendario: «Engadir ao meu calendario» e cambiar Vou/Non vou
+- Ficha → Info → «Código de barras» → «Vincular»: escanear ou escribir os números; probar cun código xa vinculado a outro xogo
+- Grupo ou colección dun amigo: tocar «+ Teño» nun xogo que non tes e comprobar que aparece na túa colección
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -115,6 +117,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Ficha → Info → «Código de barras»: ver, vincular, corrixir os números e mover un código mal vinculado (quen o creou ou admin) | Dec 2026 |
+| 🧪 «+ Teño» nas tarxetas da ludoteca do grupo e da colección doutra persoa | Dec 2026 |
 | 🧪 Escáner de códigos de barras en Engadir xogo: cámara (BarcodeDetector) ou números a man; código coñecido → engadir á colección; novo → vincular a un xogo do catálogo (`game_barcodes`) | Dec 2026 |
 | 🧪 Calendario: botón «Engadir ao meu calendario» (.ics) en cada sesión, confirmación antes de eliminar unha sesión, cambiar a resposta Vou/Non vou despois de responder, botóns máis grandes e con aria-label | Dec 2026 |
 | 🧪 Como se xoga con infografías SVG por paso (ExplainerArt) + foto opcional por paso (games.guide_images) | Nov 2026 |

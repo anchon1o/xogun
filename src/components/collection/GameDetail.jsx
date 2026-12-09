@@ -15,6 +15,7 @@ import CoverUploadButton from '../shared/CoverUploadButton'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
+import GameBarcodes from './GameBarcodes'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -320,6 +321,7 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
         </dd></>}
         {game.languages?.length > 0 && <><dt className="text-xogun-muted flex items-center gap-1"><Globe size={12} /> {tx("Idiomas")}</dt><dd>{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</dd></>}
       </dl>
+      <GameBarcodes game={game} user={user} isAdmin={isAdmin} toast={toast} />
       {game.bgg_id && (
         <a href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`} target="_blank" rel="noopener noreferrer"
           className="text-xogun-accent text-xs inline-flex items-center gap-1 hover:underline">

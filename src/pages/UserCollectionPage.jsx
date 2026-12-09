@@ -9,6 +9,8 @@ import { UserAvatar } from '../hooks/useAvatars'
 import { displayName } from '../hooks/useGroups'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
+import AlsoHaveButton from '../components/shared/AlsoHaveButton'
+import { useToast } from '../contexts/ToastContext'
 import { tx } from '../i18n'
 
 const TABS = [
@@ -20,8 +22,10 @@ const TABS = [
 // Colección doutra persoa (só o que esa persoa deixa ver)
 export default function UserCollectionPage() {
   const { userId } = useParams()
-  const { user } = useAuth()
-  const { hasGame } = useCollection(user?.id)
+  const { user, profile } = useAuth()
+  const toast = useToast()
+  const { getEntry, addToCollection } = useCollection(user?.id)
+  const ownsToo = id => getEntry(id)?.status === 'owned'
   const ratingStats = useRatingStats()
   const [person, setPerson] = useState(null)
   const [entries, setEntries] = useState([])
@@ -53,7 +57,7 @@ export default function UserCollectionPage() {
       .sort((a, b) => a.games.name.localeCompare(b.games.name, 'gl'))
   }, [entries, tab, query])
 
-  const shared = entries.filter(e => e.status === 'owned' && hasGame(e.games.id)).length
+  const shared = entries.filter(e => e.status === 'owned' && ownsToo(e.games.id)).length
 
   if (loading) return <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p>
   if (!person) return <p className="text-xogun-muted text-sm">{tx("Non se atopou esta persoa.")}</p>
@@ -99,10 +103,11 @@ export default function UserCollectionPage() {
           {list.map(e => {
             const g = e.games, r = ratingStats[g.id]
             return (
-              <button key={g.id} onClick={() => setDetail(g)} className="card-hover text-left p-1.5">
+              <div key={g.id} className="relative">
+              <button onClick={() => setDetail(g)} className="card-hover text-left p-1.5 w-full">
                 <div className="aspect-square rounded-md overflow-hidden bg-xogun-surface mb-2 relative">
                   <ImagePreview src={g.images?.[0]} alt={g.name} fill fallbackIcon="🎲" />
-                  {hasGame(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 rounded bg-xogun-accent text-xogun-bg">{tx("Ti tamén")}</span>}
+                  {ownsToo(g.id) && <span className="absolute top-1 left-1 text-[10px] px-1 py-0.5 rounded bg-xogun-accent text-xogun-bg">{tx("Ti tamén")}</span>}
                   {e.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-white">📦</span>}
                 </div>
                 <p className="text-[11px] font-medium leading-tight line-clamp-2 min-h-[2.2em]">{g.name}</p>
@@ -110,6 +115,9 @@ export default function UserCollectionPage() {
                   {e.personal_rating ? tx("A súa nota: {0}", e.personal_rating) : r?.avg ? tx("★ {0} en Xōgun", r.avg.toFixed(1)) : ' '}
                 </p>
               </button>
+              {user && <AlsoHaveButton game={g} entry={getEntry(g.id)} addToCollection={addToCollection}
+                visibility={profile?.collection_visibility} toast={toast} className="top-2.5 right-2.5" />}
+              </div>
             )
           })}
         </div>

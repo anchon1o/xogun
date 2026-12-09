@@ -15,15 +15,11 @@ export function cleanCode(raw) {
   return d.length >= 8 && d.length <= 14 ? d : null
 }
 
-export default function BarcodeScan({ catalog, user, status, addToMine, hasGame, toast, onSaved }) {
+// Cámara (se o navegador le códigos) + caixa para escribir os números. Chama a onCode(código limpo).
+export function BarcodeInput({ onCode, toast, submitLabel }) {
   const [manual, setManual] = useState('')
   const [camOn, setCamOn] = useState(false)
   const [camErr, setCamErr] = useState('')
-  const [checking, setChecking] = useState(false)
-  const [code, setCode] = useState(null)        // código lido
-  const [game, setGame] = useState(null)        // xogo vinculado (se o hai)
-  const [linkQ, setLinkQ] = useState('')
-  const [busy, setBusy] = useState(false)
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const loopRef = useRef(null)
@@ -55,7 +51,7 @@ export default function BarcodeScan({ catalog, user, status, addToMine, hasGame,
           try {
             const found = await detector.detect(videoRef.current)
             const c = found.map(f => cleanCode(f.rawValue)).find(Boolean)
-            if (c) { navigator.vibrate?.(60); stopCam(); resolve(c) }
+            if (c) { navigator.vibrate?.(60); stopCam(); onCode(c) }
           } catch {}
         }, 300)
       })
@@ -65,20 +61,57 @@ export default function BarcodeScan({ catalog, user, status, addToMine, hasGame,
     }
   }
 
+  function submitManual(e) {
+    e.preventDefault()
+    const c = cleanCode(manual)
+    if (!c) { toast.error(tx("Un código de barras ten entre 8 e 14 números")); return }
+    setManual('')
+    onCode(c)
+  }
+
+  return (
+    <div>
+      {hasDetector ? (
+        camOn ? (
+          <div className="relative rounded-xl overflow-hidden bg-black aspect-[4/3]">
+            <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
+            <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 h-24 border-2 border-xogun-accent/80 rounded-lg pointer-events-none" />
+            <button onClick={stopCam} className="absolute bottom-2 right-2 btn-secondary text-xs px-3 py-1.5 flex items-center gap-1">
+              <CameraOff size={13} /> {tx("Parar")}
+            </button>
+          </div>
+        ) : (
+          <button onClick={startCam} className="btn-primary w-full py-4 flex items-center justify-center gap-2">
+            <Camera size={18} /> {tx("Escanear coa cámara")}
+          </button>
+        )
+      ) : (
+        <p className="text-xs text-xogun-muted leading-relaxed">{tx("Este navegador non le códigos coa cámara (pasa en iPhone). Escribe os números que hai debaixo das barras.")}</p>
+      )}
+      {camErr && <p className="text-xs text-xogun-red mt-2">{camErr}</p>}
+
+      <form onSubmit={submitManual} className="flex gap-2 mt-4">
+        <input className="input flex-1 font-mono" inputMode="numeric" autoComplete="off" placeholder={tx("Números do código de barras")}
+          value={manual} onChange={e => setManual(e.target.value)} aria-label={tx("Números do código de barras")} />
+        <button type="submit" className="btn-secondary px-4">{submitLabel || tx("Buscar")}</button>
+      </form>
+    </div>
+  )
+}
+
+export default function BarcodeScan({ catalog, user, status, addToMine, hasGame, toast, onSaved }) {
+  const [checking, setChecking] = useState(false)
+  const [code, setCode] = useState(null)        // código lido
+  const [game, setGame] = useState(null)        // xogo vinculado (se o hai)
+  const [linkQ, setLinkQ] = useState('')
+  const [busy, setBusy] = useState(false)
+
   async function resolve(c) {
     setCode(c); setGame(null); setLinkQ(''); setChecking(true)
     const { data, error } = await supabase.from('game_barcodes').select('code, game:games(id, name, images)').eq('code', c).maybeSingle()
     setChecking(false)
     if (error) { toast.error(tx("Aínda non se poden gardar códigos de barras")); return }
     setGame(data?.game || null)
-  }
-
-  function submitManual(e) {
-    e.preventDefault()
-    const c = cleanCode(manual)
-    if (!c) { toast.error(tx("Un código de barras ten entre 8 e 14 números")); return }
-    setManual('')
-    resolve(c)
   }
 
   async function addKnown(g) {
@@ -163,30 +196,7 @@ export default function BarcodeScan({ catalog, user, status, addToMine, hasGame,
   // ── Cámara e entrada manual ──
   return (
     <div>
-      {hasDetector ? (
-        camOn ? (
-          <div className="relative rounded-xl overflow-hidden bg-black aspect-[4/3]">
-            <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-            <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 h-24 border-2 border-xogun-accent/80 rounded-lg pointer-events-none" />
-            <button onClick={stopCam} className="absolute bottom-2 right-2 btn-secondary text-xs px-3 py-1.5 flex items-center gap-1">
-              <CameraOff size={13} /> {tx("Parar")}
-            </button>
-          </div>
-        ) : (
-          <button onClick={startCam} className="btn-primary w-full py-4 flex items-center justify-center gap-2">
-            <Camera size={18} /> {tx("Escanear coa cámara")}
-          </button>
-        )
-      ) : (
-        <p className="text-xs text-xogun-muted leading-relaxed">{tx("Este navegador non le códigos coa cámara (pasa en iPhone). Escribe os números que hai debaixo das barras.")}</p>
-      )}
-      {camErr && <p className="text-xs text-xogun-red mt-2">{camErr}</p>}
-
-      <form onSubmit={submitManual} className="flex gap-2 mt-4">
-        <input className="input flex-1 font-mono" inputMode="numeric" autoComplete="off" placeholder={tx("Números do código de barras")}
-          value={manual} onChange={e => setManual(e.target.value)} aria-label={tx("Números do código de barras")} />
-        <button type="submit" className="btn-secondary px-4">{tx("Buscar")}</button>
-      </form>
+      <BarcodeInput onCode={resolve} toast={toast} />
       <p className="text-xs text-xogun-muted mt-3 leading-relaxed">{tx("Apunta ao código de barras da caixa. Se xa o vinculou alguén, sae o xogo; se non, vincúlalo ti unha vez e queda para todos.")}</p>
     </div>
   )

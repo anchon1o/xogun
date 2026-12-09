@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useGroups, useSharedLibrary, displayName } from '../hooks/useGroups'
 import { useCollection } from '../hooks/useCollection'
+import AlsoHaveButton from '../components/shared/AlsoHaveButton'
 import { useRatingStats } from '../hooks/useGameRating'
 import { UserAvatar } from '../hooks/useAvatars'
 import { confirmDialog } from '../components/shared/ConfirmHost'
@@ -93,7 +94,8 @@ function GroupDetail({ group, userId, actions }) {
   const toast = useToast()
   const navigate = useNavigate()
   const ratingStats = useRatingStats()
-  const { hasGame } = useCollection(userId)
+  const { hasGame, getEntry, addToCollection } = useCollection(userId)
+  const { profile } = useAuth()
   const memberIds = useMemo(() => group.members.map(m => m.id), [group.members])
   const { entries, loading } = useSharedLibrary(memberIds)
   const [query, setQuery] = useState('')
@@ -209,7 +211,8 @@ function GroupDetail({ group, userId, actions }) {
             {library.map(it => {
               const r = ratingStats[it.game.id]
               return (
-                <button key={it.game.id} onClick={() => setDetail(it.game)} className="card-hover text-left p-2 flex flex-col">
+                <div key={it.game.id} className="relative flex">
+                <button onClick={() => setDetail(it.game)} className="card-hover text-left p-2 flex flex-col w-full">
                   <div className="aspect-[4/3] rounded-md overflow-hidden bg-xogun-surface mb-2 relative">
                     <ImagePreview src={it.game.images?.[0]} alt={it.game.name} fill fallbackIcon="🎲" />
                     {r?.avg > 0 && <span className="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-xogun-accent">★ {r.avg.toFixed(1)}</span>}
@@ -219,6 +222,11 @@ function GroupDetail({ group, userId, actions }) {
                     {it.people.map(id => nameOf(id) + (it.loaned.includes(id) ? ' 📦' : '')).join(', ')}
                   </p>
                 </button>
+                {!it.people.includes(userId) && (
+                  <AlsoHaveButton game={it.game} entry={getEntry(it.game.id)} addToCollection={addToCollection}
+                    visibility={profile?.collection_visibility} toast={toast} className="top-3 left-3" />
+                )}
+                </div>
               )
             })}
           </div>
