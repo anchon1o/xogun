@@ -31,7 +31,7 @@
 | P06 | Sistema de feedback in-app | Alto | 🧪 | Táboa `feedback`, botón flotante, perfil, `/admin/feedback` |
 | P07 | Top 10 — xogo party con xuíz rotativo | Medio | 🧪 | `/top10`, mín. 3 xogadores |
 | P08 | Verificar o comparador de xogos | Baixo | 🧪 | Plan 1.5 |
-| P09 | PWA instalable | Alto | 🟠 | Instalable e abre sen rede (Plan 2.1) 🧪; falta o aviso «Instalar» (2.2). Push reais e audio en 2º plano: fóra do plan |
+| P09 | PWA instalable | Alto | 🧪 | Instalable e abre sen rede (Plan 2.1) e aviso «Instalar» no inicio (2.2). Push reais e audio en 2º plano: fóra do plan |
 | P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
 | P11 | Recomendacións | Medio | 🔵 | Heurística por categorías/mecánicas |
 | P12 | Exportar calendario a `.ics` | Baixo | 🧪 | Botón por sesión en `/calendario` (aviso 2 h antes) |
@@ -75,8 +75,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 2 · Ferramentas para a partida**
 - ✔️ 2.1 PWA instalable (P09, sen push): `public/manifest.webmanifest`, iconas 192/512/maskable e apple-touch-icon (casco centrado) en `public/icons/`, `theme-color` e metas de iPhone, `public/sw.js` (páxinas: primeiro a rede; `/assets/`: caché e limpeza da versión vella en cada despregue; nunca `/api` nin outros dominios). Rexístrase desde `index.html`, non en localhost (dec 2026)
-- ⬜ 2.2 Aviso «Instalar Xōgun» discreto no inicio (Android: `beforeinstallprompt`; iPhone: instrucións «Compartir → Engadir á pantalla de inicio»)
-- ⬜ 2.3 Editor visual de guías con vista previa en directo (ExplainerPlayer ao lado / debaixo no móbil)
+- ✔️ 2.2 Aviso «Instalar Xōgun» discreto no inicio (`InstallHint.jsx` no panel): Android/Chrome usa `beforeinstallprompt` (capturado en `index.html` antes de que monte React); iPhone/iPad amosa «Compartir → Engadir á pantalla de inicio». Non sae se xa se abre como app; a X escóndeo 30 días (dec 2026)
+- ✔️ 2.3 Editor de guías con vista previa en directo (`GuidePreview.jsx` en `GameForm`): a pantalla do paso que se edita vese ao lado (tablet/ordenador, fiado ao desprazar) ou debaixo do paso (móbil), coa mesma ilustración e frases; «Ver desde aquí» e «Ver toda» abren o ExplainerPlayer co texto sen gardar (dec 2026)
 - ⬜ 2.4 Editor das explicacións en castelán (`guide_*_es`) no mesmo editor, con pestana GL/ES
 
 **Fase 3 · Organizar a que xogar**
@@ -97,13 +97,16 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Grupo ou colección dun amigo: tocar «+ Teño» nun xogo que non tes e comprobar que aparece na túa colección
 - Instalar Xōgun: Android/Chrome → menú ⋮ → «Instalar app»; iPhone/Safari → Compartir → «Engadir á pantalla de inicio». Abrila desde a icona (sen barra do navegador) e, en modo avión, comprobar que abre
 - Xogos → «Comparar»: engadir 3 xogos e comprobar que todo cabe sen mover a pantalla de lado
+- Inicio: debe saír «Instalar Xōgun». Android: «Instalar» abre o diálogo do sistema; iPhone: «Instalar» amosa os 3 pasos. A X escóndeo; aberta xa como app non debe saír
+- Ficha → editar → «Como se xoga»: escribir nun paso e ver a pantalla debaixo ao momento; «Ver desde aquí» abre a explicación nese paso
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
-- Editor visual de guías con previsualización en directo
+- Editor das explicacións en castelán (Plan 2.4)
+- Bug visual: `xogun-accent` está definido como `var(--xogun-accent)` en `tailwind.config.js`, así que as opacidades (`bg-xogun-accent/10`, `/30`, `/50`… ~100 usos) non xeran cor e eses fondos e bordos tinguidos non se ven. Arranxo proposto: definir a cor cunha función que use `color-mix` cando hai opacidade. Cambia o aspecto de moitas pantallas, por iso **decide Antonio**
 
 ---
 
@@ -119,6 +122,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Editor de «Como se xoga» con vista previa en directo do paso que se escribe e botóns «Ver desde aquí» / «Ver toda» | Dec 2026 |
+| 🧪 Aviso «Instalar Xōgun» no inicio (botón en Android/Chrome, instrucións en iPhone), escondible 30 días | Dec 2026 |
 | 🧪 PWA: Xōgun instalable na pantalla de inicio (manifest, iconas, service worker que abre a app sen rede e non garda datos) | Dec 2026 |
 | 🧪 Comparador revisado para o móbil (pantalla completa, sen scroll lateral, mellor nota e etiquetas en común resaltadas, busca sen recargar o catálogo) | Dec 2026 |
 | 🧪 Ficha → Info → «Código de barras»: ver, vincular, corrixir os números e mover un código mal vinculado (quen o creou ou admin) | Dec 2026 |

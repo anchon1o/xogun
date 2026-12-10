@@ -5,6 +5,7 @@ import { useGroups } from '../hooks/useGroups'
 import { useGameSession } from '../contexts/GameSessionContext'
 import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Camera } from 'lucide-react'
 import Logo from '../components/shared/Logo'
+import InstallHint from '../components/shared/InstallHint'
 import { tx } from '../i18n'
 
 // Inicio con sesión: un panel útil en vez da portada de dúas metades
@@ -60,6 +61,8 @@ function Dashboard({ user, username, isAdmin }) {
           </div>
         ))}
       </div>
+
+      <InstallHint />
 
       {isAdmin && noCover > 0 && (
         <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">

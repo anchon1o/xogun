@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Plus, Trash2, Search } from 'lucide-react'
+import { X, Plus, Trash2, Search, Play } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
@@ -10,6 +10,8 @@ import CoverUploadButton from '../shared/CoverUploadButton'
 import { youtubeSearchUrl } from './QuickGuide'
 import { GUIDE_SECTIONS, parseGuide, explainerSeconds, fmtDuration } from './explainer'
 import TableLayout, { parseLayout } from './TableLayout'
+import GuidePreview from './GuidePreview'
+import ExplainerPlayer from './ExplainerPlayer'
 import { parseSleeves, sleevesToText, sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { tx } from '../../i18n'
 
@@ -53,6 +55,9 @@ export default function GameForm({ game, onClose, onSaved }) {
   const [error, setError]             = useState('')
   const [duplicate, setDuplicate]     = useState(null)
   const [suggestionSent, setSuggestionSent] = useState(false)
+  // Plan 2.3: paso que se está editando (vista previa) e reprodutor completo (índice de inicio ou null)
+  const [previewField, setPreviewField] = useState(() => (GUIDE_SECTIONS.find(g => game?.[g.field]?.trim()) || GUIDE_SECTIONS[0]).field)
+  const [playFrom, setPlayFrom] = useState(null)
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
   function toggleArray(key, id) {
@@ -171,7 +176,7 @@ export default function GameForm({ game, onClose, onSaved }) {
 
   return (
     <div className="modal-backdrop">
-      <div className="modal">
+      <div className="modal md:max-w-4xl">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{!game ? tx("Engadir xogo ao catálogo") : isAdmin ? tx("Editar xogo") : tx("Suxerir edición")}</h2>
           <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
@@ -304,12 +309,19 @@ export default function GameForm({ game, onClose, onSaved }) {
                 const secs = explainerSeconds(form)
                 const over = secs > 300
                 return secs > 0 && (
-                  <span className={`badge flex-shrink-0 ${over ? 'border-xogun-red text-xogun-red' : 'border-xogun-accent text-xogun-accent'}`}>
-                    ≈ {fmtDuration(secs)}{over ? tx(" · demasiado longa") : ''}
-                  </span>
+                  <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+                    <span className={`badge ${over ? 'border-xogun-red text-xogun-red' : 'border-xogun-accent text-xogun-accent'}`}>
+                      ≈ {fmtDuration(secs)}{over ? tx(" · demasiado longa") : ''}
+                    </span>
+                    <button type="button" onClick={() => setPlayFrom(0)} className="btn-ghost text-[11px] py-1 flex items-center gap-1">
+                      <Play size={12} /> {tx("Ver toda")}
+                    </button>
+                  </div>
                 )
               })()}
             </div>
+            <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:gap-5 md:items-start">
+            <div className="space-y-3 min-w-0">
             {GUIDE_SECTIONS.map(s => {
               const lines = parseGuide(form[s.field])
               const long = lines.filter(l => l.length > 90).length
@@ -319,7 +331,8 @@ export default function GameForm({ game, onClose, onSaved }) {
                   <label className="label flex items-center gap-1.5"><Icon size={12} /> {s.label}
                     {lines.length > 0 && <span className={`ml-auto text-[10px] ${lines.length > s.max ? 'text-xogun-red' : 'text-xogun-muted'}`}>{lines.length}/{s.max} {tx("liñas")}</span>}
                   </label>
-                  <textarea className="input" rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[s.field]} onChange={e => set(s.field, e.target.value)}
+                  <textarea className={`input ${previewField === s.field ? 'md:border-xogun-accent' : ''}`} rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[s.field]}
+                    onChange={e => { set(s.field, e.target.value); setPreviewField(s.field) }} onFocus={() => setPreviewField(s.field)}
                     placeholder={s.hint} />
                   <div className="flex items-center gap-2 mt-1">
                     {form.guide_images?.[s.field] ? (
@@ -335,9 +348,17 @@ export default function GameForm({ game, onClose, onSaved }) {
                     )}
                   </div>
                   {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} {tx("liña")}{long > 1 ? 's' : ''} {tx("moi longa")}{long > 1 ? 's' : ''}: {tx("mellor partila.")}</p>}
+                  {previewField === s.field && (
+                    <div className="md:hidden mt-2"><GuidePreview game={form} field={s.field} onPlay={setPlayFrom} /></div>
+                  )}
                 </div>
               )
             })}
+            </div>
+            <div className="hidden md:block md:sticky md:top-0">
+              <GuidePreview game={form} field={previewField} onPlay={setPlayFrom} />
+            </div>
+            </div>
             <LayoutEditor form={form} set={set} />
           </div>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
@@ -349,6 +370,9 @@ export default function GameForm({ game, onClose, onSaved }) {
           </button>
         </div>
       </div>
+      {playFrom !== null && (
+        <ExplainerPlayer game={form} startAt={playFrom} onClose={() => setPlayFrom(null)} />
+      )}
     </div>
   )
 }

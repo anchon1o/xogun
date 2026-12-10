@@ -154,7 +154,7 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
                 <ol className="space-y-2.5">
                   {slide.items.map((it, i) => (
                     <li key={i} className="flex gap-3 items-start text-lg sm:text-2xl leading-snug animate-fade-in" style={{ animationDelay: `${i * 0.35}s`, animationFillMode: 'both' }}>
-                      <span className="mt-0.5 w-7 h-7 rounded-full bg-xogun-accent/90 text-xogun-bg text-sm flex items-center justify-center flex-shrink-0 font-bold">{i + 1}</span>
+                      <span className="mt-0.5 w-7 h-7 rounded-full bg-xogun-accent text-xogun-bg text-sm flex items-center justify-center flex-shrink-0 font-bold">{i + 1}</span>
                       <span><Highlight text={it} /></span>
                     </li>
                   ))}
