@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV } from '../lib/exportMatches'
@@ -11,6 +11,20 @@ export default function MatchesPage() {
   const navigate = useNavigate()
   const { matches, loading, deleteMatch } = useMatches(user?.id)
   const [activeTab, setActiveTab] = useState('finished')
+  // ?partida=<id> (desde «Ver en Partidas» do Marcador): resalta e leva a esa partida
+  const [params] = useSearchParams()
+  const highlightId = params.get('partida')
+  const scrolledRef = useRef(false)
+  useEffect(() => {
+    if (!highlightId || scrolledRef.current || loading) return
+    const target = matches.find(m => m.id === highlightId)
+    if (!target) return
+    if (target.status !== 'finished') setActiveTab('all')
+    scrolledRef.current = true
+    requestAnimationFrame(() => {
+      document.getElementById(`partida-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }, [highlightId, matches, loading])
 
   const filtered = matches.filter(m => {
     if (activeTab === 'planned')  return m.status === 'planned'
@@ -61,7 +75,8 @@ export default function MatchesPage() {
       ) : (
         <div className="space-y-3">
           {filtered.map(match => (
-            <div key={match.id} className="card hover:border-xogun-accent/30 transition-colors">
+            <div key={match.id} id={`partida-${match.id}`}
+              className={`card transition-colors ${match.id === highlightId ? 'border-xogun-accent/60 bg-xogun-accent/5 ring-1 ring-xogun-accent/30' : 'hover:border-xogun-accent/30'}`}>
               <div className="flex items-start gap-4">
                 <div className="flex-1 min-w-0">
                   <h3 className="font-medium text-sm">{match.game_name || match.games?.name || tx("Sen xogo")}</h3>
@@ -76,7 +91,7 @@ export default function MatchesPage() {
                       <span className="flex items-center gap-1"><Clock size={10} />{match.duration_mins} min</span>
                     )}
                     {match.match_players?.length > 0 && (
-                      <span className="flex items-center gap-1"><Users size={10} />{match.match_players.length} xogadores</span>
+                      <span className="flex items-center gap-1"><Users size={10} />{tx("{0} xogadores", match.match_players.length)}</span>
                     )}
                   </div>
                   {match.match_players?.length > 0 && (

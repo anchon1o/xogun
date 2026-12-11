@@ -189,6 +189,7 @@ Detalle e estados en **BACKLOG.md**.
 - P56 (dec 2026): Antonio deixa as decisións pendentes a criterio de Claude. Decidido: non facer a subscrición .ics (3.3); arranxar a cor de acento con opacidade (4.0); nova Fase 4 «Na mesa» = gardar a partida desde o Marcador (4.1–4.2). Os resumos para Antonio, sempre en castelán.
 - P57: Cores do tema con opacidade: `withAlpha()` en tailwind.config.js (color-mix sobre a variable CSS). As clases `xogun-*/N` funcionan para todas as cores con var.
 - P58: «Rematar partida» no Marcador garda a partida (duración desde `session.startedAt`, gañador editable) e suma +1 a `times_played` só na colección de quen a garda (RLS: cada un só toca a súa). Os xogadores da sesión gárdanse como `guest_name`.
+- P59: Tras gardar no Marcador, `score.lastSaved` (aviso) e `score.startedAt` (inicio da partida seguinte, prevalece sobre `session.startedAt`) gárdanse con `useToolState`. Partidas acepta `?partida=<id>` para resaltar unha. Fase 4 rematada (dec 2026); seguinte fase proposta: «Despois da partida» (historial por xogo e por persoa en Partidas con filtros, e editar/borrar unha partida gardada con confirmDialog).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

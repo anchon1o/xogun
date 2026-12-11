@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState, mergePlayers } from '../../hooks/useToolState'
@@ -65,6 +66,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       winner: winnerIds.has(p.id),
     }))
     let error
+    let savedId = matchId
     if (matchId) {
       // Partida retomada: péchase e actualízanse os xogadores (por nome)
       ;({ error } = await updateMatch(matchId, {
@@ -80,7 +82,8 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
         }
       }
     } else {
-      ;({ error } = await createMatch({
+      let data
+      ;({ data, error } = await createMatch({
         game_id: gameId || null,
         game_name: gameName || null,
         status: 'finished',
@@ -89,6 +92,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
         duration_mins: duration,
         scores,
       }, matchPlayers))
+      savedId = data?.id || null
     }
     if (error) {
       setSaving(false)
@@ -98,7 +102,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     const bumped = await bumpTimesPlayed(user?.id, gameId)
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
-    onSaved?.()
+    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name) })
     onClose()
   }
 
@@ -230,6 +234,10 @@ export default function ScoreWidget() {
   const [templateMsg, setTemplateMsg] = useState('')
   const [activeMatchId, setActiveMatchId] = useToolState('score.matchId', null)
   const [resumableMatch, setResumableMatch] = useState(null)
+  // Última partida gardada desde o marcador (para o aviso «Ver en Partidas» / «Outra partida»)
+  const [lastSaved, setLastSaved] = useToolState('score.lastSaved', null)
+  // Inicio da partida actual; tras «Outra partida» xa non vale o inicio da sesión
+  const [roundStartedAt, setRoundStartedAt] = useToolState('score.startedAt', null)
   const { matches } = useMatches(user?.id)
 
   // Detecta se hai unha partida "active" (gardada para continuar) para este xogo
@@ -283,10 +291,20 @@ export default function ScoreWidget() {
     setPlayers(p => p.map(x => x.id === playerId ? { ...x, sections: { ...x.sections, [sectionId]: val } } : x))
   }
 
+  // Outra partida cos mesmos xogadores: marcador a cero e reloxo desde agora
+  function anotherMatch() {
+    setPlayers(p => p.map(x => ({ ...x, scores: [], sections: {} })))
+    setInputs({})
+    setActiveMatchId(null)
+    setRoundStartedAt(Date.now())
+    setLastSaved(null)
+  }
+
   async function reset() {
     if (!(await confirmDialog(tx("Reiniciar todas as puntuacións?"), { confirmLabel: tx("Reiniciar"), danger: true }))) return
     setPlayers(p => p.map(x => ({ ...x, scores: [], sections: {} })))
     setActiveMatchId(null)
+    setLastSaved(null)
   }
 
   const totals = players.map(p => ({
@@ -309,6 +327,32 @@ export default function ScoreWidget() {
           <p className="text-xs flex-1">{tx("Hai unha partida deste xogo gardada para continuar.")}</p>
           <button onClick={resumeMatch} className="text-xogun-accent text-xs font-medium hover:underline flex-shrink-0">{tx("Retomar")}</button>
           <button onClick={dismissResumable} className="text-xogun-muted hover:text-xogun-text flex-shrink-0"><X size={13} /></button>
+        </div>
+      )}
+
+      {lastSaved && (
+        <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-xl p-3 animate-fade-in" role="status">
+          <div className="flex items-start gap-2">
+            <CheckCircle2 size={16} className="text-xogun-accent flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">{tx("Partida gardada")}{lastSaved.gameName ? ` · ${lastSaved.gameName}` : ''}</p>
+              {lastSaved.winners?.length > 0 && (
+                <p className="text-xogun-muted text-xs truncate">🏆 {lastSaved.winners.join(', ')}</p>
+              )}
+            </div>
+            <button onClick={() => setLastSaved(null)} aria-label={tx("Pechar")}
+              className="text-xogun-muted hover:text-xogun-text flex-shrink-0 -m-1 p-1"><X size={14} /></button>
+          </div>
+          <div className="flex gap-2 mt-2.5">
+            <button onClick={anotherMatch} className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-xs py-2">
+              <RotateCcw size={12} /> {tx("Outra partida")}
+            </button>
+            <Link to={lastSaved.id ? `/partidas?partida=${lastSaved.id}` : '/partidas'}
+              className="btn-secondary flex-1 flex items-center justify-center gap-1 text-xs py-2">
+              {tx("Ver en Partidas")} <ChevronRight size={12} />
+            </Link>
+          </div>
+          <p className="text-xogun-muted text-[11px] mt-2">{tx("«Outra partida» mantén os xogadores e pon o marcador a cero.")}</p>
         </div>
       )}
 
@@ -422,12 +466,12 @@ export default function ScoreWidget() {
             <LayoutList size={12} /> {tx("Crear plantilla")}
           </button>
         )}
-        {user && hasScores && (
+        {user && hasScores && !lastSaved && (
           <button onClick={() => setShowSaveModal(true)} className="btn-primary flex items-center gap-1.5 text-xs py-1.5">
             <Flag size={12} /> {tx("Rematar partida")}
           </button>
         )}
-        {user && session?.game && hasScores && (
+        {user && session?.game && hasScores && !lastSaved && (
           <SaveInProgressButton players={players} totals={totals} gameId={session?.game?.id} gameName={session?.game?.name}
             matchId={activeMatchId} onSaved={setActiveMatchId} />
         )}
@@ -439,9 +483,9 @@ export default function ScoreWidget() {
         <FinishMatchModal
           totals={totals} sorted={sorted}
           gameId={session?.game?.id} gameName={session?.game?.name}
-          matchId={activeMatchId} startedAt={session?.startedAt}
+          matchId={activeMatchId} startedAt={roundStartedAt || session?.startedAt}
           onClose={() => setShowSaveModal(false)}
-          onSaved={() => setActiveMatchId(null)}
+          onSaved={info => { setActiveMatchId(null); setLastSaved(info) }}
         />
       )}
 

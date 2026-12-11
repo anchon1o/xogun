@@ -1,5 +1,8 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "Outra partida": "Otra partida",
+  "Ver en Partidas": "Ver en Partidas",
+  "«Outra partida» mantén os xogadores e pon o marcador a cero.": "«Otra partida» mantiene los jugadores y pone el marcador a cero.",
   "{0} xogadores": "{0} jugadores",
   "Non se puido subir a foto: {0}": "No se pudo subir la foto: {0}",
   "📦 Prestalo a…": "📦 Préstalo a…",
