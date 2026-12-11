@@ -185,6 +185,7 @@ Detalle e estados en **BACKLOG.md**.
 - P52: O editor de «Como se xoga» ten pestanas GL/ES: cada unha edita os seus campos (`guide_*` ou `guide_*_es`) e a vista previa/reprodutor amosan só ese idioma, sen mesturar. Na disposición en castelán zona e tipo seguen en galego. As fotos por paso (`guide_images`) son comúns aos dous idiomas.
 - P53: Recomendacións na ficha (`GameRecommendations`): sen API externa, calculadas no cliente. Peso: mesma familia (nome antes de «:») 4, mecánica 2, categoría 1, cada persoa que deu ≥ 7 aos dous xogos 1,5, perfil (complexidade, duración, xogadores) ata 3, e (Media Xōgun − 6) × 0,4 con 2+ notas. Expansións só se son da mesma familia. GameDetail garda un rastro interno para abrir un recomendado e «Volver» ao anterior.
 - P54: «Sen estrear» en «Que xogamos?» = ningunha das persoas escollidas ten `times_played > 0` nese xogo e non hai partida rematada visible.
+- P55: Páxinas pouco usadas, xogos fóra do menú e Admin cárganse con `lazyPage(() => import(...))` (src/lib/lazyPage.jsx) e `<Suspense>` no Layout e AdminLayout. As páxinas principais (Inicio, Xogos, Ferramentas, Que xogamos?, Login) seguen no bundle inicial. Se falla a carga dun anaco (despregue novo), recarga unha vez (`xogun.chunkReload` en sessionStorage).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

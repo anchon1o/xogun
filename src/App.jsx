@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { AppConfigProvider } from './contexts/AppConfigContext'
@@ -6,35 +7,37 @@ import { GameSessionProvider } from './contexts/GameSessionContext'
 import { MusicPlayerProvider } from './contexts/MusicPlayerContext'
 import { ToastProvider } from './contexts/ToastContext'
 import Layout from './components/layout/Layout'
+import lazyPage from './lib/lazyPage.jsx'
+// Páxinas pouco usadas, admin e xogos fóra do menú cárganse ao entrar nelas (bundle inicial máis lixeiro)
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import GamesPage from './pages/GamesPage'
 import ToolsPage from './pages/ToolsPage'
-import MatchesPage from './pages/MatchesPage'
+const MatchesPage = lazyPage(() => import('./pages/MatchesPage'))
 import PlannerPage from './pages/PlannerPage'
-import GroupsPage from './pages/GroupsPage'
-import UserCollectionPage from './pages/UserCollectionPage'
-import ProfilePage from './pages/ProfilePage'
-import FriendsPage from './pages/FriendsPage'
-import StatsPage from './pages/StatsPage'
-import SleevesPage from './pages/SleevesPage'
-import ChallengesPage from './pages/ChallengesPage'
-import CalendarPage from './pages/CalendarPage'
-import SocialGamePage from './pages/SocialGamePage'
-import WavelengthGamePage from './pages/WavelengthGamePage'
-import Top10GamePage from './pages/Top10GamePage'
-import AdminLayout from './pages/admin/AdminLayout'
-import AdminUsers from './pages/admin/AdminUsers'
-import AdminCatalog from './pages/admin/AdminCatalog'
-import AdminFeatures from './pages/admin/AdminFeatures'
-import AdminGames from './pages/admin/AdminGames'
-import AdminAppearance from './pages/admin/AdminAppearance'
-import AdminSuggestions from './pages/admin/AdminSuggestions'
-import AdminAvatars from './pages/admin/AdminAvatars'
-import AdminPresets from './pages/admin/AdminPresets'
-import AdminImages from './pages/admin/AdminImages'
-import AdminActivityLog from './pages/admin/AdminActivityLog'
-import AdminFeedback from './pages/admin/AdminFeedback'
+const GroupsPage = lazyPage(() => import('./pages/GroupsPage'))
+const UserCollectionPage = lazyPage(() => import('./pages/UserCollectionPage'))
+const ProfilePage = lazyPage(() => import('./pages/ProfilePage'))
+const FriendsPage = lazyPage(() => import('./pages/FriendsPage'))
+const StatsPage = lazyPage(() => import('./pages/StatsPage'))
+const SleevesPage = lazyPage(() => import('./pages/SleevesPage'))
+const ChallengesPage = lazyPage(() => import('./pages/ChallengesPage'))
+const CalendarPage = lazyPage(() => import('./pages/CalendarPage'))
+const SocialGamePage = lazyPage(() => import('./pages/SocialGamePage'))
+const WavelengthGamePage = lazyPage(() => import('./pages/WavelengthGamePage'))
+const Top10GamePage = lazyPage(() => import('./pages/Top10GamePage'))
+const AdminLayout = lazyPage(() => import('./pages/admin/AdminLayout'))
+const AdminUsers = lazyPage(() => import('./pages/admin/AdminUsers'))
+const AdminCatalog = lazyPage(() => import('./pages/admin/AdminCatalog'))
+const AdminFeatures = lazyPage(() => import('./pages/admin/AdminFeatures'))
+const AdminGames = lazyPage(() => import('./pages/admin/AdminGames'))
+const AdminAppearance = lazyPage(() => import('./pages/admin/AdminAppearance'))
+const AdminSuggestions = lazyPage(() => import('./pages/admin/AdminSuggestions'))
+const AdminAvatars = lazyPage(() => import('./pages/admin/AdminAvatars'))
+const AdminPresets = lazyPage(() => import('./pages/admin/AdminPresets'))
+const AdminImages = lazyPage(() => import('./pages/admin/AdminImages'))
+const AdminActivityLog = lazyPage(() => import('./pages/admin/AdminActivityLog'))
+const AdminFeedback = lazyPage(() => import('./pages/admin/AdminFeedback'))
 import FeedbackButton from './components/shared/FeedbackButton'
 import ConfirmHost from './components/shared/ConfirmHost'
 import { useAppConfig } from './contexts/AppConfigContext'
@@ -95,6 +98,7 @@ function AppRoutes() {
     <ThemeProvider profile={profile}>
       <GameSessionProvider>
         <MusicPlayerProvider>
+          <Suspense fallback={<Splash />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/" element={<Layout />}>
@@ -135,6 +139,7 @@ function AppRoutes() {
               </Route>
             </Route>
           </Routes>
+          </Suspense>
           <FeedbackButton />
           <ConfirmHost />
         </MusicPlayerProvider>

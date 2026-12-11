@@ -1050,4 +1050,10 @@ export default {
   "Ninguén de vós o xogou aínda": "Nadie de vosotros lo ha jugado aún",
   "Sen estrear": "Sin estrenar",
   "Só sen estrear": "Solo sin estrenar",
+  "Restar unha partida": "Restar una partida",
+  "Sumar unha partida": "Sumar una partida",
+  "Menú de usuario": "Menú de usuario",
+  "Abrir menú": "Abrir menú",
+  "Pechar menú": "Cerrar menú",
+  "Eliminar notificación": "Eliminar notificación",
 }

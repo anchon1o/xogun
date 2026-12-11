@@ -35,7 +35,7 @@ export default function NotificationBell({ userId }) {
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen(o => !o)} className="relative btn-ghost p-1.5">
+      <button onClick={() => setOpen(o => !o)} className="relative btn-ghost p-1.5" aria-label={tx("Notificacións")} aria-expanded={open}>
         <Bell size={16} />
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-xogun-red text-white text-[9px] flex items-center justify-center font-bold">
@@ -67,7 +67,7 @@ export default function NotificationBell({ userId }) {
                       {n.body && <p className="text-xogun-muted text-[11px] mt-0.5">{n.body}</p>}
                       <p className="text-xogun-muted text-[10px] mt-1">{timeAgo(n.created_at)}</p>
                     </div>
-                    <button onClick={e => { e.stopPropagation(); remove(n.id) }} className="text-xogun-muted hover:text-xogun-red flex-shrink-0">
+                    <button onClick={e => { e.stopPropagation(); remove(n.id) }} aria-label={tx("Eliminar notificación")} className="text-xogun-muted hover:text-xogun-red flex-shrink-0 p-1 -m-1">
                       <X size={12} />
                     </button>
                   </div>

@@ -70,7 +70,7 @@ export default function FeedbackButton() {
               <h3 className="font-display text-sm text-xogun-accent">
                 {sent ? tx("Grazas!") : tx("Reportar ou suxerir")}
               </h3>
-              <button onClick={close}><X size={18} className="text-xogun-muted" /></button>
+              <button onClick={close} aria-label={tx("Pechar")} className="p-1 -m-1"><X size={18} className="text-xogun-muted" /></button>
             </div>
 
             {sent ? (

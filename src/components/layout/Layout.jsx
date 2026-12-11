@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
@@ -9,6 +9,7 @@ import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
 import LangSelector from '../shared/LangSelector'
 import { tx } from '../../i18n'
+import { PageLoading } from '../../lib/lazyPage.jsx'
 
 export default function Layout() {
   const { user, profile, signOut } = useAuth()
@@ -66,7 +67,7 @@ export default function Layout() {
             )}
             {user ? (
               <div className="relative">
-                <button onClick={() => setUserMenuOpen(o => !o)}
+                <button onClick={() => setUserMenuOpen(o => !o)} aria-label={tx("Menú de usuario")} aria-expanded={userMenuOpen}
                   className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-xogun-border hover:border-xogun-accent transition-colors">
                   <UserAvatar profile={profile} size={28} />
                   <span className="hidden sm:block text-sm text-xogun-text">
@@ -121,7 +122,7 @@ export default function Layout() {
                 <LogIn size={13} /> {tx("Acceder")}
               </button>
             )}
-            {!user && <button onClick={() => setMobileOpen(o => !o)} className="md:hidden btn-ghost p-1.5">
+            {!user && <button onClick={() => setMobileOpen(o => !o)} className="md:hidden btn-ghost p-1.5" aria-label={mobileOpen ? tx("Pechar menú") : tx("Abrir menú")} aria-expanded={mobileOpen}>
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>}
           </div>
@@ -142,7 +143,7 @@ export default function Layout() {
       </header>
 
       <main className={`flex-1 max-w-7xl mx-auto w-full px-4 py-6 ${user ? 'pb-24 md:pb-6' : ''}`}>
-        <Outlet />
+        <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
       </main>
 
       {user && <MusicPlayer />}

@@ -84,6 +84,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 3.2 «Que xogamos?»: etiqueta «✨ Sen estrear» nos xogos que ninguén dos escollidos marcou como xogado (`times_played`) nin teñen partida rematada visible, e filtro «Só sen estrear» xunto ao tipo de xogo (dec 2026)
 - 🔵 3.3 Subscrición ao calendario (enlace .ics que se actualiza só) — **decide Antonio**: precisa unha función /api nova e un enlace secreto por usuario
 
+**Melloras pequenas (plan rematado agás o que decide Antonio)**
+- ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
+- ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
+
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
 - Ficha: pestanas, explicación con voz, vídeo, disposición na mesa, fundas
@@ -102,6 +106,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Ficha → editar → «Como se xoga» → pestana «ES»: «Copiar o galego para traducilo», cambiar unha frase e ver a vista previa en castelán; gardar e, coa app en castelán, abrir a explicación
 - Ficha → pestana Xogar → abaixo «Se che gusta este…»: tocar un xogo, mirar a súa ficha e «Volver» (debe regresar ao primeiro)
 - «Que xogamos?»: ver a etiqueta «✨ Sen estrear» e tocar «Só sen estrear»
+- Navegar a Perfil, Estatísticas, Calendario e Admin: deben abrir igual ca antes (un instante cun círculo ao entrar a primeira vez)
+- Xogos → «A miña colección» en vista lista: o lapis de editar vese sen tocar nada; os −/+ de veces xogado responden ben co dedo
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -109,6 +115,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 ## 🔜 Seguinte
 
 - Plan 3.3 (subscrición ao calendario) agarda decisión de Antonio
+- Proposta de fase 4 (decide Antonio): «Na mesa» — rexistrar unha partida desde Ferramentas ao rematar (marcador → partida gardada con gañador e duración, e +1 en veces xogado), para que historial, estatísticas e «Sen estrear» se enchan sós
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
 - Bug visual: `xogun-accent` está definido como `var(--xogun-accent)` en `tailwind.config.js`, así que as opacidades (`bg-xogun-accent/10`, `/30`, `/50`… ~100 usos) non xeran cor e eses fondos e bordos tinguidos non se ven. Arranxo proposto: definir a cor cunha función que use `color-mix` cando hai opacidade. Cambia o aspecto de moitas pantallas, por iso **decide Antonio**
 
@@ -124,6 +131,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 App máis lixeira ao abrir (páxinas pouco usadas e Admin cárganse ao entrar) e retoques de móbil/accesibilidade (lapis visible na vista lista, −/+ máis doados de tocar, aria-label nos botóns só con icona) | Dec 2026 |
 | 🧪 Ficha: «Se che gusta este…» con xogos parecidos (familia, notas, perfil); «Que xogamos?»: etiqueta e filtro «Sen estrear» | Dec 2026 |
 | 🧪 Editor de «Como se xoga» en castelán: pestanas GL/ES, vista previa e reprodutor no idioma da pestana, copiar o galego para traducir | Dec 2026 |
 | 🧪 Editor de «Como se xoga» con vista previa en directo do paso que se escribe e botóns «Ver desde aquí» / «Ver toda» | Dec 2026 |

@@ -62,21 +62,21 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
       {/* Contador de veces xogado */}
       {userEntry && onIncrementPlayed && (
         <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
-          <button onClick={() => onDecrementPlayed?.(game)} disabled={!userEntry.times_played}
-            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors disabled:opacity-25 disabled:hover:border-xogun-border disabled:hover:text-xogun-muted">
+          <button onClick={() => onDecrementPlayed?.(game)} disabled={!userEntry.times_played} aria-label={tx("Restar unha partida")}
+            className="w-5 h-5 relative after:absolute after:-inset-2 after:content-[''] rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors disabled:opacity-25 disabled:hover:border-xogun-border disabled:hover:text-xogun-muted">
             −
           </button>
           <span className="text-xogun-muted text-[11px] w-4 text-center">{userEntry.times_played || 0}</span>
-          <button onClick={() => onIncrementPlayed?.(game)}
-            className="w-5 h-5 rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors">
+          <button onClick={() => onIncrementPlayed?.(game)} aria-label={tx("Sumar unha partida")}
+            className="w-5 h-5 relative after:absolute after:-inset-2 after:content-[''] rounded-full border border-xogun-border text-xogun-muted hover:border-xogun-accent hover:text-xogun-accent flex items-center justify-center text-xs leading-none transition-colors">
             +
           </button>
         </div>
       )}
 
       {canEdit && onEdit && (
-        <button onClick={e => { e.stopPropagation(); onEdit(game) }}
-          className="btn-ghost p-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button onClick={e => { e.stopPropagation(); onEdit(game) }} aria-label={tx("Editar xogo")}
+          className="btn-ghost p-1.5 flex-shrink-0 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100 transition-opacity">
           <Edit2 size={13} />
         </button>
       )}

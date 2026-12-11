@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
 import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown, RefreshCw, MessageSquare } from 'lucide-react'
 import { tx } from '../../i18n'
+import { PageLoading } from '../../lib/lazyPage.jsx'
 
 const adminNav = [
   { to: '/admin/usuarios',    icon: Users,          label: tx("Usuarios") },
@@ -66,7 +67,7 @@ export default function AdminLayout() {
         </nav>
       </aside>
 
-      <div className="flex-1 min-w-0"><Outlet /></div>
+      <div className="flex-1 min-w-0"><Suspense fallback={<PageLoading />}><Outlet /></Suspense></div>
     </div>
   )
 }
