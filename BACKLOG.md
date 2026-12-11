@@ -85,8 +85,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ❌ 3.3 Subscrición ao calendario (enlace .ics que se actualiza só): Antonio deixou a decisión a Claude (dec 2026) → non se fai polo de agora. O botón «Engadir ao meu calendario» de cada sesión xa o cobre e un enlace secreto por usuario engade risco (quen o teña ve as túas quedadas) para pouco beneficio nun grupo pequeno
 
 **Fase 4 · Na mesa** (aprobada: Antonio deixou a decisión a Claude, dec 2026)
-- ⬜ 4.0 Cor de acento con opacidade: en `tailwind.config.js` `xogun-accent` é `var(--xogun-accent)` e as clases con opacidade (`bg-xogun-accent/10`, `/20`, `/30`… ~100 usos) non xeran cor. Arranxo: definir a cor como función `({ opacityValue }) => opacityValue === undefined ? 'var(--xogun-accent)' : \`color-mix(in srgb, var(--xogun-accent) calc(${opacityValue} * 100%), transparent)\`` (igual para as outras cores con var se se usan con opacidade). Cambio só visual (aparecen os fondos e bordos tinguidos que o deseño xa pedía); renderizar Inicio, Xogos, ficha e Que xogamos? a 390×844 e comprobar que nada queda ilexible
-- ⬜ 4.1 Gardar a partida desde o Marcador de Ferramentas: botón «Rematar partida» → resumo (xogo da sesión, xogadores, puntos, gañador = máis puntos, editable; duración desde o inicio da sesión) → crea `matches` + `match_players` como fai Partidas e suma +1 a `times_played` do xogo para quen o teña na colección. Sen táboas novas (comprobar columnas con execute_sql antes)
+- ✔️ 4.0 Cor de acento con opacidade: en `tailwind.config.js` as cores `xogun-*` con `var(--…)` pasan por `withAlpha()`, que xera `color-mix(in srgb, var(--…) N%, transparent)` cando a clase leva `/N` (bg-xogun-accent/10, border-xogun-accent/30, degradados…) e a variable tal cal se non. Agora vense os fondos e bordos dourados tinguidos que o deseño xa pedía (chips, avisos, botóns activos). Comprobado a 390×844 (dec 2026)
+- ✔️ 4.1 Marcador → botón «Rematar partida» (`FinishMatchModal` en `ScoreWidget`): xogo da sesión, duración en minutos desde o inicio da sesión (`startedAt` no contexto; editable), xogadores ordenados por puntos e gañador = máis puntos, cambiable tocando (varios ou ningún). Garda `matches` (finished, started_at, finished_at, duration_mins, scores) + `match_players`; se era unha partida retomada, péchaa e actualiza os seus xogadores. Suma +1 a `times_played` se o xogo está na túa colección. **Límite:** só a túa colección (RLS); os xogadores da sesión son nomes, non contas (dec 2026)
 - ⬜ 4.2 Despois de gardar: aviso co enlace á partida en Partidas e opción «Outra partida» (mantén xogadores, pon o marcador a cero)
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
@@ -113,6 +113,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - «Que xogamos?»: ver a etiqueta «✨ Sen estrear» e tocar «Só sen estrear»
 - Navegar a Perfil, Estatísticas, Calendario e Admin: deben abrir igual ca antes (un instante cun círculo ao entrar a primeira vez)
 - Xogos → «A miña colección» en vista lista: o lapis de editar vese sen tocar nada; os −/+ de veces xogado responden ben co dedo
+- Ferramentas → escoller xogo e xogadores → Marcador: apuntar puntos e tocar «Rematar partida»; comprobar a duración e o gañador, gardar e ver a partida en Partidas e +1 en «veces xogado» na ficha
+- Mirar Inicio, Xogos e a ficha: os chips e avisos dourados agora teñen fondo e bordo tinguido (antes saían transparentes); que todo se lea ben
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -121,7 +123,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 - Fase 4 «Na mesa» (4.0 → 4.2) aprobada; a tarefa de cada 4 horas segue por aí
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Bug visual da cor de acento con opacidade: pasa ao plan como 4.0
+- Fase 4: queda 4.2 (despois de gardar: enlace a Partidas e «Outra partida»)
 
 ---
 
@@ -135,6 +137,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Marcador → «Rematar partida»: resumo con duración e gañador editables, gárdase en Partidas e suma +1 xogada na túa colección. Cores douradas con transparencia (fondos e bordos tinguidos) que antes non se vían | Dec 2026 |
 | 🧪 App máis lixeira ao abrir (páxinas pouco usadas e Admin cárganse ao entrar) e retoques de móbil/accesibilidade (lapis visible na vista lista, −/+ máis doados de tocar, aria-label nos botóns só con icona) | Dec 2026 |
 | 🧪 Ficha: «Se che gusta este…» con xogos parecidos (familia, notas, perfil); «Que xogamos?»: etiqueta e filtro «Sen estrear» | Dec 2026 |
 | 🧪 Editor de «Como se xoga» en castelán: pestanas GL/ES, vista previa e reprodutor no idioma da pestana, copiar o galego para traducir | Dec 2026 |

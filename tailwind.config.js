@@ -1,3 +1,10 @@
+// As cores con var(--…) non admiten opacidade (bg-xogun-accent/10) por si soas:
+// esta función xera color-mix() cando se pide opacidade e a variable tal cal se non.
+const withAlpha = (name) => ({ opacityValue }) =>
+  opacityValue === undefined || String(opacityValue).startsWith('var(')
+    ? `var(${name})`
+    : `color-mix(in srgb, var(${name}) calc(${opacityValue} * 100%), transparent)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -5,14 +12,14 @@ export default {
     extend: {
       colors: {
         xogun: {
-          bg:      'var(--xogun-bg)',
-          surface: 'var(--xogun-surface)',
-          card:    'var(--xogun-card)',
-          border:  'var(--xogun-border)',
-          accent:  'var(--xogun-accent)',
-          gold:    'var(--xogun-gold)',
-          text:    'var(--xogun-text)',
-          muted:   'var(--xogun-muted)',
+          bg:      withAlpha('--xogun-bg'),
+          surface: withAlpha('--xogun-surface'),
+          card:    withAlpha('--xogun-card'),
+          border:  withAlpha('--xogun-border'),
+          accent:  withAlpha('--xogun-accent'),
+          gold:    withAlpha('--xogun-gold'),
+          text:    withAlpha('--xogun-text'),
+          muted:   withAlpha('--xogun-muted'),
           red:     '#d4463a',
           green:   '#4caf7d',
         }

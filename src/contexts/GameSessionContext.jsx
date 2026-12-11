@@ -9,6 +9,7 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
  * sessionId: identificador da sesión (as ferramentas gardan o seu estado baixo el)
  * players: [{ id, name, color, userId? }]
  * game: { id, name, images } | null
+ * startedAt: ms de cando se empezou a sesión (para a duración da partida)
  */
 const GameSessionContext = createContext(null)
 
@@ -37,13 +38,14 @@ export function GameSessionProvider({ children }) {
   const [game, setGame]             = useState(saved?.game || null)
   const [players, setPlayers]       = useState(saved?.players || [])
   const [scoreTemplate, setScoreTemplate] = useState(saved?.scoreTemplate || null)
+  const [startedAt, setStartedAt]   = useState(saved?.startedAt || null)
 
   useEffect(() => {
     try {
       if (!players.length && !game) localStorage.removeItem(STORAGE_KEY)
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, game, players, scoreTemplate, touchedAt: Date.now() }))
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, game, players, scoreTemplate, startedAt, touchedAt: Date.now() }))
     } catch { /* sen almacenamento */ }
-  }, [sessionId, game, players, scoreTemplate])
+  }, [sessionId, game, players, scoreTemplate, startedAt])
 
   const startSession = useCallback((gameData, playerNames, template = null) => {
     clearToolStates()
@@ -55,6 +57,7 @@ export function GameSessionProvider({ children }) {
       color: PLAYER_COLORS[i % PLAYER_COLORS.length],
     })))
     setScoreTemplate(template)
+    setStartedAt(Date.now())
   }, [])
 
   const clearSession = useCallback(() => {
@@ -63,6 +66,7 @@ export function GameSessionProvider({ children }) {
     setGame(null)
     setPlayers([])
     setScoreTemplate(null)
+    setStartedAt(null)
   }, [])
 
   const updatePlayer = useCallback((id, updates) => {
@@ -81,7 +85,7 @@ export function GameSessionProvider({ children }) {
 
   return (
     <GameSessionContext.Provider value={{
-      sessionId, game, players, hasActiveSession, scoreTemplate,
+      sessionId, game, players, hasActiveSession, scoreTemplate, startedAt,
       startSession, clearSession, updatePlayer, addPlayer, removePlayer,
     }}>
       {children}

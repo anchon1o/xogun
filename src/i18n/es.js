@@ -1056,4 +1056,13 @@ export default {
   "Abrir menú": "Abrir menú",
   "Pechar menú": "Cerrar menú",
   "Eliminar notificación": "Eliminar notificación",
+  // Marcador: rematar partida
+  "Partida gardada · +1 xogada na túa colección": "Partida guardada · +1 jugada en tu colección",
+  "Partida gardada": "Partida guardada",
+  "Sen xogo escollido": "Sin juego elegido",
+  "Duración": "Duración",
+  "toca para cambiar": "toca para cambiar",
+  "Sen gañador (empate ou cooperativo perdido)": "Sin ganador (empate o cooperativo perdido)",
+  "Se tes o xogo na colección, súmase unha partida ás túas veces xogado.": "Si tienes el juego en la colección, se suma una partida a tus veces jugado.",
+  "Seguir xogando": "Seguir jugando",
 }

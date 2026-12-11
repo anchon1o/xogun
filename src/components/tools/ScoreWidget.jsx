@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, RotateCcw, Trophy, Save, X, LayoutList, Bookmark } from 'lucide-react'
+import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState, mergePlayers } from '../../hooks/useToolState'
 import { useAuth } from '../../contexts/AuthContext'
@@ -17,7 +18,26 @@ function playersFromSession(sessionPlayers) {
   return sessionPlayers.map(p => ({ id: p.id, name: p.name, scores: [], sections: {}, color: p.color }))
 }
 
-function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, onSaved }) {
+// Minutos desde o inicio; baleiro se non se sabe ou é absurdo (máis de 12 h)
+function minutesSince(startMs) {
+  if (!startMs) return ''
+  const mins = Math.round((Date.now() - startMs) / 60000)
+  return mins >= 1 && mins <= 720 ? String(mins) : ''
+}
+
+// Suma +1 a «veces xogado» se o xogo está na miña colección (só podo tocar a miña)
+async function bumpTimesPlayed(userId, gameId) {
+  if (!userId || !gameId) return false
+  const { data } = await supabase.from('user_games').select('times_played')
+    .eq('user_id', userId).eq('game_id', gameId).maybeSingle()
+  if (!data) return false
+  const { error } = await supabase.from('user_games')
+    .update({ times_played: (data.times_played || 0) + 1 })
+    .eq('user_id', userId).eq('game_id', gameId)
+  return !error
+}
+
+function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, onClose, onSaved }) {
   const { user } = useAuth()
   const toast = useToast()
   const { createMatch, updateMatch } = useMatches(user?.id)
@@ -25,6 +45,7 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
     const top = sorted[0]?.total
     return new Set(sorted.filter(p => p.total === top && top > 0).map(p => p.id))
   })
+  const [minutes, setMinutes] = useState(() => minutesSince(startedAt))
   const [saving, setSaving] = useState(false)
 
   function toggleWinner(id) {
@@ -33,6 +54,10 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
 
   async function handleSave() {
     setSaving(true)
+    const now = new Date()
+    const mins = parseInt(minutes, 10)
+    const duration = Number.isFinite(mins) && mins > 0 ? Math.min(mins, 1440) : null
+    const scores = Object.fromEntries(totals.map(p => [p.name, p.total]))
     const matchPlayers = totals.map(p => ({
       guest_name: p.name,
       player_color: p.color,
@@ -41,50 +66,90 @@ function SaveMatchModal({ totals, sorted, gameId, gameName, matchId, onClose, on
     }))
     let error
     if (matchId) {
+      // Partida retomada: péchase e actualízanse os xogadores (por nome)
       ;({ error } = await updateMatch(matchId, {
-        status: 'finished',
-        finished_at: new Date().toISOString(),
-        scores: Object.fromEntries(totals.map(p => [p.name, p.total])),
+        status: 'finished', finished_at: now.toISOString(), duration_mins: duration, scores,
       }))
+      if (!error) {
+        const { data: existing } = await supabase.from('match_players').select('id, guest_name').eq('match_id', matchId)
+        const byName = new Map((existing || []).map(r => [r.guest_name, r.id]))
+        for (const mp of matchPlayers) {
+          const id = byName.get(mp.guest_name)
+          if (id) await supabase.from('match_players').update(mp).eq('id', id)
+          else await supabase.from('match_players').insert({ match_id: matchId, ...mp })
+        }
+      }
     } else {
       ;({ error } = await createMatch({
         game_id: gameId || null,
         game_name: gameName || null,
         status: 'finished',
-        finished_at: new Date().toISOString(),
-        scores: Object.fromEntries(totals.map(p => [p.name, p.total])),
+        started_at: duration ? new Date(now.getTime() - duration * 60000).toISOString() : null,
+        finished_at: now.toISOString(),
+        duration_mins: duration,
+        scores,
       }, matchPlayers))
     }
+    if (error) {
+      setSaving(false)
+      toast.error(tx("Non se puido gardar a partida — téntao de novo"))
+      return
+    }
+    const bumped = await bumpTimesPlayed(user?.id, gameId)
     setSaving(false)
-    if (error) toast.error(tx("Non se puido gardar a partida — téntao de novo"))
-    else { onSaved?.(); onClose() }
+    toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
+    onSaved?.()
+    onClose()
   }
+
+  const winners = sorted.filter(p => winnerIds.has(p.id))
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="font-display text-sm text-xogun-accent">{tx("Gardar como partida")}</h3>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <h3 className="font-display text-sm text-xogun-accent">{tx("Rematar partida")}</h3>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
-        <div className="p-4 space-y-3">
-          {gameName && <p className="text-xogun-muted text-xs">{tx("Xogo:")} <span className="text-xogun-text">{gameName}</span></p>}
-          <p className="label mb-1">{tx("Quen gañou?")}</p>
-          <div className="space-y-1">
-            {sorted.map(p => (
-              <label key={p.id} className="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-xogun-surface cursor-pointer">
-                <input type="checkbox" checked={winnerIds.has(p.id)} onChange={() => toggleWinner(p.id)} className="accent-xogun-accent" />
-                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
-                <span className="flex-1 text-sm">{p.name}</span>
-                <span className="text-xs font-display font-bold" style={{ color: p.color }}>{p.total}</span>
-              </label>
-            ))}
+        <div className="p-4 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="label mb-0.5">{tx("Xogo")}</p>
+              <p className="text-sm truncate">{gameName || <span className="text-xogun-muted">{tx("Sen xogo escollido")}</span>}</p>
+            </div>
+            <label className="w-24 flex-shrink-0">
+              <span className="label mb-0.5 block">{tx("Duración")}</span>
+              <span className="flex items-center gap-1">
+                <input type="number" inputMode="numeric" min="1" max="1440" className="input py-1 text-sm text-center"
+                  value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="—" />
+                <span className="text-xogun-muted text-xs">min</span>
+              </span>
+            </label>
           </div>
+
+          <div>
+            <p className="label mb-1">{tx("Quen gañou?")} <span className="text-xogun-muted font-normal">· {tx("toca para cambiar")}</span></p>
+            <div className="space-y-1">
+              {sorted.map((p, i) => (
+                <label key={p.id} className={`flex items-center gap-3 px-2 py-2 rounded-lg cursor-pointer border ${winnerIds.has(p.id) ? 'border-xogun-accent/50 bg-xogun-accent/10' : 'border-transparent hover:bg-xogun-surface'}`}>
+                  <input type="checkbox" checked={winnerIds.has(p.id)} onChange={() => toggleWinner(p.id)} className="accent-xogun-accent w-4 h-4" />
+                  <span className="text-xogun-muted text-xs w-3 text-right">{i + 1}</span>
+                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
+                  <span className="flex-1 text-sm truncate">{p.name}</span>
+                  {winnerIds.has(p.id) && <Trophy size={13} className="text-xogun-accent flex-shrink-0" />}
+                  <span className="text-sm font-display font-bold w-10 text-right" style={{ color: p.color }}>{p.total}</span>
+                </label>
+              ))}
+            </div>
+            {winners.length === 0 && <p className="text-xogun-muted text-xs mt-1">{tx("Sen gañador (empate ou cooperativo perdido)")}</p>}
+          </div>
+
+          {gameId && <p className="text-xogun-muted text-xs">{tx("Se tes o xogo na colección, súmase unha partida ás túas veces xogado.")}</p>}
         </div>
         <div className="modal-footer">
-          <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
-          <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50">
-            {saving ? tx("Gardando...") : tx("Gardar partida")}
+          <button onClick={onClose} className="btn-secondary">{tx("Seguir xogando")}</button>
+          <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
+            <Flag size={14} /> {saving ? tx("Gardando...") : tx("Gardar partida")}
           </button>
         </div>
       </div>
@@ -161,7 +226,6 @@ export default function ScoreWidget() {
   )
   const [inputs, setInputs] = useState({})
   const [showSaveModal, setShowSaveModal] = useState(false)
-  const [savedMsg, setSavedMsg] = useState(false)
   const [showTemplateCreator, setShowTemplateCreator] = useState(false)
   const [templateMsg, setTemplateMsg] = useState('')
   const [activeMatchId, setActiveMatchId] = useToolState('score.matchId', null)
@@ -359,26 +423,25 @@ export default function ScoreWidget() {
           </button>
         )}
         {user && hasScores && (
-          <button onClick={() => setShowSaveModal(true)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
-            <Save size={12} /> {tx("Gardar como partida")}
+          <button onClick={() => setShowSaveModal(true)} className="btn-primary flex items-center gap-1.5 text-xs py-1.5">
+            <Flag size={12} /> {tx("Rematar partida")}
           </button>
         )}
         {user && session?.game && hasScores && (
           <SaveInProgressButton players={players} totals={totals} gameId={session?.game?.id} gameName={session?.game?.name}
             matchId={activeMatchId} onSaved={setActiveMatchId} />
         )}
-        {savedMsg && <span className="text-xogun-accent text-xs">{tx("✓ Partida gardada")}</span>}
         {templateMsg && <span className="text-xogun-accent text-xs">{templateMsg}</span>}
         <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 ml-auto"><RotateCcw size={12} /> {tx("Reiniciar")}</button>
       </div>
 
       {showSaveModal && (
-        <SaveMatchModal
+        <FinishMatchModal
           totals={totals} sorted={sorted}
           gameId={session?.game?.id} gameName={session?.game?.name}
-          matchId={activeMatchId}
+          matchId={activeMatchId} startedAt={session?.startedAt}
           onClose={() => setShowSaveModal(false)}
-          onSaved={() => { setSavedMsg(true); setActiveMatchId(null); setTimeout(() => setSavedMsg(false), 3000) }}
+          onSaved={() => setActiveMatchId(null)}
         />
       )}
 
