@@ -1,0 +1,167 @@
+import { useState } from 'react'
+import { X, Trophy, Trash2, Save } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { useToast } from '../../contexts/ToastContext'
+import { confirmDialog } from '../shared/ConfirmHost'
+import { tx } from '../../i18n'
+
+// Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
+// gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
+function toDateInput(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const p = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
+  const toast = useToast()
+  const gameName = match.game_name || match.games?.name || tx("Sen xogo")
+  const dateField = match.status === 'planned' ? 'planned_at' : 'finished_at'
+  const [date, setDate] = useState(() => toDateInput(match[dateField] || match.created_at))
+  const [minutes, setMinutes] = useState(match.duration_mins ?? '')
+  const [notes, setNotes] = useState(match.notes || '')
+  const [players, setPlayers] = useState(() =>
+    [...(match.match_players || [])]
+      .sort((a, b) => (b.score?.total || 0) - (a.score?.total || 0))
+      .map(p => ({
+        id: p.id,
+        isGuest: !p.user_id,
+        name: p.profiles?.display_name || p.guest_name || '',
+        total: typeof p.score?.total === 'number' ? String(p.score.total) : '',
+        winner: !!p.winner,
+        color: p.player_color || '#c8a96e',
+        score: p.score || {},
+      })))
+  const [saving, setSaving] = useState(false)
+
+  function setPlayer(id, patch) {
+    setPlayers(ps => ps.map(p => p.id === id ? { ...p, ...patch } : p))
+  }
+
+  async function handleSave() {
+    setSaving(true)
+    const mins = parseInt(minutes, 10)
+    const duration = Number.isFinite(mins) && mins > 0 ? Math.min(mins, 1440) : null
+    const updates = { duration_mins: duration, notes: notes.trim() || null }
+    if (date) {
+      // Mantén a hora orixinal e cambia só o día
+      const prev = new Date(match[dateField] || match.created_at || Date.now())
+      const [y, m, d] = date.split('-').map(Number)
+      const next = new Date(prev)
+      next.setFullYear(y, m - 1, d)
+      if (!isNaN(next)) updates[dateField] = next.toISOString()
+    }
+    const scored = players.map(p => {
+      const n = Number(String(p.total).replace(',', '.'))
+      return { ...p, totalNum: p.total === '' || !Number.isFinite(n) ? null : n, name: p.name.trim() || tx("Convidado") }
+    })
+    if (scored.some(p => p.totalNum !== null)) {
+      updates.scores = Object.fromEntries(scored.map(p => [p.name, p.totalNum ?? 0]))
+    }
+    let { error } = await supabase.from('matches').update(updates).eq('id', match.id)
+    if (!error) {
+      for (const p of scored) {
+        const row = {
+          winner: p.winner,
+          score: p.totalNum === null ? (() => { const { total, ...rest } = p.score; return rest })() : { ...p.score, total: p.totalNum },
+        }
+        if (p.isGuest) row.guest_name = p.name
+        const res = await supabase.from('match_players').update(row).eq('id', p.id)
+        if (res.error) { error = res.error; break }
+      }
+    }
+    setSaving(false)
+    if (error) { toast.error(tx("Non se puido gardar a partida — téntao de novo")); return }
+    toast.success(tx("Partida actualizada"))
+    onSaved?.()
+    onClose()
+  }
+
+  async function handleDelete() {
+    const ok = await confirmDialog(
+      tx("Eliminar a partida de {0}? Non se pode desfacer. As veces xogado da colección non cambian.", gameName),
+      { danger: true, confirmLabel: tx("Eliminar"), cancelLabel: tx("Cancelar") })
+    if (!ok) return
+    setSaving(true)
+    const { error } = await supabase.from('matches').delete().eq('id', match.id)
+    setSaving(false)
+    if (error) { toast.error(tx("Non se puido eliminar a partida")); return }
+    toast.success(tx("Partida eliminada"))
+    onDeleted?.(match.id)
+    onClose()
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3 className="font-display text-sm text-xogun-accent truncate">{tx("Editar partida")}</h3>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
+        </div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm truncate">{gameName}</p>
+          <div className="flex gap-3">
+            <label className="flex-1 min-w-0">
+              <span className="label mb-0.5 block">{tx("Data")}</span>
+              <input type="date" className="input py-1 text-sm" value={date} onChange={e => setDate(e.target.value)} />
+            </label>
+            <label className="w-24 flex-shrink-0">
+              <span className="label mb-0.5 block">{tx("Duración")}</span>
+              <span className="flex items-center gap-1">
+                <input type="number" inputMode="numeric" min="1" max="1440" className="input py-1 text-sm text-center"
+                  value={minutes} onChange={e => setMinutes(e.target.value)} placeholder="—" />
+                <span className="text-xogun-muted text-xs">min</span>
+              </span>
+            </label>
+          </div>
+
+          {players.length > 0 && (
+            <div>
+              <p className="label mb-1">{tx("Xogadores e puntos")} <span className="text-xogun-muted font-normal">· {tx("toca a copa para o gañador")}</span></p>
+              <div className="space-y-1.5">
+                {players.map(p => (
+                  <div key={p.id} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${p.winner ? 'border-xogun-accent/50 bg-xogun-accent/10' : 'border-xogun-border'}`}>
+                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
+                    {p.isGuest ? (
+                      <input className="input py-1 text-sm flex-1 min-w-0" value={p.name} aria-label={tx("Nome")}
+                        onChange={e => setPlayer(p.id, { name: e.target.value })} />
+                    ) : (
+                      <span className="flex-1 min-w-0 text-sm truncate">{p.name}</span>
+                    )}
+                    <input type="text" inputMode="decimal" className="input py-1 text-sm text-center w-16 flex-shrink-0"
+                      value={p.total} placeholder="—" aria-label={tx("Puntos de {0}", p.name)}
+                      onChange={e => setPlayer(p.id, { total: e.target.value })} />
+                    <button type="button" onClick={() => setPlayer(p.id, { winner: !p.winner })}
+                      aria-pressed={p.winner} aria-label={tx("Gañador: {0}", p.name)}
+                      className={`w-9 h-9 flex items-center justify-center rounded-lg flex-shrink-0 ${p.winner ? 'text-xogun-accent' : 'text-xogun-muted/50 hover:text-xogun-muted'}`}>
+                      <Trophy size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="block">
+            <span className="label mb-0.5 block">{tx("Notas")}</span>
+            <textarea className="input text-sm" rows={2} value={notes} onChange={e => setNotes(e.target.value)}
+              placeholder={tx("Expansión, variante, algo que lembrar…")} />
+          </label>
+        </div>
+        <div className="modal-footer justify-between">
+          <button onClick={handleDelete} disabled={saving}
+            className="btn-ghost text-xogun-red flex items-center gap-1.5 disabled:opacity-50">
+            <Trash2 size={14} /> {tx("Eliminar")}
+          </button>
+          <div className="flex gap-2">
+            <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
+              <Save size={14} /> {saving ? tx("Gardando...") : tx("Gardar")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

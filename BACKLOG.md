@@ -89,6 +89,11 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 4.1 Marcador → botón «Rematar partida» (`FinishMatchModal` en `ScoreWidget`): xogo da sesión, duración en minutos desde o inicio da sesión (`startedAt` no contexto; editable), xogadores ordenados por puntos e gañador = máis puntos, cambiable tocando (varios ou ningún). Garda `matches` (finished, started_at, finished_at, duration_mins, scores) + `match_players`; se era unha partida retomada, péchaa e actualiza os seus xogadores. Suma +1 a `times_played` se o xogo está na túa colección. **Límite:** só a túa colección (RLS); os xogadores da sesión son nomes, non contas (dec 2026)
 - ✔️ 4.2 Despois de gardar (`ScoreWidget`): aviso «Partida gardada · xogo» co gañador e dous botóns: «Outra partida» (mesmos xogadores, marcador a cero, a duración conta desde ese momento con `score.startedAt`) e «Ver en Partidas» (`/partidas?partida=<id>`: a partida sae resaltada e a pantalla baixa ata ela). Mentres o aviso está, escóndense «Rematar» e «Gardar e continuar» para non gardala dúas veces; a X ou «Reiniciar» quítano. Lémbrase ao recargar (`useToolState`). Comprobado a 390×844 (dec 2026)
 
+**Fase 5 · Despois da partida** (proposta en P59; Antonio deixou as decisións a Claude, dec 2026)
+- ✔️ 5.1 Editar e eliminar unha partida gardada (`EditMatchModal`, lapis en cada partida de Partidas, só quen a creou): data, duración, puntos, gañadores (copa), nome dos convidados e notas (as notas vense tamén na tarxeta). «Eliminar» pide confirmación con confirmDialog; as veces xogado da colección non se tocan. Comprobado a 390×844 (dec 2026)
+- ⬜ 5.2 Partidas: filtros por xogo e por persoa, e resumo arriba (partidas, vitorias de cada un, xogo máis xogado)
+- ⬜ 5.3 Ficha → pestana Partidas e Partidas: ligar cada partida á ficha do xogo e viceversa
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -116,6 +121,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Ferramentas → escoller xogo e xogadores → Marcador: apuntar puntos e tocar «Rematar partida»; comprobar a duración e o gañador, gardar e ver a partida en Partidas e +1 en «veces xogado» na ficha
 - Mirar Inicio, Xogos e a ficha: os chips e avisos dourados agora teñen fondo e bordo tinguido (antes saían transparentes); que todo se lea ben
 - Marcador → «Rematar partida» → «Gardar»: debe saír o aviso verde-dourado; «Ver en Partidas» leva á partida resaltada; volver e tocar «Outra partida»: mesmos xogadores a 0 e, ao rematar a seguinte, a duración conta desde ese momento
+- Partidas → lapis nunha partida túa: cambiar puntos e gañador, engadir unha nota e gardar; despois «Eliminar» unha de proba (debe pedir confirmación)
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -123,7 +129,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 ## 🔜 Seguinte
 
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Fase 4 rematada. Proposta de seguinte fase: ver PROJECT_CONTEXT P59
+- Fase 5 «Despois da partida» en marcha: seguinte 5.2 (filtros e resumo en Partidas)
 
 ---
 
@@ -137,6 +143,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Partidas: editar unha partida gardada (data, duración, puntos, gañadores, nomes, notas) e eliminala con confirmación | Dec 2026 |
 | 🧪 Marcador: despois de gardar, aviso con «Outra partida» (mesmos xogadores, marcador a cero) e «Ver en Partidas» (a partida sae resaltada) | Dec 2026 |
 | 🧪 Marcador → «Rematar partida»: resumo con duración e gañador editables, gárdase en Partidas e suma +1 xogada na túa colección. Cores douradas con transparencia (fondos e bordos tinguidos) que antes non se vían | Dec 2026 |
 | 🧪 App máis lixeira ao abrir (páxinas pouco usadas e Admin cárganse ao entrar) e retoques de móbil/accesibilidade (lapis visible na vista lista, −/+ máis doados de tocar, aria-label nos botóns só con icona) | Dec 2026 |

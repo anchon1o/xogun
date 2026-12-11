@@ -3,14 +3,16 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV } from '../lib/exportMatches'
-import { Plus, Calendar, Clock, Trophy, Users, Download } from 'lucide-react'
+import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote } from 'lucide-react'
+import EditMatchModal from '../components/matches/EditMatchModal'
 import { tx, locale } from '../i18n'
 
 export default function MatchesPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const { matches, loading, deleteMatch } = useMatches(user?.id)
+  const { matches, loading, refetch } = useMatches(user?.id)
   const [activeTab, setActiveTab] = useState('finished')
+  const [editing, setEditing] = useState(null)
   // ?partida=<id> (desde «Ver en Partidas» do Marcador): resalta e leva a esa partida
   const [params] = useSearchParams()
   const highlightId = params.get('partida')
@@ -108,14 +110,32 @@ export default function MatchesPage() {
                       ))}
                     </div>
                   )}
+                  {match.notes && (
+                    <p className="text-xogun-muted text-xs mt-2 flex items-start gap-1 whitespace-pre-line">
+                      <StickyNote size={11} className="mt-0.5 flex-shrink-0" />{match.notes}
+                    </p>
+                  )}
                 </div>
+                <div className="flex flex-col items-end gap-1 flex-shrink-0">
                 <span className={`badge flex-shrink-0 ${match.status === 'finished' ? 'border-green-500/30 text-green-400' : match.status === 'planned' ? 'border-xogun-accent/30 text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
                   {match.status === 'finished' ? tx("Rematada") : match.status === 'planned' ? tx("Planificada") : tx("En curso")}
                 </span>
+                {match.created_by === user?.id && (
+                  <button onClick={() => setEditing(match)} aria-label={tx("Editar partida")}
+                    className="w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-accent">
+                    <Pencil size={14} />
+                  </button>
+                )}
+                </div>
               </div>
             </div>
           ))}
         </div>
+      )}
+
+      {editing && (
+        <EditMatchModal match={editing} onClose={() => setEditing(null)}
+          onSaved={refetch} onDeleted={refetch} />
       )}
     </div>
   )

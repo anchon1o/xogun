@@ -190,6 +190,7 @@ Detalle e estados en **BACKLOG.md**.
 - P57: Cores do tema con opacidade: `withAlpha()` en tailwind.config.js (color-mix sobre a variable CSS). As clases `xogun-*/N` funcionan para todas as cores con var.
 - P58: «Rematar partida» no Marcador garda a partida (duración desde `session.startedAt`, gañador editable) e suma +1 a `times_played` só na colección de quen a garda (RLS: cada un só toca a súa). Os xogadores da sesión gárdanse como `guest_name`.
 - P59: Tras gardar no Marcador, `score.lastSaved` (aviso) e `score.startedAt` (inicio da partida seguinte, prevalece sobre `session.startedAt`) gárdanse con `useToolState`. Partidas acepta `?partida=<id>` para resaltar unha. Fase 4 rematada (dec 2026); seguinte fase proposta: «Despois da partida» (historial por xogo e por persoa en Partidas con filtros, e editar/borrar unha partida gardada con confirmDialog).
+- P60 (dec 2026): Fase 5 «Despois da partida» aprobada por delegación (P56). Editar/eliminar partidas só quen as creou (RLS `matches` e `match_players`; `match_players` bórrase en cascada). Eliminar unha partida non resta `times_played`. Nos xogadores con conta o nome non se edita; nos convidados si (`guest_name`).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
