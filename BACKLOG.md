@@ -33,7 +33,7 @@
 | P08 | Verificar o comparador de xogos | Baixo | 🧪 | Plan 1.5 |
 | P09 | PWA instalable | Alto | 🧪 | Instalable e abre sen rede (Plan 2.1) e aviso «Instalar» no inicio (2.2). Push reais e audio en 2º plano: fóra do plan |
 | P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
-| P11 | Recomendacións | Medio | 🔵 | Heurística por categorías/mecánicas |
+| P11 | Recomendacións | Medio | 🧪 | Plan 3.1: familia, notas compartidas, perfil e categorías/mecánicas cando as haxa |
 | P12 | Exportar calendario a `.ics` | Baixo | 🧪 | Botón por sesión en `/calendario` (aviso 2 h antes) |
 | P13 | Multi-comunidade | Moi alto | 🔵 | Decidir si/non antes de P14 |
 | P14 | Mercado de plantillas comunitarias | Alto | 🔵 | |
@@ -80,8 +80,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 2.4 Editor das explicacións en castelán no mesmo editor (`GameForm`): pestanas GL/ES (punto = ten texto), cada pestana edita os seus campos (`guide_*` / `guide_*_es`, tamén a disposición); a vista previa, a duración e «Ver toda» usan o idioma da pestana (voz en castelán); «Copiar o galego para traducilo» enche só os pasos baleiros; aviso se falta o «Obxectivo» en castelán (sen el amósase o galego). Por defecto abre na pestana do idioma da app (dec 2026)
 
 **Fase 3 · Organizar a que xogar**
-- ⬜ 3.1 Recomendacións (P11) na ficha: «Se che gusta este…» por categorías/mecánicas comúns e Media Xōgun
-- ⬜ 3.2 «Que xogamos?»: marcar os recomendados que ninguén xogou aínda (novidades da ludoteca)
+- ✔️ 3.1 Recomendacións (P11) na ficha (`GameRecommendations.jsx`, ao final da pestana Xogar): «Se che gusta este…» con ata 8 xogos en fila lateral. Sinais: mesma familia («Flip 7» ↔ «Flip 7: With a Vengeance»), mecánicas/categorías en común, «a quen lle gusta este tamén lle gusta» (notas ≥ 7 das mesmas persoas) e perfil parecido (complexidade ±0,5, duración, xogadores); a Media Xōgun empurra os ben valorados. Expansións só se son da mesma familia. Tocar un abre a súa ficha e «Volver» regresa (dec 2026). **Ollo:** no catálogo ningún xogo ten aínda categorías nin mecánicas, así que hoxe recomenda por familia, notas e perfil
+- ✔️ 3.2 «Que xogamos?»: etiqueta «✨ Sen estrear» nos xogos que ninguén dos escollidos marcou como xogado (`times_played`) nin teñen partida rematada visible, e filtro «Só sen estrear» xunto ao tipo de xogo (dec 2026)
 - 🔵 3.3 Subscrición ao calendario (enlace .ics que se actualiza só) — **decide Antonio**: precisa unha función /api nova e un enlace secreto por usuario
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
@@ -100,13 +100,16 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Inicio: debe saír «Instalar Xōgun». Android: «Instalar» abre o diálogo do sistema; iPhone: «Instalar» amosa os 3 pasos. A X escóndeo; aberta xa como app non debe saír
 - Ficha → editar → «Como se xoga»: escribir nun paso e ver a pantalla debaixo ao momento; «Ver desde aquí» abre a explicación nese paso
 - Ficha → editar → «Como se xoga» → pestana «ES»: «Copiar o galego para traducilo», cambiar unha frase e ver a vista previa en castelán; gardar e, coa app en castelán, abrir a explicación
+- Ficha → pestana Xogar → abaixo «Se che gusta este…»: tocar un xogo, mirar a súa ficha e «Volver» (debe regresar ao primeiro)
+- «Que xogamos?»: ver a etiqueta «✨ Sen estrear» e tocar «Só sen estrear»
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
-- Recomendacións na ficha (Plan 3.1)
+- Plan 3.3 (subscrición ao calendario) agarda decisión de Antonio
+- Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
 - Bug visual: `xogun-accent` está definido como `var(--xogun-accent)` en `tailwind.config.js`, así que as opacidades (`bg-xogun-accent/10`, `/30`, `/50`… ~100 usos) non xeran cor e eses fondos e bordos tinguidos non se ven. Arranxo proposto: definir a cor cunha función que use `color-mix` cando hai opacidade. Cambia o aspecto de moitas pantallas, por iso **decide Antonio**
 
 ---
@@ -121,6 +124,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Ficha: «Se che gusta este…» con xogos parecidos (familia, notas, perfil); «Que xogamos?»: etiqueta e filtro «Sen estrear» | Dec 2026 |
 | 🧪 Editor de «Como se xoga» en castelán: pestanas GL/ES, vista previa e reprodutor no idioma da pestana, copiar o galego para traducir | Dec 2026 |
 | 🧪 Editor de «Como se xoga» con vista previa en directo do paso que se escribe e botóns «Ver desde aquí» / «Ver toda» | Dec 2026 |
 | 🧪 Aviso «Instalar Xōgun» no inicio (botón en Android/Chrome, instrucións en iPhone), escondible 30 días | Dec 2026 |

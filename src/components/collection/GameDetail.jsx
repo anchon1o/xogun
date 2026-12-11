@@ -16,6 +16,7 @@ import { confirmDialog } from '../shared/ConfirmHost'
 import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
+import GameRecommendations from './GameRecommendations'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -47,7 +48,20 @@ function Fact({ icon: Icon, label, value, accent }) {
   )
 }
 
-export default function GameDetail({ game, onClose, onEdit, canEdit }) {
+// Envoltorio: permite abrir un xogo recomendado dentro da mesma ficha;
+// «Volver» regresa ao anterior e, no primeiro, pecha.
+export default function GameDetail({ game, onClose, ...rest }) {
+  const [trail, setTrail] = useState([])
+  if (!game) return null
+  const shown = trail[trail.length - 1] || game
+  return (
+    <GameDetailView key={shown.id} {...rest} game={shown}
+      onClose={trail.length ? () => setTrail(t => t.slice(0, -1)) : onClose}
+      onOpenGame={g => setTrail(t => [...t, g])} />
+  )
+}
+
+function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   const { categories, mechanics } = useCatalogMeta()
   const { user, profile } = useAuth()
   const toast = useToast()
@@ -220,7 +234,13 @@ export default function GameDetail({ game, onClose, onEdit, canEdit }) {
   )
 
   // ── Pestanas ──
-  const tabPlay = <QuickGuide game={game} onEdit={edit} />
+  const tabPlay = (
+    <>
+      <QuickGuide game={game} onEdit={edit} />
+      <GameRecommendations game={game} onOpen={onOpenGame}
+        isMine={id => hasGame(id) && getEntry(id)?.status === 'owned'} />
+    </>
+  )
 
   const tabRatings = (
     <div className="space-y-4">

@@ -94,6 +94,7 @@ function GameRow({ item, selected, onToggle, onOpen, extra }) {
             <span className="flex items-center gap-1"><Clock size={11} />{fmtMins(item.mins)}</span>
             {g.complexity && <span className="flex items-center gap-1"><Gauge size={11} />{Number(g.complexity).toFixed(1)}</span>}
             {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
+            {item.fresh && <span className="text-emerald-400" title={tx("Ninguén de vós o xogou aínda")}>✨ {tx("Sen estrear")}</span>}
           </p>
           <p className="text-xogun-muted text-[11px] truncate">{tx("Lévao:")} {item.owners.join(', ')}</p>
         </div>
@@ -123,6 +124,8 @@ export default function PlannerPage() {
   const [seed, setSeed]           = useState(1)
   const [detail, setDetail]       = useState(null)
   const [saving, setSaving]       = useState(false)
+  const [onlyFresh, setOnlyFresh] = useState(false)
+  const [playedIds, setPlayedIds] = useState(new Set())
 
   // Xente que pode levar xogos: eu + amizades + compañeiros de grupo
   const members = useMemo(() => {
@@ -158,11 +161,19 @@ export default function PlannerPage() {
       games.length ? Promise.resolve({ data: games }) : supabase.from('games')
         .select('*')
         .eq('approved', true),
-      supabase.from('user_games').select('user_id, game_id, loaned_to').eq('status', 'owned').in('user_id', [...ownerIds]),
-    ]).then(([g, o]) => {
+      supabase.from('user_games').select('user_id, game_id, loaned_to, status, times_played').in('user_id', [...ownerIds]),
+      // Partidas rematadas que vexo (as miñas e nas que xoguei): contan como xa xogado
+      supabase.from('matches').select('game_id').eq('status', 'finished'),
+    ]).then(([g, o, m]) => {
       if (cancel) return
       if (!games.length) setGames(g.data || [])
-      setOwnership(o.data || [])
+      const rows = o.data || []
+      setOwnership(rows.filter(r => r.status === 'owned'))
+      // «Sen estrear»: ninguén dos escollidos o marcou como xogado nin hai partida rexistrada
+      setPlayedIds(new Set([
+        ...rows.filter(r => r.times_played > 0).map(r => r.game_id),
+        ...(m.data || []).map(r => r.game_id),
+      ]))
       setLoading(false)
     })
     return () => { cancel = true }
@@ -179,9 +190,10 @@ export default function PlannerPage() {
       .filter(g => !weightTest || !g.complexity || weightTest(Number(g.complexity)))
       .map(g => {
         const rating = ratingStats[g.id]
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, score: rating?.avg || 6 }
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, score: rating?.avg || 6, fresh: !playedIds.has(g.id) }
       })
-  }, [games, ownership, members, weight, ratingStats])
+      .filter(it => !onlyFresh || it.fresh)
+  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh])
 
   const n = Math.max(1, Number(people) || 1)
   const fitsTime = it => !it.mins || it.mins <= mins
@@ -289,6 +301,10 @@ export default function PlannerPage() {
                 {w.label}
               </button>
             ))}
+            <button onClick={() => setOnlyFresh(v => !v)} aria-pressed={onlyFresh}
+              className={`px-3 py-1.5 rounded-full border text-sm ${onlyFresh ? 'border-emerald-400 bg-emerald-400/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+              ✨ {tx("Só sen estrear")}
+            </button>
           </div>
         </div>
       </div>
