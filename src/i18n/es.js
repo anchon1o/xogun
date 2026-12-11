@@ -1032,4 +1032,10 @@ export default {
   "{0} de {1}": "{0} de {1}",
   "Ver desde aquí": "Ver desde aquí",
   "Ver toda": "Ver entera",
+  "Idioma da explicación": "Idioma de la explicación",
+  "Copiar o galego nos pasos baleiros": "Copiar el gallego en los pasos vacíos",
+  "Copiar o galego para traducilo": "Copiar el gallego para traducirlo",
+  "Versión en castelán: vese cando a app está en castelán. Se falta o «Obxectivo» en castelán, amósase toda en galego.": "Versión en castellano: se ve cuando la app está en castellano. Si falta el «Objetivo» en castellano, se muestra toda en gallego.",
+  "Falta o «Obxectivo» en castelán: mentres tanto amosarase o galego.": "Falta el «Objetivo» en castellano: mientras tanto se mostrará el gallego.",
+  "En castelán, a zona e o tipo escríbense igual (en galego); só se traduce o texto.": "En castellano, la zona y el tipo se escriben igual (en gallego); solo se traduce el texto.",
 }

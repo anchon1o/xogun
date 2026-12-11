@@ -77,7 +77,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 2.1 PWA instalable (P09, sen push): `public/manifest.webmanifest`, iconas 192/512/maskable e apple-touch-icon (casco centrado) en `public/icons/`, `theme-color` e metas de iPhone, `public/sw.js` (páxinas: primeiro a rede; `/assets/`: caché e limpeza da versión vella en cada despregue; nunca `/api` nin outros dominios). Rexístrase desde `index.html`, non en localhost (dec 2026)
 - ✔️ 2.2 Aviso «Instalar Xōgun» discreto no inicio (`InstallHint.jsx` no panel): Android/Chrome usa `beforeinstallprompt` (capturado en `index.html` antes de que monte React); iPhone/iPad amosa «Compartir → Engadir á pantalla de inicio». Non sae se xa se abre como app; a X escóndeo 30 días (dec 2026)
 - ✔️ 2.3 Editor de guías con vista previa en directo (`GuidePreview.jsx` en `GameForm`): a pantalla do paso que se edita vese ao lado (tablet/ordenador, fiado ao desprazar) ou debaixo do paso (móbil), coa mesma ilustración e frases; «Ver desde aquí» e «Ver toda» abren o ExplainerPlayer co texto sen gardar (dec 2026)
-- ⬜ 2.4 Editor das explicacións en castelán (`guide_*_es`) no mesmo editor, con pestana GL/ES
+- ✔️ 2.4 Editor das explicacións en castelán no mesmo editor (`GameForm`): pestanas GL/ES (punto = ten texto), cada pestana edita os seus campos (`guide_*` / `guide_*_es`, tamén a disposición); a vista previa, a duración e «Ver toda» usan o idioma da pestana (voz en castelán); «Copiar o galego para traducilo» enche só os pasos baleiros; aviso se falta o «Obxectivo» en castelán (sen el amósase o galego). Por defecto abre na pestana do idioma da app (dec 2026)
 
 **Fase 3 · Organizar a que xogar**
 - ⬜ 3.1 Recomendacións (P11) na ficha: «Se che gusta este…» por categorías/mecánicas comúns e Media Xōgun
@@ -99,20 +99,19 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Xogos → «Comparar»: engadir 3 xogos e comprobar que todo cabe sen mover a pantalla de lado
 - Inicio: debe saír «Instalar Xōgun». Android: «Instalar» abre o diálogo do sistema; iPhone: «Instalar» amosa os 3 pasos. A X escóndeo; aberta xa como app non debe saír
 - Ficha → editar → «Como se xoga»: escribir nun paso e ver a pantalla debaixo ao momento; «Ver desde aquí» abre a explicación nese paso
+- Ficha → editar → «Como se xoga» → pestana «ES»: «Copiar o galego para traducilo», cambiar unha frase e ver a vista previa en castelán; gardar e, coa app en castelán, abrir a explicación
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
-- Editor das explicacións en castelán (Plan 2.4)
+- Recomendacións na ficha (Plan 3.1)
 - Bug visual: `xogun-accent` está definido como `var(--xogun-accent)` en `tailwind.config.js`, así que as opacidades (`bg-xogun-accent/10`, `/30`, `/50`… ~100 usos) non xeran cor e eses fondos e bordos tinguidos non se ven. Arranxo proposto: definir a cor cunha función que use `color-mix` cando hai opacidade. Cambia o aspecto de moitas pantallas, por iso **decide Antonio**
 
 ---
 
 - Completar regras, manual, vídeos e fundas dos 20 primeiros xogos da colección (feitos: ¡Arre Unicornio!, ¡Extinción!, 15 Days)
-
-- Editor das explicacións en castelán (agora énchense coa tarefa automática)
 
 ## ✅ Feito e despregado
 
@@ -122,6 +121,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Editor de «Como se xoga» en castelán: pestanas GL/ES, vista previa e reprodutor no idioma da pestana, copiar o galego para traducir | Dec 2026 |
 | 🧪 Editor de «Como se xoga» con vista previa en directo do paso que se escribe e botóns «Ver desde aquí» / «Ver toda» | Dec 2026 |
 | 🧪 Aviso «Instalar Xōgun» no inicio (botón en Android/Chrome, instrucións en iPhone), escondible 30 días | Dec 2026 |
 | 🧪 PWA: Xōgun instalable na pantalla de inicio (manifest, iconas, service worker que abre a app sen rede e non garda datos) | Dec 2026 |

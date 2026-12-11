@@ -13,7 +13,10 @@ import TableLayout, { parseLayout } from './TableLayout'
 import GuidePreview from './GuidePreview'
 import ExplainerPlayer from './ExplainerPlayer'
 import { parseSleeves, sleevesToText, sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
-import { tx } from '../../i18n'
+import { tx, lang } from '../../i18n'
+
+// Plan 2.4: campos da explicación que teñen versión en castelán (games.guide_*_es)
+const GUIDE_FIELDS = [...GUIDE_SECTIONS.map(g => g.field), 'guide_layout']
 
 // Acepta o número de BGG ou o enlace enteiro (boardgamegeek.com/boardgame/13/catan)
 function parseBggId(v) {
@@ -45,6 +48,7 @@ export default function GameForm({ game, onClose, onSaved }) {
     guide_setup: game?.guide_setup || '', guide_turn: game?.guide_turn || '',
     guide_end: game?.guide_end || '', guide_tips: game?.guide_tips || '',
     guide_layout: game?.guide_layout || '',
+    ...Object.fromEntries(GUIDE_FIELDS.map(f => [`${f}_es`, game?.[`${f}_es`] || ''])),
     category_ids: game?.category_ids || [], mechanic_ids: game?.mechanic_ids || [],
   })
   const [newImageUrl, setNewImageUrl] = useState('')
@@ -58,6 +62,18 @@ export default function GameForm({ game, onClose, onSaved }) {
   // Plan 2.3: paso que se está editando (vista previa) e reprodutor completo (índice de inicio ou null)
   const [previewField, setPreviewField] = useState(() => (GUIDE_SECTIONS.find(g => game?.[g.field]?.trim()) || GUIDE_SECTIONS[0]).field)
   const [playFrom, setPlayFrom] = useState(null)
+  // Plan 2.4: idioma da explicación que se edita (GL/ES). Cada pestana ten os seus textos.
+  const [guideLang, setGuideLang] = useState(lang === 'es' ? 'es' : 'gl')
+  const gk = f => guideLang === 'es' ? `${f}_es` : f
+  // O que se ve na vista previa e no reprodutor: os textos da pestana activa, tal cal (sen mesturar idiomas)
+  const guideView = guideLang === 'es'
+    ? { ...form, ...Object.fromEntries(GUIDE_FIELDS.map(f => [f, form[`${f}_es`]])), guide_lang: 'es' }
+    : { ...form, guide_lang: 'gl' }
+  const esFilled = GUIDE_FIELDS.some(f => form[`${f}_es`]?.trim())
+  const glFilled = GUIDE_FIELDS.some(f => form[f]?.trim())
+  function copyGlToEs() {
+    setForm(f => ({ ...f, ...Object.fromEntries(GUIDE_FIELDS.filter(k => !f[`${k}_es`]?.trim()).map(k => [`${k}_es`, f[k] || ''])) }))
+  }
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
   function toggleArray(key, id) {
@@ -80,7 +96,8 @@ export default function GameForm({ game, onClose, onSaved }) {
     const f0 = { ...form, bgg_id: bggId ?? '' }
     for (const g of GUIDE_SECTIONS) f0[g.field] = form[g.field]?.trim() ? form[g.field].trim() : null
     f0.guide_layout = form.guide_layout?.trim() ? form.guide_layout.trim() : null
-    const guideChanged = GUIDE_SECTIONS.some(g => (game?.[g.field] || null) !== f0[g.field]) || (game?.guide_layout || null) !== f0.guide_layout
+    for (const f of GUIDE_FIELDS) f0[`${f}_es`] = form[`${f}_es`]?.trim() ? form[`${f}_es`].trim() : null
+    const guideChanged = [...GUIDE_FIELDS, ...GUIDE_FIELDS.map(f => `${f}_es`)].some(k => (game?.[k] || null) !== f0[k])
     if (guideChanged && isAdmin) { f0.guide_updated_by = user?.id; f0.guide_updated_at = new Date().toISOString() }
     setSaving(true); setError('')
 
@@ -306,7 +323,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                 <p className="text-xogun-muted text-[11px]">{tx("Vese como pantallas grandes que avanzan soas, e pódese escoitar. Unha idea por liña, frases curtas. Obxectivo: entre 1 e 5 minutos.")}</p>
               </div>
               {(() => {
-                const secs = explainerSeconds(form)
+                const secs = explainerSeconds(guideView)
                 const over = secs > 300
                 return secs > 0 && (
                   <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -320,10 +337,34 @@ export default function GameForm({ game, onClose, onSaved }) {
                 )
               })()}
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="tablist" aria-label={tx("Idioma da explicación")} className="inline-flex rounded-lg border border-xogun-border p-0.5">
+                {[['gl', 'GL', tx("Galego")], ['es', 'ES', tx("Castelán")]].map(([k, short, name]) => (
+                  <button key={k} type="button" role="tab" aria-selected={guideLang === k} aria-label={name}
+                    onClick={() => setGuideLang(k)}
+                    className={`px-3 min-h-[36px] rounded-md text-xs font-semibold flex items-center gap-1.5 ${guideLang === k ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text'}`}>
+                    {short}
+                    {(k === 'es' ? esFilled : glFilled) && <span className={`w-1.5 h-1.5 rounded-full ${guideLang === k ? 'bg-xogun-bg' : 'bg-xogun-accent'}`} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+              {guideLang === 'es' && glFilled && (
+                <button type="button" onClick={copyGlToEs} className="btn-ghost text-[11px] py-1">
+                  {esFilled ? tx("Copiar o galego nos pasos baleiros") : tx("Copiar o galego para traducilo")}
+                </button>
+              )}
+            </div>
+            {guideLang === 'es' && (
+              <p className="text-[11px] text-xogun-muted">
+                {tx("Versión en castelán: vese cando a app está en castelán. Se falta o «Obxectivo» en castelán, amósase toda en galego.")}
+                {esFilled && !form.guide_goal_es?.trim() && <span className="block text-xogun-red mt-0.5">{tx("Falta o «Obxectivo» en castelán: mentres tanto amosarase o galego.")}</span>}
+              </p>
+            )}
             <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:gap-5 md:items-start">
             <div className="space-y-3 min-w-0">
             {GUIDE_SECTIONS.map(s => {
-              const lines = parseGuide(form[s.field])
+              const key = gk(s.field)
+              const lines = parseGuide(form[key])
               const long = lines.filter(l => l.length > 90).length
               const Icon = s.icon
               return (
@@ -331,9 +372,9 @@ export default function GameForm({ game, onClose, onSaved }) {
                   <label className="label flex items-center gap-1.5"><Icon size={12} /> {s.label}
                     {lines.length > 0 && <span className={`ml-auto text-[10px] ${lines.length > s.max ? 'text-xogun-red' : 'text-xogun-muted'}`}>{lines.length}/{s.max} {tx("liñas")}</span>}
                   </label>
-                  <textarea className={`input ${previewField === s.field ? 'md:border-xogun-accent' : ''}`} rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[s.field]}
-                    onChange={e => { set(s.field, e.target.value); setPreviewField(s.field) }} onFocus={() => setPreviewField(s.field)}
-                    placeholder={s.hint} />
+                  <textarea className={`input ${previewField === s.field ? 'md:border-xogun-accent' : ''}`} rows={Math.min(6, Math.max(2, lines.length + 1))} value={form[key]}
+                    lang={guideLang} onChange={e => { set(key, e.target.value); setPreviewField(s.field) }} onFocus={() => setPreviewField(s.field)}
+                    placeholder={guideLang === 'es' && form[s.field]?.trim() ? parseGuide(form[s.field])[0] : s.hint} />
                   <div className="flex items-center gap-2 mt-1">
                     {form.guide_images?.[s.field] ? (
                       <>
@@ -349,17 +390,17 @@ export default function GameForm({ game, onClose, onSaved }) {
                   </div>
                   {long > 0 && <p className="text-[10px] text-xogun-red mt-0.5">{long} {tx("liña")}{long > 1 ? 's' : ''} {tx("moi longa")}{long > 1 ? 's' : ''}: {tx("mellor partila.")}</p>}
                   {previewField === s.field && (
-                    <div className="md:hidden mt-2"><GuidePreview game={form} field={s.field} onPlay={setPlayFrom} /></div>
+                    <div className="md:hidden mt-2"><GuidePreview game={guideView} field={s.field} onPlay={setPlayFrom} /></div>
                   )}
                 </div>
               )
             })}
             </div>
             <div className="hidden md:block md:sticky md:top-0">
-              <GuidePreview game={form} field={previewField} onPlay={setPlayFrom} />
+              <GuidePreview game={guideView} field={previewField} onPlay={setPlayFrom} />
             </div>
             </div>
-            <LayoutEditor form={form} set={set} />
+            <LayoutEditor form={form} set={set} field={gk('guide_layout')} view={guideView} es={guideLang === 'es'} />
           </div>
           {error && <p className="text-xogun-red text-sm">{error}</p>}
         </div>
@@ -371,27 +412,28 @@ export default function GameForm({ game, onClose, onSaved }) {
         </div>
       </div>
       {playFrom !== null && (
-        <ExplainerPlayer game={form} startAt={playFrom} onClose={() => setPlayFrom(null)} />
+        <ExplainerPlayer game={guideView} startAt={playFrom} onClose={() => setPlayFrom(null)} />
       )}
     </div>
   )
 }
 
 // Disposición na mesa: unha peza por liña e vista previa ao momento
-function LayoutEditor({ form, set }) {
-  const layout = parseLayout(form.guide_layout)
+function LayoutEditor({ form, set, field = 'guide_layout', view = form, es = false }) {
+  const layout = parseLayout(form[field])
   return (
     <div className="pt-2 border-t border-xogun-border">
       <label className="label">{tx("Disposición na mesa (opcional)")}</label>
-      <textarea className="input font-mono text-xs" rows={Math.min(9, Math.max(3, layout.items.length + 2))} value={form.guide_layout}
-        onChange={e => set('guide_layout', e.target.value)}
+      <textarea className="input font-mono text-xs" rows={Math.min(9, Math.max(3, layout.items.length + 2))} value={form[field]}
+        onChange={e => set(field, e.target.value)}
         placeholder={tx("centro: taboleiro Illa\narriba: mazo Cartas de desenvolvemento\nxogador: man 7 cartas\nxogadores: 4")} />
       <p className="text-[10px] text-xogun-muted mt-1 leading-relaxed">
         {tx("Unha peza por liña:")} <b>{tx("zona: tipo [número] texto")}</b>. Zonas: centro, arriba, abaixo, esquerda, dereita, xogador.
         Tipos: taboleiro, mazo, fila, cuadricula 5x5, man, fichas, moedas, losetas, hexagonos, figuras, dados, bolsa, expositores, marcador, ampulleta, descarte, tarxeta.
+        {es && <span className="block mt-0.5 text-xogun-accent">{tx("En castelán, a zona e o tipo escríbense igual (en galego); só se traduce o texto.")}</span>}
       </p>
       {layout.items.length > 0 && (
-        <div className="mt-2 h-64 rounded-xl bg-black/40 p-2 text-white"><TableLayout game={form} layout={layout} /></div>
+        <div className="mt-2 h-64 rounded-xl bg-black/40 p-2 text-white"><TableLayout game={view} layout={layout} /></div>
       )}
     </div>
   )

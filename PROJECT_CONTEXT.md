@@ -182,6 +182,7 @@ Detalle e estados en **BACKLOG.md**.
 - P49: PWA sen push: `public/sw.js` só garda o shell (index.html e `/assets/` con hash) e iconas; NUNCA `/api` nin outros dominios (Supabase, fontes, YouTube). Navegacións primeiro á rede (cada despregue vese ao recargar). Ao cambiar a estratexia, subir `CACHE` (`xogun-shell-vN`). O rexistro vai nun script en `index.html` (fóra do bundle) e sáltase en localhost; `?sw=1` forza o rexistro para probar.
 - P50: Aviso de instalación (`InstallHint`, só no panel de inicio): `beforeinstallprompt` captúrase en `index.html` en `window.__xogunInstall` (evento `xogun-install-ready`); en iPhone instrucións a man. «Agora non» garda `xogun.installHint.hiddenUntil` (30 días).
 - P51: Editor de «Como se xoga» con vista previa en directo (`GuidePreview`, mesmos compoñentes ca ExplainerPlayer); o reprodutor pódese abrir desde o formulario co texto sen gardar.
+- P52: O editor de «Como se xoga» ten pestanas GL/ES: cada unha edita os seus campos (`guide_*` ou `guide_*_es`) e a vista previa/reprodutor amosan só ese idioma, sen mesturar. Na disposición en castelán zona e tipo seguen en galego. As fotos por paso (`guide_images`) son comúns aos dous idiomas.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
