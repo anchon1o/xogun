@@ -186,6 +186,7 @@ Detalle e estados en **BACKLOG.md**.
 - P53: Recomendacións na ficha (`GameRecommendations`): sen API externa, calculadas no cliente. Peso: mesma familia (nome antes de «:») 4, mecánica 2, categoría 1, cada persoa que deu ≥ 7 aos dous xogos 1,5, perfil (complexidade, duración, xogadores) ata 3, e (Media Xōgun − 6) × 0,4 con 2+ notas. Expansións só se son da mesma familia. GameDetail garda un rastro interno para abrir un recomendado e «Volver» ao anterior.
 - P54: «Sen estrear» en «Que xogamos?» = ningunha das persoas escollidas ten `times_played > 0` nese xogo e non hai partida rematada visible.
 - P55: Páxinas pouco usadas, xogos fóra do menú e Admin cárganse con `lazyPage(() => import(...))` (src/lib/lazyPage.jsx) e `<Suspense>` no Layout e AdminLayout. As páxinas principais (Inicio, Xogos, Ferramentas, Que xogamos?, Login) seguen no bundle inicial. Se falla a carga dun anaco (despregue novo), recarga unha vez (`xogun.chunkReload` en sessionStorage).
+- P56 (dec 2026): Antonio deixa as decisións pendentes a criterio de Claude. Decidido: non facer a subscrición .ics (3.3); arranxar a cor de acento con opacidade (4.0); nova Fase 4 «Na mesa» = gardar a partida desde o Marcador (4.1–4.2). Os resumos para Antonio, sempre en castelán.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

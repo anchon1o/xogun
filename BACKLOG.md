@@ -82,7 +82,12 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 **Fase 3 · Organizar a que xogar**
 - ✔️ 3.1 Recomendacións (P11) na ficha (`GameRecommendations.jsx`, ao final da pestana Xogar): «Se che gusta este…» con ata 8 xogos en fila lateral. Sinais: mesma familia («Flip 7» ↔ «Flip 7: With a Vengeance»), mecánicas/categorías en común, «a quen lle gusta este tamén lle gusta» (notas ≥ 7 das mesmas persoas) e perfil parecido (complexidade ±0,5, duración, xogadores); a Media Xōgun empurra os ben valorados. Expansións só se son da mesma familia. Tocar un abre a súa ficha e «Volver» regresa (dec 2026). **Ollo:** no catálogo ningún xogo ten aínda categorías nin mecánicas, así que hoxe recomenda por familia, notas e perfil
 - ✔️ 3.2 «Que xogamos?»: etiqueta «✨ Sen estrear» nos xogos que ninguén dos escollidos marcou como xogado (`times_played`) nin teñen partida rematada visible, e filtro «Só sen estrear» xunto ao tipo de xogo (dec 2026)
-- 🔵 3.3 Subscrición ao calendario (enlace .ics que se actualiza só) — **decide Antonio**: precisa unha función /api nova e un enlace secreto por usuario
+- ❌ 3.3 Subscrición ao calendario (enlace .ics que se actualiza só): Antonio deixou a decisión a Claude (dec 2026) → non se fai polo de agora. O botón «Engadir ao meu calendario» de cada sesión xa o cobre e un enlace secreto por usuario engade risco (quen o teña ve as túas quedadas) para pouco beneficio nun grupo pequeno
+
+**Fase 4 · Na mesa** (aprobada: Antonio deixou a decisión a Claude, dec 2026)
+- ⬜ 4.0 Cor de acento con opacidade: en `tailwind.config.js` `xogun-accent` é `var(--xogun-accent)` e as clases con opacidade (`bg-xogun-accent/10`, `/20`, `/30`… ~100 usos) non xeran cor. Arranxo: definir a cor como función `({ opacityValue }) => opacityValue === undefined ? 'var(--xogun-accent)' : \`color-mix(in srgb, var(--xogun-accent) calc(${opacityValue} * 100%), transparent)\`` (igual para as outras cores con var se se usan con opacidade). Cambio só visual (aparecen os fondos e bordos tinguidos que o deseño xa pedía); renderizar Inicio, Xogos, ficha e Que xogamos? a 390×844 e comprobar que nada queda ilexible
+- ⬜ 4.1 Gardar a partida desde o Marcador de Ferramentas: botón «Rematar partida» → resumo (xogo da sesión, xogadores, puntos, gañador = máis puntos, editable; duración desde o inicio da sesión) → crea `matches` + `match_players` como fai Partidas e suma +1 a `times_played` do xogo para quen o teña na colección. Sen táboas novas (comprobar columnas con execute_sql antes)
+- ⬜ 4.2 Despois de gardar: aviso co enlace á partida en Partidas e opción «Outra partida» (mantén xogadores, pon o marcador a cero)
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
@@ -114,10 +119,9 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 ## 🔜 Seguinte
 
-- Plan 3.3 (subscrición ao calendario) agarda decisión de Antonio
-- Proposta de fase 4 (decide Antonio): «Na mesa» — rexistrar unha partida desde Ferramentas ao rematar (marcador → partida gardada con gañador e duración, e +1 en veces xogado), para que historial, estatísticas e «Sen estrear» se enchan sós
+- Fase 4 «Na mesa» (4.0 → 4.2) aprobada; a tarefa de cada 4 horas segue por aí
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Bug visual: `xogun-accent` está definido como `var(--xogun-accent)` en `tailwind.config.js`, así que as opacidades (`bg-xogun-accent/10`, `/30`, `/50`… ~100 usos) non xeran cor e eses fondos e bordos tinguidos non se ven. Arranxo proposto: definir a cor cunha función que use `color-mix` cando hai opacidade. Cambia o aspecto de moitas pantallas, por iso **decide Antonio**
+- Bug visual da cor de acento con opacidade: pasa ao plan como 4.0
 
 ---
 
