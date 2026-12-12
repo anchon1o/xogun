@@ -1,6 +1,6 @@
 import { useState, Suspense } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
-import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown, RefreshCw, MessageSquare } from 'lucide-react'
+import { Users, BookOpen, Settings, Gamepad2, Palette, Shield, Smile, GitPullRequest, Dices, Image, History, ChevronDown, RefreshCw, MessageSquare, Tags } from 'lucide-react'
 import { tx } from '../../i18n'
 import { PageLoading } from '../../lib/lazyPage.jsx'
 
@@ -9,6 +9,7 @@ const adminNav = [
   { to: '/admin/catalogo',    icon: BookOpen,       label: tx("Catálogo") },
   { to: '/admin/xogos',       icon: Gamepad2,       label: tx("Xogos pendentes") },
   { to: '/admin/imaxes',      icon: Image,          label: tx("Completar portadas") },
+  { to: '/admin/etiquetas',   icon: Tags,           label: tx("Categorías e mecánicas") },
   { to: '/admin/suxestions',  icon: GitPullRequest, label: tx("Suxestións") },
   { to: '/admin/presets',     icon: Dices,          label: tx("Presets") },
   { to: '/admin/avatares',    icon: Smile,          label: tx("Avatares") },

@@ -28,6 +28,7 @@ async function saveFromBgg(g, { catalog, user, isAdmin }) {
     min_players: g.min_players, max_players: g.max_players,
     min_duration: g.min_duration, max_duration: g.max_duration, age: g.age,
     designer: g.designer, artists: g.artists, publisher: g.publisher, description: g.description,
+    category_ids: g.category_ids || [], mechanic_ids: g.mechanic_ids || [],
     images: [], added_by: user?.id, approved: isAdmin,
   }
   const { data, error } = await supabase.from('games').insert(payload).select('id').single()

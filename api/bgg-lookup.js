@@ -3,6 +3,7 @@
 //                  (se q é unha ligazón ou un número de BGG, devolve directamente a ficha)
 //   POST { id }  → ficha lista para gardar en Xōgun
 const { requireMember } = require('./_admin')
+const { tagNamesFrom, bggTagsToIds } = require('./_bggTags')
 
 const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36'
 const HEAD = { 'User-Agent': UA, 'Accept-Language': 'es,en;q=0.8', Referer: 'https://boardgamegeek.com/' }
@@ -85,6 +86,7 @@ async function details(id) {
     is_expansion: it.subtype === 'boardgameexpansion',
     cover: it.imageurl || img.previewthumb || img.thumb || null,
     thumb: img.thumb || img.micro || null,
+    bgg_tags: tagNamesFrom(it),
   }
 }
 
@@ -95,7 +97,12 @@ module.exports = async function handler(req, res) {
     if (!ctx) return
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
     const id = body.id ? Number(body.id) : bggIdFrom(body.q)
-    if (id) return res.status(200).json({ game: await details(id) })
+    if (id) {
+      const game = await details(id)
+      // Categorías e mecánicas de Xōgun (se falla, a ficha vale igual sen elas)
+      try { Object.assign(game, await bggTagsToIds(ctx.admin, game.bgg_tags)) } catch (e) { /* sen etiquetas */ }
+      return res.status(200).json({ game })
+    }
     const q = String(body.q || '').trim()
     if (q.length < 2) return res.status(400).json({ error: 'Escribe polo menos 2 letras' })
     return res.status(200).json({ results: await search(q) })

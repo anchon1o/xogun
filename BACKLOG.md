@@ -98,6 +98,11 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 6.1 Clasificación (P10, `Leaderboard.jsx`): pestana «Clasificación» en Partidas cos selectores de xogo e de grupo. Táboa por persoa (vitorias, partidas, %; orde vitorias → % → menos partidas; medallas aos 3 primeiros) e, sen xogo escollido, «Campións por xogo» (xogos con 2+ partidas; tocar un filtra a clasificación por ese xogo). Grupo: só partidas con 2+ membros e só membros (por conta ou por nome igual, porque o Marcador garda nomes). Sen táboas novas. Comprobado a 390×844 (dec 2026)
 - ✔️ 6.2 Torneo sinxelo (`Tournaments.jsx`, `lib/tournament.js`, `useTournaments`): pestana «Torneos» en Partidas. «Novo torneo»: nome, formato (todos contra todos: vitoria 3, empate 1; eliminatoria: se non cadran as parellas alguén pasa directo), xogo opcional, compartir cun grupo (os membros ven e anotan) e 3–16 xogadores (suxestións de quen xa xogou e dos membros do grupo). A app fai os emparellamentos 1 contra 1. Resultado: tocar o nome de quen gañou (ou «Empate» na liga), ou o mando → abre o Marcador con eses dous; ao «Rematar partida» anótase só (gañador por nome; os dous ou ningún = empate) e o aviso leva a «Ver o torneo». Na eliminatoria créase a rolda seguinte ao completar unha (só se cambia a última). Campión ao rematar. Eliminar só quen o creou (confirmDialog; as partidas non se borran). Táboa `tournaments` (`sql/cousas-11-torneos.sql`, aplicado); se faltase, gárdase no dispositivo. Comprobado a 390×844 (dec 2026). Fase 6 rematada
 
+**Fase 7 · Catálogo máis rico** (proposta en P64; Antonio non dixo nada, así que se empeza polas categorías/mecánicas, dec 2026)
+- ✔️ 7.1 Categorías e mecánicas desde BGG sen API: `api/_bggTags.js` traduce as categorías, mecánicas e subdominios da ficha pública de BGG (geekitems, o mesmo ca Engadir xogo) ás 18 categorías e 20 mecánicas de Xōgun. Admin → «Categorías e mecánicas» (`AdminTags.jsx`, `/api/admin-game-tags` con requireAdmin): «Completar N xogos» un por un con barra, Parar, a túa colección ou todo o catálogo, só enche os campos baleiros (o posto a man non se toca), lista «Para facer a man». Os xogos novos de Engadir xogo xa entran con categorías e mecánicas. **Falta que Antonio prema o botón** (desde aquí non se chega a BGG): agora 0 de 421 teñen (dec 2026)
+- ⬜ 7.2 «Que xogamos?»: filtro por categoría/mecánica (p. ex. só cooperativos) e etiquetas nas suxestións, cando o catálogo xa as teña
+- ⬜ 7.3 Torneos con partidas de 3+ xogadores (mesas) ademais de 1 contra 1
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -131,13 +136,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Ferramentas → Temporizador: poñer 30 s e «Comezar»; ao chegar a 0 debe pitar e vibrar (co son do móbil activado). Tocar a campá para silenciala e repetir: só vibra
 - Partidas → pestana «Clasificación»: mirar a táboa e «Campións por xogo»; tocar un xogo (filtra) e escoller un grupo no segundo selector
 - Partidas → «Torneos» → «Novo torneo»: 4 persoas, todos contra todos; tocar o gañador dunha partida e mirar a clasificación. Tocar o mando doutra: no Marcador apuntar puntos e «Rematar partida» → «Ver o torneo» debe ter o resultado. Probar tamén unha eliminatoria con 3 (unha pasa directo) ata ver o campión
+- 🧪 Admin → «Categorías e mecánicas» → «Todo o catálogo» → «Completar N xogos»: deixalo correr (uns 7 min para 421; pódese parar e seguir). Despois mirar a ficha dun xogo (etiquetas) e «Se che gusta este…»
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
-- Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
+- Premer Admin → «Categorías e mecánicas» → «Completar» (agora 0 de 421): melloraría moito as recomendacións. Despois, 7.2 e 7.3
 - Fase 6 «Liga do grupo» rematada (dec 2026). Proposta de Fase 7 «Catálogo máis rico»: encher categorías e mecánicas (melloran recomendacións, filtros e «Que xogamos?»), e torneos con partidas de 3+ xogadores (mesas). Se Antonio non di nada, primeiro as categorías/mecánicas
 - (Histórico) Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
 
@@ -153,6 +159,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Admin → «Categorías e mecánicas»: completar o catálogo desde a ficha pública de BGG (só os campos baleiros) e xogos novos xa con categorías e mecánicas | Dec 2026 |
 | 🧪 Partidas → «Torneos»: todos contra todos ou eliminatoria 1 contra 1, emparellamentos automáticos, resultados a man ou desde o Marcador, campión, compartir co grupo | Dec 2026 |
 | 🧪 Partidas → «Clasificación»: vitorias, partidas e % por persoa, filtro por xogo e por grupo, campións de cada xogo | Dec 2026 |
 | 🧪 Temporizador: alarma con son e vibración ao acabar a conta atrás, botón para silenciala | Dec 2026 |

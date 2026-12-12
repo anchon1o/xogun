@@ -36,6 +36,7 @@ const AdminSuggestions = lazyPage(() => import('./pages/admin/AdminSuggestions')
 const AdminAvatars = lazyPage(() => import('./pages/admin/AdminAvatars'))
 const AdminPresets = lazyPage(() => import('./pages/admin/AdminPresets'))
 const AdminImages = lazyPage(() => import('./pages/admin/AdminImages'))
+const AdminTags = lazyPage(() => import('./pages/admin/AdminTags'))
 const AdminActivityLog = lazyPage(() => import('./pages/admin/AdminActivityLog'))
 const AdminFeedback = lazyPage(() => import('./pages/admin/AdminFeedback'))
 import FeedbackButton from './components/shared/FeedbackButton'
@@ -131,6 +132,7 @@ function AppRoutes() {
                 <Route path="suxestions"   element={<AdminSuggestions />} />
                 <Route path="presets"      element={<AdminPresets />} />
                 <Route path="imaxes"       element={<AdminImages />} />
+                <Route path="etiquetas"    element={<AdminTags />} />
                 <Route path="actividade"   element={<AdminActivityLog />} />
                 <Route path="avatares"     element={<AdminAvatars />} />
                 <Route path="funcions"     element={<AdminFeatures />} />
