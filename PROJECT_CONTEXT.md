@@ -24,6 +24,7 @@ Pendente de confirmar con Antonio:
 - [x] Executar `sql/cousas-7-prestamos.sql` (préstamos: `loaned_to`, `loaned_at` en `user_games`)
 - [x] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
 - [x] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
+- [x] `sql/cousas-11-torneos.sql` aplicado (táboa `tournaments`)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -194,6 +195,7 @@ Detalle e estados en **BACKLOG.md**.
 - P61 (dec 2026): Partidas acepta `?xogo=<game_id>` (filtro inicial por xogo) ademais de `?partida=<id>`. Os filtros de persoa agrupan polo nome amosado (conta ou convidado), igual ca `useGameStats`. O resumo conta só partidas rematadas do filtro actual. Fase 5 rematada.
 - P62 (dec 2026): Plan rematado; Claude propón Fase 6 «Liga do grupo» (6.1 clasificación sen táboas novas, 6.2 torneo sinxelo). Se Antonio non di nada, empézase pola 6.1. Temporizador: alarma Web Audio + vibración ao chegar a 0, silenciable (`sound` en `useToolState('timer')`).
 - P63 (dec 2026): Clasificación (6.1) calculada no cliente desde as partidas visibles en Partidas, sen táboas. Persoas agrupadas polo nome amosado. Filtro de grupo: partidas con 2+ membros; membro = conta no grupo ou nome igual ao `display_name` dun membro. Seguinte: 6.2 torneo (probablemente táboa nova en `sql/`).
+- P64 (dec 2026): Torneos (6.2) na táboa `tournaments` (`sql/cousas-11-torneos.sql`): xogadores como nomes (igual ca o Marcador) e roldas en JSON `[[{id, a, b, winner: 'a'|'b'|'draw'|null, match_id}]]`; `b = null` = descansa/pasa directo. Só 1 contra 1. Liga: vitoria 3, empate 1, desempate vitorias → menos partidas. Eliminatoria: sen empates, rolda seguinte automática, só se edita a última rolda. Ve e anota quen o creou e os membros do grupo escollido; elimina só quen o creou. Desde Torneos, o mando chama `startSession(xogo, [a, b], null, { tournament })`; a sesión garda `tournament` e o Marcador, ao gardar, chama `saveTournamentResult` e quítao da sesión. Sen a táboa, `useTournaments` usa localStorage (`xogun.tournaments`). Fase 6 rematada; proposta Fase 7 «Catálogo máis rico» (categorías/mecánicas) e torneos por mesas.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

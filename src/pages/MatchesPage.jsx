@@ -6,6 +6,7 @@ import { exportMatchesToCSV } from '../lib/exportMatches'
 import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import Leaderboard from '../components/matches/Leaderboard'
+import Tournaments from '../components/matches/Tournaments'
 import { useGroups } from '../hooks/useGroups'
 import GameDetail from '../components/collection/GameDetail'
 import { supabase } from '../lib/supabase'
@@ -36,6 +37,10 @@ export default function MatchesPage() {
   const [groupFilter, setGroupFilter] = useState('')
   const group = groups.find(g => g.id === groupFilter) || null
   const isRanking = activeTab === 'ranking'
+  const isTournaments = activeTab === 'tournaments'
+  // ?torneo=<id> (desde o Marcador): abre ese torneo
+  const tournamentId = params.get('torneo')
+  useEffect(() => { if (tournamentId) setActiveTab('tournaments') }, [tournamentId])
   useEffect(() => {
     const g = params.get('xogo')
     if (g) { setGameFilter(g); setActiveTab('finished') }
@@ -122,7 +127,7 @@ export default function MatchesPage() {
           <p className="section-subtitle">{matches.length} {tx("partidas rexistradas")}</p>
         </div>
         <div className="flex gap-2">
-          {!isRanking && filtered.length > 0 && (
+          {!isRanking && !isTournaments && filtered.length > 0 && (
             <button onClick={handleExport} className="btn-secondary flex items-center gap-1.5 text-xs">
               <Download size={13} /> {tx("Exportar CSV")}
             </button>
@@ -135,7 +140,7 @@ export default function MatchesPage() {
 
       {/* Tabs */}
       <div className="flex gap-3 mb-5 border-b border-xogun-border overflow-x-auto">
-        {[['finished',tx("Xogadas")],['ranking',tx("Clasificación")],['planned',tx("Planificadas")],['all',tx("Todas")]].map(([id, label]) => (
+        {[['finished',tx("Xogadas")],['ranking',tx("Clasificación")],['tournaments',tx("Torneos")],['planned',tx("Planificadas")],['all',tx("Todas")]].map(([id, label]) => (
           <button key={id} onClick={() => setActiveTab(id)}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === id ? 'border-xogun-accent text-xogun-accent' : 'border-transparent text-xogun-muted hover:text-xogun-text'}`}>
             {label}
@@ -144,7 +149,7 @@ export default function MatchesPage() {
       </div>
 
       {/* Filtros por xogo e por persoa */}
-      {!loading && matches.length > 0 && (
+      {!loading && !isTournaments && matches.length > 0 && (
         <div className="grid grid-cols-2 gap-2 mb-3">
           <select aria-label={tx("Filtrar por xogo")} value={gameFilter} onChange={e => setGameFilter(e.target.value)}
             className={`input py-2 text-sm ${gameFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
@@ -169,7 +174,7 @@ export default function MatchesPage() {
       )}
 
       {/* Resumo */}
-      {!loading && !isRanking && summary && (
+      {!loading && !isRanking && !isTournaments && summary && (
         <div className="card mb-4 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="grid grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-3 flex-1">
@@ -213,7 +218,7 @@ export default function MatchesPage() {
           )}
         </div>
       )}
-      {!loading && !isRanking && !summary && hasFilters && (
+      {!loading && !isRanking && !isTournaments && !summary && hasFilters && (
         <div className="flex justify-end mb-3">
           <button onClick={() => { setGameFilter(''); setPersonFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
             <X size={13} /> {tx("Quitar filtros")}
@@ -221,7 +226,10 @@ export default function MatchesPage() {
         </div>
       )}
 
-      {loading ? (
+      {isTournaments ? (
+        <Tournaments userId={user?.id} groups={groups} initialId={tournamentId}
+          suggestions={personOptions.map(o => o.label)} />
+      ) : loading ? (
         <div className="text-center text-xogun-muted py-20">{tx("Cargando partidas...")}</div>
       ) : isRanking ? (
         <>

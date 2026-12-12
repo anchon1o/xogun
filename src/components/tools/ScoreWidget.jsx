@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight } from 'lucide-react'
+import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight, Swords } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState, mergePlayers } from '../../hooks/useToolState'
@@ -12,6 +12,7 @@ import { useToast } from '../../contexts/ToastContext'
 import ScoreTemplateCreator from './ScoreTemplateCreator'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
+import { saveTournamentResult } from '../../hooks/useTournaments'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -213,6 +214,7 @@ function SaveInProgressButton({ players, totals, gameId, gameName, matchId, onSa
 
 export default function ScoreWidget() {
   const { user } = useAuth()
+  const toast = useToast()
   const session = useGameSession()
   const hasSession = session?.hasActiveSession
   const template = session?.scoreTemplate
@@ -300,6 +302,36 @@ export default function ScoreWidget() {
     setLastSaved(null)
   }
 
+  // Partida dun torneo: ao gardala anótase o resultado (gañador por nome; os dous ou ningún = empate)
+  async function handleSaved(info) {
+    setActiveMatchId(null)
+    const link = session?.tournament
+    if (!link) { setLastSaved(info); return }
+    const norm = s => (s || '').trim().toLowerCase()
+    const won = new Set((info.winners || []).map(norm))
+    const aWon = won.has(norm(link.a)), bWon = won.has(norm(link.b))
+    const names = new Set(players.map(p => norm(p.name)))
+    if (!names.has(norm(link.a)) || !names.has(norm(link.b))) {
+      toast.info(tx("Os nomes cambiaron: anota o resultado a man en Partidas → Torneos"))
+      setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
+      return
+    }
+    const side = aWon && !bWon ? 'a' : bWon && !aWon ? 'b' : 'draw'
+    const { data, error, pending } = await saveTournamentResult(link.id, link.pairingId, side, info.id)
+    if (!error && pending) {
+      toast.info(tx("Na eliminatoria non hai empates: escolle quen pasa en Partidas → Torneos"))
+      setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
+      return
+    }
+    if (error) {
+      toast.error(tx("Non se puido anotar no torneo — faino a man en Partidas → Torneos"))
+      setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
+      return
+    }
+    session.setTournament(null)
+    setLastSaved({ ...info, tournament: { id: link.id, name: link.name, champion: data?.status === 'finished' ? data.champion : null } })
+  }
+
   async function reset() {
     if (!(await confirmDialog(tx("Reiniciar todas as puntuacións?"), { confirmLabel: tx("Reiniciar"), danger: true }))) return
     setPlayers(p => p.map(x => ({ ...x, scores: [], sections: {} })))
@@ -339,6 +371,16 @@ export default function ScoreWidget() {
               {lastSaved.winners?.length > 0 && (
                 <p className="text-xogun-muted text-xs truncate">🏆 {lastSaved.winners.join(', ')}</p>
               )}
+              {lastSaved.tournament && (
+                <p className="text-xs mt-1 flex items-center gap-1 text-xogun-accent">
+                  <Swords size={11} className="flex-shrink-0" />
+                  <span className="truncate">
+                    {lastSaved.tournament.pending ? tx("Falta anotalo no torneo «{0}»", lastSaved.tournament.name)
+                      : lastSaved.tournament.champion ? tx("Torneo «{0}» rematado · campión: {1}", lastSaved.tournament.name, lastSaved.tournament.champion)
+                      : tx("Anotado no torneo «{0}»", lastSaved.tournament.name)}
+                  </span>
+                </p>
+              )}
             </div>
             <button onClick={() => setLastSaved(null)} aria-label={tx("Pechar")}
               className="text-xogun-muted hover:text-xogun-text flex-shrink-0 -m-1 p-1"><X size={14} /></button>
@@ -347,12 +389,31 @@ export default function ScoreWidget() {
             <button onClick={anotherMatch} className="btn-primary flex-1 flex items-center justify-center gap-1.5 text-xs py-2">
               <RotateCcw size={12} /> {tx("Outra partida")}
             </button>
+            {lastSaved.tournament ? (
+              <Link to={`/partidas?torneo=${lastSaved.tournament.id}`}
+                className="btn-secondary flex-1 flex items-center justify-center gap-1 text-xs py-2">
+                {tx("Ver o torneo")} <ChevronRight size={12} />
+              </Link>
+            ) : (
             <Link to={lastSaved.id ? `/partidas?partida=${lastSaved.id}` : '/partidas'}
               className="btn-secondary flex-1 flex items-center justify-center gap-1 text-xs py-2">
               {tx("Ver en Partidas")} <ChevronRight size={12} />
             </Link>
+            )}
           </div>
           <p className="text-xogun-muted text-[11px] mt-2">{tx("«Outra partida» mantén os xogadores e pon o marcador a cero.")}</p>
+        </div>
+      )}
+
+      {session?.tournament && !lastSaved && (
+        <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 flex items-center gap-2 text-xs">
+          <Swords size={14} className="text-xogun-accent flex-shrink-0" />
+          <p className="flex-1 min-w-0">
+            <span className="block truncate font-medium">{tx("Torneo «{0}»", session.tournament.name)}</span>
+            <span className="block truncate text-xogun-muted">{tx("{0} contra {1} · ao «Rematar partida» anótase o resultado", session.tournament.a, session.tournament.b)}</span>
+          </p>
+          <button onClick={() => session.setTournament(null)} aria-label={tx("Non anotar no torneo")}
+            className="text-xogun-muted hover:text-xogun-text flex-shrink-0 -m-1 p-1"><X size={13} /></button>
         </div>
       )}
 
@@ -485,7 +546,7 @@ export default function ScoreWidget() {
           gameId={session?.game?.id} gameName={session?.game?.name}
           matchId={activeMatchId} startedAt={roundStartedAt || session?.startedAt}
           onClose={() => setShowSaveModal(false)}
-          onSaved={info => { setActiveMatchId(null); setLastSaved(info) }}
+          onSaved={handleSaved}
         />
       )}
 

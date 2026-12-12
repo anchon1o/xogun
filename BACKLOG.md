@@ -32,7 +32,7 @@
 | P07 | Top 10 — xogo party con xuíz rotativo | Medio | 🧪 | `/top10`, mín. 3 xogadores |
 | P08 | Verificar o comparador de xogos | Baixo | 🧪 | Plan 1.5 |
 | P09 | PWA instalable | Alto | 🧪 | Instalable e abre sen rede (Plan 2.1) e aviso «Instalar» no inicio (2.2). Push reais e audio en 2º plano: fóra do plan |
-| P10 | Modo torneo | Alto | 🔵 | Sobre o historial de partidas |
+| P10 | Modo torneo | Alto | 🧪 | Plan 6.1 clasificación e 6.2 torneos (`cousas-11`) |
 | P11 | Recomendacións | Medio | 🧪 | Plan 3.1: familia, notas compartidas, perfil e categorías/mecánicas cando as haxa |
 | P12 | Exportar calendario a `.ics` | Baixo | 🧪 | Botón por sesión en `/calendario` (aviso 2 h antes) |
 | P13 | Multi-comunidade | Moi alto | 🔵 | Decidir si/non antes de P14 |
@@ -96,7 +96,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 6 · Liga do grupo** (proposta dec 2026 por delegación, P56/P62)
 - ✔️ 6.1 Clasificación (P10, `Leaderboard.jsx`): pestana «Clasificación» en Partidas cos selectores de xogo e de grupo. Táboa por persoa (vitorias, partidas, %; orde vitorias → % → menos partidas; medallas aos 3 primeiros) e, sen xogo escollido, «Campións por xogo» (xogos con 2+ partidas; tocar un filtra a clasificación por ese xogo). Grupo: só partidas con 2+ membros e só membros (por conta ou por nome igual, porque o Marcador garda nomes). Sen táboas novas. Comprobado a 390×844 (dec 2026)
-- ⬜ 6.2 Torneo sinxelo (eliminatoria ou todos contra todos) que xera os emparellamentos e se enche desde o Marcador (pode necesitar táboa nova en `sql/`)
+- ✔️ 6.2 Torneo sinxelo (`Tournaments.jsx`, `lib/tournament.js`, `useTournaments`): pestana «Torneos» en Partidas. «Novo torneo»: nome, formato (todos contra todos: vitoria 3, empate 1; eliminatoria: se non cadran as parellas alguén pasa directo), xogo opcional, compartir cun grupo (os membros ven e anotan) e 3–16 xogadores (suxestións de quen xa xogou e dos membros do grupo). A app fai os emparellamentos 1 contra 1. Resultado: tocar o nome de quen gañou (ou «Empate» na liga), ou o mando → abre o Marcador con eses dous; ao «Rematar partida» anótase só (gañador por nome; os dous ou ningún = empate) e o aviso leva a «Ver o torneo». Na eliminatoria créase a rolda seguinte ao completar unha (só se cambia a última). Campión ao rematar. Eliminar só quen o creou (confirmDialog; as partidas non se borran). Táboa `tournaments` (`sql/cousas-11-torneos.sql`, aplicado); se faltase, gárdase no dispositivo. Comprobado a 390×844 (dec 2026). Fase 6 rematada
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
@@ -130,6 +130,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Partidas: escoller un xogo e despois unha persoa nos selectores; mirar o resumo (vitorias) e «Quitar filtros». Tocar o nome dun xogo abre a ficha; na ficha → Partidas, tocar unha partida e «Ver todas en Partidas»
 - Ferramentas → Temporizador: poñer 30 s e «Comezar»; ao chegar a 0 debe pitar e vibrar (co son do móbil activado). Tocar a campá para silenciala e repetir: só vibra
 - Partidas → pestana «Clasificación»: mirar a táboa e «Campións por xogo»; tocar un xogo (filtra) e escoller un grupo no segundo selector
+- Partidas → «Torneos» → «Novo torneo»: 4 persoas, todos contra todos; tocar o gañador dunha partida e mirar a clasificación. Tocar o mando doutra: no Marcador apuntar puntos e «Rematar partida» → «Ver o torneo» debe ter o resultado. Probar tamén unha eliminatoria con 3 (unha pasa directo) ata ver o campión
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -137,7 +138,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 ## 🔜 Seguinte
 
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
+- Fase 6 «Liga do grupo» rematada (dec 2026). Proposta de Fase 7 «Catálogo máis rico»: encher categorías e mecánicas (melloran recomendacións, filtros e «Que xogamos?»), e torneos con partidas de 3+ xogadores (mesas). Se Antonio non di nada, primeiro as categorías/mecánicas
+- (Histórico) Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
 
 ---
 
@@ -151,6 +153,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Partidas → «Torneos»: todos contra todos ou eliminatoria 1 contra 1, emparellamentos automáticos, resultados a man ou desde o Marcador, campión, compartir co grupo | Dec 2026 |
 | 🧪 Partidas → «Clasificación»: vitorias, partidas e % por persoa, filtro por xogo e por grupo, campións de cada xogo | Dec 2026 |
 | 🧪 Temporizador: alarma con son e vibración ao acabar a conta atrás, botón para silenciala | Dec 2026 |
 | 🧪 Partidas: filtros por xogo e por persoa, resumo (partidas, tempo, máis xogado, vitorias) e ligazóns entre a ficha e o historial | Dec 2026 |

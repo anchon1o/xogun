@@ -10,6 +10,8 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
  * players: [{ id, name, color, userId? }]
  * game: { id, name, images } | null
  * startedAt: ms de cando se empezou a sesión (para a duración da partida)
+ * tournament: { id, name, pairingId, a, b } | null — partida dun torneo (Plan 6.2);
+ *   ao rematala no Marcador anótase o resultado no torneo
  */
 const GameSessionContext = createContext(null)
 
@@ -39,17 +41,19 @@ export function GameSessionProvider({ children }) {
   const [players, setPlayers]       = useState(saved?.players || [])
   const [scoreTemplate, setScoreTemplate] = useState(saved?.scoreTemplate || null)
   const [startedAt, setStartedAt]   = useState(saved?.startedAt || null)
+  const [tournament, setTournament] = useState(saved?.tournament || null)
 
   useEffect(() => {
     try {
       if (!players.length && !game) localStorage.removeItem(STORAGE_KEY)
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, game, players, scoreTemplate, startedAt, touchedAt: Date.now() }))
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessionId, game, players, scoreTemplate, startedAt, tournament, touchedAt: Date.now() }))
     } catch { /* sen almacenamento */ }
-  }, [sessionId, game, players, scoreTemplate, startedAt])
+  }, [sessionId, game, players, scoreTemplate, startedAt, tournament])
 
-  const startSession = useCallback((gameData, playerNames, template = null) => {
+  const startSession = useCallback((gameData, playerNames, template = null, extra = {}) => {
     clearToolStates()
-    setSessionId(crypto.randomUUID())
+    const id = crypto.randomUUID()
+    setSessionId(id)
     setGame(gameData || null)
     setPlayers(playerNames.map((name, i) => ({
       id: crypto.randomUUID(),
@@ -58,6 +62,8 @@ export function GameSessionProvider({ children }) {
     })))
     setScoreTemplate(template)
     setStartedAt(Date.now())
+    setTournament(extra.tournament || null)
+    return id
   }, [])
 
   const clearSession = useCallback(() => {
@@ -67,6 +73,7 @@ export function GameSessionProvider({ children }) {
     setPlayers([])
     setScoreTemplate(null)
     setStartedAt(null)
+    setTournament(null)
   }, [])
 
   const updatePlayer = useCallback((id, updates) => {
@@ -85,7 +92,7 @@ export function GameSessionProvider({ children }) {
 
   return (
     <GameSessionContext.Provider value={{
-      sessionId, game, players, hasActiveSession, scoreTemplate, startedAt,
+      sessionId, game, players, hasActiveSession, scoreTemplate, startedAt, tournament, setTournament,
       startSession, clearSession, updatePlayer, addPlayer, removePlayer,
     }}>
       {children}
