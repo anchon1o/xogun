@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split } from 'lucide-react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split, Tag, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -7,6 +7,7 @@ import { useFriendships } from '../hooks/useFriendships'
 import { useGroups, displayName } from '../hooks/useGroups'
 import { useSearchParams } from 'react-router-dom'
 import { useRatingStats } from '../hooks/useGameRating'
+import { useCatalogMeta } from '../hooks/useCatalogMeta'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import { tx, locale } from '../i18n'
@@ -50,6 +51,17 @@ function fmtMins(m) {
   return r ? `${h} h ${r} min` : `${h} h`
 }
 
+// Etiquetas dun xogo: categorías ('c:ID') e mecánicas ('m:ID') pasadas a etiqueta.
+// Unha categoría e unha mecánica co mesmo nome (Cooperativo, Deducción, Rol) son a mesma etiqueta.
+function gameTagKeys(g, tagInfo) {
+  if (!tagInfo) return []
+  const keys = [
+    ...(g.category_ids || []).map(id => tagInfo.byId[`c:${id}`]),
+    ...(g.mechanic_ids || []).map(id => tagInfo.byId[`m:${id}`]),
+  ].filter(Boolean)
+  return [...new Set(keys)]
+}
+
 // Programa para unha sesión longa: un xogo "principal" e outros máis curtos ata encher o tempo.
 // Elixe con algo de azar ponderado pola nota para que "Outra proposta" dea variedade.
 function buildProgram(candidates, totalMins, seed) {
@@ -77,8 +89,11 @@ function buildProgram(candidates, totalMins, seed) {
   return program
 }
 
-function GameRow({ item, selected, onToggle, onOpen, extra }) {
+function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags }) {
   const g = item.game
+  // Ata 3 etiquetas: primeiro as do filtro activo, despois categorías e mecánicas
+  const keys = gameTagKeys(g, tagInfo)
+  const tags = [...keys.filter(k => activeTags?.has(k)), ...keys.filter(k => !activeTags?.has(k))].slice(0, 3)
   return (
     <div className={`card flex items-center gap-3 ${selected ? 'border-xogun-accent' : ''}`}>
       <button onClick={() => onToggle(g.id)} aria-label={selected ? tx("Quitar da selección") : tx("Engadir á selección")}
@@ -96,6 +111,15 @@ function GameRow({ item, selected, onToggle, onOpen, extra }) {
             {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
             {item.fresh && <span className="text-emerald-400" title={tx("Ninguén de vós o xogou aínda")}>✨ {tx("Sen estrear")}</span>}
           </p>
+          {tags.length > 0 && (
+            <p className="flex flex-wrap gap-1 mt-0.5">
+              {tags.map(k => (
+                <span key={k} className={`text-[10px] px-1.5 py-px rounded-full border ${activeTags?.has(k) ? 'border-xogun-accent/60 text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
+                  {tagInfo[k].emoji ? `${tagInfo[k].emoji} ` : ''}{tagInfo[k].name}
+                </span>
+              ))}
+            </p>
+          )}
           <p className="text-xogun-muted text-[11px] truncate">{tx("Lévao:")} {item.owners.join(', ')}</p>
         </div>
       </button>
@@ -111,6 +135,7 @@ export default function PlannerPage() {
   const { groups } = useGroups(user?.id)
   const [params] = useSearchParams()
   const ratingStats = useRatingStats()
+  const { categories, mechanics } = useCatalogMeta()
   const saved = loadPrefs()
 
   const [people, setPeople]       = useState(saved.people || 4)
@@ -126,6 +151,8 @@ export default function PlannerPage() {
   const [saving, setSaving]       = useState(false)
   const [onlyFresh, setOnlyFresh] = useState(false)
   const [playedIds, setPlayedIds] = useState(new Set())
+  const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
+  const [showAllTags, setShowAllTags] = useState(false)
 
   // Xente que pode levar xogos: eu + amizades + compañeiros de grupo
   const members = useMemo(() => {
@@ -150,8 +177,8 @@ export default function PlannerPage() {
   }, [fromGroup, groups.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ people, mins, weight, ownerIds: [...ownerIds] })) } catch { /* nada */ }
-  }, [people, mins, weight, ownerIds])
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ people, mins, weight, ownerIds: [...ownerIds], tags: [...tagFilter] })) } catch { /* nada */ }
+  }, [people, mins, weight, ownerIds, tagFilter])
 
   useEffect(() => {
     if (!ownerIds.size) { setOwnership([]); setLoading(false); return }
@@ -179,8 +206,22 @@ export default function PlannerPage() {
     return () => { cancel = true }
   }, [ownerIds]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Nomes das etiquetas (categorías e mecánicas activas)
+  const tagInfo = useMemo(() => {
+    const info = { byId: {} }
+    const add = (id, name, emoji) => {
+      const k = name.trim().toLowerCase()
+      if (!info[k]) info[k] = { name, emoji }
+      else if (!info[k].emoji && emoji) info[k].emoji = emoji
+      info.byId[id] = k
+    }
+    for (const c of categories) add(`c:${c.id}`, c.name, c.emoji)
+    for (const m of mechanics) add(`m:${m.id}`, m.name, null)
+    return info
+  }, [categories, mechanics])
+
   // Xogos dispoñibles (de quen vén) con duración, nota e donos
-  const available = useMemo(() => {
+  const baseAvailable = useMemo(() => {
     const byGame = {}
     const nameOf = id => members.find(m => m.id === id)?.name || '?'
     for (const o of ownership.filter(o => !o.loaned_to)) { if (!byGame[o.game_id]) byGame[o.game_id] = []; byGame[o.game_id].push(nameOf(o.user_id)) }
@@ -194,6 +235,28 @@ export default function PlannerPage() {
       })
       .filter(it => !onlyFresh || it.fresh)
   }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh])
+
+  // Etiquetas presentes nos xogos dispoñibles, das máis frecuentes ás menos.
+  // Só se amosan se o catálogo ten categorías/mecánicas (Admin → «Categorías e mecánicas»).
+  const tagCounts = useMemo(() => {
+    const count = {}
+    for (const it of baseAvailable) for (const k of gameTagKeys(it.game, tagInfo)) count[k] = (count[k] || 0) + 1
+    return Object.entries(count).sort((a, b) => b[1] - a[1] || tagInfo[a[0]].name.localeCompare(tagInfo[b[0]].name))
+  }, [baseAvailable, tagInfo])
+  // As etiquetas escollidas que xa non existen non filtran (p. ex. outro catálogo ou etiqueta desactivada)
+  const activeTags = useMemo(() => new Set([...tagFilter].filter(k => k !== 'byId' && tagInfo[k])), [tagFilter, tagInfo])
+  const available = useMemo(() => {
+    if (!activeTags.size) return baseAvailable
+    return baseAvailable.filter(it => { const keys = gameTagKeys(it.game, tagInfo); return [...activeTags].every(k => keys.includes(k)) })
+  }, [baseAvailable, activeTags, tagInfo])
+  function toggleTag(k) {
+    setTagFilter(prev => { const s = new Set(prev); s.has(k) ? s.delete(k) : s.add(k); return s })
+  }
+  const TAGS_SHOWN = 10
+  const visibleTags = showAllTags ? tagCounts : [
+    ...tagCounts.slice(0, TAGS_SHOWN),
+    ...tagCounts.slice(TAGS_SHOWN).filter(([k]) => activeTags.has(k)),
+  ]
 
   const n = Math.max(1, Number(people) || 1)
   const fitsTime = it => !it.mins || it.mins <= mins
@@ -307,6 +370,32 @@ export default function PlannerPage() {
             </button>
           </div>
         </div>
+
+        {(tagCounts.length > 0 || activeTags.size > 0) && (
+          <div>
+            <p className="label flex items-center gap-1.5"><Tag size={12} /> {tx("Categorías e mecánicas")}
+              {activeTags.size > 0 && (
+                <button onClick={() => setTagFilter(new Set())} className="ml-auto text-xs text-xogun-muted hover:text-xogun-text flex items-center gap-1 normal-case">
+                  <X size={12} /> {tx("Quitar")}
+                </button>
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {visibleTags.map(([k, c]) => (
+                <button key={k} onClick={() => toggleTag(k)} aria-pressed={activeTags.has(k)}
+                  className={`px-3 py-1.5 rounded-full border text-sm ${activeTags.has(k) ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+                  {activeTags.has(k) && '✓ '}{tagInfo[k].emoji ? `${tagInfo[k].emoji} ` : ''}{tagInfo[k].name} <span className="text-[11px] opacity-70">{c}</span>
+                </button>
+              ))}
+              {tagCounts.length > TAGS_SHOWN && (
+                <button onClick={() => setShowAllTags(v => !v)} className="px-3 py-1.5 text-sm text-xogun-accent">
+                  {showAllTags ? tx("Ver menos") : tx("Ver todas ({0})", tagCounts.length)}
+                </button>
+              )}
+            </div>
+            {activeTags.size > 1 && <p className="text-xogun-muted text-[11px] mt-1">{tx("Amósanse os xogos que teñen todas as escollidas.")}</p>}
+          </div>
+        )}
       </div>
 
       {loading ? <p className="text-xogun-muted text-sm">{tx("Buscando xogos…")}</p> : !ownerIds.size ? (
@@ -328,7 +417,7 @@ export default function PlannerPage() {
               </div>
               <div className="space-y-2">
                 {program.map((it, i) => (
-                  <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail}
+                  <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags}
                     extra={<span className="text-xogun-muted text-xs flex-shrink-0">{i === 0 && mins >= 180 && it.mins >= mins * 0.25 ? tx("Principal") : `${i + 1}.º`}</span>} />
                 ))}
               </div>
@@ -340,10 +429,10 @@ export default function PlannerPage() {
             <h2 className="font-display text-lg text-xogun-accent">{tx("Para xogar os")} {n} xuntos</h2>
             {together.length ? (
               <div className="space-y-2">
-                {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
+                {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
               </div>
             ) : (
-              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' ? tx(" con ese tipo de xogo") : ''}.</p>
+              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' || activeTags.size || onlyFresh ? tx(" con ese tipo de xogo") : ''}.</p>
             )}
             {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} {tx("sen duración na ficha: revísaa por se acaso.")}</p>}
           </section>
@@ -353,7 +442,7 @@ export default function PlannerPage() {
             <section className="space-y-2">
               <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Split size={16} /> {tx("Se vos dividides en dúas mesas (")}{split[0]} e {split[1]})</h2>
               <div className="space-y-2">
-                {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} />)}
+                {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
               </div>
             </section>
           )}

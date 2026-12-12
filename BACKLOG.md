@@ -100,7 +100,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 7 · Catálogo máis rico** (proposta en P64; Antonio non dixo nada, así que se empeza polas categorías/mecánicas, dec 2026)
 - ✔️ 7.1 Categorías e mecánicas desde BGG sen API: `api/_bggTags.js` traduce as categorías, mecánicas e subdominios da ficha pública de BGG (geekitems, o mesmo ca Engadir xogo) ás 18 categorías e 20 mecánicas de Xōgun. Admin → «Categorías e mecánicas» (`AdminTags.jsx`, `/api/admin-game-tags` con requireAdmin): «Completar N xogos» un por un con barra, Parar, a túa colección ou todo o catálogo, só enche os campos baleiros (o posto a man non se toca), lista «Para facer a man». Os xogos novos de Engadir xogo xa entran con categorías e mecánicas. **Falta que Antonio prema o botón** (desde aquí non se chega a BGG): agora 0 de 421 teñen (dec 2026)
-- ⬜ 7.2 «Que xogamos?»: filtro por categoría/mecánica (p. ex. só cooperativos) e etiquetas nas suxestións, cando o catálogo xa as teña
+- ✔️ 7.2 «Que xogamos?»: bloque «Categorías e mecánicas» debaixo do tipo de xogo con chips das etiquetas que teñen os xogos dispoñibles (as máis frecuentes primeiro, co número; 10 á vista e «Ver todas»). Tocar varias = xogos que teñen todas; «Quitar» límpaas; lémbranse coas outras preferencias. Categoría e mecánica co mesmo nome (Cooperativo, Deducción, Rol) son un só chip. Cada suxestión leva ata 3 etiquetas (as do filtro, resaltadas, primeiro). **Non se ve ata que o catálogo teña categorías** (hoxe 0 de 421: falta premer o botón da 7.1). Comprobado a 390×844 con datos de proba (dec 2026)
 - ⬜ 7.3 Torneos con partidas de 3+ xogadores (mesas) ademais de 1 contra 1
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
@@ -137,13 +137,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Partidas → pestana «Clasificación»: mirar a táboa e «Campións por xogo»; tocar un xogo (filtra) e escoller un grupo no segundo selector
 - Partidas → «Torneos» → «Novo torneo»: 4 persoas, todos contra todos; tocar o gañador dunha partida e mirar a clasificación. Tocar o mando doutra: no Marcador apuntar puntos e «Rematar partida» → «Ver o torneo» debe ter o resultado. Probar tamén unha eliminatoria con 3 (unha pasa directo) ata ver o campión
 - 🧪 Admin → «Categorías e mecánicas» → «Todo o catálogo» → «Completar N xogos»: deixalo correr (uns 7 min para 421; pódese parar e seguir). Despois mirar a ficha dun xogo (etiquetas) e «Se che gusta este…»
+- 🧪 Despois de completar as categorías: «Que xogamos?» → «Categorías e mecánicas» → tocar «🤝 Cooperativo» (e logo outra): só deben quedar os que teñen todas, con etiquetas en cada xogo
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
-- Premer Admin → «Categorías e mecánicas» → «Completar» (agora 0 de 421): melloraría moito as recomendacións. Despois, 7.2 e 7.3
+- Premer Admin → «Categorías e mecánicas» → «Completar» (agora 0 de 421): melloraría moito as recomendacións e activa o filtro da 7.2. Seguinte paso: 7.3 torneos por mesas
 - Fase 6 «Liga do grupo» rematada (dec 2026). Proposta de Fase 7 «Catálogo máis rico»: encher categorías e mecánicas (melloran recomendacións, filtros e «Que xogamos?»), e torneos con partidas de 3+ xogadores (mesas). Se Antonio non di nada, primeiro as categorías/mecánicas
 - (Histórico) Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
 
@@ -159,6 +160,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 «Que xogamos?»: filtro por categorías e mecánicas (p. ex. só cooperativos) e etiquetas en cada suxestión; aparece cando o catálogo as teña | Dec 2026 |
 | 🧪 Admin → «Categorías e mecánicas»: completar o catálogo desde a ficha pública de BGG (só os campos baleiros) e xogos novos xa con categorías e mecánicas | Dec 2026 |
 | 🧪 Partidas → «Torneos»: todos contra todos ou eliminatoria 1 contra 1, emparellamentos automáticos, resultados a man ou desde o Marcador, campión, compartir co grupo | Dec 2026 |
 | 🧪 Partidas → «Clasificación»: vitorias, partidas e % por persoa, filtro por xogo e por grupo, campións de cada xogo | Dec 2026 |

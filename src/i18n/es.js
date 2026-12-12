@@ -1210,4 +1210,8 @@ export default {
   "Sen ID de BGG": "Sin ID de BGG",
   "Non atopei ese xogo": "No encontré ese juego",
   "Non atopei ese xogo en BGG": "No encontré ese juego en BGG",
+  "Quitar": "Quitar",
+  "Ver menos": "Ver menos",
+  "Ver todas ({0})": "Ver todas ({0})",
+  "Amósanse os xogos que teñen todas as escollidas.": "Se muestran los juegos que tienen todas las elegidas.",
 }
