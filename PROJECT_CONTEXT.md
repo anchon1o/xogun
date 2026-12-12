@@ -192,6 +192,7 @@ Detalle e estados en **BACKLOG.md**.
 - P59: Tras gardar no Marcador, `score.lastSaved` (aviso) e `score.startedAt` (inicio da partida seguinte, prevalece sobre `session.startedAt`) gárdanse con `useToolState`. Partidas acepta `?partida=<id>` para resaltar unha. Fase 4 rematada (dec 2026); seguinte fase proposta: «Despois da partida» (historial por xogo e por persoa en Partidas con filtros, e editar/borrar unha partida gardada con confirmDialog).
 - P60 (dec 2026): Fase 5 «Despois da partida» aprobada por delegación (P56). Editar/eliminar partidas só quen as creou (RLS `matches` e `match_players`; `match_players` bórrase en cascada). Eliminar unha partida non resta `times_played`. Nos xogadores con conta o nome non se edita; nos convidados si (`guest_name`).
 - P61 (dec 2026): Partidas acepta `?xogo=<game_id>` (filtro inicial por xogo) ademais de `?partida=<id>`. Os filtros de persoa agrupan polo nome amosado (conta ou convidado), igual ca `useGameStats`. O resumo conta só partidas rematadas do filtro actual. Fase 5 rematada.
+- P62 (dec 2026): Plan rematado; Claude propón Fase 6 «Liga do grupo» (6.1 clasificación sen táboas novas, 6.2 torneo sinxelo). Se Antonio non di nada, empézase pola 6.1. Temporizador: alarma Web Audio + vibración ao chegar a 0, silenciable (`sound` en `useToolState('timer')`).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

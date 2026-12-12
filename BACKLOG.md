@@ -94,6 +94,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 5.2 Partidas: dous selectores «Todos os xogos» / «Todas as persoas» (con número de partidas, ordenados por uso) e resumo arriba das partidas rematadas que se ven: total, tempo xogado, xogo máis xogado e vitorias de cada persoa (vitorias/partidas). «Quitar filtros». O Exportar CSV leva só o filtrado. Comprobado a 390×844 (dec 2026)
 - ✔️ 5.3 Ligazóns ficha ↔ Partidas: en Partidas o nome do xogo abre a súa ficha; na ficha → pestana Partidas cada «Última partida» leva a Partidas filtrada por ese xogo e coa partida resaltada (`?xogo=<id>&partida=<id>`), e «Ver todas en Partidas» abre o historial filtrado. Fase 5 rematada (dec 2026)
 
+**Fase 6 · Liga do grupo** (proposta dec 2026 por delegación, P56/P62)
+- ⬜ 6.1 Clasificación (P10): en Partidas, pestana ou bloque «Clasificación» por xogo e por grupo a partir de `matches`/`match_players` rematadas (vitorias, % de vitorias, partidas), sen táboas novas
+- ⬜ 6.2 Torneo sinxelo (eliminatoria ou todos contra todos) que xera os emparellamentos e se enche desde o Marcador (pode necesitar táboa nova en `sql/`)
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
