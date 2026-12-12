@@ -1,11 +1,20 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV } from '../lib/exportMatches'
-import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote } from 'lucide-react'
+import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
 import EditMatchModal from '../components/matches/EditMatchModal'
+import GameDetail from '../components/collection/GameDetail'
+import { supabase } from '../lib/supabase'
 import { tx, locale } from '../i18n'
+
+// Claves para os filtros: o xogo polo seu id (ou o nome se non está no catálogo)
+// e a persoa polo nome amosado (igual ca nas estatísticas da ficha).
+const gameKey = m => m.game_id || (m.game_name ? `n:${m.game_name}` : '')
+const gameLabel = m => m.game_name || m.games?.name || tx("Sen xogo")
+const playerName = p => p.profiles?.display_name || p.guest_name || tx("Convidado")
+const personKey = p => playerName(p).trim().toLowerCase()
 
 export default function MatchesPage() {
   const { user } = useAuth()
@@ -16,23 +25,82 @@ export default function MatchesPage() {
   // ?partida=<id> (desde «Ver en Partidas» do Marcador): resalta e leva a esa partida
   const [params] = useSearchParams()
   const highlightId = params.get('partida')
-  const scrolledRef = useRef(false)
+  const scrolledRef = useRef(null)
+  // ?xogo=<id> (desde a ficha): abre xa filtrado por ese xogo
+  const [gameFilter, setGameFilter] = useState(() => params.get('xogo') || '')
+  const [personFilter, setPersonFilter] = useState('')
+  const [detail, setDetail] = useState(null)
   useEffect(() => {
-    if (!highlightId || scrolledRef.current || loading) return
+    const g = params.get('xogo')
+    if (g) { setGameFilter(g); setActiveTab('finished') }
+  }, [params])
+  useEffect(() => {
+    if (!highlightId || scrolledRef.current === highlightId || loading) return
     const target = matches.find(m => m.id === highlightId)
     if (!target) return
     if (target.status !== 'finished') setActiveTab('all')
-    scrolledRef.current = true
+    if (!params.get('xogo')) { setGameFilter(''); setPersonFilter('') }
+    scrolledRef.current = highlightId
     requestAnimationFrame(() => {
       document.getElementById(`partida-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
   }, [highlightId, matches, loading])
 
-  const filtered = matches.filter(m => {
+  const byTab = matches.filter(m => {
     if (activeTab === 'planned')  return m.status === 'planned'
     if (activeTab === 'finished') return m.status === 'finished'
     return true
   })
+
+  // Opcións dos filtros (de todas as partidas visibles), ordenadas por uso
+  const { gameOptions, personOptions } = useMemo(() => {
+    const games = new Map(), people = new Map()
+    for (const m of matches) {
+      const gk = gameKey(m)
+      if (gk) games.set(gk, { key: gk, label: gameLabel(m), n: (games.get(gk)?.n || 0) + 1 })
+      for (const p of m.match_players || []) {
+        const pk = personKey(p)
+        if (pk) people.set(pk, { key: pk, label: playerName(p), n: (people.get(pk)?.n || 0) + 1 })
+      }
+    }
+    const sort = a => [...a.values()].sort((x, y) => y.n - x.n || x.label.localeCompare(y.label, locale))
+    return { gameOptions: sort(games), personOptions: sort(people) }
+  }, [matches])
+
+  const filtered = byTab.filter(m =>
+    (!gameFilter || gameKey(m) === gameFilter) &&
+    (!personFilter || (m.match_players || []).some(p => personKey(p) === personFilter)))
+  const hasFilters = !!(gameFilter || personFilter)
+
+  // Resumo das partidas rematadas que se ven: total, tempo, xogo máis xogado e vitorias
+  const summary = useMemo(() => {
+    const done = filtered.filter(m => m.status === 'finished')
+    if (!done.length) return null
+    const games = new Map(), people = new Map()
+    let minutes = 0
+    for (const m of done) {
+      minutes += m.duration_mins || 0
+      const gk = gameKey(m)
+      if (gk) games.set(gk, { label: gameLabel(m), n: (games.get(gk)?.n || 0) + 1 })
+      for (const p of m.match_players || []) {
+        const k = personKey(p)
+        const r = people.get(k) || { name: playerName(p), played: 0, wins: 0 }
+        r.played++
+        if (p.winner) r.wins++
+        people.set(k, r)
+      }
+    }
+    const top = [...games.values()].sort((a, b) => b.n - a.n)[0]
+    const ranking = [...people.values()].filter(r => r.wins > 0)
+      .sort((a, b) => b.wins - a.wins || a.played - b.played)
+    return { total: done.length, minutes, top, ranking }
+  }, [filtered])
+
+  async function openGame(m) {
+    if (!m.game_id) return
+    const { data } = await supabase.from('games').select('*').eq('id', m.game_id).maybeSingle()
+    if (data) setDetail(data)
+  }
 
   function handleExport() {
     exportMatchesToCSV(filtered, `xogun-partidas-${activeTab}.csv`)
@@ -67,8 +135,80 @@ export default function MatchesPage() {
         ))}
       </div>
 
+      {/* Filtros por xogo e por persoa */}
+      {!loading && matches.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 mb-3">
+          <select aria-label={tx("Filtrar por xogo")} value={gameFilter} onChange={e => setGameFilter(e.target.value)}
+            className={`input py-2 text-sm ${gameFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
+            <option value="">{tx("Todos os xogos")}</option>
+            {gameOptions.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
+            {gameFilter && !gameOptions.some(o => o.key === gameFilter) && <option value={gameFilter}>{tx("Este xogo")} (0)</option>}
+          </select>
+          <select aria-label={tx("Filtrar por persoa")} value={personFilter} onChange={e => setPersonFilter(e.target.value)}
+            className={`input py-2 text-sm ${personFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
+            <option value="">{tx("Todas as persoas")}</option>
+            {personOptions.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
+          </select>
+        </div>
+      )}
+
+      {/* Resumo */}
+      {!loading && summary && (
+        <div className="card mb-4 space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-3 flex-1">
+              <div>
+                <p className="font-display text-xl text-xogun-accent leading-none">{summary.total}</p>
+                <p className="text-[11px] text-xogun-muted mt-1">{summary.total === 1 ? tx("partida") : tx("partidas")}</p>
+              </div>
+              {summary.minutes > 0 && (
+                <div>
+                  <p className="font-display text-xl leading-none">{summary.minutes >= 120 ? `${(Math.round(summary.minutes / 6) / 10).toLocaleString(locale)} h` : `${summary.minutes}′`}</p>
+                  <p className="text-[11px] text-xogun-muted mt-1">{tx("xogando")}</p>
+                </div>
+              )}
+              {!gameFilter && summary.top && (
+                <div className="min-w-0 col-span-2 sm:col-span-1">
+                  <p className="text-sm font-medium truncate flex items-center gap-1"><Dices size={13} className="text-xogun-accent flex-shrink-0" />{summary.top.label}</p>
+                  <p className="text-[11px] text-xogun-muted mt-1">{tx("o máis xogado · {0}", summary.top.n)}</p>
+                </div>
+              )}
+            </div>
+            {hasFilters && (
+              <button onClick={() => { setGameFilter(''); setPersonFilter('') }}
+                className="btn-ghost text-xs flex items-center gap-1 -mr-2 -mt-1 flex-shrink-0 min-h-[36px]">
+                <X size={13} /> {tx("Quitar filtros")}
+              </button>
+            )}
+          </div>
+          {summary.ranking.length > 0 && (
+            <div>
+              <p className="text-[11px] text-xogun-muted mb-1.5">{tx("Vitorias")}</p>
+              <div className="flex gap-1.5 flex-wrap">
+                {summary.ranking.slice(0, 8).map((r, i) => (
+                  <span key={r.name} className={`text-xs px-2 py-1 rounded-full border flex items-center gap-1 ${i === 0 ? 'border-xogun-accent/40 bg-xogun-accent/10 text-xogun-accent' : 'border-xogun-border text-xogun-text'}`}>
+                    {i === 0 && <Trophy size={11} />}{r.name}
+                    <span className="font-display font-bold">{r.wins}</span>
+                    <span className="text-xogun-muted">/{r.played}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {!loading && !summary && hasFilters && (
+        <div className="flex justify-end mb-3">
+          <button onClick={() => { setGameFilter(''); setPersonFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
+            <X size={13} /> {tx("Quitar filtros")}
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-center text-xogun-muted py-20">{tx("Cargando partidas...")}</div>
+      ) : filtered.length === 0 && hasFilters ? (
+        <div className="text-center py-12 text-xogun-muted text-sm">{tx("Ningunha partida con estes filtros.")}</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-xogun-muted mb-3">{tx("Non hai partidas rexistradas aínda.")}</p>
@@ -81,7 +221,13 @@ export default function MatchesPage() {
               className={`card transition-colors ${match.id === highlightId ? 'border-xogun-accent/60 bg-xogun-accent/5 ring-1 ring-xogun-accent/30' : 'hover:border-xogun-accent/30'}`}>
               <div className="flex items-start gap-4">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-sm">{match.game_name || match.games?.name || tx("Sen xogo")}</h3>
+                  {match.game_id ? (
+                    <button onClick={() => openGame(match)} className="font-medium text-sm text-left hover:text-xogun-accent underline-offset-2 hover:underline">
+                      {gameLabel(match)}
+                    </button>
+                  ) : (
+                    <h3 className="font-medium text-sm">{gameLabel(match)}</h3>
+                  )}
                   <div className="flex gap-3 text-xogun-muted text-xs mt-1 flex-wrap">
                     {match.planned_at && (
                       <span className="flex items-center gap-1"><Calendar size={10} />{new Date(match.planned_at).toLocaleDateString(locale)}</span>
@@ -137,6 +283,7 @@ export default function MatchesPage() {
         <EditMatchModal match={editing} onClose={() => setEditing(null)}
           onSaved={refetch} onDeleted={refetch} />
       )}
+      {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
     </div>
   )
 }

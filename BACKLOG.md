@@ -91,8 +91,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 5 · Despois da partida** (proposta en P59; Antonio deixou as decisións a Claude, dec 2026)
 - ✔️ 5.1 Editar e eliminar unha partida gardada (`EditMatchModal`, lapis en cada partida de Partidas, só quen a creou): data, duración, puntos, gañadores (copa), nome dos convidados e notas (as notas vense tamén na tarxeta). «Eliminar» pide confirmación con confirmDialog; as veces xogado da colección non se tocan. Comprobado a 390×844 (dec 2026)
-- ⬜ 5.2 Partidas: filtros por xogo e por persoa, e resumo arriba (partidas, vitorias de cada un, xogo máis xogado)
-- ⬜ 5.3 Ficha → pestana Partidas e Partidas: ligar cada partida á ficha do xogo e viceversa
+- ✔️ 5.2 Partidas: dous selectores «Todos os xogos» / «Todas as persoas» (con número de partidas, ordenados por uso) e resumo arriba das partidas rematadas que se ven: total, tempo xogado, xogo máis xogado e vitorias de cada persoa (vitorias/partidas). «Quitar filtros». O Exportar CSV leva só o filtrado. Comprobado a 390×844 (dec 2026)
+- ✔️ 5.3 Ligazóns ficha ↔ Partidas: en Partidas o nome do xogo abre a súa ficha; na ficha → pestana Partidas cada «Última partida» leva a Partidas filtrada por ese xogo e coa partida resaltada (`?xogo=<id>&partida=<id>`), e «Ver todas en Partidas» abre o historial filtrado. Fase 5 rematada (dec 2026)
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
@@ -122,6 +122,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Mirar Inicio, Xogos e a ficha: os chips e avisos dourados agora teñen fondo e bordo tinguido (antes saían transparentes); que todo se lea ben
 - Marcador → «Rematar partida» → «Gardar»: debe saír o aviso verde-dourado; «Ver en Partidas» leva á partida resaltada; volver e tocar «Outra partida»: mesmos xogadores a 0 e, ao rematar a seguinte, a duración conta desde ese momento
 - Partidas → lapis nunha partida túa: cambiar puntos e gañador, engadir unha nota e gardar; despois «Eliminar» unha de proba (debe pedir confirmación)
+- Partidas: escoller un xogo e despois unha persoa nos selectores; mirar o resumo (vitorias) e «Quitar filtros». Tocar o nome dun xogo abre a ficha; na ficha → Partidas, tocar unha partida e «Ver todas en Partidas»
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -129,7 +130,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 ## 🔜 Seguinte
 
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Fase 5 «Despois da partida» en marcha: seguinte 5.2 (filtros e resumo en Partidas)
+- Fase 5 «Despois da partida» rematada. Proposta de Fase 6: torneo/liga sinxela sobre o historial (P10) ou encher categorías e mecánicas
 
 ---
 
@@ -143,6 +144,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Partidas: filtros por xogo e por persoa, resumo (partidas, tempo, máis xogado, vitorias) e ligazóns entre a ficha e o historial | Dec 2026 |
 | 🧪 Partidas: editar unha partida gardada (data, duración, puntos, gañadores, nomes, notas) e eliminala con confirmación | Dec 2026 |
 | 🧪 Marcador: despois de gardar, aviso con «Outra partida» (mesmos xogadores, marcador a cero) e «Ver en Partidas» (a partida sae resaltada) | Dec 2026 |
 | 🧪 Marcador → «Rematar partida»: resumo con duración e gañador editables, gárdase en Partidas e suma +1 xogada na túa colección. Cores douradas con transparencia (fondos e bordos tinguidos) que antes non se vían | Dec 2026 |

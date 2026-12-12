@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { Link } from 'react-router-dom'
-import { X, ChevronLeft, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
@@ -289,7 +289,7 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   ) : (
     <div className="space-y-4">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(105px,1fr))] gap-2">
-        <Fact icon={Trophy} label="partidas" value={stats.total} accent />
+        <Fact icon={Trophy} label={tx("partidas")} value={stats.total} accent />
         <Fact icon={CalendarDays} label={tx("última")} value={new Date(stats.last).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} />
         <Fact icon={Timer} label={tx("duración media")} value={stats.avgDuration ? `${stats.avgDuration}′` : null} />
         <Fact icon={Medal} label={stats.record ? tx("récord · {0}", stats.record.name) : tx("récord")} value={stats.record?.points ?? null} />
@@ -310,11 +310,15 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
       <div className="space-y-1">
         <p className="label mb-0">{tx("Últimas partidas")}</p>
         {stats.recent.map(m => (
-          <div key={m.id} className="flex items-center justify-between text-sm py-1.5 border-b border-xogun-border last:border-0">
+          <Link key={m.id} to={`/partidas?xogo=${game.id}&partida=${m.id}`} onClick={onClose}
+            className="flex items-center justify-between gap-2 text-sm py-2 border-b border-xogun-border last:border-0 hover:text-xogun-accent">
             <span className="text-xogun-muted">{shortDate(m.date)}</span>
-            <span>🏆 {m.winners.join(', ') || '—'} <span className="text-xogun-muted text-xs">· {m.players} xog.</span></span>
-          </div>
+            <span className="flex items-center gap-1 min-w-0"><span className="truncate">🏆 {m.winners.join(', ') || '—'}</span> <span className="text-xogun-muted text-xs flex-shrink-0">· {tx("{0} xog.", m.players)}</span><ChevronRight size={14} className="text-xogun-muted flex-shrink-0" /></span>
+          </Link>
         ))}
+        <Link to={`/partidas?xogo=${game.id}`} onClick={onClose} className="btn-secondary text-xs inline-flex items-center gap-1 mt-2">
+          {tx("Ver todas en Partidas")} <ChevronRight size={13} />
+        </Link>
       </div>
     </div>
   )
