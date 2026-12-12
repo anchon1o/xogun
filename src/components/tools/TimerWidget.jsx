@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Pause, RefreshCw, Plus } from 'lucide-react'
+import { Play, Pause, RefreshCw, Plus, Bell, BellOff } from 'lucide-react'
 import { useToolState } from '../../hooks/useToolState'
 import { tx } from '../../i18n'
+import { playTimerAlarm, unlockAudio } from '../../lib/soundEffects'
 
 const PRESETS = [
   { label: '30s', secs: 30 },
@@ -15,7 +16,7 @@ const PRESETS = [
 
 export default function TimerWidget() {
   // Gárdase: modo, duración, tempo acumulado e cando se puxo en marcha (para seguir contando tras recargar)
-  const [saved, setSaved] = useToolState('timer', { mode: 'countdown', presetSecs: 300, base: 0, startedAt: null })
+  const [saved, setSaved] = useToolState('timer', { mode: 'countdown', presetSecs: 300, base: 0, startedAt: null, sound: true })
   const restoredMs = saved.startedAt ? saved.base + (Date.now() - saved.startedAt) : saved.base
   const restoredDone = saved.mode === 'countdown' && restoredMs >= saved.presetSecs * 1000
 
@@ -26,6 +27,9 @@ export default function TimerWidget() {
   const [showCustom, setShowCustom] = useState(false)
   const [customMin, setCustomMin] = useState('')
   const [customSec, setCustomSec] = useState('')
+  const [sound, setSound] = useState(saved.sound !== false)
+  const soundRef = useRef(sound)
+  soundRef.current = sound
 
   const rafRef = useRef(null)
   const startTsRef = useRef(null)      // timestamp (performance.now) de inicio do tramo actual
@@ -34,11 +38,11 @@ export default function TimerWidget() {
   // Garda o estado cando cambia (non en cada fotograma)
   useEffect(() => {
     setSaved({
-      mode, presetSecs,
+      mode, presetSecs, sound,
       base: running ? baseElapsedRef.current : elapsedMs,
       startedAt: running ? Date.now() : null,
     })
-  }, [running, mode, presetSecs]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running, mode, presetSecs, sound]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!running) { cancelAnimationFrame(rafRef.current); return }
@@ -51,6 +55,7 @@ export default function TimerWidget() {
         if (remaining <= 0) {
           setElapsedMs(presetSecs * 1000)
           setRunning(false)
+          playTimerAlarm(soundRef.current)
           return
         }
       }
@@ -62,6 +67,7 @@ export default function TimerWidget() {
   }, [running, mode, presetSecs])
 
   function start() {
+    unlockAudio()
     if (mode === 'countdown' && elapsedMs >= presetSecs * 1000) { baseElapsedRef.current = 0; setElapsedMs(0) }
     else baseElapsedRef.current = elapsedMs
     setRunning(true)
@@ -69,7 +75,7 @@ export default function TimerWidget() {
   function pause() { setRunning(false); baseElapsedRef.current = elapsedMs }
   function reset() {
     setRunning(false); baseElapsedRef.current = 0; setElapsedMs(0)
-    setSaved({ mode, presetSecs, base: 0, startedAt: null })
+    setSaved({ mode, presetSecs, sound, base: 0, startedAt: null })
   }
   function switchMode(m) { setRunning(false); baseElapsedRef.current = 0; setMode(m); setElapsedMs(0) }
   function selectPreset(s) { setPresetSecs(s); setRunning(false); baseElapsedRef.current = 0; setElapsedMs(0); setShowCustom(false) }
@@ -161,15 +167,22 @@ export default function TimerWidget() {
 
         {/* Controls */}
         <div className="flex gap-3 items-center">
-          <button onClick={reset} className="w-11 h-11 rounded-full bg-xogun-surface border border-xogun-border flex items-center justify-center text-xogun-muted hover:text-xogun-text transition-colors">
+          <button onClick={reset} aria-label={tx("Reiniciar")} title={tx("Reiniciar")} className="w-11 h-11 rounded-full bg-xogun-surface border border-xogun-border flex items-center justify-center text-xogun-muted hover:text-xogun-text transition-colors">
             <RefreshCw size={16} />
           </button>
-          <button onClick={running ? pause : start}
+          <button onClick={running ? pause : start} aria-label={running ? tx("Pausa") : tx("Comezar")}
             className="w-16 h-16 rounded-full flex items-center justify-center transition-colors"
             style={{ background: 'linear-gradient(135deg,#e8c766,#8a742f)', color: '#1a1508' }}>
             {running ? <Pause size={24} /> : <Play size={24} />}
           </button>
-          <div className="w-11" />
+          {mode === 'countdown' ? (
+            <button onClick={() => { unlockAudio(); setSound(v => !v) }} aria-pressed={sound}
+              aria-label={sound ? tx("Son ao rematar: activado") : tx("Son ao rematar: desactivado")}
+              title={sound ? tx("Son ao rematar: activado") : tx("Son ao rematar: desactivado")}
+              className={`w-11 h-11 rounded-full bg-xogun-surface border flex items-center justify-center transition-colors ${sound ? 'border-xogun-accent/50 text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
+              {sound ? <Bell size={16} /> : <BellOff size={16} />}
+            </button>
+          ) : <div className="w-11" />}
         </div>
       </div>
     </div>

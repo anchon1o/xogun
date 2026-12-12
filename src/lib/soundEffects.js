@@ -52,3 +52,14 @@ export function playSoundEffect(id) {
   const effect = SOUND_EFFECTS.find(e => e.id === id)
   if (effect) { try { effect.play() } catch {} }
 }
+
+// Desbloquea o audio cun toque (iPhone non deixa soar sen un xesto previo)
+export function unlockAudio() { try { getContext() } catch {} }
+
+// Alarma de fin de tempo: tres pitidos dobres e vibración se o móbil a ten
+export function playTimerAlarm(withSound = true) {
+  if (withSound) {
+    try { for (let i = 0; i < 3; i++) { tone(988, 0.18, 'square', i * 0.6, 0.12); tone(1319, 0.25, 'square', i * 0.6 + 0.2, 0.12) } } catch {}
+  }
+  try { navigator.vibrate?.([300, 150, 300, 150, 300]) } catch {}
+}

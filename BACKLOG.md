@@ -97,6 +97,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
+- ✔️ M3 Temporizador: ao chegar a 0 a conta atrás soa unha alarma (tres pitidos dobres, Web Audio sen ficheiros) e o móbil vibra; botón de campá para silenciala (lémbrase na sesión). O audio desbloquéase ao tocar «Comezar» (iPhone). Nomes para lectores de pantalla nos botóns. Castelán: «Volver ver» → «Volver a ver» no reprodutor. Comprobado a 390×844 (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -123,6 +124,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Marcador → «Rematar partida» → «Gardar»: debe saír o aviso verde-dourado; «Ver en Partidas» leva á partida resaltada; volver e tocar «Outra partida»: mesmos xogadores a 0 e, ao rematar a seguinte, a duración conta desde ese momento
 - Partidas → lapis nunha partida túa: cambiar puntos e gañador, engadir unha nota e gardar; despois «Eliminar» unha de proba (debe pedir confirmación)
 - Partidas: escoller un xogo e despois unha persoa nos selectores; mirar o resumo (vitorias) e «Quitar filtros». Tocar o nome dun xogo abre a ficha; na ficha → Partidas, tocar unha partida e «Ver todas en Partidas»
+- Ferramentas → Temporizador: poñer 30 s e «Comezar»; ao chegar a 0 debe pitar e vibrar (co son do móbil activado). Tocar a campá para silenciala e repetir: só vibra
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -130,7 +132,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 ## 🔜 Seguinte
 
 - Encher categorías e mecánicas no catálogo (agora 0 de 421): melloraría moito as recomendacións
-- Fase 5 «Despois da partida» rematada. Proposta de Fase 6: torneo/liga sinxela sobre o historial (P10) ou encher categorías e mecánicas
+- Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
 
 ---
 
@@ -144,6 +146,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Temporizador: alarma con son e vibración ao acabar a conta atrás, botón para silenciala | Dec 2026 |
 | 🧪 Partidas: filtros por xogo e por persoa, resumo (partidas, tempo, máis xogado, vitorias) e ligazóns entre a ficha e o historial | Dec 2026 |
 | 🧪 Partidas: editar unha partida gardada (data, duración, puntos, gañadores, nomes, notas) e eliminala con confirmación | Dec 2026 |
 | 🧪 Marcador: despois de gardar, aviso con «Outra partida» (mesmos xogadores, marcador a cero) e «Ver en Partidas» (a partida sae resaltada) | Dec 2026 |

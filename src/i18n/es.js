@@ -1,5 +1,9 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "Son ao rematar: activado": "Sonido al terminar: activado",
+  "Son ao rematar: desactivado": "Sonido al terminar: desactivado",
+  "Comezar": "Empezar",
+  "Volver ver": "Volver a ver",
   "Outra partida": "Otra partida",
   "Ver en Partidas": "Ver en Partidas",
   "«Outra partida» mantén os xogadores e pon o marcador a cero.": "«Otra partida» mantiene los jugadores y pone el marcador a cero.",
