@@ -193,6 +193,7 @@ Detalle e estados en **BACKLOG.md**.
 - P60 (dec 2026): Fase 5 «Despois da partida» aprobada por delegación (P56). Editar/eliminar partidas só quen as creou (RLS `matches` e `match_players`; `match_players` bórrase en cascada). Eliminar unha partida non resta `times_played`. Nos xogadores con conta o nome non se edita; nos convidados si (`guest_name`).
 - P61 (dec 2026): Partidas acepta `?xogo=<game_id>` (filtro inicial por xogo) ademais de `?partida=<id>`. Os filtros de persoa agrupan polo nome amosado (conta ou convidado), igual ca `useGameStats`. O resumo conta só partidas rematadas do filtro actual. Fase 5 rematada.
 - P62 (dec 2026): Plan rematado; Claude propón Fase 6 «Liga do grupo» (6.1 clasificación sen táboas novas, 6.2 torneo sinxelo). Se Antonio non di nada, empézase pola 6.1. Temporizador: alarma Web Audio + vibración ao chegar a 0, silenciable (`sound` en `useToolState('timer')`).
+- P63 (dec 2026): Clasificación (6.1) calculada no cliente desde as partidas visibles en Partidas, sen táboas. Persoas agrupadas polo nome amosado. Filtro de grupo: partidas con 2+ membros; membro = conta no grupo ou nome igual ao `display_name` dun membro. Seguinte: 6.2 torneo (probablemente táboa nova en `sql/`).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

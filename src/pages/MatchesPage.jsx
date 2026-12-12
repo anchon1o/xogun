@@ -5,6 +5,8 @@ import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV } from '../lib/exportMatches'
 import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
 import EditMatchModal from '../components/matches/EditMatchModal'
+import Leaderboard from '../components/matches/Leaderboard'
+import { useGroups } from '../hooks/useGroups'
 import GameDetail from '../components/collection/GameDetail'
 import { supabase } from '../lib/supabase'
 import { tx, locale } from '../i18n'
@@ -30,6 +32,10 @@ export default function MatchesPage() {
   const [gameFilter, setGameFilter] = useState(() => params.get('xogo') || '')
   const [personFilter, setPersonFilter] = useState('')
   const [detail, setDetail] = useState(null)
+  const { groups } = useGroups(user?.id)
+  const [groupFilter, setGroupFilter] = useState('')
+  const group = groups.find(g => g.id === groupFilter) || null
+  const isRanking = activeTab === 'ranking'
   useEffect(() => {
     const g = params.get('xogo')
     if (g) { setGameFilter(g); setActiveTab('finished') }
@@ -48,7 +54,7 @@ export default function MatchesPage() {
 
   const byTab = matches.filter(m => {
     if (activeTab === 'planned')  return m.status === 'planned'
-    if (activeTab === 'finished') return m.status === 'finished'
+    if (activeTab === 'finished' || activeTab === 'ranking') return m.status === 'finished'
     return true
   })
 
@@ -71,6 +77,8 @@ export default function MatchesPage() {
     (!gameFilter || gameKey(m) === gameFilter) &&
     (!personFilter || (m.match_players || []).some(p => personKey(p) === personFilter)))
   const hasFilters = !!(gameFilter || personFilter)
+  // Na clasificación non se filtra por persoa (filtrase por grupo)
+  const rankingMatches = byTab.filter(m => !gameFilter || gameKey(m) === gameFilter)
 
   // Resumo das partidas rematadas que se ven: total, tempo, xogo máis xogado e vitorias
   const summary = useMemo(() => {
@@ -114,7 +122,7 @@ export default function MatchesPage() {
           <p className="section-subtitle">{matches.length} {tx("partidas rexistradas")}</p>
         </div>
         <div className="flex gap-2">
-          {filtered.length > 0 && (
+          {!isRanking && filtered.length > 0 && (
             <button onClick={handleExport} className="btn-secondary flex items-center gap-1.5 text-xs">
               <Download size={13} /> {tx("Exportar CSV")}
             </button>
@@ -126,10 +134,10 @@ export default function MatchesPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-5 border-b border-xogun-border">
-        {[['finished',tx("Xogadas")],['planned',tx("Planificadas")],['all',tx("Todas")]].map(([id, label]) => (
+      <div className="flex gap-3 mb-5 border-b border-xogun-border overflow-x-auto">
+        {[['finished',tx("Xogadas")],['ranking',tx("Clasificación")],['planned',tx("Planificadas")],['all',tx("Todas")]].map(([id, label]) => (
           <button key={id} onClick={() => setActiveTab(id)}
-            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${activeTab === id ? 'border-xogun-accent text-xogun-accent' : 'border-transparent text-xogun-muted hover:text-xogun-text'}`}>
+            className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === id ? 'border-xogun-accent text-xogun-accent' : 'border-transparent text-xogun-muted hover:text-xogun-text'}`}>
             {label}
           </button>
         ))}
@@ -144,16 +152,24 @@ export default function MatchesPage() {
             {gameOptions.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
             {gameFilter && !gameOptions.some(o => o.key === gameFilter) && <option value={gameFilter}>{tx("Este xogo")} (0)</option>}
           </select>
+          {isRanking ? (
+            <select aria-label={tx("Filtrar por grupo")} value={groupFilter} onChange={e => setGroupFilter(e.target.value)}
+              className={`input py-2 text-sm ${groupFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
+              <option value="">{tx("Todas as persoas")}</option>
+              {groups.map(g => <option key={g.id} value={g.id}>{g.emoji ? `${g.emoji} ` : ''}{g.name}</option>)}
+            </select>
+          ) : (
           <select aria-label={tx("Filtrar por persoa")} value={personFilter} onChange={e => setPersonFilter(e.target.value)}
             className={`input py-2 text-sm ${personFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
             <option value="">{tx("Todas as persoas")}</option>
             {personOptions.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
           </select>
+          )}
         </div>
       )}
 
       {/* Resumo */}
-      {!loading && summary && (
+      {!loading && !isRanking && summary && (
         <div className="card mb-4 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="grid grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-3 flex-1">
@@ -197,7 +213,7 @@ export default function MatchesPage() {
           )}
         </div>
       )}
-      {!loading && !summary && hasFilters && (
+      {!loading && !isRanking && !summary && hasFilters && (
         <div className="flex justify-end mb-3">
           <button onClick={() => { setGameFilter(''); setPersonFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
             <X size={13} /> {tx("Quitar filtros")}
@@ -207,6 +223,19 @@ export default function MatchesPage() {
 
       {loading ? (
         <div className="text-center text-xogun-muted py-20">{tx("Cargando partidas...")}</div>
+      ) : isRanking ? (
+        <>
+          {(gameFilter || groupFilter) && (
+            <div className="flex justify-end -mt-1 mb-2">
+              <button onClick={() => { setGameFilter(''); setGroupFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
+                <X size={13} /> {tx("Quitar filtros")}
+              </button>
+            </div>
+          )}
+          <Leaderboard matches={rankingMatches} group={group} gameFiltered={!!gameFilter}
+            onPickGame={k => { setGameFilter(k); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+            gameKey={gameKey} gameLabel={gameLabel} />
+        </>
       ) : filtered.length === 0 && hasFilters ? (
         <div className="text-center py-12 text-xogun-muted text-sm">{tx("Ningunha partida con estes filtros.")}</div>
       ) : filtered.length === 0 ? (

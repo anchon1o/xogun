@@ -95,7 +95,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 5.3 Ligazóns ficha ↔ Partidas: en Partidas o nome do xogo abre a súa ficha; na ficha → pestana Partidas cada «Última partida» leva a Partidas filtrada por ese xogo e coa partida resaltada (`?xogo=<id>&partida=<id>`), e «Ver todas en Partidas» abre o historial filtrado. Fase 5 rematada (dec 2026)
 
 **Fase 6 · Liga do grupo** (proposta dec 2026 por delegación, P56/P62)
-- ⬜ 6.1 Clasificación (P10): en Partidas, pestana ou bloque «Clasificación» por xogo e por grupo a partir de `matches`/`match_players` rematadas (vitorias, % de vitorias, partidas), sen táboas novas
+- ✔️ 6.1 Clasificación (P10, `Leaderboard.jsx`): pestana «Clasificación» en Partidas cos selectores de xogo e de grupo. Táboa por persoa (vitorias, partidas, %; orde vitorias → % → menos partidas; medallas aos 3 primeiros) e, sen xogo escollido, «Campións por xogo» (xogos con 2+ partidas; tocar un filtra a clasificación por ese xogo). Grupo: só partidas con 2+ membros e só membros (por conta ou por nome igual, porque o Marcador garda nomes). Sen táboas novas. Comprobado a 390×844 (dec 2026)
 - ⬜ 6.2 Torneo sinxelo (eliminatoria ou todos contra todos) que xera os emparellamentos e se enche desde o Marcador (pode necesitar táboa nova en `sql/`)
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
@@ -129,6 +129,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Partidas → lapis nunha partida túa: cambiar puntos e gañador, engadir unha nota e gardar; despois «Eliminar» unha de proba (debe pedir confirmación)
 - Partidas: escoller un xogo e despois unha persoa nos selectores; mirar o resumo (vitorias) e «Quitar filtros». Tocar o nome dun xogo abre a ficha; na ficha → Partidas, tocar unha partida e «Ver todas en Partidas»
 - Ferramentas → Temporizador: poñer 30 s e «Comezar»; ao chegar a 0 debe pitar e vibrar (co son do móbil activado). Tocar a campá para silenciala e repetir: só vibra
+- Partidas → pestana «Clasificación»: mirar a táboa e «Campións por xogo»; tocar un xogo (filtra) e escoller un grupo no segundo selector
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
@@ -150,6 +151,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Partidas → «Clasificación»: vitorias, partidas e % por persoa, filtro por xogo e por grupo, campións de cada xogo | Dec 2026 |
 | 🧪 Temporizador: alarma con son e vibración ao acabar a conta atrás, botón para silenciala | Dec 2026 |
 | 🧪 Partidas: filtros por xogo e por persoa, resumo (partidas, tempo, máis xogado, vitorias) e ligazóns entre a ficha e o historial | Dec 2026 |
 | 🧪 Partidas: editar unha partida gardada (data, duración, puntos, gañadores, nomes, notas) e eliminala con confirmación | Dec 2026 |
