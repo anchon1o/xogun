@@ -107,6 +107,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
 - ✔️ M3 Temporizador: ao chegar a 0 a conta atrás soa unha alarma (tres pitidos dobres, Web Audio sen ficheiros) e o móbil vibra; botón de campá para silenciala (lémbrase na sesión). O audio desbloquéase ao tocar «Comezar» (iPhone). Nomes para lectores de pantalla nos botóns. Castelán: «Volver ver» → «Volver a ver» no reprodutor. Comprobado a 390×844 (dec 2026)
+- ✔️ M4 Rendemento das portadas: `ImagePreview` (tarxetas e filas do catálogo) xa non precarga todas as imaxes con `new Image()`; usa a propia `<img loading="lazy" decoding="async">`, así só se descargan as que se van vendo ao desprazar (menos datos no móbil). O aviso de erro ten nome para lectores de pantalla. Miniaturas das listas (selectores de xogo, comparador, torneos, escáner, Engadir xogo, Admin) tamén con `loading="lazy"` e `alt` (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -139,12 +140,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Partidas → «Torneos» → «Novo torneo» → «Por mesas»: 7 persoas, mesas de 4, 3 roldas. Nunha mesa tocar os nomes na orde de chegada e mirar a clasificación; noutra tocar o mando, apuntar puntos no Marcador e «Rematar partida» → «Ver o torneo» debe ter os postos
 - 🧪 Admin → «Categorías e mecánicas» → «Todo o catálogo» → «Completar N xogos»: deixalo correr (uns 7 min para 421; pódese parar e seguir). Despois mirar a ficha dun xogo (etiquetas) e «Se che gusta este…»
 - 🧪 Despois de completar as categorías: «Que xogamos?» → «Categorías e mecánicas» → tocar «🤝 Cooperativo» (e logo outra): só deben quedar os que teñen todas, con etiquetas en cada xogo
+- 🧪 Xogos → catálogo: desprazar rápido ata abaixo e «Cargar máis»; as portadas deben aparecer igual ca antes (cun brillo gris mentres cargan) e as rotas co 🎲
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Proposta de Fase 8 «Colección máis cómoda» (pendente de Antonio; se non di nada, empézase pola 8.1): 8.1 rematar P35 = pegar unha lista ou CSV de nomes en Engadir xogo → «Varios» e engadilos todos (os que non estean no catálogo, buscados en BGG); 8.2 selección múltiple en «A miña colección» para cambiar estado, visibilidade ou engadir a unha lista varios xogos dunha vez
 - Fase 7 rematada (dec 2026). Pendente de Antonio: premer Admin → «Categorías e mecánicas» → «Completar» (activa o filtro da 7.2 e mellora as recomendacións). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M4…) e propoñen a Fase 8
 - (Histórico) Premer Admin → «Categorías e mecánicas» → «Completar» (agora 0 de 421). Seguinte paso: 7.3 torneos por mesas
 - Fase 6 «Liga do grupo» rematada (dec 2026). Proposta de Fase 7 «Catálogo máis rico»: encher categorías e mecánicas (melloran recomendacións, filtros e «Que xogamos?»), e torneos con partidas de 3+ xogadores (mesas). Se Antonio non di nada, primeiro as categorías/mecánicas
@@ -162,6 +165,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 | AdminBggSync (ruta + menú) | Ago 2026 |
 | Notas de partida persistentes en localStorage | Ago 2026 |
 | Bug presets aplicados sempre | Ago 2026 |
+| 🧪 Portadas do catálogo cárganse só ao achegarse ao desprazar (menos datos no móbil); miniaturas con `alt` e carga diferida | Dec 2026 |
 | 🧪 Torneos por mesas: partidas de 3+ xogadores en varias roldas, mesas repartidas pola app, puntos por posto (3/2/1), resultados a man ou desde o Marcador | Dec 2026 |
 | 🧪 «Que xogamos?»: filtro por categorías e mecánicas (p. ex. só cooperativos) e etiquetas en cada suxestión; aparece cando o catálogo as teña | Dec 2026 |
 | 🧪 Admin → «Categorías e mecánicas»: completar o catálogo desde a ficha pública de BGG (só os campos baleiros) e xogos novos xa con categorías e mecánicas | Dec 2026 |

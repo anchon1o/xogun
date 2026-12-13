@@ -29,7 +29,7 @@ function GamePicker({ catalog, excludeIds, onAdd }) {
           {results.map(g => (
             <button key={g.id} onClick={() => { onAdd(g); setSearch('') }}
               className="w-full flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-lg hover:bg-xogun-surface transition-colors text-sm text-left">
-              {g.images?.[0] ? <img src={g.images[0]} alt="" className="w-8 h-8 rounded object-cover flex-shrink-0" /> : <span className="w-8 text-center">🎲</span>}
+              {g.images?.[0] ? <img loading="lazy" src={g.images[0]} alt="" className="w-8 h-8 rounded object-cover flex-shrink-0" /> : <span className="w-8 text-center">🎲</span>}
               <span className="flex-1 truncate">{g.name}</span>
               <Plus size={14} className="text-xogun-accent flex-shrink-0" />
             </button>

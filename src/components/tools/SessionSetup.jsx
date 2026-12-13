@@ -44,7 +44,7 @@ export default function SessionSetup({ onDone, onSkip }) {
         {selectedGame ? (
           <div className="flex items-center gap-2 card py-2">
             {selectedGame.images?.[0]
-              ? <img src={selectedGame.images[0]} className="w-8 h-8 rounded object-cover" />
+              ? <img src={selectedGame.images[0]} alt="" className="w-8 h-8 rounded object-cover" />
               : <span className="text-lg">🎲</span>}
             <span className="text-sm flex-1">{selectedGame.name}</span>
             <button onClick={() => setSelectedGame(null)} className="text-xogun-muted hover:text-xogun-red"><X size={14} /></button>
@@ -57,7 +57,7 @@ export default function SessionSetup({ onDone, onSkip }) {
                 {games.slice(0, 6).map(g => (
                   <button key={g.id} onClick={() => { setSelectedGame(g); setSearch('') }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-xogun-card transition-colors text-sm text-left">
-                    {g.images?.[0] ? <img src={g.images[0]} className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
+                    {g.images?.[0] ? <img src={g.images[0]} alt="" loading="lazy" className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
                     {g.name}
                   </button>
                 ))}

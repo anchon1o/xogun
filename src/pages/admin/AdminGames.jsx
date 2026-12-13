@@ -46,7 +46,7 @@ export default function AdminGames() {
           <div className="space-y-3">
             {games.map(g => (
               <div key={g.id} className="card flex items-start gap-4">
-                {g.images?.[0] && <img src={g.images[0]} alt={g.name} className="w-16 h-16 object-cover rounded-lg flex-shrink-0" />}
+                {g.images?.[0] && <img loading="lazy" src={g.images[0]} alt={g.name} className="w-16 h-16 object-cover rounded-lg flex-shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <p className="font-medium">{g.name}</p>
                   {g.year_published && <p className="text-xogun-muted text-xs">{g.year_published}</p>}

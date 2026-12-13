@@ -65,7 +65,7 @@ function AddGameToList({ listId, onAdded, excludeIds }) {
           {games.filter(g => !excludeIds.includes(g.id)).slice(0, 8).map(g => (
             <button key={g.id} onClick={() => handleAdd(g.id)}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-xogun-surface transition-colors text-sm text-left">
-              {g.images?.[0] ? <img src={g.images[0]} className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
+              {g.images?.[0] ? <img src={g.images[0]} alt="" loading="lazy" className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
               {g.name}
               <Plus size={12} className="ml-auto text-xogun-muted" />
             </button>

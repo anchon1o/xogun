@@ -177,7 +177,7 @@ export default function BarcodeScan({ catalog, user, status, addToMine, hasGame,
                 <li key={g.id}>
                   <button onClick={() => link(g)} disabled={busy}
                     className="w-full text-left flex items-center gap-2 p-2 rounded-lg bg-xogun-card hover:bg-xogun-card/70">
-                    <img src={g.images?.[0]} alt="" className="w-9 h-9 rounded object-cover bg-xogun-surface" />
+                    <img loading="lazy" src={g.images?.[0]} alt="" className="w-9 h-9 rounded object-cover bg-xogun-surface" />
                     <span className="text-sm flex-1 truncate">{g.name}</span>
                     <Link2 size={14} className="text-xogun-accent flex-shrink-0" />
                   </button>

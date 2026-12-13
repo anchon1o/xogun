@@ -126,7 +126,7 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
                     {searchResults.map(g => (
                       <button key={g.id} onClick={() => { setGame(g); setSearch('') }}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-xogun-card text-sm text-left">
-                        {g.images?.[0] ? <img src={g.images[0]} alt="" className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
+                        {g.images?.[0] ? <img loading="lazy" src={g.images[0]} alt="" className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
                         {g.name}
                       </button>
                     ))}

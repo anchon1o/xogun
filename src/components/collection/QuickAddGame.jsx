@@ -206,7 +206,7 @@ function OneGame({ catalog, user, isAdmin, status, addToMine, hasGame, toast, on
           <ul className="space-y-1">
             {local.map(g => (
               <li key={g.id} className="flex items-center gap-2 p-2 rounded-lg bg-xogun-card">
-                <img src={g.images?.[0]} alt="" className="w-9 h-9 rounded object-cover bg-xogun-surface" />
+                <img loading="lazy" src={g.images?.[0]} alt="" className="w-9 h-9 rounded object-cover bg-xogun-surface" />
                 <span className="text-sm flex-1 truncate">{g.name}</span>
                 {hasGame(g.id)
                   ? <span className="text-[11px] text-xogun-accent">{tx("Na colección")}</span>
