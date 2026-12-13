@@ -10,7 +10,7 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
  * players: [{ id, name, color, userId? }]
  * game: { id, name, images } | null
  * startedAt: ms de cando se empezou a sesión (para a duración da partida)
- * tournament: { id, name, pairingId, a, b } | null — partida dun torneo (Plan 6.2);
+ * tournament: { id, name, pairingId, a, b } ou { id, name, pairingId, players } (mesa, 7.3) | null — partida dun torneo (Plan 6.2);
  *   ao rematala no Marcador anótase o resultado no torneo
  */
 const GameSessionContext = createContext(null)

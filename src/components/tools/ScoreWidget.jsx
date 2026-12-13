@@ -13,6 +13,7 @@ import ScoreTemplateCreator from './ScoreTemplateCreator'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
 import { saveTournamentResult } from '../../hooks/useTournaments'
+import { placesFromResult } from '../../lib/tournament'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -103,7 +104,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     const bumped = await bumpTimesPlayed(user?.id, gameId)
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
-    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name) })
+    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name), scores: Object.fromEntries(totals.map(p => [p.name, p.total])) })
     onClose()
   }
 
@@ -311,13 +312,17 @@ export default function ScoreWidget() {
     const won = new Set((info.winners || []).map(norm))
     const aWon = won.has(norm(link.a)), bWon = won.has(norm(link.b))
     const names = new Set(players.map(p => norm(p.name)))
-    if (!names.has(norm(link.a)) || !names.has(norm(link.b))) {
+    const needed = link.players || [link.a, link.b]
+    if (needed.some(n => !names.has(norm(n)))) {
       toast.info(tx("Os nomes cambiaron: anota o resultado a man en Partidas → Torneos"))
       setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
       return
     }
-    const side = aWon && !bWon ? 'a' : bWon && !aWon ? 'b' : 'draw'
-    const { data, error, pending } = await saveTournamentResult(link.id, link.pairingId, side, info.id)
+    // Mesa (7.3): postos polos gañadores e a puntuación; 1 contra 1: quen gañou
+    const result = link.players
+      ? placesFromResult(link.players, info.winners || [], info.scores || {})
+      : aWon && !bWon ? 'a' : bWon && !aWon ? 'b' : 'draw'
+    const { data, error, pending } = await saveTournamentResult(link.id, link.pairingId, result, info.id)
     if (!error && pending) {
       toast.info(tx("Na eliminatoria non hai empates: escolle quen pasa en Partidas → Torneos"))
       setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
@@ -410,7 +415,9 @@ export default function ScoreWidget() {
           <Swords size={14} className="text-xogun-accent flex-shrink-0" />
           <p className="flex-1 min-w-0">
             <span className="block truncate font-medium">{tx("Torneo «{0}»", session.tournament.name)}</span>
-            <span className="block truncate text-xogun-muted">{tx("{0} contra {1} · ao «Rematar partida» anótase o resultado", session.tournament.a, session.tournament.b)}</span>
+            <span className="block truncate text-xogun-muted">{session.tournament.players
+              ? tx("Mesa: {0} · ao «Rematar partida» anótanse os postos", session.tournament.players.join(', '))
+              : tx("{0} contra {1} · ao «Rematar partida» anótase o resultado", session.tournament.a, session.tournament.b)}</span>
           </p>
           <button onClick={() => session.setTournament(null)} aria-label={tx("Non anotar no torneo")}
             className="text-xogun-muted hover:text-xogun-text flex-shrink-0 -m-1 p-1"><X size={13} /></button>

@@ -1,6 +1,7 @@
-// Torneos sinxelos (Plan 6.2): emparellamentos 1 contra 1 e resultados.
-// Un torneo: { id, name, format: 'league' | 'knockout', players: [nomes], rounds: [[pairing]], status, champion }
-// pairing: { id, a, b (null = descansa / pasa directo), winner: 'a' | 'b' | 'draw' | null, match_id }
+// Torneos sinxelos (Plan 6.2 e 7.3): emparellamentos 1 contra 1, mesas de 3+ e resultados.
+// Un torneo: { id, name, format: 'league' | 'knockout' | 'tables', players: [nomes], rounds: [[pairing]], status, champion }
+// pairing 1 contra 1: { id, a, b (null = descansa / pasa directo), winner: 'a' | 'b' | 'draw' | null, match_id }
+// mesa (7.3): { id, table: [nomes], places: { nome: posto (1 = primeiro; empates = mesmo posto) } | null, match_id }
 
 const pid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2))
 
@@ -49,12 +50,95 @@ export function knockoutFirstRound(players) {
   return [round]
 }
 
-export function createRounds(format, players) {
+// ── Mesas (Plan 7.3): todos xogan en cada rolda, repartidos en mesas de 3+ ──
+// Recoñécese tamén polas roldas (por se a base de datos aínda garda o formato como 'league')
+export const isTables = t => t?.format === 'tables' || Array.isArray(t?.rounds?.[0]?.[0]?.table)
+// Puntos por posto: 1º 3, 2º 2, 3º 1, o resto 0 (empatados = mesmos puntos)
+export const tablePoints = place => Math.max(0, 4 - place)
+
+// Tamaños das mesas: como moito o desexado (salvo que non dea) e nunca de menos de 3 (se hai 3+)
+export function tableSizes(n, size = 4) {
+  let count = Math.max(1, Math.ceil(n / size))
+  if (n >= 3) count = Math.min(count, Math.floor(n / 3))
+  count = Math.max(1, count)
+  const base = Math.floor(n / count), extra = n % count
+  return Array.from({ length: count }, (_, i) => base + (i < extra ? 1 : 0))
+}
+
+// Xera as roldas buscando que se repitan o menos posible as mesmas persoas xuntas
+export function tablesRounds(players, size = 4, count = 3) {
+  const sizes = tableSizes(players.length, size)
+  const met = new Map()
+  const key = (x, y) => (x < y ? `${x}\u0000${y}` : `${y}\u0000${x}`)
+  const rounds = []
+  for (let r = 0; r < count; r++) {
+    let best = null, bestCost = Infinity
+    for (let attempt = 0; attempt < 200 && bestCost > 0; attempt++) {
+      const list = shuffle(players)
+      const tables = []
+      let i = 0
+      for (const s of sizes) { tables.push(list.slice(i, i + s)); i += s }
+      let cost = 0
+      for (const tb of tables) for (let a = 0; a < tb.length; a++) for (let b = a + 1; b < tb.length; b++) {
+        const m = met.get(key(tb[a], tb[b])) || 0
+        cost += m * m
+      }
+      if (cost < bestCost) { best = tables; bestCost = cost }
+    }
+    for (const tb of best) for (let a = 0; a < tb.length; a++) for (let b = a + 1; b < tb.length; b++) {
+      const k = key(tb[a], tb[b]); met.set(k, (met.get(k) || 0) + 1)
+    }
+    rounds.push(best.map(table => ({ id: pid(), table, places: null, match_id: null })))
+  }
+  return rounds
+}
+
+// Postos a partir do Marcador: gañadores 1º; o resto pola puntuación (iguais = mesmo posto)
+export function placesFromResult(names, winners = [], scores = {}) {
+  const norm = s => (s || '').trim().toLowerCase()
+  const won = new Set(winners.map(norm))
+  const scoreOf = n => {
+    const k = Object.keys(scores).find(x => norm(x) === norm(n))
+    return k != null ? Number(scores[k]) || 0 : 0
+  }
+  const winnersHere = names.filter(n => won.has(norm(n)))
+  const rest = names.filter(n => !won.has(norm(n))).sort((x, y) => scoreOf(y) - scoreOf(x))
+  const places = {}
+  winnersHere.forEach(n => { places[n] = 1 })
+  let pos = winnersHere.length + 1
+  rest.forEach((n, i) => {
+    if (i > 0 && scoreOf(n) === scoreOf(rest[i - 1])) places[n] = places[rest[i - 1]]
+    else places[n] = winnersHere.length ? pos + i : i + 1
+  })
+  return places
+}
+
+export function tablesStandings(t) {
+  const rows = new Map(t.players.map(name => [name, { name, played: 0, wins: 0, points: 0 }]))
+  for (const round of t.rounds || []) {
+    for (const p of round) {
+      if (!p.table || !p.places) continue
+      for (const name of p.table) {
+        const row = rows.get(name), place = p.places[name]
+        if (!row || !place) continue
+        row.played++
+        if (place === 1) row.wins++
+        row.points += tablePoints(place)
+      }
+    }
+  }
+  return [...rows.values()].sort((x, y) => y.points - x.points || y.wins - x.wins || x.played - y.played || x.name.localeCompare(y.name))
+}
+
+export function createRounds(format, players, opts = {}) {
+  if (format === 'tables') return tablesRounds(players, opts.tableSize, opts.roundsCount)
   return format === 'league' ? leagueRounds(players) : knockoutFirstRound(players)
 }
 
 export const winnerName = p => (p.winner === 'a' ? p.a : p.winner === 'b' ? p.b : null)
-export const isDone = p => !!p.winner
+export const isDone = p => (p.table ? !!p.places : !!p.winner)
+// Partidas que hai que xogar (sen descansos nin «pasa directo»)
+export const isPlayable = p => (p.table ? true : p.b !== null)
 
 export function leagueStandings(t) {
   const rows = new Map(t.players.map(name => [name, { name, played: 0, wins: 0, draws: 0, losses: 0, points: 0 }]))
@@ -77,6 +161,16 @@ export function leagueStandings(t) {
 // Recalcula o estado: na eliminatoria crea a rolda seguinte cando a última está completa
 export function advance(t) {
   const rounds = (t.rounds || []).map(r => r.map(p => ({ ...p })))
+  if (isTables(t)) {
+    const allDone = rounds.every(r => r.every(isDone))
+    let champion = null
+    if (allDone) {
+      const table = tablesStandings({ ...t, rounds })
+      const top = table[0]
+      champion = top ? table.filter(r => r.points === top.points && r.wins === top.wins).map(r => r.name).join(' / ') : null
+    }
+    return { ...t, rounds, status: allDone ? 'finished' : 'active', champion }
+  }
   if (t.format === 'league') {
     const allDone = rounds.every(r => r.every(isDone))
     let champion = null
@@ -101,10 +195,16 @@ export function advance(t) {
 
 // Pódese cambiar un resultado? Liga: sempre. Eliminatoria: só na última rolda.
 export function canEdit(t, roundIndex) {
-  return t.format === 'league' || roundIndex === (t.rounds || []).length - 1
+  return t.format === 'league' || isTables(t) || roundIndex === (t.rounds || []).length - 1
 }
 
+// winner: 'a' | 'b' | 'draw' | null nos 1 contra 1; nas mesas, o obxecto de postos (ou null para borrar)
 export function setResult(t, pairingId, winner, matchId = null) {
+  if (isTables(t)) {
+    const rounds = (t.rounds || []).map(r => r.map(p =>
+      p.id === pairingId ? { ...p, places: winner && typeof winner === 'object' ? winner : null, match_id: matchId ?? p.match_id ?? null } : p))
+    return advance({ ...t, rounds })
+  }
   if (t.format === 'knockout' && winner === 'draw') winner = null   // na eliminatoria non hai empates
   const rounds = (t.rounds || []).map(r => r.map(p =>
     p.id === pairingId ? { ...p, winner: winner || null, match_id: matchId ?? p.match_id ?? null } : p))
@@ -118,6 +218,8 @@ export function findPairing(t, pairingId) {
   }
   return null
 }
+
+export const tableLabel = (index, tx) => tx("Mesa {0}", index + 1)
 
 export function roundLabel(t, index, tx) {
   if (t.format === 'knockout') {

@@ -1,19 +1,37 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, X, Trophy, Swords, ChevronLeft, ChevronRight, Trash2, Gamepad2, Users, Crown } from 'lucide-react'
+import { Plus, Minus, X, Trophy, Swords, ChevronLeft, ChevronRight, Trash2, Gamepad2, Users, Crown, RotateCcw } from 'lucide-react'
 import { useTournaments } from '../../hooks/useTournaments'
 import { useGames } from '../../hooks/useGames'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
-import { leagueStandings, roundLabel, canEdit } from '../../lib/tournament'
+import { leagueStandings, tablesStandings, tableSizes, tablePoints, tableLabel, roundLabel, canEdit, isPlayable } from '../../lib/tournament'
 import { tx, locale } from '../../i18n'
 
 // Torneos sinxelos (Plan 6.2): todos contra todos ou eliminatoria, 1 contra 1.
+// Plan 7.3: por mesas (3+ xogadores por partida, varias roldas, puntos por posto).
 // Cada emparellamento pódese xogar no Marcador (o resultado anótase só ao «Rematar partida»)
 // ou anotar a man tocando o nome de quen gañou.
 
 const MAX_PLAYERS = 16
+const formatLabel = f => (f === 'league' ? tx("Todos contra todos") : f === 'tables' ? tx("Por mesas") : tx("Eliminatoria"))
+const ordinal = n => tx("{0}º", n)
+
+function Stepper({ label, value, min, max, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-sm">{label}</span>
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={tx("Menos")}
+          className="w-9 h-9 flex items-center justify-center rounded-lg border border-xogun-border disabled:opacity-40"><Minus size={14} /></button>
+        <span className="w-8 text-center font-display font-bold" aria-live="polite">{value}</span>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={tx("Máis")}
+          className="w-9 h-9 flex items-center justify-center rounded-lg border border-xogun-border disabled:opacity-40"><Plus size={14} /></button>
+      </div>
+    </div>
+  )
+}
 
 function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   const [name, setName] = useState('')
@@ -24,6 +42,8 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   const [search, setSearch] = useState('')
   const [game, setGame] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [tableSize, setTableSize] = useState(4)
+  const [roundsCount, setRoundsCount] = useState(3)
   const { games } = useGames({ search })
 
   const group = groups.find(g => g.id === groupId)
@@ -45,12 +65,13 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   const matchesCount = format === 'league'
     ? (players.length * (players.length - 1)) / 2
     : Math.max(players.length - 1, 0)
+  const sizes = format === 'tables' && players.length ? tableSizes(players.length, tableSize) : []
 
   async function submit() {
     if (!minOk) return
     setSaving(true)
     const finalName = name.trim() || (game ? tx("Torneo de {0}", game.name) : tx("Torneo"))
-    await onCreate({ name: finalName, format, players, game, groupId })
+    await onCreate({ name: finalName, format, players, game, groupId, tableSize, roundsCount })
     setSaving(false)
   }
 
@@ -72,14 +93,22 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
             <p className="label">{tx("Formato")}</p>
             <div className="grid grid-cols-2 gap-2">
               {[['league', tx("Todos contra todos"), tx("Cada persoa xoga contra todas. Vitoria 3 puntos, empate 1.")],
-                ['knockout', tx("Eliminatoria"), tx("Quen perde queda fóra. Se non dá a parella, alguén pasa directo.")]].map(([id, label, hint]) => (
-                <button key={id} type="button" onClick={() => setFormat(id)}
-                  className={`text-left p-2.5 rounded-lg border text-sm ${format === id ? 'border-xogun-accent bg-xogun-accent/10 text-xogun-accent' : 'border-xogun-border text-xogun-text'}`}>
+                ['knockout', tx("Eliminatoria"), tx("Quen perde queda fóra. Se non dá a parella, alguén pasa directo.")],
+                ['tables', tx("Por mesas"), tx("Partidas de 3 ou máis. En cada rolda a app reparte as mesas; 1º 3 puntos, 2º 2, 3º 1.")]].map(([id, label, hint]) => (
+                <button key={id} type="button" onClick={() => setFormat(id)} aria-pressed={format === id}
+                  className={`${id === 'tables' ? 'col-span-2 ' : ''}text-left p-2.5 rounded-lg border text-sm ${format === id ? 'border-xogun-accent bg-xogun-accent/10 text-xogun-accent' : 'border-xogun-border text-xogun-text'}`}>
                   <span className="block font-medium">{label}</span>
                   <span className="block text-[11px] text-xogun-muted mt-0.5 leading-snug">{hint}</span>
                 </button>
               ))}
             </div>
+            {format === 'tables' && (
+              <div className="mt-3 space-y-2 border border-xogun-border rounded-lg p-3">
+                <Stepper label={tx("Xogadores por mesa")} value={tableSize} min={3} max={6} onChange={setTableSize} />
+                <Stepper label={tx("Roldas")} value={roundsCount} min={1} max={6} onChange={setRoundsCount} />
+                <p className="text-[11px] text-xogun-muted">{tx("Ninguén descansa: as mesas axústanse ao número de xogadores e a app intenta non repetir compañeiros.")}</p>
+              </div>
+            )}
           </div>
 
           <div>
@@ -148,7 +177,9 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
           </div>
 
           <p className="text-xs text-xogun-muted">
-            {minOk ? tx("{0} partidas de 2 xogadores", matchesCount) : tx("Fan falta polo menos 3 xogadores.")}
+            {!minOk ? tx("Fan falta polo menos 3 xogadores.")
+              : format === 'tables' ? tx("{0} roldas · mesas de {1}", roundsCount, sizes.join(' + '))
+              : tx("{0} partidas de 2 xogadores", matchesCount)}
           </p>
         </div>
         <div className="modal-footer">
@@ -207,19 +238,86 @@ function PairingRow({ t, pairing, editable, onResult, onPlay }) {
   )
 }
 
+// Unha mesa (7.3): tocar os nomes na orde en que quedaron (1º, 2º…). O último pónse só.
+function TableRow({ pairing, index, editable, onResult, onPlay }) {
+  const p = pairing
+  const [order, setOrder] = useState([])
+  const placed = p.places
+  const n = p.table.length
+
+  function tap(name) {
+    if (!editable || placed || order.includes(name)) return
+    const next = [...order, name]
+    if (next.length >= n - 1) {
+      const last = p.table.find(x => !next.includes(x))
+      const full = last ? [...next, last] : next
+      onResult(p.id, Object.fromEntries(full.map((x, i) => [x, i + 1])))
+      setOrder([])
+    } else setOrder(next)
+  }
+
+  const sorted = placed ? [...p.table].sort((x, y) => (placed[x] || 99) - (placed[y] || 99)) : p.table
+  return (
+    <li className="py-2.5">
+      <div className="flex items-center gap-2 mb-1.5">
+        <span className="text-xs text-xogun-muted flex-1">{tableLabel(index, tx)} · {tx("{0} xogadores", n)}</span>
+        {editable && placed && (
+          <button onClick={() => onResult(p.id, null)} className="text-[11px] text-xogun-muted hover:text-xogun-text min-h-[28px] px-1 flex items-center gap-1">
+            <RotateCcw size={11} /> {tx("Borrar resultado")}
+          </button>
+        )}
+        {editable && !placed && order.length > 0 && (
+          <button onClick={() => setOrder([])} className="text-[11px] text-xogun-muted hover:text-xogun-text min-h-[28px] px-1">{tx("Desfacer")}</button>
+        )}
+      </div>
+      <div className="flex items-start gap-1.5">
+        <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
+          {sorted.map(name => {
+            const place = placed ? placed[name] : (order.indexOf(name) + 1 || null)
+            const first = place === 1
+            return (
+              <button key={name} disabled={!editable || !!placed} onClick={() => tap(name)}
+                aria-label={place ? tx("{0}: {1} posto", name, ordinal(place)) : tx("{0} quedou no posto {1}", name, ordinal(order.length + 1))}
+                className={`min-h-[40px] px-2.5 rounded-lg border text-sm max-w-full truncate flex items-center gap-1.5 ${first ? 'border-xogun-accent/60 bg-xogun-accent/15 text-xogun-accent font-medium' : place ? 'border-xogun-accent/30 text-xogun-text' : 'border-xogun-border text-xogun-text'} ${editable && !placed ? 'hover:border-xogun-accent/50' : 'cursor-default'}`}>
+                {place && <span className="text-[11px] font-display">{first ? '🏆' : ordinal(place)}</span>}
+                <span className="truncate">{name}</span>
+                {placed && <span className="text-[10px] text-xogun-muted">+{tablePoints(place)}</span>}
+              </button>
+            )
+          })}
+        </div>
+        {editable && !placed && (
+          <button onClick={() => onPlay(p)} aria-label={tx("Xogar no Marcador: {0}", p.table.join(', '))}
+            className="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-lg border border-xogun-border text-xogun-accent hover:border-xogun-accent/50">
+            <Gamepad2 size={16} />
+          </button>
+        )}
+      </div>
+      {editable && !placed && order.length > 0 && (
+        <p className="text-[11px] text-xogun-muted mt-1">{tx("Toca quen quedou {0}", ordinal(order.length + 1))}</p>
+      )}
+    </li>
+  )
+}
+
 function TournamentDetail({ t, userId, groups, onBack, onResult, onDelete }) {
   const navigate = useNavigate()
   const session = useGameSession()
   const toast = useToast()
   const group = groups.find(g => g.id === t.group_id)
+  const tables = t.format === 'tables'
   const standings = t.format === 'league' ? leagueStandings(t) : null
-  const doneCount = t.rounds.flat().filter(p => p.b !== null && p.winner).length
-  const totalCount = t.format === 'league' ? t.rounds.flat().filter(p => p.b !== null).length : Math.max(t.players.length - 1, 0)
+  const tableStandings = tables ? tablesStandings(t) : null
+  const doneCount = t.rounds.flat().filter(p => isPlayable(p) && (p.places || p.winner)).length
+  const totalCount = t.format === 'knockout' ? Math.max(t.players.length - 1, 0) : t.rounds.flat().filter(isPlayable).length
 
   async function play(p) {
     if (session?.hasActiveSession && !(await confirmDialog(tx("Hai unha sesión aberta en Ferramentas. Empezar esta partida do torneo no seu lugar?"), { confirmLabel: tx("Empezar") }))) return
     const game = t.game_id ? { id: t.game_id, name: t.game_name } : null
-    const sid = session.startSession(game, [p.a, p.b], null, { tournament: { id: t.id, name: t.name, pairingId: p.id, a: p.a, b: p.b } })
+    const link = p.table
+      ? { id: t.id, name: t.name, pairingId: p.id, players: p.table }
+      : { id: t.id, name: t.name, pairingId: p.id, a: p.a, b: p.b }
+    const sid = session.startSession(game, p.table || [p.a, p.b], null, { tournament: link })
     try { localStorage.setItem('xogun.tools.active', JSON.stringify({ sid, ids: ['scoreboard'] })) } catch { /* sen almacenamento */ }
     toast.info(tx("Ao «Rematar partida» no Marcador anótase o resultado no torneo"))
     navigate('/ferramentas')
@@ -236,7 +334,7 @@ function TournamentDetail({ t, userId, groups, onBack, onResult, onDelete }) {
           <div className="flex-1 min-w-0">
             <h2 className="font-display text-lg text-xogun-accent leading-tight">{t.name}</h2>
             <p className="text-xs text-xogun-muted mt-1 flex flex-wrap gap-x-3 gap-y-1">
-              <span>{t.format === 'league' ? tx("Todos contra todos") : tx("Eliminatoria")}</span>
+              <span>{formatLabel(t.format)}</span>
               {t.game_name && <span>{t.game_name}</span>}
               <span className="flex items-center gap-1"><Users size={11} />{t.players.length}</span>
               {group && <span>{group.emoji} {group.name}</span>}
@@ -295,13 +393,45 @@ function TournamentDetail({ t, userId, groups, onBack, onResult, onDelete }) {
         </div>
       )}
 
+      {tableStandings && (
+        <div className="card p-0 overflow-hidden">
+          <p className="text-sm font-medium flex items-center gap-1.5 px-4 pt-3 pb-2"><Trophy size={14} className="text-xogun-accent" />{tx("Clasificación")}</p>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-[11px] text-xogun-muted border-y border-xogun-border">
+                <th scope="col" className="text-left font-normal py-1.5 pl-4 w-8">#</th>
+                <th scope="col" className="text-left font-normal py-1.5">{tx("Persoa")}</th>
+                <th scope="col" className="text-right font-normal py-1.5 px-1.5" title={tx("Partidas")}>{tx("Part.")}</th>
+                <th scope="col" className="text-right font-normal py-1.5 px-1.5" title={tx("Vitorias")}>{tx("V")}</th>
+                <th scope="col" className="text-right font-normal py-1.5 pr-4" title={tx("Puntos")}>{tx("Pt.")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableStandings.map((r, i) => (
+                <tr key={r.name} className={`border-b border-xogun-border/50 last:border-0 ${i === 0 && r.points > 0 ? 'bg-xogun-accent/10' : ''}`}>
+                  <td className="py-2 pl-4 text-xogun-muted">{i + 1}</td>
+                  <td className={`py-2 truncate max-w-[10rem] ${i === 0 && r.points > 0 ? 'text-xogun-accent font-medium' : ''}`}>{r.name}</td>
+                  <td className="py-2 px-1.5 text-right text-xogun-muted">{r.played}</td>
+                  <td className="py-2 px-1.5 text-right">{r.wins}</td>
+                  <td className="py-2 pr-4 text-right font-display font-bold">{r.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[11px] text-xogun-muted px-4 py-2 border-t border-xogun-border">{tx("Puntos por mesa: 1º 3, 2º 2, 3º 1. Empate: máis vitorias.")}</p>
+        </div>
+      )}
+
       {t.rounds.map((round, ri) => {
         const editable = canEdit(t, ri)
         return (
           <div key={ri} className="card">
             <p className="text-sm font-medium mb-1">{roundLabel(t, ri, tx)}</p>
             <ul className="divide-y divide-xogun-border/50">
-              {round.map(p => (
+              {round.map((p, pi) => p.table ? (
+                <TableRow key={p.id} pairing={p} index={pi} editable={editable}
+                  onResult={(id, places) => onResult(t, id, places)} onPlay={play} />
+              ) : (
                 <PairingRow key={p.id} t={t} pairing={p} editable={editable}
                   onResult={(id, w) => onResult(t, id, w)} onPlay={play} />
               ))}
@@ -311,7 +441,9 @@ function TournamentDetail({ t, userId, groups, onBack, onResult, onDelete }) {
       })}
       {t.status !== 'finished' && (
         <p className="text-[11px] text-xogun-muted">
-          {t.format === 'league'
+          {tables
+            ? tx("En cada mesa toca os nomes na orde en que quedaron (primeiro quen gañou) ou o mando para xogala no Marcador.")
+            : t.format === 'league'
             ? tx("Toca o nome de quen gañou ou o mando para xogala no Marcador.")
             : tx("Toca o nome de quen gañou ou o mando para xogala no Marcador. Cando remata unha rolda créase a seguinte.")}
         </p>
@@ -360,7 +492,7 @@ export default function Tournaments({ userId, groups, suggestions, initialId }) 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-xogun-muted">{tx("Torneos 1 contra 1: a app fai os emparellamentos.")}</p>
+        <p className="text-xs text-xogun-muted">{tx("1 contra 1 ou por mesas: a app fai os emparellamentos.")}</p>
         <button onClick={() => setShowNew(true)} className="btn-primary text-xs flex items-center gap-1.5 flex-shrink-0">
           <Plus size={13} /> {tx("Novo torneo")}
         </button>
@@ -381,7 +513,7 @@ export default function Tournaments({ userId, groups, suggestions, initialId }) 
         <ul className="space-y-2">
           {tournaments.map(t => {
             const g = groups.find(x => x.id === t.group_id)
-            const pending = (t.rounds || []).flat().filter(p => p.b !== null && !p.winner).length
+            const pending = (t.rounds || []).flat().filter(p => isPlayable(p) && !(p.places || p.winner)).length
             return (
               <li key={t.id}>
                 <button onClick={() => { setOpenId(t.id); window.scrollTo({ top: 0 }) }}
@@ -392,7 +524,7 @@ export default function Tournaments({ userId, groups, suggestions, initialId }) 
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-medium truncate">{t.name}</span>
                     <span className="block text-[11px] text-xogun-muted truncate">
-                      {t.format === 'league' ? tx("Todos contra todos") : tx("Eliminatoria")}
+                      {formatLabel(t.format)}
                       {' · '}{tx("{0} xogadores", t.players.length)}
                       {g ? ` · ${g.emoji || ''} ${g.name}` : ''}
                       {t.created_at ? ` · ${new Date(t.created_at).toLocaleDateString(locale)}` : ''}

@@ -1,13 +1,18 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
-import { createRounds, setResult, findPairing } from '../lib/tournament'
+import { createRounds, setResult, findPairing, isTables, isDone } from '../lib/tournament'
 
 // Torneos (Plan 6.2). Táboa xogun.tournaments (sql/cousas-11-torneos.sql).
 // Se a táboa aínda non existe, gárdanse neste dispositivo (localStorage) para que funcione igual.
 const LOCAL_KEY = 'xogun.tournaments'
 let localMode = false
 
-const missingTable = e => !!e && (e.code === 'PGRST205' || e.code === '42P01' || /tournaments/i.test(e.message || ''))
+// Torneos por mesas (7.3): se a base de datos aínda non acepta o formato 'tables'
+// (sql/cousas-12), gárdanse como 'league' e recoñécense polas roldas.
+const normalize = t => (t && isTables(t) ? { ...t, format: 'tables' } : t)
+const badFormat = e => !!e && e.code === '23514'
+
+const missingTable = e => !!e && e.code !== '23514' && (e.code === 'PGRST205' || e.code === '42P01' || /tournaments/i.test(e.message || ''))
 
 function readLocal() {
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]') } catch { return [] }
@@ -19,10 +24,10 @@ function writeLocal(list) {
 async function loadOne(id) {
   if (!localMode) {
     const { data, error } = await supabase.from('tournaments').select('*').eq('id', id).maybeSingle()
-    if (!missingTable(error)) return data || null
+    if (!missingTable(error)) return normalize(data) || null
     localMode = true
   }
-  return readLocal().find(t => t.id === id) || null
+  return normalize(readLocal().find(t => t.id === id)) || null
 }
 
 async function saveOne(t) {
@@ -42,7 +47,8 @@ export async function saveTournamentResult(tournamentId, pairingId, winner, matc
   if (!t || !findPairing(t, pairingId)) return { error: { message: 'not found' } }
   const next = setResult(t, pairingId, winner, matchId)
   const { error } = await saveOne(next)
-  return { data: next, error, pending: !findPairing(next, pairingId)?.pairing.winner }
+  const after = findPairing(next, pairingId)?.pairing
+  return { data: next, error, pending: !after || !isDone(after) }
 }
 
 export function useTournaments(userId) {
@@ -56,21 +62,21 @@ export function useTournaments(userId) {
     if (!localMode) {
       const { data, error } = await supabase.from('tournaments').select('*').order('created_at', { ascending: false })
       if (missingTable(error)) localMode = true
-      else setTournaments(data || [])
+      else setTournaments((data || []).map(normalize))
     }
-    if (localMode) setTournaments(readLocal())
+    if (localMode) setTournaments(readLocal().map(normalize))
     setIsLocal(localMode)
     setLoading(false)
   }, [userId])
 
   useEffect(() => { fetch() }, [fetch])
 
-  async function createTournament({ name, format, players, game, groupId }) {
+  async function createTournament({ name, format, players, game, groupId, tableSize, roundsCount }) {
     const row = {
       name: name.trim().slice(0, 80),
       format,
       players,
-      rounds: createRounds(format, players),
+      rounds: createRounds(format, players, { tableSize, roundsCount }),
       game_id: game?.id || null,
       game_name: game?.name || null,
       group_id: groupId || null,
@@ -79,8 +85,12 @@ export function useTournaments(userId) {
       created_by: userId,
     }
     if (!localMode) {
-      const { data, error } = await supabase.from('tournaments').insert(row).select().single()
+      let { data, error } = await supabase.from('tournaments').insert(row).select().single()
+      if (badFormat(error) && format === 'tables') {
+        ;({ data, error } = await supabase.from('tournaments').insert({ ...row, format: 'league' }).select().single())
+      }
       if (!missingTable(error)) {
+        data = normalize(data)
         if (!error) setTournaments(list => [data, ...list])
         return { data, error }
       }
