@@ -2,9 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { adminApi } from '../../lib/adminApi'
 import { normalizeText } from '../../hooks/useGames'
-import { X, Search, Loader2, Check, PenLine, ListPlus, Users, Clock, ArrowLeft, Library, ScanLine } from 'lucide-react'
+import { X, Search, Loader2, Check, PenLine, ListPlus, Users, Clock, ArrowLeft, Library, ScanLine, FileUp } from 'lucide-react'
 import BarcodeScan from './BarcodeScan'
 import { tx } from '../../i18n'
+import { parseGameList, MAX_LIST } from '../../lib/parseGameList'
 
 // Engadir xogos rápido: escribes o nome (ou pegas a ligazón de BGG), tocas o bo e listo.
 // Primeiro mira no catálogo de Xōgun para non duplicar; despois busca en BGG.
@@ -51,9 +52,9 @@ export default function QuickAddGame({ onClose, onSaved, onManual, user, profile
   useEffect(() => { loadCatalog() }, [])
   const saved = () => { loadCatalog(); onSaved?.() }
 
-  async function addToMine(gameId) {
-    if (!status || hasGame(gameId)) return
-    await addToCollection(gameId, status, profile?.collection_visibility)
+  async function addToMine(gameId, st = status) {
+    if (!st || hasGame(gameId)) return
+    await addToCollection(gameId, st, profile?.collection_visibility)
   }
 
   return (
@@ -85,7 +86,7 @@ export default function QuickAddGame({ onClose, onSaved, onManual, user, profile
             ? <OneGame {...{ catalog, user, isAdmin, status, addToMine, hasGame, toast, onSaved: saved }} />
             : tab === 'scan'
               ? <BarcodeScan {...{ catalog, user, status, addToMine, hasGame, toast, onSaved: saved }} />
-              : <ManyGames {...{ catalog, user, isAdmin, status, addToMine, toast, onSaved: saved }} />}
+              : <ManyGames {...{ catalog, user, isAdmin, status, addToMine, hasGame, toast, onSaved: saved }} />}
         </div>
 
         <div className="px-4 py-3 border-t border-xogun-border flex items-center justify-between text-xs text-xogun-muted">
@@ -248,27 +249,47 @@ function OneGame({ catalog, user, isAdmin, status, addToMine, hasGame, toast, on
   )
 }
 
-// ── Varios dunha vez: unha liña por xogo ──
-function ManyGames({ catalog, user, isAdmin, status, addToMine, toast, onSaved }) {
+// ── Varios dunha vez: unha liña por xogo, ou un CSV (p. ex. a exportación da colección de BGG) ──
+function ManyGames({ catalog, user, isAdmin, status, addToMine, hasGame, toast, onSaved }) {
   const [text, setText] = useState('')
-  const [rows, setRows] = useState(null)     // [{ line, local, options, choice, include, state }]
+  const [rows, setRows] = useState(null)     // [{ line, local, options, choice, include, state, mine, status }]
+  const [info, setInfo] = useState(null)     // { csv, total, truncated }
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
+  const stop = useRef(false)
+  const fileRef = useRef(null)
+
+  async function readFile(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    if (f.size > 2_000_000) { toast.error(tx("O ficheiro é demasiado grande")); return }
+    setText(await f.text())
+  }
 
   async function find() {
-    const lines = [...new Set(text.split('\n').map(l => l.trim()).filter(Boolean))].slice(0, 40)
-    if (!lines.length) return
+    const parsed = parseGameList(text)
+    if (!parsed.items.length) { toast.error(tx("Non se atopou ningún nome na lista")); return }
+    setInfo(parsed)
+    stop.current = false
     setBusy(true)
     const out = []
-    for (const line of lines) {
-      const n = normalizeText(line)
-      const local = catalog.find(g => normalizeText(g.name) === n) || null
+    setRows([])
+    for (const it of parsed.items) {
+      if (stop.current) break
+      const n = normalizeText(it.name)
+      const local = (it.bggId && catalog.find(g => g.bgg_id === it.bggId)) || (n && catalog.find(g => normalizeText(g.name) === n)) || null
       let options = []
       if (!local) {
-        const r = await lookup({ q: line })
-        options = r.game ? [{ bggId: r.game.bgg_id, name: r.game.name, year: r.game.year_published }] : (r.results || []).slice(0, 6)
+        if (it.bggId) options = [{ bggId: it.bggId, name: it.name || `BGG ${it.bggId}`, year: null }]
+        else {
+          const r = await lookup({ q: it.name })
+          options = r.game ? [{ bggId: r.game.bgg_id, name: r.game.name, year: r.game.year_published }] : (r.results || []).slice(0, 6)
+        }
       }
-      out.push({ line, local, options, choice: options[0]?.bggId || null, include: !!(local || options.length), state: null })
+      const mine = !!(local && hasGame(local.id))
+      out.push({ line: it.name || `BGG ${it.bggId}`, local, options, choice: options[0]?.bggId || null,
+        include: !mine && it.include && !!(local || options.length), state: null, mine, status: it.status })
       setRows([...out])
     }
     setBusy(false)
@@ -276,50 +297,87 @@ function ManyGames({ catalog, user, isAdmin, status, addToMine, toast, onSaved }
 
   async function addAll() {
     const todo = rows.filter(r => r.include && (r.local || r.choice))
+    stop.current = false
     setProgress({ done: 0, total: todo.length })
-    let ok = 0
+    const known = [...catalog]   // para non crear dúas veces o mesmo xogo se se repite na lista
+    let ok = 0, bad = 0
     for (let i = 0; i < todo.length; i++) {
+      if (stop.current) break
       const r = todo[i]
-      let id = r.local?.id
-      if (!id) {
-        const d = await lookup({ id: r.choice })
-        if (d.error) { r.state = '✗'; continue }
-        const s = await saveFromBgg(d.game, { catalog, user, isAdmin })
-        if (s.error) { r.state = '✗'; continue }
-        id = s.id
-      }
-      await addToMine(id)
-      r.state = '✓'; ok++
+      try {
+        let id = r.local?.id
+        if (!id) {
+          const d = await lookup({ id: r.choice })
+          if (d.error || !d.game) throw new Error(d.error || 'bgg')
+          const s = await saveFromBgg(d.game, { catalog: known, user, isAdmin })
+          if (s.error) throw new Error(s.error)
+          id = s.id
+          if (!s.existed) known.push({ id, bgg_id: d.game.bgg_id, name: d.game.name })
+        }
+        await addToMine(id, status && r.status ? r.status : status)
+        r.state = '✓'; r.include = false; ok++
+      } catch { r.state = '✗'; bad++ }
       setProgress({ done: i + 1, total: todo.length })
       setRows(x => [...x])
     }
     setProgress(null)
-    toast.success(tx("{0} xogos engadidos", ok))
+    if (bad) toast.error(tx("{0} engadidos, {1} con erro", ok, bad))
+    else toast.success(tx("{0} xogos engadidos", ok))
     onSaved?.()
   }
 
   if (!rows) return (
     <div>
       <textarea className="input text-sm" rows={9} value={text} onChange={e => setText(e.target.value)}
+        aria-label={tx("Lista de xogos")}
         placeholder={tx("Un xogo por liña, por exemplo:\nAzul\nCarcassonne\nDixit\nhttps://boardgamegeek.com/boardgame/822/carcassonne")} />
-      <button onClick={find} disabled={busy || !text.trim()} className="btn-primary w-full mt-3 flex items-center justify-center gap-2 disabled:opacity-40">
-        {busy ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} {tx("Buscar todos")}
-      </button>
+      <p className="text-[11px] text-xogun-muted mt-1.5">
+        {tx("Tamén vale un CSV cunha columna de nome (ou a exportación da túa colección de BGG). Ata {0} xogos de cada vez.", MAX_LIST)}
+      </p>
+      <input ref={fileRef} type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={readFile} />
+      <div className="flex gap-2 mt-3">
+        <button onClick={() => fileRef.current?.click()} disabled={busy} className="btn-secondary text-sm flex items-center gap-1.5">
+          <FileUp size={15} /> {tx("Abrir ficheiro")}
+        </button>
+        <button onClick={find} disabled={busy || !text.trim()} className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-40">
+          {busy ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} {tx("Buscar todos")}
+        </button>
+      </div>
     </div>
   )
 
+  const nLocal = rows.filter(r => r.local && !r.mine).length
+  const nMine = rows.filter(r => r.mine).length
+  const nBgg = rows.filter(r => !r.local && r.options.length).length
+  const nNone = rows.filter(r => !r.local && !r.options.length).length
+  const nSel = rows.filter(r => r.include).length
+
   return (
     <div>
+      <p className="text-xs text-xogun-muted mb-2 flex flex-wrap gap-x-3 gap-y-0.5">
+        {nLocal > 0 && <span>📚 {tx("{0} no catálogo", nLocal)}</span>}
+        {nMine > 0 && <span>✓ {tx("{0} xa na túa colección", nMine)}</span>}
+        {nBgg > 0 && <span>🌐 {tx("{0} en BGG", nBgg)}</span>}
+        {nNone > 0 && <span className="text-xogun-red">{tx("{0} sen atopar", nNone)}</span>}
+      </p>
+      {info?.truncated && <p className="text-[11px] text-xogun-accent mb-2">{tx("A lista ten {0} xogos: só se buscan os {1} primeiros. Engade o resto despois.", info.total, MAX_LIST)}</p>}
+      {info?.csv && rows.some(r => r.status) && status && (
+        <p className="text-[11px] text-xogun-muted mb-2">{tx("Do CSV de BGG: «Teño» e «Quero ter» saen de cada xogo; os que xa non tes quedan sen marcar.")}</p>
+      )}
       <ul className="space-y-1.5">
         {rows.map((r, i) => (
-          <li key={i} className={`p-2 rounded-lg bg-xogun-card flex items-center gap-2 ${r.include ? '' : 'opacity-50'}`}>
-            <input type="checkbox" checked={r.include} disabled={!r.local && !r.options.length}
-              onChange={e => { r.include = e.target.checked; setRows([...rows]) }} className="accent-[var(--xogun-accent)]" />
+          <li key={i} className={`p-2 rounded-lg bg-xogun-card flex items-center gap-2 ${r.include || r.state === '✓' ? '' : 'opacity-50'}`}>
+            <input type="checkbox" checked={r.include} disabled={(!r.local && !r.options.length) || !!progress || r.state === '✓'}
+              aria-label={r.line}
+              onChange={e => { r.include = e.target.checked; setRows([...rows]) }} className="accent-[var(--xogun-accent)] w-4 h-4 shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] text-xogun-muted truncate">{r.line}</p>
-              {r.local ? <p className="text-sm truncate">📚 {r.local.name} <span className="text-[10px] text-xogun-accent">{tx("no catálogo")}</span></p>
+              <p className="text-[11px] text-xogun-muted truncate">
+                {r.line}{info?.csv && r.status && status ? ` · ${r.status === 'owned' ? tx("🎲 Teño") : tx("⭐ Quero ter")}` : ''}
+              </p>
+              {r.local ? <p className="text-sm truncate">📚 {r.local.name} <span className="text-[10px] text-xogun-accent">{r.mine ? tx("xa na túa colección") : tx("no catálogo")}</span></p>
                 : r.options.length ? (
-                  <select className="input py-1 text-sm mt-0.5" value={r.choice || ''} onChange={e => { r.choice = Number(e.target.value); setRows([...rows]) }}>
+                  <select className="input py-1 text-sm mt-0.5" value={r.choice || ''} disabled={!!progress || r.state === '✓'}
+                    onChange={e => { r.choice = Number(e.target.value); setRows([...rows]) }}>
                     {r.options.map(o => <option key={o.bggId} value={o.bggId}>{o.name}{o.year ? ` (${o.year})` : ''}</option>)}
                   </select>
                 ) : <p className="text-xs text-xogun-red">{tx("Non atopado")}</p>}
@@ -327,13 +385,15 @@ function ManyGames({ catalog, user, isAdmin, status, addToMine, toast, onSaved }
             {r.state && <span className={r.state === '✓' ? 'text-xogun-accent' : 'text-xogun-red'}>{r.state}</span>}
           </li>
         ))}
-        {busy && <li className="text-xs text-xogun-muted flex items-center gap-2 p-2"><Loader2 size={13} className="animate-spin" /> {tx("Buscando…")}</li>}
+        {busy && <li className="text-xs text-xogun-muted flex items-center gap-2 p-2"><Loader2 size={13} className="animate-spin" /> {tx("Buscando…")} {rows.length}/{info?.items.length || 0}</li>}
       </ul>
-      <div className="flex gap-2 mt-3">
-        <button onClick={() => setRows(null)} disabled={!!progress} className="btn-ghost text-sm">{tx("Volver")}</button>
-        <button onClick={addAll} disabled={busy || !!progress || !rows.some(r => r.include)}
+      <div className="flex gap-2 mt-3 sticky bottom-0 bg-xogun-surface pt-2">
+        {busy || progress
+          ? <button onClick={() => { stop.current = true }} className="btn-secondary text-sm">{tx("Parar")}</button>
+          : <button onClick={() => { setRows(null); setInfo(null) }} className="btn-ghost text-sm">{tx("Volver")}</button>}
+        <button onClick={addAll} disabled={busy || !!progress || !nSel}
           className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-40">
-          {progress ? <><Loader2 size={15} className="animate-spin" /> {progress.done}/{progress.total}</> : <><Check size={15} /> {tx("Engadir")} {rows.filter(r => r.include).length}</>}
+          {progress ? <><Loader2 size={15} className="animate-spin" /> {progress.done}/{progress.total}</> : <><Check size={15} /> {tx("Engadir")} {nSel}</>}
         </button>
       </div>
     </div>

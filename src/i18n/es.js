@@ -1,5 +1,18 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "O ficheiro é demasiado grande": "El archivo es demasiado grande",
+  "Non se atopou ningún nome na lista": "No se encontró ningún nombre en la lista",
+  "{0} engadidos, {1} con erro": "{0} añadidos, {1} con error",
+  "Lista de xogos": "Lista de juegos",
+  "Tamén vale un CSV cunha columna de nome (ou a exportación da túa colección de BGG). Ata {0} xogos de cada vez.": "También vale un CSV con una columna de nombre (o la exportación de tu colección de BGG). Hasta {0} juegos cada vez.",
+  "Abrir ficheiro": "Abrir archivo",
+  "{0} no catálogo": "{0} en el catálogo",
+  "{0} xa na túa colección": "{0} ya en tu colección",
+  "{0} en BGG": "{0} en BGG",
+  "{0} sen atopar": "{0} sin encontrar",
+  "A lista ten {0} xogos: só se buscan os {1} primeiros. Engade o resto despois.": "La lista tiene {0} juegos: solo se buscan los {1} primeros. Añade el resto después.",
+  "Do CSV de BGG: «Teño» e «Quero ter» saen de cada xogo; os que xa non tes quedan sen marcar.": "Del CSV de BGG: «Lo tengo» y «Lo quiero» salen de cada juego; los que ya no tienes quedan sin marcar.",
+  "xa na túa colección": "ya en tu colección",
   "Son ao rematar: activado": "Sonido al terminar: activado",
   "Son ao rematar: desactivado": "Sonido al terminar: desactivado",
   "Comezar": "Empezar",
