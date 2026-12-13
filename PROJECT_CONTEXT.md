@@ -25,7 +25,7 @@ Pendente de confirmar con Antonio:
 - [x] Executar `sql/cousas-8-grupos-e-explicacions.sql` (grupos, explicacións en 6 pasos con 5 exemplos, perfís só para membros)
 - [x] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
 - [x] `sql/cousas-11-torneos.sql` aplicado (táboa `tournaments`)
-- [ ] Opcional: executar `sql/cousas-12-torneos-mesas.sql` (formato «Por mesas» nos torneos; sen el funciona igual)
+- [x] `sql/cousas-12-torneos-mesas.sql` aplicado (formato «Por mesas» nos torneos)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 

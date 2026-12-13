@@ -145,7 +145,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 ## 🔜 Seguinte
 
-- Fase 7 rematada (dec 2026). Pendente de Antonio: premer Admin → «Categorías e mecánicas» → «Completar» (activa o filtro da 7.2 e mellora as recomendacións) e, opcional, executar `sql/cousas-12-torneos-mesas.sql`. Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M4…) e propoñen a Fase 8
+- Fase 7 rematada (dec 2026). Pendente de Antonio: premer Admin → «Categorías e mecánicas» → «Completar» (activa o filtro da 7.2 e mellora as recomendacións). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M4…) e propoñen a Fase 8
 - (Histórico) Premer Admin → «Categorías e mecánicas» → «Completar» (agora 0 de 421). Seguinte paso: 7.3 torneos por mesas
 - Fase 6 «Liga do grupo» rematada (dec 2026). Proposta de Fase 7 «Catálogo máis rico»: encher categorías e mecánicas (melloran recomendacións, filtros e «Que xogamos?»), e torneos con partidas de 3+ xogadores (mesas). Se Antonio non di nada, primeiro as categorías/mecánicas
 - (Histórico) Fase 5 «Despois da partida» rematada. Proposta de Fase 6 «Liga do grupo» (P10, sobre o historial): 6.1 clasificación por xogo e por grupo (vitorias, % e partidas) a partir de `matches`; 6.2 torneo sinxelo (eliminatoria ou todos contra todos) que xera as partidas e se enche desde o Marcador. Alternativa: encher categorías e mecánicas no catálogo
