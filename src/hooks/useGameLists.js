@@ -42,7 +42,21 @@ export function useGameLists(userId) {
     return { error }
   }
 
-  return { lists, loading, refetch: fetch, createList, updateList, deleteList }
+  // Engade varios xogos ao final dunha lista; os que xa estaban non se repiten
+  async function addGamesToList(listId, gameIds) {
+    const { data: existing, error: readError } = await supabase
+      .from('game_list_items').select('game_id, sort_order').eq('list_id', listId)
+    if (readError) return { error: readError, added: 0 }
+    const have = new Set((existing || []).map(i => i.game_id))
+    let order = (existing || []).reduce((m, i) => Math.max(m, (i.sort_order ?? -1) + 1), 0)
+    const rows = [...new Set(gameIds)].filter(id => !have.has(id)).map(id => ({ list_id: listId, game_id: id, sort_order: order++ }))
+    if (!rows.length) return { error: null, added: 0 }
+    const { error } = await supabase.from('game_list_items').insert(rows)
+    if (!error) fetch()
+    return { error, added: error ? 0 : rows.length }
+  }
+
+  return { lists, loading, refetch: fetch, createList, updateList, deleteList, addGamesToList }
 }
 
 export function useGameListItems(listId) {

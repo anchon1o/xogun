@@ -54,7 +54,7 @@
 | P32 | Ficha nova: pantalla completa no móbil, 2 columnas en tablet/ordenador, pestanas Xogar/Notas/Partidas/Info | Medio | 🧪 | |
 | P33 | Estatísticas por xogo (partidas, quen gaña máis, récord, duración media) | Baixo | 🧪 | `useGameStats` |
 | P34 | Menú inferior no móbil e tarxetas táctiles (botóns visibles sen rato) | Medio | 🔵 | Seguinte |
-| P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🟠 | «Eu tamén o teño» (Plan 1.4) e lista/CSV en «Varios» (Plan 8.1) feitos; falta a selección múltiple (8.2) |
+| P35 | Engadir moitos xogos dunha vez: selección múltiple, pegar lista/CSV, «eu tamén o teño» | Medio | 🧪 | Plan 1.4, 8.1 e 8.2 |
 | P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🧪 Plan 1.1–1.3 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
 | P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
@@ -105,7 +105,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 8 · Colección máis cómoda** (proposta en P68; Antonio non dixo nada, así que se empeza pola 8.1, dec 2026)
 - ✔️ 8.1 Engadir xogo → «Varios» acepta unha lista pegada ou un ficheiro («Abrir ficheiro», .csv/.txt): un nome por liña (quítanse guións e números de lista) ou un CSV con cabeceira de nome (`objectname`, `name`, `nome`, `nombre`…; separador `,` `;` ou tabulador, aspas con comas e saltos de liña). Na exportación da colección de BGG úsase `objectid` (sen buscar) e `own`/`wishlist` para poñer «Teño» ou «Quero ter» en cada xogo; os que xa non tes saen sen marcar. Ata 150 por vez (antes 40), sen repetidos; os que xa están na túa colección saen sen marcar; resumo (no catálogo / xa túas / en BGG / sen atopar), botón «Parar» ao buscar e ao engadir, e aviso de erros. Non crea dúas veces o mesmo xogo se se repite. `src/lib/parseGameList.js`. Comprobado a 390×844 (dec 2026)
-- ⬜ 8.2 Selección múltiple en «A miña colección»: marcar varios xogos e cambiar estado, visibilidade ou engadilos a unha lista dunha vez
+- ✔️ 8.2 Selección múltiple en «A miña colección» (`BulkSelectBar.jsx`): botón «Seleccionar» (só na colección); cada xogo leva un círculo e tocalo márcao (sen abrir a ficha), en mosaico, tarxetas e lista. Barra inferior: «N escollidos», «Todos (N)» (os que se ven co filtro actual), «Ningún», X (ou Escape) para saír, e catro accións: Estado, Visibilidade, «A unha lista» (listas existentes ou «Crear e engadir» unha nova; non repite os que xa estaban) e «Quitar» (confirmDialog). Cada cambio vai nunha soa consulta (`updateMany`/`removeMany` en `useCollection`, `addGamesToList` en `useGameLists`). Só se tocan os escollidos que seguen á vista. Tamén: «Que xogamos?» dicía «escollidos» sen traducir. Comprobado a 390×844 (dec 2026). Fase 8 rematada
 
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
@@ -146,12 +146,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Despois de completar as categorías: «Que xogamos?» → «Categorías e mecánicas» → tocar «🤝 Cooperativo» (e logo outra): só deben quedar os que teñen todas, con etiquetas en cada xogo
 - 🧪 Xogos → catálogo: desprazar rápido ata abaixo e «Cargar máis»; as portadas deben aparecer igual ca antes (cun brillo gris mentres cargan) e as rotas co 🎲
 - 🧪 Xogos → «Engadir xogo» → «Varios»: pegar 5–6 nomes (algún que xa teñas) e «Buscar todos»; os teus deben saír sen marcar. Probar tamén «Abrir ficheiro» cun CSV (p. ex. a exportación da colección de BGG: Collection → Export) e «Parar» a medias
+- 🧪 Xogos → «A miña colección» → «Seleccionar»: tocar 3 xogos, «Estado» → «Quero ter»; logo «Todos» → «A unha lista» → escribir un nome → «Crear e engadir» e mirala en «As miñas listas». Probar tamén «Visibilidade» e que «Quitar» pide confirmación
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Fase 8 rematada (dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 9 «Colección ao día»: 9.1 historial de préstamos (quen o tivo e cando volveu) e aviso dos que levan máis de 30 días fóra; 9.2 «Xogos esquecidos» no inicio (os teus «Teño» sen xogar hai máis de 6 meses) para animar a sacalos
 - Fase 8 empezada (8.1 feita, dec 2026). Seguinte paso: 8.2 selección múltiple en «A miña colección»
 - Proposta de Fase 8 «Colección máis cómoda» (pendente de Antonio; se non di nada, empézase pola 8.1): 8.1 rematar P35 = pegar unha lista ou CSV de nomes en Engadir xogo → «Varios» e engadilos todos (os que non estean no catálogo, buscados en BGG); 8.2 selección múltiple en «A miña colección» para cambiar estado, visibilidade ou engadir a unha lista varios xogos dunha vez
 - Fase 7 rematada (dec 2026). Pendente de Antonio: premer Admin → «Categorías e mecánicas» → «Completar» (activa o filtro da 7.2 e mellora as recomendacións). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M4…) e propoñen a Fase 8
@@ -167,6 +169,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 «A miña colección» → «Seleccionar»: marcar varios xogos e cambiarlles o estado ou a visibilidade, engadilos a unha lista (ou a unha nova) ou quitalos dunha vez | Dec 2026 |
 | 🧪 Engadir xogo → «Varios»: pegar unha lista ou abrir un CSV (tamén a exportación da colección de BGG, con «Teño»/«Quero ter» por xogo), ata 150 de vez, resumo, «Parar» e sen duplicados | Dec 2026 |
 | Widget Escala en Ferramentas + páxina `/escala` + hook + SQL | Ago 2026 |
 | AdminBggSync (ruta + menú) | Ago 2026 |

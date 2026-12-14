@@ -453,7 +453,7 @@ export default function PlannerPage() {
       {selectedItems.length > 0 && (
         <div className="fixed bottom-[60px] md:bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
-            <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length} escollido{selectedItems.length > 1 ? 's' : ''}</span>
+            <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length === 1 ? tx("1 escollido") : tx("{0} escollidos", selectedItems.length)}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>
             <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> {tx("Copiar para o grupo")}</button>
             <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> {tx("Gardar como lista")}</button>

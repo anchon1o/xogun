@@ -69,6 +69,31 @@ export function useCollection(userId) {
     return { error }
   }
 
+  // Cambio en bloque (selección múltiple): o mesmo cambio en varias entradas propias nunha soa consulta
+  async function updateMany(gameIds, updates) {
+    if (!gameIds?.length) return { error: null }
+    const { data, error } = await supabase
+      .from('user_games').update(updates).eq('user_id', userId).in('game_id', gameIds)
+      .select('*, games(*)')
+    if (!error) {
+      const byGame = new Map((data || []).map(d => [d.game_id, d]))
+      setCollection(c => c.map(x => byGame.get(x.game_id) || x))
+      announceChange(instanceId)
+    }
+    return { error, count: data?.length || 0 }
+  }
+
+  async function removeMany(gameIds) {
+    if (!gameIds?.length) return { error: null }
+    const { error } = await supabase.from('user_games').delete().eq('user_id', userId).in('game_id', gameIds)
+    if (!error) {
+      const ids = new Set(gameIds)
+      setCollection(c => c.filter(x => !ids.has(x.game_id)))
+      announceChange(instanceId)
+    }
+    return { error }
+  }
+
   // Préstamos: a quen (texto libre) e desde cando
   async function lendGame(gameId, toWhom) {
     const name = toWhom?.trim()
@@ -106,7 +131,7 @@ export function useCollection(userId) {
 
   return {
     collection, loading, stats, refetch: fetch,
-    addToCollection, removeFromCollection, updateEntry,
+    addToCollection, removeFromCollection, updateEntry, updateMany, removeMany,
     incrementPlayed, decrementPlayed, setVisibility, getEntry, hasGame, lendGame,
   }
 }

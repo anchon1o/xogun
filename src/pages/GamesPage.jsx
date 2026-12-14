@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown } from 'lucide-react'
+import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown, CheckSquare, Check } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
@@ -13,6 +13,7 @@ import GameDetail from '../components/collection/GameDetail'
 import BggImport from '../components/collection/BggImport'
 import GameListsPanel from '../components/collection/GameListsPanel'
 import GameCompareModal from '../components/collection/GameCompareModal'
+import BulkSelectBar from '../components/collection/BulkSelectBar'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
 import { tx } from '../i18n'
@@ -39,13 +40,25 @@ export default function GamesPage() {
   })
   const setView = v => { setViewState(v); try { localStorage.setItem('xogun.view', v) } catch {} }
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  // Selección múltiple (só en «A miña colección»)
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState(() => new Set())
+  const toggleSelected = id => setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const exitSelecting = () => { setSelecting(false); setSelected(new Set()) }
+  useEffect(() => { if (mode !== 'collection') exitSelecting() }, [mode])
+  useEffect(() => {
+    if (!selecting) return
+    const onKey = e => { if (e.key === 'Escape' && !detailGame) exitSelecting() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selecting, detailGame])
 
   const { games, loading: catalogLoading, refetch } = useGames(filters)
   const {
     collection, loading: collectionLoading,
     addToCollection, removeFromCollection, setVisibility,
     incrementPlayed, decrementPlayed,
-    hasGame, getEntry,
+    hasGame, getEntry, updateMany, removeMany,
   } = useCollection(user?.id)
 
   const canEdit = !!user
@@ -88,6 +101,26 @@ export default function GamesPage() {
   }, [mode, statusFilter, filters, view, sortBy])
 
   const visibleGames = displayedGames.slice(0, visibleCount)
+  // Só contan os escollidos que seguen á vista (se cambia o filtro, os ocultos non se tocan)
+  const selectedIds = selecting ? displayedGames.filter(g => selected.has(g.id)).map(g => g.id) : []
+
+  // En modo selección, cada xogo tápase cunha capa que o marca/desmarca (sen abrir a ficha nin os menús)
+  const selectable = (game, child, rounded = 'rounded-xl') => {
+    if (!selecting) return child
+    const on = selected.has(game.id)
+    return (
+      <div key={game.id} className="relative grid">
+        {child}
+        <button type="button" onClick={() => toggleSelected(game.id)} aria-pressed={on}
+          aria-label={on ? tx("Desmarcar {0}", game.name) : tx("Escoller {0}", game.name)}
+          className={`absolute inset-0 z-10 ${rounded} border-2 transition-colors ${on ? 'border-xogun-accent bg-xogun-accent/15' : 'border-transparent bg-black/10 hover:bg-black/0'}`}>
+          <span className={`absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center border-2 shadow ${on ? 'bg-xogun-accent border-xogun-accent text-xogun-bg' : 'bg-black/50 border-white/70'}`}>
+            {on && <Check size={14} strokeWidth={3} />}
+          </span>
+        </button>
+      </div>
+    )
+  }
   const hasMore = displayedGames.length > visibleCount
 
   function pickRandom() {
@@ -162,6 +195,12 @@ export default function GamesPage() {
             <button onClick={() => setShowCompare(true)} className="btn-ghost flex items-center gap-1.5 text-xs">
               <GitCompare size={13} /> {tx("Comparar")}
             </button>
+            {mode === 'collection' && collection.length > 0 && (
+              <button onClick={() => (selecting ? exitSelecting() : setSelecting(true))} aria-pressed={selecting}
+                className={`flex items-center gap-1.5 text-xs ${selecting ? 'btn-primary' : 'btn-ghost'}`}>
+                <CheckSquare size={13} /> {selecting ? tx("Rematar selección") : tx("Seleccionar")}
+              </button>
+            )}
             {mode === 'collection' && (
               <button onClick={handleExportCSV} className="btn-ghost flex items-center gap-1.5 text-xs">
                 <Download size={13} /> {tx("Exportar CSV")}
@@ -249,7 +288,7 @@ export default function GamesPage() {
               <div className={view === 'dense'
                 ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-2'
                 : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'}>
-                {visibleGames.map(game => (
+                {visibleGames.map(game => selectable(game,
                   <GameCard key={game.id} game={game} rating={ratingStats[game.id]}
                     userEntry={hasGame(game.id) ? getEntry(game.id) : null}
                     onSetStatus={handleSetStatus}
@@ -259,7 +298,7 @@ export default function GamesPage() {
                     onEdit={handleEdit}
                     onOpenDetail={setDetailGame}
                     canEdit={canEdit}
-                    dense={view === 'dense'} />
+                    dense={view === 'dense'} />, view === 'dense' ? 'rounded-lg' : 'rounded-xl'
                 ))}
               </div>
               {hasMore && (
@@ -273,7 +312,7 @@ export default function GamesPage() {
           ) : (
             <>
               <div className="space-y-2">
-                {visibleGames.map(game => (
+                {visibleGames.map(game => selectable(game,
                   <GameListRow key={game.id} game={game} rating={ratingStats[game.id]}
                     userEntry={hasGame(game.id) ? getEntry(game.id) : null}
                     onSetStatus={handleSetStatus}
@@ -282,7 +321,7 @@ export default function GamesPage() {
                     onDecrementPlayed={mode === 'collection' ? handleDecrementPlayed : null}
                     onEdit={handleEdit}
                     onClick={setDetailGame}
-                    canEdit={canEdit} />
+                    canEdit={canEdit} />, 'rounded-xl'
                 ))}
               </div>
               {hasMore && (
@@ -294,6 +333,17 @@ export default function GamesPage() {
               )}
             </>
           )}
+        </>
+      )}
+
+      {selecting && mode === 'collection' && (
+        <>
+          <div className="h-36" aria-hidden="true" />
+          <BulkSelectBar userId={user?.id} selectedIds={selectedIds} totalShown={displayedGames.length}
+            onSelectAll={() => setSelected(new Set(displayedGames.map(g => g.id)))}
+            onClear={() => setSelected(new Set())}
+            onDone={exitSelecting}
+            updateMany={updateMany} removeMany={removeMany} />
         </>
       )}
 
