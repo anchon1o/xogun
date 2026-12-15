@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Calendar, Plus, X, Check, Trash2, Users, CalendarPlus } from 'lucide-react'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { useAuth } from '../contexts/AuthContext'
@@ -30,7 +31,7 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
 
   function handleCreate() {
     if (!date) return
-    const plannedAt = time ? `${date}T${time}:00` : `${date}T18:00:00`
+    const plannedAt = new Date(`${date}T${time || '18:00'}:00`).toISOString()
     onCreate({
       gameId: selectedGame?.id,
       gameName: selectedGame?.name,
@@ -142,13 +143,13 @@ function downloadIcs(session) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function SessionCard({ session, userId, onRsvp, onDelete }) {
+function SessionCard({ session, userId, onRsvp, onDelete, highlight }) {
   const isCreator = session.created_by === userId
   const myInvite = session.session_invites?.find(i => i.user_id === userId)
   const date = new Date(session.planned_at)
 
   return (
-    <div className="card">
+    <div id={`sesion-${session.id}`} className={`card ${highlight ? 'border-xogun-accent ring-1 ring-xogun-accent/40' : ''}`}>
       <div className="flex items-start gap-3">
         <div className="text-center flex-shrink-0 w-12">
           <p className="text-xogun-accent font-display text-xl leading-none">{date.getDate()}</p>
@@ -159,7 +160,7 @@ function SessionCard({ session, userId, onRsvp, onDelete }) {
           <p className="text-xogun-muted text-xs mt-0.5">
             {date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
           </p>
-          {session.notes && <p className="text-xogun-muted text-xs mt-1">{session.notes}</p>}
+          {session.notes && <p className="text-xogun-muted text-xs mt-1 whitespace-pre-line">{session.notes}</p>}
           {session.session_invites?.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {session.session_invites.map(inv => (
@@ -206,6 +207,15 @@ export default function CalendarPage() {
   const { friends, getFriendProfile } = useFriendships(user?.id)
   const { sessions, loading, createSession, updateRsvp, deleteSession } = useSessionCalendar(user?.id)
   const [showNew, setShowNew] = useState(false)
+  const [params] = useSearchParams()
+  const highlightId = params.get('sesion')
+
+  // Chegar desde un aviso ou desde unha proposta do grupo: baixar ata a sesión
+  useEffect(() => {
+    if (!highlightId || loading) return
+    const t = setTimeout(() => document.getElementById(`sesion-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+    return () => clearTimeout(t)
+  }, [highlightId, loading])
 
   async function handleCreate(data) {
     const { error } = await createSession(data)
@@ -257,7 +267,7 @@ export default function CalendarPage() {
             ) : (
               <div className="space-y-2">
                 {upcoming.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} highlight={s.id === highlightId} />
                 ))}
               </div>
             )}
@@ -268,7 +278,7 @@ export default function CalendarPage() {
               <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Pasadas")}</h2>
               <div className="space-y-2 opacity-60">
                 {past.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} highlight={s.id === highlightId} />
                 ))}
               </div>
             </div>

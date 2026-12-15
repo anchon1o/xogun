@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Vote, ThumbsUp, Trash2, CalendarDays, Users, Clock, Sparkles, Trophy } from 'lucide-react'
+import { Vote, ThumbsUp, Trash2, CalendarDays, Users, Clock, Sparkles, Trophy, CalendarCheck, X, Check } from 'lucide-react'
 import { useGroupProposals } from '../../hooks/useGroupProposals'
 import { displayName } from '../../hooks/useGroups'
 import { useToast } from '../../contexts/ToastContext'
+import { useAuth } from '../../contexts/AuthContext'
+import { UserAvatar } from '../../hooks/useAvatars'
 import { confirmDialog } from '../shared/ConfirmHost'
 import ImagePreview from '../shared/ImagePreview'
+import { supabase } from '../../lib/supabase'
 import { tx, locale } from '../../i18n'
 
 const SHOWN = 3
@@ -26,11 +29,129 @@ function fmtDay(d) {
   } catch { return d }
 }
 
-function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, onOpenGame }) {
+
+function todayStr() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Pechar a proposta: día e hora, xogos (os máis votados marcados) e a quen convidar
+function CloseProposalModal({ proposal, group, userId, onClose, onConfirm }) {
+  const items = [...proposal.items].sort((a, b) => b.voters.length - a.voters.length || a.order - b.order)
+  const top = items[0]?.voters.length || 0
+  const [date, setDate] = useState(proposal.play_on || '')
+  const [time, setTime] = useState('18:00')
+  const [games, setGames] = useState(() => new Set(
+    top > 0 ? items.filter(it => it.voters.length > 0).map(it => it.game_id) : items.slice(0, 1).map(it => it.game_id),
+  ))
+  const others = group.members.filter(m => m.id !== userId)
+  const [invite, setInvite] = useState(() => new Set(others.map(m => m.id)))
+  const [notes, setNotes] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape' && !saving) onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose, saving])
+
+  const toggle = (setter, id) => setter(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const past = date && date < todayStr()
+
+  async function submit() {
+    if (!date || saving) return
+    setSaving(true)
+    const plannedAt = new Date(`${date}T${time || '18:00'}:00`).toISOString()
+    const ok = await onConfirm({ plannedAt, gameIds: items.filter(it => games.has(it.game_id)).map(it => it.game_id), inviteIds: [...invite], notes })
+    setSaving(false)
+    if (ok) onClose()
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={() => !saving && onClose()}>
+      <div className="modal max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={tx("Pechar a quedada")}>
+        <div className="modal-header">
+          <h3 className="font-display text-sm text-xogun-accent truncate">{tx("Pechar a quedada")}</h3>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
+        </div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm truncate">{proposal.title}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="min-w-0">
+              <span className="label mb-0.5 block">{tx("Día")}</span>
+              <input type="date" className="input py-1 text-sm" value={date} onChange={e => setDate(e.target.value)} />
+            </label>
+            <label className="min-w-0">
+              <span className="label mb-0.5 block">{tx("Hora")}</span>
+              <input type="time" className="input py-1 text-sm" value={time} onChange={e => setTime(e.target.value)} />
+            </label>
+          </div>
+          {past && <p className="text-[11px] text-xogun-red -mt-2">{tx("Ese día xa pasou")}</p>}
+
+          <div>
+            <span className="label mb-1 block">{tx("Xogos")} <span className="text-xogun-muted font-normal">· {tx("marcados os máis votados")}</span></span>
+            <ul className="space-y-1">
+              {items.map(it => (
+                <li key={it.game_id}>
+                  <label className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-xogun-surface cursor-pointer">
+                    <input type="checkbox" checked={games.has(it.game_id)} onChange={() => toggle(setGames, it.game_id)} className="accent-xogun-accent w-4 h-4" />
+                    <span className="text-sm flex-1 min-w-0 truncate">{it.game.name}</span>
+                    {it.voters.length > 0 && <span className="text-[11px] text-xogun-accent flex-shrink-0">👍 {it.voters.length}</span>}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {others.length > 0 && (
+            <div>
+              <span className="label mb-1 block flex items-center gap-1.5"><Users size={11} /> {tx("Convidar")}</span>
+              <ul className="space-y-1">
+                {others.map(m => (
+                  <li key={m.id}>
+                    <label className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-xogun-surface cursor-pointer">
+                      <input type="checkbox" checked={invite.has(m.id)} onChange={() => toggle(setInvite, m.id)} className="accent-xogun-accent w-4 h-4" />
+                      <UserAvatar profile={m} size={24} />
+                      <span className="text-sm truncate">{displayName(m)}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <label className="block">
+            <span className="label mb-0.5 block">{tx("Notas (opcional)")}</span>
+            <textarea className="input text-sm" rows={2} placeholder={tx("Onde quedamos, que levar...")} value={notes} onChange={e => setNotes(e.target.value)} />
+          </label>
+          <p className="text-[11px] text-xogun-muted">{tx("Crearase a sesión no Calendario e os convidados recibirán un aviso para dicir se van.")}</p>
+        </div>
+        <div className="modal-footer">
+          <button onClick={onClose} className="btn-secondary" disabled={saving}>{tx("Cancelar")}</button>
+          <button onClick={submit} disabled={!date || saving} className="btn-primary flex items-center gap-1.5 disabled:opacity-50">
+            <CalendarCheck size={14} /> {saving ? tx("Gardando…") : tx("Poñer no calendario")}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function fmtWhen(iso) {
+  try {
+    return new Date(iso).toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+  } catch { return '' }
+}
+
+function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, onOpenGame, onCloseProposal, session }) {
   const nameOf = id => displayName(group.members.find(m => m.id === id))
   const author = nameOf(proposal.created_by)
   // Orde: máis votos primeiro; empate = a orde en que se mandaron
-  const items = [...proposal.items].sort((a, b) => b.voters.length - a.voters.length || a.order - b.order)
+  const closed = !!proposal.closed_at
+  const chosen = new Set(proposal.chosen || [])
+  const items = [...proposal.items].sort((a, b) =>
+    (closed ? (chosen.has(b.game_id) ? 1 : 0) - (chosen.has(a.game_id) ? 1 : 0) : 0)
+    || b.voters.length - a.voters.length || a.order - b.order)
   const top = items[0]?.voters.length || 0
   const voters = new Set(proposal.items.flatMap(it => it.voters))
   const canRemove = proposal.created_by === userId || group.isAdmin
@@ -53,16 +174,31 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
         )}
       </div>
 
+      {closed && (
+        <div className="rounded-lg border border-xogun-accent/40 bg-xogun-accent/10 px-3 py-2 text-xs flex items-center gap-2">
+          <CalendarCheck size={15} className="text-xogun-accent flex-shrink-0" />
+          <span className="flex-1 min-w-0">
+            <span className="font-medium text-xogun-text">{tx("Quedada pechada")}</span>
+            {session?.planned_at && <span className="block text-xogun-muted first-letter:uppercase">{fmtWhen(session.planned_at)}</span>}
+          </span>
+          {proposal.match_id && session && (
+            <Link to={`/calendario?sesion=${proposal.match_id}`} className="text-xogun-accent font-medium flex-shrink-0 py-1">{tx("Ver no calendario")}</Link>
+          )}
+        </div>
+      )}
+
       <ul className="space-y-1.5">
         {items.map(it => {
           const mine = it.voters.includes(userId)
-          const leader = top > 0 && it.voters.length === top
+          const leader = !closed && top > 0 && it.voters.length === top
+          const picked = closed && chosen.has(it.game_id)
           return (
-            <li key={it.game_id} className="flex items-center gap-2.5">
+            <li key={it.game_id} className={`flex items-center gap-2.5 ${closed && !picked ? 'opacity-50' : ''}`}>
               <button onClick={() => onOpenGame(it.game)} className="flex items-center gap-2.5 flex-1 min-w-0 text-left">
                 <ImagePreview src={it.game.images?.[0]} alt={it.game.name} size={40} className="rounded-md flex-shrink-0" fallbackIcon="🎲" />
                 <span className="min-w-0 flex-1">
                   <span className="text-sm font-medium flex items-center gap-1 min-w-0">
+                    {picked && <Check size={13} className="text-xogun-accent flex-shrink-0" aria-label={tx("Escollido para a quedada")} />}
                     {leader && <Trophy size={12} className="text-xogun-accent flex-shrink-0" aria-label={tx("O máis votado")} />}
                     <span className="truncate">{it.game.name}</span>
                   </span>
@@ -76,23 +212,43 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
                   )}
                 </span>
               </button>
-              <button onClick={() => onVote(proposal.id, it.game_id)} aria-pressed={mine}
+              <button onClick={() => onVote(proposal.id, it.game_id)} aria-pressed={mine} disabled={closed}
                 aria-label={mine ? tx("Quitar o meu voto a {0}", it.game.name) : tx("Votar {0}", it.game.name)}
-                className={`flex items-center gap-1 min-w-[52px] h-10 px-2.5 rounded-lg border text-sm justify-center flex-shrink-0 transition-colors ${mine ? 'border-xogun-accent bg-xogun-accent/20 text-xogun-text' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent/50'}`}>
+                className={`flex items-center gap-1 min-w-[52px] h-10 px-2.5 rounded-lg border text-sm justify-center flex-shrink-0 transition-colors disabled:cursor-default ${mine ? 'border-xogun-accent bg-xogun-accent/20 text-xogun-text' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent/50'}`}>
                 <ThumbsUp size={14} className={mine ? 'text-xogun-accent' : ''} />{it.voters.length || ''}
               </button>
             </li>
           )
         })}
       </ul>
+
+      {!closed && canRemove && (
+        <button onClick={() => onCloseProposal(proposal)} className="btn-secondary w-full text-sm flex items-center justify-center gap-1.5">
+          <CalendarCheck size={14} /> {tx("Pechar e poñer no calendario")}
+        </button>
+      )}
     </div>
   )
 }
 
 export default function GroupProposals({ group, userId, highlightId, onOpenGame }) {
   const toast = useToast()
-  const { proposals, available, loading, toggleVote, removeProposal } = useGroupProposals(group.id, userId)
+  const { profile } = useAuth()
+  const { proposals, available, loading, toggleVote, removeProposal, closeProposal } = useGroupProposals(group.id, userId)
   const [showAll, setShowAll] = useState(false)
+  const [closing, setClosing] = useState(null)
+  const [sessions, setSessions] = useState({})
+
+  // Sesións das propostas pechadas (para amosar o día e a hora)
+  const matchIds = proposals.map(p => p.match_id).filter(Boolean).join(',')
+  useEffect(() => {
+    if (!matchIds) return
+    let alive = true
+    supabase.from('matches').select('id, planned_at').in('id', matchIds.split(',')).then(({ data }) => {
+      if (alive) setSessions(prev => ({ ...prev, ...Object.fromEntries((data || []).map(m => [m.id, m])) }))
+    })
+    return () => { alive = false }
+  }, [matchIds])
 
   // Chegar desde a notificación: baixar ata a proposta
   useEffect(() => {
@@ -115,6 +271,15 @@ export default function GroupProposals({ group, userId, highlightId, onOpenGame 
     if (error) toast.error(tx("Non se puido eliminar")); else toast.success(tx("Proposta eliminada"))
   }
 
+  async function onConfirmClose(data) {
+    const p = closing
+    const { data: match, error } = await closeProposal({ proposal: p, group, authorName: displayName(profile) || tx("Alguén"), ...data })
+    if (error) { toast.error(tx("Non se puido crear a sesión — téntao de novo")); return false }
+    setSessions(prev => ({ ...prev, [match.id]: { id: match.id, planned_at: data.plannedAt } }))
+    toast.success(tx("Quedada no calendario"))
+    return true
+  }
+
   const visible = showAll ? proposals : proposals.slice(0, SHOWN)
 
   return (
@@ -129,9 +294,13 @@ export default function GroupProposals({ group, userId, highlightId, onOpenGame 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
           {visible.map(p => (
             <ProposalCard key={p.id} proposal={p} group={group} userId={userId} highlight={p.id === highlightId}
-              onVote={onVote} onRemove={onRemove} onOpenGame={onOpenGame} />
+              onVote={onVote} onRemove={onRemove} onOpenGame={onOpenGame}
+              onCloseProposal={setClosing} session={p.match_id ? sessions[p.match_id] : null} />
           ))}
         </div>
+      )}
+      {closing && (
+        <CloseProposalModal proposal={closing} group={group} userId={userId} onClose={() => setClosing(null)} onConfirm={onConfirmClose} />
       )}
       {proposals.length > SHOWN && (
         <button onClick={() => setShowAll(v => !v)} className="text-sm text-xogun-accent">

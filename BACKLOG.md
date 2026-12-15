@@ -115,6 +115,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 10.1 Lista «Quero xogar»: táboa `play_wishes` (`sql/cousas-14-quero-xogar.sql`, aplicado; ven a lista as amizades e os compañeiros de grupo). Ficha: botón «🎯 Quero xogalo» (calquera xogo, teu ou non) e debaixo «Tamén queren xogalo: …». Xogos → catálogo: chip «🎯 Quero xogar (N)» para ver a túa lista. «Que xogamos?»: os xogos que queren os escollidos van primeiro (máis canto máis persoas), saen máis no programa (+1,5 por persoa), levan «🎯 Queren xogalo: Ana, Brais» e hai filtro «Só os que queredes xogar». Sen a táboa, o botón non sae e todo funciona igual. Comprobado a 390×844 con datos de proba (dec 2026)
 - ✔️ 10.2 Propostas para o grupo e votos: en «Que xogamos?», cos xogos escollidos, botón «Mandar ao grupo» (escoller grupo, título e día da quedada opcional). Cada membro recibe un aviso 🗳️ que leva á páxina do grupo, onde a nova sección «Propostas para xogar» amosa as últimas (3 á vista e «Ver anteriores»), cada xogo con quen o leva, botón 👍 co número de votos e os nomes de quen votou; ordénanse polos máis votados (copa no primeiro). Elimina a proposta quen a mandou ou un admin do grupo (confirmDialog). Táboas `group_proposals` e `group_proposal_votes` (`sql/cousas-15-propostas-grupo.sql`, aplicado); se faltasen, o botón falla cun aviso e a sección non sae. Comprobado a 390×844 con datos de proba (dec 2026). Fase 10 rematada
 
+**Fase 11 · Despois da quedada** (proposta en P74; Antonio non dixo nada, así que se empeza pola 11.1, dec 2026)
+- ✔️ 11.1 Pechar unha proposta e poñela no Calendario: na páxina do grupo, quen mandou a proposta (ou un admin do grupo) ten «Pechar e poñer no calendario». Abre unha xanela con día (o da proposta) e hora (18:00), os xogos (marcados os que teñen votos; se ninguén votou, o primeiro) e a quen convidar (todos os do grupo marcados) e notas. Crea a sesión no Calendario (un xogo → ese xogo; varios → «Azul · The Mind»; nas notas van o grupo e o título), convida e avisa a cada un («X pechou a quedada en «grupo»» → `/calendario?sesion=<id>`, que resalta a sesión e baixa ata ela). A proposta queda «Quedada pechada» co día e hora, «Ver no calendario», os xogos escollidos cun visto e primeiro, o resto esvaído e sen votar. **Arranxo:** os convidados non vían as sesións do Calendario (RLS de `matches`); agora si, e tamén ven quen máis vai. Ademais, a hora das sesións novas gárdase coa zona horaria do móbil (antes podía saír 1 h desprazada). `sql/cousas-16-pechar-proposta.sql` (aplicado). Comprobado a 390×844 con datos de proba (dec 2026)
+- ⬜ 11.2 Lembrete no Inicio das propostas do grupo que aínda non votaches (e das quedadas pechadas próximas)
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -159,12 +163,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Inicio → «Xogos esquecidos»: ver 4 xogos teus, tocar «Outros» (cambian) e tocar un para abrir a ficha; prestar un xogo e comprobar que deixa de saír alí
 - 🧪 Ficha dun xogo (teu ou non) → «🎯 Quero xogalo»; en Xogos → catálogo tocar «🎯 Quero xogar» (debe saír só ese). En «Que xogamos?» o xogo debe saír primeiro con «Queren xogalo: …» (se o leva alguén dos escollidos); probar «Só os que queredes xogar». Con outra conta do grupo marcar o mesmo xogo e ver «Tamén queren xogalo» na ficha
 - 🧪 «Que xogamos?» → escoller 3–4 xogos → «Mandar ao grupo» → escoller grupo e día → «Mandar»: debe abrir o grupo coa proposta resaltada. Tocar 👍 nun xogo (sae «ti») e quitalo. Con outra conta do grupo: mirar a campá (aviso 🗳️), entrar e votar; o máis votado sobe arriba coa copa. Eliminar a proposta (pide confirmación)
+- 🧪 Grupo → unha proposta túa → «Pechar e poñer no calendario»: mirar que veñen marcados os xogos votados e todos os do grupo, escoller hora e «Poñer no calendario». A proposta debe quedar «Quedada pechada» con «Ver no calendario». Con outra conta do grupo: aviso na campá → abre o Calendario coa sesión resaltada, «Vou»/«Non vou», e que se ven os outros convidados
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Fase 11 empezada (11.1 pechar proposta → Calendario, dec 2026). Seguinte paso: 11.2 lembrete no Inicio das propostas sen votar e das quedadas próximas
 - Fase 10 rematada (10.2 propostas e votos no grupo, dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 11 «Despois da quedada»: 11.1 pechar unha proposta co día e os xogos gañadores e crear a sesión no Calendario cun toque; 11.2 lembrete no Inicio das propostas do grupo sen votar
 - Fase 10 empezada (10.1 lista «Quero xogar» feita, dec 2026). Seguinte paso: 10.2 mandar a proposta de «Que xogamos?» ao grupo e votar
 - Fase 9 rematada (9.2 xogos esquecidos, dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 10 «Quedada do grupo»: 10.1 lista «Quero xogar» de cada persoa (marcar xogos, propios ou alleos, que che apetecen) e que «Que xogamos?» os poña primeiro; 10.2 mandar a proposta de «Que xogamos?» ao grupo e votar (👍) antes da quedada
@@ -185,6 +191,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Grupo → proposta → «Pechar e poñer no calendario»: sesión cos xogos máis votados, convidados avisados; arranxado que os convidados non vían as sesións do Calendario | Dec 2026 |
 | 🧪 «Que xogamos?» → «Mandar ao grupo»: os do grupo reciben un aviso e votan 👍 os xogos na páxina do grupo; ordénanse polos máis votados | Dec 2026 |
 | 🧪 «Quero xogar»: marcar na ficha os xogos que che apetecen (teus ou non), ver a lista no catálogo e «Que xogamos?» pon primeiro os que queren os que van | Dec 2026 |
 | 🧪 Inicio → «Xogos esquecidos»: os teus xogos sen sacar á mesa hai máis de 6 meses (ou nunca), 4 á vista, «Outros» e ficha cun toque | Dec 2026 |

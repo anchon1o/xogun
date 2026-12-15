@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
-import { tx } from '../i18n'
+import { tx, locale } from '../i18n'
 
 // Propostas de «Que xogamos?» mandadas a un grupo e votos 👍 (táboas group_proposals e
 // group_proposal_votes, sql/cousas-15). Se as táboas faltan, `available` é false e nada falla.
@@ -38,7 +38,7 @@ export function useGroupProposals(groupId, userId) {
   const load = useCallback(async () => {
     if (!groupId) return
     const { data, error } = await supabase.from('group_proposals')
-      .select('id, group_id, created_by, title, play_on, items, created_at')
+      .select('*')
       .eq('group_id', groupId).order('created_at', { ascending: false }).limit(20)
     if (error) { setAvailable(false); setProposals([]); setLoading(false); return }
     setAvailable(true)
@@ -90,5 +90,34 @@ export function useGroupProposals(groupId, userId) {
     return { error }
   }, [])
 
-  return { proposals, available, loading, toggleVote, removeProposal, refetch: load }
+  // Pechar: crear a sesión no Calendario cos xogos escollidos, convidar e marcar a proposta
+  const closeProposal = useCallback(async ({ proposal, group, plannedAt, gameIds, inviteIds, notes, authorName }) => {
+    const chosen = proposal.items.filter(it => gameIds.includes(it.game_id))
+    const names = chosen.map(it => it.game.name)
+    const { data: match, error } = await supabase.from('matches').insert({
+      game_id: chosen.length === 1 ? chosen[0].game_id : null,
+      game_name: names.join(' · ') || null,
+      status: 'planned',
+      planned_at: plannedAt,
+      notes: [notes?.trim(), `${group.emoji ? group.emoji + ' ' : ''}${group.name} · ${proposal.title}`].filter(Boolean).join('\n'),
+      created_by: userId,
+    }).select('id').single()
+    if (error || !match) return { error: error || true }
+    if (inviteIds.length) {
+      await supabase.from('session_invites').insert(inviteIds.map(uid => ({ match_id: match.id, user_id: uid })))
+      const when = new Date(plannedAt).toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+      await Promise.all(inviteIds.map(uid => notifyUser(uid, {
+        type: 'session_reminder',
+        title: tx("{0} pechou a quedada en «{1}»", authorName, group.name),
+        body: names.length ? `${when} · ${names.join(', ')}` : when,
+        link: `/calendario?sesion=${match.id}`,
+      }).catch(() => {})))
+    }
+    const patch = { match_id: match.id, closed_at: new Date().toISOString(), chosen: gameIds }
+    const { error: upErr } = await supabase.from('group_proposals').update(patch).eq('id', proposal.id)
+    if (!upErr) setProposals(prev => prev.map(p => p.id === proposal.id ? { ...p, ...patch } : p))
+    return { data: match }
+  }, [userId])
+
+  return { proposals, available, loading, toggleVote, removeProposal, closeProposal, refetch: load }
 }
