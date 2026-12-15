@@ -1270,4 +1270,16 @@ export default {
   "1 escollido": "1 elegido",
   "1 xogo": "1 juego",
   "{0} xogos": "{0} juegos",
+  // Historial de préstamos (9.1)
+  "Prestado a": "Prestado a",
+  "Prestado antes": "Prestado antes",
+  "Ver todos ({0})": "Ver todos ({0})",
+  "1 día": "1 día",
+  "{0} días": "{0} días",
+  "hoxe": "hoy",
+  "onte": "ayer",
+  "hai {0} días": "hace {0} días",
+  "Prestalo a…": "Préstalo a…",
+  "1 leva máis dun mes fóra. Quizais toque pedilo.": "1 lleva más de un mes fuera. Quizá toque pedirlo.",
+  "{0} levan máis dun mes fóra. Quizais toque pedilos.": "{0} llevan más de un mes fuera. Quizá toque pedirlos.",
 }

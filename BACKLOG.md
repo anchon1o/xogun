@@ -46,7 +46,7 @@
 | P23 | Partidas visibles para todos os que xogaron | Baixo | 🧪 | `cousas-6` |
 | P25 | «Que xogamos?»: plan por persoas, tempo, quen leva xogos e tipo; programa para días longos, dúas mesas, gardar como lista e copiar para o grupo | Medio | 🧪 | `/que-xogamos` |
 | P26 | Vídeo «como se xoga» dentro da ficha e botón de buscar en YouTube | Baixo | 🧪 | `VideoEmbed` en `QuickGuide` |
-| P27 | Préstamos de xogos (a quen e desde cando) | Baixo | 🧪 | `cousas-7` |
+| P27 | Préstamos de xogos (a quen e desde cando) e historial | Baixo | 🧪 | `cousas-7`, `cousas-13` (Plan 9.1) |
 | P28 | Ordenar catálogo e colección (nome, media Xōgun, duración, recentes) | Baixo | 🧪 | |
 | P29 | Grupos de colegas con código de 6 letras; ludoteca combinada; «Só amigos» inclúe compañeiros de grupo | Medio | 🧪 | `cousas-8`, `/grupos` |
 | P30 | Ver a colección doutra persoa (`/coleccion/:id`), con «Ti tamén» | Baixo | 🧪 | |
@@ -107,6 +107,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 8.1 Engadir xogo → «Varios» acepta unha lista pegada ou un ficheiro («Abrir ficheiro», .csv/.txt): un nome por liña (quítanse guións e números de lista) ou un CSV con cabeceira de nome (`objectname`, `name`, `nome`, `nombre`…; separador `,` `;` ou tabulador, aspas con comas e saltos de liña). Na exportación da colección de BGG úsase `objectid` (sen buscar) e `own`/`wishlist` para poñer «Teño» ou «Quero ter» en cada xogo; os que xa non tes saen sen marcar. Ata 150 por vez (antes 40), sen repetidos; os que xa están na túa colección saen sen marcar; resumo (no catálogo / xa túas / en BGG / sen atopar), botón «Parar» ao buscar e ao engadir, e aviso de erros. Non crea dúas veces o mesmo xogo se se repite. `src/lib/parseGameList.js`. Comprobado a 390×844 (dec 2026)
 - ✔️ 8.2 Selección múltiple en «A miña colección» (`BulkSelectBar.jsx`): botón «Seleccionar» (só na colección); cada xogo leva un círculo e tocalo márcao (sen abrir a ficha), en mosaico, tarxetas e lista. Barra inferior: «N escollidos», «Todos (N)» (os que se ven co filtro actual), «Ningún», X (ou Escape) para saír, e catro accións: Estado, Visibilidade, «A unha lista» (listas existentes ou «Crear e engadir» unha nova; non repite os que xa estaban) e «Quitar» (confirmDialog). Cada cambio vai nunha soa consulta (`updateMany`/`removeMany` en `useCollection`, `addGamesToList` en `useGameLists`). Só se tocan os escollidos que seguen á vista. Tamén: «Que xogamos?» dicía «escollidos» sen traducir. Comprobado a 390×844 (dec 2026). Fase 8 rematada
 
+**Fase 9 · Colección ao día** (proposta en P70; Antonio non dixo nada, así que se empeza pola 9.1, dec 2026)
+- ✔️ 9.1 Historial de préstamos: táboa `game_loans` (`sql/cousas-13-historial-prestamos.sql`, aplicado; os préstamos abertos pasaron ao historial). «Prestar» abre unha fila e «Devolto» péchaa (`useLoanHistory`, chamado desde `lendGame`); se a táboa faltase, o préstamo funciona igual sen historial. Ficha: o préstamo actual di «hai N días» (en vermello se pasa de 30), suxire os nomes aos que xa prestaches e debaixo sae «Prestado antes» (quen, de que data a que data e cantos días; 3 á vista e «Ver todos»). Inicio: os prestados ordenados polo que leva máis tempo fóra, cos días, e aviso «N levan máis dun mes fóra». Comprobado a 390×844 (dec 2026)
+- ⬜ 9.2 «Xogos esquecidos» no inicio: os teus «Teño» sen xogar hai máis de 6 meses (ou nunca), para animar a sacalos
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -147,12 +151,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Xogos → catálogo: desprazar rápido ata abaixo e «Cargar máis»; as portadas deben aparecer igual ca antes (cun brillo gris mentres cargan) e as rotas co 🎲
 - 🧪 Xogos → «Engadir xogo» → «Varios»: pegar 5–6 nomes (algún que xa teñas) e «Buscar todos»; os teus deben saír sen marcar. Probar tamén «Abrir ficheiro» cun CSV (p. ex. a exportación da colección de BGG: Collection → Export) e «Parar» a medias
 - 🧪 Xogos → «A miña colección» → «Seleccionar»: tocar 3 xogos, «Estado» → «Quero ter»; logo «Todos» → «A unha lista» → escribir un nome → «Crear e engadir» e mirala en «As miñas listas». Probar tamén «Visibilidade» e que «Quitar» pide confirmación
+- 🧪 Ficha dun xogo teu → «Prestalo a…» → escribir un nome → «Prestar»; despois «Devolto» e mirar «Prestado antes». Prestalo outra vez: o nome debe saír como suxestión. No Inicio, «Prestados» co tempo que leva fóra
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Fase 9 empezada (9.1 historial de préstamos feita, dec 2026). Seguinte paso: 9.2 «Xogos esquecidos» no inicio
 - Fase 8 rematada (dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 9 «Colección ao día»: 9.1 historial de préstamos (quen o tivo e cando volveu) e aviso dos que levan máis de 30 días fóra; 9.2 «Xogos esquecidos» no inicio (os teus «Teño» sen xogar hai máis de 6 meses) para animar a sacalos
 - Fase 8 empezada (8.1 feita, dec 2026). Seguinte paso: 8.2 selección múltiple en «A miña colección»
 - Proposta de Fase 8 «Colección máis cómoda» (pendente de Antonio; se non di nada, empézase pola 8.1): 8.1 rematar P35 = pegar unha lista ou CSV de nomes en Engadir xogo → «Varios» e engadilos todos (os que non estean no catálogo, buscados en BGG); 8.2 selección múltiple en «A miña colección» para cambiar estado, visibilidade ou engadir a unha lista varios xogos dunha vez
@@ -169,6 +175,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Préstamos con historial: «Prestado antes» na ficha (quen e canto tempo), días que leva fóra (vermello desde 30) e aviso no Inicio dos que levan máis dun mes | Dec 2026 |
 | 🧪 «A miña colección» → «Seleccionar»: marcar varios xogos e cambiarlles o estado ou a visibilidade, engadilos a unha lista (ou a unha nova) ou quitalos dunha vez | Dec 2026 |
 | 🧪 Engadir xogo → «Varios»: pegar unha lista ou abrir un CSV (tamén a exportación da colección de BGG, con «Teño»/«Quero ter» por xogo), ata 150 de vez, resumo, «Parar» e sen duplicados | Dec 2026 |
 | Widget Escala en Ferramentas + páxina `/escala` + hook + SQL | Ago 2026 |

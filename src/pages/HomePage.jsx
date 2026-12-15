@@ -7,6 +7,8 @@ import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Cam
 import Logo from '../components/shared/Logo'
 import InstallHint from '../components/shared/InstallHint'
 import { tx } from '../i18n'
+import { daysSince, LONG_LOAN_DAYS } from '../hooks/useLoanHistory'
+import { loanAge } from '../components/collection/LoanHistory'
 
 // Inicio con sesión: un panel útil en vez da portada de dúas metades
 function Dashboard({ user, username, isAdmin }) {
@@ -14,7 +16,10 @@ function Dashboard({ user, username, isAdmin }) {
   const { collection, stats } = useCollection(user.id)
   const { groups } = useGroups(user.id)
   const session = useGameSession()
+  // Prestados: os que levan máis tempo fóra primeiro
   const loaned = collection.filter(x => x.loaned_to)
+    .sort((a, b) => (a.loaned_at || '').localeCompare(b.loaned_at || ''))
+  const longLoans = loaned.filter(x => daysSince(x.loaned_at) > LONG_LOAN_DAYS).length
   const noCover = collection.filter(x => x.games && !(x.games.images?.length)).length
   const recent = [...collection]
     .filter(x => x.games && ['owned', 'favorite'].includes(x.status))
@@ -75,13 +80,24 @@ function Dashboard({ user, username, isAdmin }) {
       {loaned.length > 0 && (
         <section className="card p-4">
           <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> {tx("Prestados")}</h2>
-          <ul className="space-y-1">
-            {loaned.map(x => (
-              <li key={x.id} className="text-sm flex justify-between gap-2">
-                <span className="truncate">{x.games?.name}</span>
-                <span className="text-xogun-muted text-xs whitespace-nowrap">{x.loaned_to}</span>
-              </li>
-            ))}
+          {longLoans > 0 && (
+            <p className="text-xs text-xogun-red mb-2">
+              {longLoans === 1 ? tx("1 leva máis dun mes fóra. Quizais toque pedilo.") : tx("{0} levan máis dun mes fóra. Quizais toque pedilos.", longLoans)}
+            </p>
+          )}
+          <ul className="space-y-1.5">
+            {loaned.map(x => {
+              const late = daysSince(x.loaned_at) > LONG_LOAN_DAYS
+              return (
+                <li key={x.id} className="text-sm flex justify-between items-baseline gap-2">
+                  <span className="truncate">{x.games?.name}</span>
+                  <span className="text-xs whitespace-nowrap text-right">
+                    <span className="text-xogun-muted">{x.loaned_to}</span>
+                    {x.loaned_at && <span className={late ? 'text-xogun-red' : 'text-xogun-muted'}> · {loanAge(x.loaned_at)}</span>}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

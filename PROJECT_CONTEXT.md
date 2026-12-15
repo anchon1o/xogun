@@ -26,6 +26,7 @@ Pendente de confirmar con Antonio:
 - [x] Executar `sql/cousas-10-codigos-de-barras.sql` (táboa `game_barcodes` para o escáner)
 - [x] `sql/cousas-11-torneos.sql` aplicado (táboa `tournaments`)
 - [x] `sql/cousas-12-torneos-mesas.sql` aplicado (formato «Por mesas» nos torneos)
+- [x] `sql/cousas-13-historial-prestamos.sql` aplicado (táboa `game_loans`)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -203,6 +204,7 @@ Detalle e estados en **BACKLOG.md**.
 - P68 (dec 2026): Imaxes de xogos sempre con `loading="lazy"` (agás a que se ve ao abrir); `ImagePreview` non precarga con `new Image()` (prop `eager` se fai falta). Plan rematado; proposta Fase 8 «Colección máis cómoda» (8.1 pegar lista/CSV, 8.2 selección múltiple na colección).
 - P69 (dec 2026): Fase 8 «Colección máis cómoda» empezada por delegación. «Varios» en Engadir xogo le listas e CSV con `parseGameList` (src/lib): cabeceira de nome recoñecida (objectname/name/nome/nombre/title…), `objectid`/`bgg_id` evita buscar en BGG; se hai columna `own` (exportación de BGG) cada xogo leva o seu estado (own → Teño, wishlist/want/wanttobuy → Quero ter, o resto sen marcar), só se o estado global non é «Só ao catálogo». Límite `MAX_LIST` = 150. `addToMine(id, estado)` acepta estado por xogo.
 - P70 (dec 2026): Selección múltiple (8.2) só en «A miña colección»: capa por riba de cada tarxeta/fila (non se tocan GameCard nin GameListRow); as accións aplícanse só aos escollidos visibles co filtro actual, nunha consulta (`.in('game_id', …)`). Quitar en bloque pide confirmDialog. Engadir a unha lista non duplica (UNIQUE list_id, game_id) e pon os novos ao final. Fase 8 rematada; proposta Fase 9 «Colección ao día» (historial de préstamos e xogos esquecidos).
+- P71 (dec 2026): Fase 9 «Colección ao día» empezada por delegación. Historial de préstamos en `game_loans` (user_id, game_id, loaned_to, loaned_at, returned_at; RLS só o dono; sen DELETE). `user_games.loaned_to/loaned_at` segue sendo o préstamo actual; `lendGame` escribe nos dous (`logLoanStart` pecha calquera aberto e abre outro; `logLoanEnd` pecha o aberto ou, se non había, garda o préstamo xa pechado). Sen a táboa todo funciona sen historial. «Préstamo longo» = máis de 30 días (`LONG_LOAN_DAYS`).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

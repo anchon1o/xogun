@@ -17,6 +17,8 @@ import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
 import GameRecommendations from './GameRecommendations'
+import LoanHistory, { loanAge } from './LoanHistory'
+import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -70,6 +72,7 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, incrementPlayed, decrementPlayed } = useCollection(user?.id)
   const { owners } = useGameOwners(game?.id)
   const { stats } = useGameStats(game?.id)
+  const { loans } = useLoanHistory(user?.id, game?.id)
   const [tab, setTab] = useState('play')
   const [hoverRating, setHoverRating] = useState(0)
   const [cover, setCover] = useState(game?.images?.[0] || null)
@@ -204,16 +207,24 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
             entry.loaned_to ? (
               <div className="rounded-xl bg-xogun-surface border border-xogun-border px-3 py-2 flex items-center gap-2 text-sm">
                 <span aria-hidden="true">📦</span>
-                <span className="flex-1">{tx("Prestado a")} <b>{entry.loaned_to}</b> <span className="text-xogun-muted text-xs">· {shortDate(entry.loaned_at)}</span></span>
+                <span className="flex-1">{tx("Prestado a")} <b>{entry.loaned_to}</b>{' '}
+                  <span className={`text-xs ${daysSince(entry.loaned_at) > LONG_LOAN_DAYS ? 'text-xogun-red' : 'text-xogun-muted'}`} title={shortDate(entry.loaned_at)}>· {loanAge(entry.loaned_at)}</span></span>
                 <button className="btn-ghost text-xs" onClick={async () => { const { error } = await lendGame(game.id, null); if (!error) toast.success(tx("Devolto")) }}>{tx("Devolto")}</button>
               </div>
             ) : (
               <form onSubmit={lend} className="flex gap-2">
-                <input className="input flex-1 text-sm" placeholder={tx("📦 Prestalo a…")} maxLength={60} value={lendName} onChange={e => setLendName(e.target.value)} />
+                <input className="input flex-1 text-sm" placeholder={tx("📦 Prestalo a…")} maxLength={60} value={lendName} onChange={e => setLendName(e.target.value)}
+                  list={loans.length ? 'xogun-loan-names' : undefined} aria-label={tx("Prestalo a…")} />
+                {loans.length > 0 && (
+                  <datalist id="xogun-loan-names">
+                    {[...new Set(loans.map(l => l.loaned_to))].map(n => <option key={n} value={n} />)}
+                  </datalist>
+                )}
                 {lendName.trim() && <button className="btn-secondary text-xs">{tx("Prestar")}</button>}
               </form>
             )
           )}
+          {entry && <LoanHistory loans={loans} />}
         </div>
       )}
 

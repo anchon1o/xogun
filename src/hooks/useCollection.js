@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { tx } from '../i18n'
+import { logLoanStart, logLoanEnd } from './useLoanHistory'
 
 export const COLLECTION_STATUSES = [
   { id: 'owned',    label: tx("Teño"),      emoji: '🎲', color: '#6ec87e' },
@@ -95,9 +96,17 @@ export function useCollection(userId) {
   }
 
   // Préstamos: a quen (texto libre) e desde cando
+  // e historial en game_loans (se a táboa existe)
   async function lendGame(gameId, toWhom) {
-    const name = toWhom?.trim()
-    return updateEntry(gameId, name ? { loaned_to: name.slice(0, 60), loaned_at: new Date().toISOString() } : { loaned_to: null, loaned_at: null })
+    const name = toWhom?.trim().slice(0, 60)
+    const previous = collection.find(x => x.game_id === gameId)
+    const at = new Date().toISOString()
+    const res = await updateEntry(gameId, name ? { loaned_to: name, loaned_at: at } : { loaned_to: null, loaned_at: null })
+    if (!res.error) {
+      if (name) await logLoanStart(userId, gameId, name, at)
+      else await logLoanEnd(userId, gameId, previous)
+    }
+    return res
   }
 
   async function incrementPlayed(gameId) {
