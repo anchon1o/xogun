@@ -13,6 +13,7 @@ const TYPE_EMOJI = {
   challenge_received: '⚔️',
   session_reminder: '📅',
   social_game: '🐺',
+  group_proposal: '🗳️',
 }
 
 function timeAgo(dateStr) {

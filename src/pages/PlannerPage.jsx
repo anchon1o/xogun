@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split, Tag, X } from 'lucide-react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split, Tag, X, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useFriendships } from '../hooks/useFriendships'
 import { useGroups, displayName } from '../hooks/useGroups'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useRatingStats } from '../hooks/useGameRating'
 import { useCatalogMeta } from '../hooks/useCatalogMeta'
 import { fetchPlayWishes } from '../hooks/usePlayWishes'
+import { sendProposal } from '../hooks/useGroupProposals'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import { tx, locale } from '../i18n'
@@ -132,6 +133,65 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
   )
 }
 
+// Mandar os xogos escollidos a un grupo para que voten (táboa group_proposals, sql/cousas-15)
+function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose, onSend }) {
+  const [groupId, setGroupId] = useState(defaultGroupId || groups[0]?.id)
+  const [title, setTitle] = useState(defaultTitle)
+  const [playOn, setPlayOn] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const group = groups.find(g => g.id === groupId)
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <form className="modal max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()} onSubmit={async e => {
+        e.preventDefault(); if (!group || !title.trim()) return
+        setBusy(true); await onSend({ group, title: title.trim(), playOn }); setBusy(false)
+      }}>
+        <div className="modal-header">
+          <h2 className="font-display text-lg flex items-center gap-2"><Send size={16} /> {tx("Mandar ao grupo")}</h2>
+          <button type="button" onClick={onClose} className="btn-ghost p-2" aria-label={tx("Pechar")}><X size={16} /></button>
+        </div>
+        <div className="p-4 space-y-4">
+          <p className="text-xogun-muted text-xs">{tx("Cada persoa do grupo recibe un aviso e vota (👍) os xogos que lle apetecen. Os votos vense na páxina do grupo.")}</p>
+          <div>
+            <p className="label">{tx("Grupo")}</p>
+            <div className="flex flex-wrap gap-2">
+              {groups.map(g => (
+                <button type="button" key={g.id} onClick={() => setGroupId(g.id)} aria-pressed={g.id === groupId}
+                  className={`px-3 py-1.5 rounded-lg border text-sm ${g.id === groupId ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
+                  {g.emoji} {g.name} · {g.members.length}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="label" htmlFor="prop-title">{tx("Título")}</label>
+            <input id="prop-title" className="input" value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="prop-day">{tx("Día da quedada (opcional)")}</label>
+            <input id="prop-day" className="input" type="date" value={playOn} onChange={e => setPlayOn(e.target.value)} />
+          </div>
+          <div>
+            <p className="label">{items.length === 1 ? tx("1 xogo") : tx("{0} xogos", items.length)}</p>
+            <p className="text-sm text-xogun-muted">{items.map(it => it.game.name).join(' · ')}</p>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button type="button" onClick={onClose} className="btn-ghost">{tx("Cancelar")}</button>
+          <button className="btn-primary flex items-center gap-1.5 disabled:opacity-50" disabled={busy || !group || !title.trim()}>
+            <Send size={14} /> {busy ? tx("Mandando…") : tx("Mandar")}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
 export default function PlannerPage() {
   const { user, profile } = useAuth()
   const toast = useToast()
@@ -159,6 +219,8 @@ export default function PlannerPage() {
   const [onlyWished, setOnlyWished] = useState(false)
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
+  const [sending, setSending] = useState(false)
+  const navigate = useNavigate()
 
   // Xente que pode levar xogos: eu + amizades + compañeiros de grupo
   const members = useMemo(() => {
@@ -290,7 +352,7 @@ export default function PlannerPage() {
   function selectProgram() { setSelected(new Set(program.map(it => it.game.id))) }
 
   const selectedItems = available.filter(it => selected.has(it.game.id))
-  const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${n} persoas`
+  const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${tx("{0} persoas", n)}`
 
   async function saveAsList() {
     if (!selectedItems.length) return
@@ -305,6 +367,18 @@ export default function PlannerPage() {
     } else toast.error(tx("Non se puido gardar a lista"))
     setSaving(false)
   }
+
+  async function sendToGroup({ group, title, playOn }) {
+    const { data, error } = await sendProposal({
+      group, userId: user.id, authorName: profile?.display_name || tx("Alguén"), title, playOn,
+      items: selectedItems.map(it => ({ game_id: it.game.id, owners: it.owners })),
+    })
+    if (error) { toast.error(tx("Non se puido mandar a proposta")); return }
+    setSending(false)
+    toast.success(tx("Proposta mandada a «{0}»", group.name))
+    navigate(`/grupos/${group.id}?proposta=${data.id}`)
+  }
+  const defaultGroupId = groups.find(g => g.id === fromGroup)?.id || groups.find(groupSelected)?.id
 
   async function copyText() {
     const lines = selectedItems.map(it => `• ${it.game.name} (${playersLabel(it.game)} xog., ${fmtMins(it.mins)}) — leva ${it.owners.join(', ')}`)
@@ -474,10 +548,18 @@ export default function PlannerPage() {
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length === 1 ? tx("1 escollido") : tx("{0} escollidos", selectedItems.length)}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>
-            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> {tx("Copiar para o grupo")}</button>
+            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> {tx("Copiar")}</button>
+            {groups.length > 0 && (
+              <button onClick={() => setSending(true)} className="btn-secondary text-xs flex items-center gap-1.5"><Send size={13} /> {tx("Mandar ao grupo")}</button>
+            )}
             <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> {tx("Gardar como lista")}</button>
           </div>
         </div>
+      )}
+
+      {sending && (
+        <SendToGroupModal groups={groups} defaultGroupId={defaultGroupId} defaultTitle={planLabel}
+          items={selectedItems} onClose={() => setSending(false)} onSend={sendToGroup} />
       )}
 
       {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}

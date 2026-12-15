@@ -28,6 +28,7 @@ Pendente de confirmar con Antonio:
 - [x] `sql/cousas-12-torneos-mesas.sql` aplicado (formato «Por mesas» nos torneos)
 - [x] `sql/cousas-13-historial-prestamos.sql` aplicado (táboa `game_loans`)
 - [x] `sql/cousas-14-quero-xogar.sql` aplicado (táboa `play_wishes`)
+- [x] `sql/cousas-15-propostas-grupo.sql` aplicado (táboas `group_proposals`, `group_proposal_votes`)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -208,6 +209,7 @@ Detalle e estados en **BACKLOG.md**.
 - P71 (dec 2026): Fase 9 «Colección ao día» empezada por delegación. Historial de préstamos en `game_loans` (user_id, game_id, loaned_to, loaned_at, returned_at; RLS só o dono; sen DELETE). `user_games.loaned_to/loaned_at` segue sendo o préstamo actual; `lendGame` escribe nos dous (`logLoanStart` pecha calquera aberto e abre outro; `logLoanEnd` pecha o aberto ou, se non había, garda o préstamo xa pechado). Sen a táboa todo funciona sen historial. «Préstamo longo» = máis de 30 días (`LONG_LOAN_DAYS`).
 - P72 (dec 2026): «Xogos esquecidos» (9.2) = «Teño»/favorito non prestado cuxa última partida rematada visible (finished_at → started_at → created_at) ten máis de 183 días, ou sen partidas e `times_played` 0. Con `times_played` > 0 e sen partidas non se amosa (data descoñecida). Os nunca xogados barállanse cunha semente do día. Fase 9 rematada; proposta Fase 10 «Quedada do grupo» (10.1 lista «Quero xogar», 10.2 votar a proposta de «Que xogamos?» no grupo).
 - P73 (dec 2026): Fase 10 «Quedada do grupo» empezada por delegación. «Quero xogar» en `play_wishes` (user_id, game_id; PK dupla; ve a propia persoa, amizades aceptadas e compañeiros de grupo; insert/delete só o dono). `usePlayWishes.js`: `useMyPlayWishes` (evento `xogun:wishes-changed`) e `fetchPlayWishes(ids)`. En «Que xogamos?» conta quen o quere entre as persoas escollidas (as que levan xogos, que son as que van): orde primeiro por número de persoas que o queren e despois pola nota; no programa a puntuación sobe 1,5 por persoa. Só se suxiren xogos que leva alguén.
+- P74 (dec 2026): Propostas ao grupo (10.2) en `group_proposals` (group_id, created_by, title, play_on DATE opcional, items JSONB `[{game_id, owners}]`) e `group_proposal_votes` (PK proposal_id+game_id+user_id). RLS: ven e crean os membros do grupo (`is_group_member`); elimina quen a creou ou admin do grupo; cada un pon/quita só os seus votos. Ao mandar avísase aos outros membros con `notifyUser` (tipo `group_proposal`, ligazón `/grupos/<id>?proposta=<id>`, que resalta e baixa ata ela). Orde dos xogos: votos → orde de envío. `useGroupProposals.js` (`sendProposal`, `useGroupProposals`), `components/groups/GroupProposals.jsx`. Fase 10 rematada; proposta Fase 11 «Despois da quedada» (pechar proposta → sesión no Calendario; lembrete de propostas sen votar).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

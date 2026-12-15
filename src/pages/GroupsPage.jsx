@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Plus, LogIn, Copy, Users, Search, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -11,6 +11,7 @@ import { UserAvatar } from '../hooks/useAvatars'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
+import GroupProposals from '../components/groups/GroupProposals'
 import { tx } from '../i18n'
 
 const EMOJIS = ['🎲', '♟️', '🃏', '🐉', '🍻', '🏡', '🎉', '🧩', '⚔️', '🌊']
@@ -103,6 +104,7 @@ function GroupDetail({ group, userId, actions }) {
   const [onlyMissing, setOnlyMissing] = useState(false)
   const [tab, setTab] = useState('owned')
   const [detail, setDetail] = useState(null)
+  const [params] = useSearchParams()
 
   const nameOf = id => displayName(group.members.find(m => m.id === id))
 
@@ -157,6 +159,9 @@ function GroupDetail({ group, userId, actions }) {
           }} className="btn-ghost text-xs flex items-center gap-1.5"><RefreshCw size={13} /> {tx("Novo código")}</button>
         )}
       </div>
+
+      {/* Propostas de «Que xogamos?» e votos */}
+      <GroupProposals group={group} userId={userId} highlightId={params.get('proposta')} onOpenGame={setDetail} />
 
       {/* Membros */}
       <section className="space-y-2">
