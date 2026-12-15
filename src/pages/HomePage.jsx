@@ -10,6 +10,7 @@ import InstallHint from '../components/shared/InstallHint'
 import { tx } from '../i18n'
 import { daysSince, LONG_LOAN_DAYS } from '../hooks/useLoanHistory'
 import { loanAge } from '../components/collection/LoanHistory'
+import GroupReminders from '../components/groups/GroupReminders'
 import ForgottenGames from '../components/collection/ForgottenGames'
 import GameDetail from '../components/collection/GameDetail'
 
@@ -71,6 +72,8 @@ function Dashboard({ user, username, isAdmin }) {
         ))}
       </div>
 
+      <GroupReminders groups={groups} userId={user.id} />
+
       <InstallHint />
 
       {isAdmin && noCover > 0 && (
@@ -124,7 +127,7 @@ function Dashboard({ user, username, isAdmin }) {
                 className="card px-4 py-3 flex-shrink-0 min-w-[140px] hover:border-xogun-accent transition-colors">
                 <p className="text-xl">{g.emoji || '🎲'}</p>
                 <p className="text-sm font-medium truncate">{g.name}</p>
-                <p className="text-[11px] text-xogun-muted">{g.group_members?.length || 0} persoas</p>
+                <p className="text-[11px] text-xogun-muted">{tx("{0} persoas", g.group_members?.length || 0)}</p>
               </Link>
             ))}
           </div>

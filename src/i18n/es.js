@@ -1,5 +1,11 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "Quedadas do grupo": "Quedadas del grupo",
+  "Votar": "Votar",
+  "Vas ✓": "Vas ✓",
+  "Non vas": "No vas",
+  "Tes 1 proposta sen votar.": "Tienes 1 propuesta sin votar.",
+  "Tes {0} propostas sen votar.": "Tienes {0} propuestas sin votar.",
   "O ficheiro é demasiado grande": "El archivo es demasiado grande",
   "Non se atopou ningún nome na lista": "No se encontró ningún nombre en la lista",
   "{0} engadidos, {1} con erro": "{0} añadidos, {1} con error",
