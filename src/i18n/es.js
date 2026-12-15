@@ -1282,4 +1282,12 @@ export default {
   "Prestalo a…": "Préstalo a…",
   "1 leva máis dun mes fóra. Quizais toque pedilo.": "1 lleva más de un mes fuera. Quizá toque pedirlo.",
   "{0} levan máis dun mes fóra. Quizais toque pedilos.": "{0} llevan más de un mes fuera. Quizá toque pedirlos.",
+  "Xogos esquecidos": "Juegos olvidados",
+  "Outros": "Otros",
+  "nunca xogado": "nunca jugado",
+  "hai {0} meses": "hace {0} meses",
+  "hai {0} anos": "hace {0} años",
+  "hai máis dun ano": "hace más de un año",
+  "1 xogo teu non saíu á mesa nos últimos 6 meses. Que tal hoxe?": "1 juego tuyo no ha salido a la mesa en los últimos 6 meses. ¿Qué tal hoy?",
+  "{0} xogos teus non saíron á mesa nos últimos 6 meses. Que tal un hoxe?": "{0} juegos tuyos no han salido a la mesa en los últimos 6 meses. ¿Qué tal uno hoy?",
 }

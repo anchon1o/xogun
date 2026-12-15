@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useCollection } from '../hooks/useCollection'
@@ -9,6 +10,8 @@ import InstallHint from '../components/shared/InstallHint'
 import { tx } from '../i18n'
 import { daysSince, LONG_LOAN_DAYS } from '../hooks/useLoanHistory'
 import { loanAge } from '../components/collection/LoanHistory'
+import ForgottenGames from '../components/collection/ForgottenGames'
+import GameDetail from '../components/collection/GameDetail'
 
 // Inicio con sesión: un panel útil en vez da portada de dúas metades
 function Dashboard({ user, username, isAdmin }) {
@@ -16,6 +19,7 @@ function Dashboard({ user, username, isAdmin }) {
   const { collection, stats } = useCollection(user.id)
   const { groups } = useGroups(user.id)
   const session = useGameSession()
+  const [detail, setDetail] = useState(null)
   // Prestados: os que levan máis tempo fóra primeiro
   const loaned = collection.filter(x => x.loaned_to)
     .sort((a, b) => (a.loaned_at || '').localeCompare(b.loaned_at || ''))
@@ -102,6 +106,8 @@ function Dashboard({ user, username, isAdmin }) {
         </section>
       )}
 
+      <ForgottenGames collection={collection} onOpen={setDetail} />
+
       <section>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-medium flex items-center gap-2"><UsersRound size={14} className="text-xogun-accent" /> {tx("Os meus grupos")}</h2>
@@ -153,6 +159,8 @@ function Dashboard({ user, username, isAdmin }) {
         <span className="text-sm flex-1">{tx("Ferramentas: dados, marcadores, temporizador e quendas")}</span>
         <ChevronRight size={16} className="text-xogun-muted" />
       </Link>
+
+      {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
     </div>
   )
 }
