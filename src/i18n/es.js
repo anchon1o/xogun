@@ -1290,4 +1290,11 @@ export default {
   "hai máis dun ano": "hace más de un año",
   "1 xogo teu non saíu á mesa nos últimos 6 meses. Que tal hoxe?": "1 juego tuyo no ha salido a la mesa en los últimos 6 meses. ¿Qué tal hoy?",
   "{0} xogos teus non saíron á mesa nos últimos 6 meses. Que tal un hoxe?": "{0} juegos tuyos no han salido a la mesa en los últimos 6 meses. ¿Qué tal uno hoy?",
+  "Quero xogalo": "Quiero jugarlo",
+  "Queres xogalo ✓": "Quieres jugarlo ✓",
+  "Tamén queren xogalo:": "También quieren jugarlo:",
+  "Na túa lista «Quero xogar»: «Que xogamos?» porao primeiro": "En tu lista «Quiero jugar»: «¿A qué jugamos?» lo pondrá primero",
+  "Queren xogalo:": "Quieren jugarlo:",
+  "Só os que queredes xogar": "Solo los que queréis jugar",
+  "Quero xogar": "Quiero jugar",
 }

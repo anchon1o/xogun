@@ -111,6 +111,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 9.1 Historial de préstamos: táboa `game_loans` (`sql/cousas-13-historial-prestamos.sql`, aplicado; os préstamos abertos pasaron ao historial). «Prestar» abre unha fila e «Devolto» péchaa (`useLoanHistory`, chamado desde `lendGame`); se a táboa faltase, o préstamo funciona igual sen historial. Ficha: o préstamo actual di «hai N días» (en vermello se pasa de 30), suxire os nomes aos que xa prestaches e debaixo sae «Prestado antes» (quen, de que data a que data e cantos días; 3 á vista e «Ver todos»). Inicio: os prestados ordenados polo que leva máis tempo fóra, cos días, e aviso «N levan máis dun mes fóra». Comprobado a 390×844 (dec 2026)
 - ✔️ 9.2 «Xogos esquecidos» no Inicio (`ForgottenGames.jsx`, debaixo de Prestados): os teus «Teño»/favoritos que están na casa (non prestados) e cuxa última partida rematada foi hai máis de 6 meses (primeiro os máis antigos, «hai 9 meses») ou que nunca se xogaron (`times_played` 0 e sen partidas; barallados cada día). 4 á vista con portada, «Outros» pasa aos seguintes e tocar un abre a súa ficha alí mesmo. Se un xogo ten veces xogado pero ningunha partida gardada non se sabe cando foi e non sae. Hoxe (0 partidas gardadas) saen todos como «nunca xogado». Comprobado a 390×844 con datos de proba (dec 2026). Fase 9 rematada
 
+**Fase 10 · Quedada do grupo** (proposta en P72; Antonio non dixo nada, así que se empeza pola 10.1, dec 2026)
+- ✔️ 10.1 Lista «Quero xogar»: táboa `play_wishes` (`sql/cousas-14-quero-xogar.sql`, aplicado; ven a lista as amizades e os compañeiros de grupo). Ficha: botón «🎯 Quero xogalo» (calquera xogo, teu ou non) e debaixo «Tamén queren xogalo: …». Xogos → catálogo: chip «🎯 Quero xogar (N)» para ver a túa lista. «Que xogamos?»: os xogos que queren os escollidos van primeiro (máis canto máis persoas), saen máis no programa (+1,5 por persoa), levan «🎯 Queren xogalo: Ana, Brais» e hai filtro «Só os que queredes xogar». Sen a táboa, o botón non sae e todo funciona igual. Comprobado a 390×844 con datos de proba (dec 2026)
+- ⬜ 10.2 Mandar a proposta de «Que xogamos?» ao grupo e votar (👍) antes da quedada
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -153,12 +157,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Xogos → «A miña colección» → «Seleccionar»: tocar 3 xogos, «Estado» → «Quero ter»; logo «Todos» → «A unha lista» → escribir un nome → «Crear e engadir» e mirala en «As miñas listas». Probar tamén «Visibilidade» e que «Quitar» pide confirmación
 - 🧪 Ficha dun xogo teu → «Prestalo a…» → escribir un nome → «Prestar»; despois «Devolto» e mirar «Prestado antes». Prestalo outra vez: o nome debe saír como suxestión. No Inicio, «Prestados» co tempo que leva fóra
 - 🧪 Inicio → «Xogos esquecidos»: ver 4 xogos teus, tocar «Outros» (cambian) e tocar un para abrir a ficha; prestar un xogo e comprobar que deixa de saír alí
+- 🧪 Ficha dun xogo (teu ou non) → «🎯 Quero xogalo»; en Xogos → catálogo tocar «🎯 Quero xogar» (debe saír só ese). En «Que xogamos?» o xogo debe saír primeiro con «Queren xogalo: …» (se o leva alguén dos escollidos); probar «Só os que queredes xogar». Con outra conta do grupo marcar o mesmo xogo e ver «Tamén queren xogalo» na ficha
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Fase 10 empezada (10.1 lista «Quero xogar» feita, dec 2026). Seguinte paso: 10.2 mandar a proposta de «Que xogamos?» ao grupo e votar
 - Fase 9 rematada (9.2 xogos esquecidos, dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 10 «Quedada do grupo»: 10.1 lista «Quero xogar» de cada persoa (marcar xogos, propios ou alleos, que che apetecen) e que «Que xogamos?» os poña primeiro; 10.2 mandar a proposta de «Que xogamos?» ao grupo e votar (👍) antes da quedada
 - Fase 9 empezada (9.1 historial de préstamos feita, dec 2026). Seguinte paso: 9.2 «Xogos esquecidos» no inicio
 - Fase 8 rematada (dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 9 «Colección ao día»: 9.1 historial de préstamos (quen o tivo e cando volveu) e aviso dos que levan máis de 30 días fóra; 9.2 «Xogos esquecidos» no inicio (os teus «Teño» sen xogar hai máis de 6 meses) para animar a sacalos
@@ -177,6 +183,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 «Quero xogar»: marcar na ficha os xogos que che apetecen (teus ou non), ver a lista no catálogo e «Que xogamos?» pon primeiro os que queren os que van | Dec 2026 |
 | 🧪 Inicio → «Xogos esquecidos»: os teus xogos sen sacar á mesa hai máis de 6 meses (ou nunca), 4 á vista, «Outros» e ficha cun toque | Dec 2026 |
 | 🧪 Préstamos con historial: «Prestado antes» na ficha (quen e canto tempo), días que leva fóra (vermello desde 30) e aviso no Inicio dos que levan máis dun mes | Dec 2026 |
 | 🧪 «A miña colección» → «Seleccionar»: marcar varios xogos e cambiarlles o estado ou a visibilidade, engadilos a unha lista (ou a unha nova) ou quitalos dunha vez | Dec 2026 |

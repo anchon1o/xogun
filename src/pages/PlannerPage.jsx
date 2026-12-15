@@ -8,6 +8,7 @@ import { useGroups, displayName } from '../hooks/useGroups'
 import { useSearchParams } from 'react-router-dom'
 import { useRatingStats } from '../hooks/useGameRating'
 import { useCatalogMeta } from '../hooks/useCatalogMeta'
+import { fetchPlayWishes } from '../hooks/usePlayWishes'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import { tx, locale } from '../i18n'
@@ -111,6 +112,9 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
             {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
             {item.fresh && <span className="text-emerald-400" title={tx("Ninguén de vós o xogou aínda")}>✨ {tx("Sen estrear")}</span>}
           </p>
+          {item.wishers?.length > 0 && (
+            <p className="text-[11px] text-xogun-accent truncate">🎯 {tx("Queren xogalo:")} {item.wishers.join(', ')}</p>
+          )}
           {tags.length > 0 && (
             <p className="flex flex-wrap gap-1 mt-0.5">
               {tags.map(k => (
@@ -151,6 +155,8 @@ export default function PlannerPage() {
   const [saving, setSaving]       = useState(false)
   const [onlyFresh, setOnlyFresh] = useState(false)
   const [playedIds, setPlayedIds] = useState(new Set())
+  const [wishes, setWishes]       = useState({})
+  const [onlyWished, setOnlyWished] = useState(false)
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
 
@@ -191,7 +197,9 @@ export default function PlannerPage() {
       supabase.from('user_games').select('user_id, game_id, loaned_to, status, times_played').in('user_id', [...ownerIds]),
       // Partidas rematadas que vexo (as miñas e nas que xoguei): contan como xa xogado
       supabase.from('matches').select('game_id').eq('status', 'finished'),
-    ]).then(([g, o, m]) => {
+      // «Quero xogar» dos escollidos (sql/cousas-14; se falta a táboa, baleiro)
+      fetchPlayWishes([...ownerIds]),
+    ]).then(([g, o, m, w]) => {
       if (cancel) return
       if (!games.length) setGames(g.data || [])
       const rows = o.data || []
@@ -201,6 +209,7 @@ export default function PlannerPage() {
         ...rows.filter(r => r.times_played > 0).map(r => r.game_id),
         ...(m.data || []).map(r => r.game_id),
       ]))
+      setWishes(w || {})
       setLoading(false)
     })
     return () => { cancel = true }
@@ -231,10 +240,14 @@ export default function PlannerPage() {
       .filter(g => !weightTest || !g.complexity || weightTest(Number(g.complexity)))
       .map(g => {
         const rating = ratingStats[g.id]
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, score: rating?.avg || 6, fresh: !playedIds.has(g.id) }
+        // Quen dos escollidos o marcou en «Quero xogar»: van primeiro e saen máis no programa
+        const wishers = (wishes[g.id] || []).filter(id => ownerIds.has(id)).map(nameOf)
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, score: (rating?.avg || 6) + wishers.length * 1.5, fresh: !playedIds.has(g.id) }
       })
       .filter(it => !onlyFresh || it.fresh)
-  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh])
+      .filter(it => !onlyWished || it.wishers.length)
+  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished])
+  const anyWished = useMemo(() => Object.values(wishes).some(ids => ids.some(id => ownerIds.has(id))), [wishes, ownerIds])
 
   // Etiquetas presentes nos xogos dispoñibles, das máis frecuentes ás menos.
   // Só se amosan se o catálogo ten categorías/mecánicas (Admin → «Categorías e mecánicas»).
@@ -260,7 +273,7 @@ export default function PlannerPage() {
 
   const n = Math.max(1, Number(people) || 1)
   const fitsTime = it => !it.mins || it.mins <= mins
-  const byScore = (a, b) => b.score - a.score || (a.mins || 999) - (b.mins || 999)
+  const byScore = (a, b) => (b.wishers?.length || 0) - (a.wishers?.length || 0) || b.score - a.score || (a.mins || 999) - (b.mins || 999)
   const together = available.filter(it => fitsPlayers(it.game, n) && fitsTime(it)).sort(byScore)
   const split = n >= 6 ? [Math.ceil(n / 2), Math.floor(n / 2)] : null
   const splitGames = split ? available.filter(it => fitsPlayers(it.game, split[0]) && fitsPlayers(it.game, split[1]) && fitsTime(it) && !together.includes(it)).sort(byScore) : []
@@ -368,6 +381,12 @@ export default function PlannerPage() {
               className={`px-3 py-1.5 rounded-full border text-sm ${onlyFresh ? 'border-emerald-400 bg-emerald-400/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
               ✨ {tx("Só sen estrear")}
             </button>
+            {(anyWished || onlyWished) && (
+              <button onClick={() => setOnlyWished(v => !v)} aria-pressed={onlyWished}
+                className={`px-3 py-1.5 rounded-full border text-sm ${onlyWished ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+                🎯 {tx("Só os que queredes xogar")}
+              </button>
+            )}
           </div>
         </div>
 
@@ -432,7 +451,7 @@ export default function PlannerPage() {
                 {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
               </div>
             ) : (
-              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' || activeTags.size || onlyFresh ? tx(" con ese tipo de xogo") : ''}.</p>
+              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' || activeTags.size || onlyFresh || onlyWished ? tx(" con ese tipo de xogo") : ''}.</p>
             )}
             {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} {tx("sen duración na ficha: revísaa por se acaso.")}</p>}
           </section>

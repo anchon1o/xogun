@@ -18,6 +18,7 @@ import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
 import GameRecommendations from './GameRecommendations'
 import LoanHistory, { loanAge } from './LoanHistory'
+import PlayWishButton from './PlayWishButton'
 import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import { tx, locale } from '../../i18n'
 
@@ -225,6 +226,7 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
             )
           )}
           {entry && <LoanHistory loans={loans} />}
+          <PlayWishButton game={game} userId={user.id} />
         </div>
       )}
 

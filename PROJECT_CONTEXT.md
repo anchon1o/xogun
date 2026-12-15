@@ -27,6 +27,7 @@ Pendente de confirmar con Antonio:
 - [x] `sql/cousas-11-torneos.sql` aplicado (táboa `tournaments`)
 - [x] `sql/cousas-12-torneos-mesas.sql` aplicado (formato «Por mesas» nos torneos)
 - [x] `sql/cousas-13-historial-prestamos.sql` aplicado (táboa `game_loans`)
+- [x] `sql/cousas-14-quero-xogar.sql` aplicado (táboa `play_wishes`)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -206,6 +207,7 @@ Detalle e estados en **BACKLOG.md**.
 - P70 (dec 2026): Selección múltiple (8.2) só en «A miña colección»: capa por riba de cada tarxeta/fila (non se tocan GameCard nin GameListRow); as accións aplícanse só aos escollidos visibles co filtro actual, nunha consulta (`.in('game_id', …)`). Quitar en bloque pide confirmDialog. Engadir a unha lista non duplica (UNIQUE list_id, game_id) e pon os novos ao final. Fase 8 rematada; proposta Fase 9 «Colección ao día» (historial de préstamos e xogos esquecidos).
 - P71 (dec 2026): Fase 9 «Colección ao día» empezada por delegación. Historial de préstamos en `game_loans` (user_id, game_id, loaned_to, loaned_at, returned_at; RLS só o dono; sen DELETE). `user_games.loaned_to/loaned_at` segue sendo o préstamo actual; `lendGame` escribe nos dous (`logLoanStart` pecha calquera aberto e abre outro; `logLoanEnd` pecha o aberto ou, se non había, garda o préstamo xa pechado). Sen a táboa todo funciona sen historial. «Préstamo longo» = máis de 30 días (`LONG_LOAN_DAYS`).
 - P72 (dec 2026): «Xogos esquecidos» (9.2) = «Teño»/favorito non prestado cuxa última partida rematada visible (finished_at → started_at → created_at) ten máis de 183 días, ou sen partidas e `times_played` 0. Con `times_played` > 0 e sen partidas non se amosa (data descoñecida). Os nunca xogados barállanse cunha semente do día. Fase 9 rematada; proposta Fase 10 «Quedada do grupo» (10.1 lista «Quero xogar», 10.2 votar a proposta de «Que xogamos?» no grupo).
+- P73 (dec 2026): Fase 10 «Quedada do grupo» empezada por delegación. «Quero xogar» en `play_wishes` (user_id, game_id; PK dupla; ve a propia persoa, amizades aceptadas e compañeiros de grupo; insert/delete só o dono). `usePlayWishes.js`: `useMyPlayWishes` (evento `xogun:wishes-changed`) e `fetchPlayWishes(ids)`. En «Que xogamos?» conta quen o quere entre as persoas escollidas (as que levan xogos, que son as que van): orde primeiro por número de persoas que o queren e despois pola nota; no programa a puntuación sobe 1,5 por persoa. Só se suxiren xogos que leva alguén.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

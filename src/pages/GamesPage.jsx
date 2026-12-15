@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
 import { useRatingStats } from '../hooks/useGameRating'
+import { useMyPlayWishes } from '../hooks/usePlayWishes'
 import GameCard from '../components/shared/GameCard'
 import GameListRow from '../components/shared/GameListRow'
 import GameFilters from '../components/shared/GameFilters'
@@ -64,6 +65,10 @@ export default function GamesPage() {
   const canEdit = !!user
   const [showQuick, setShowQuick] = useState(false)
   const ratingStats = useRatingStats()
+  // Lista «Quero xogar» (Plan 10.1): filtro no catálogo
+  const { wishedIds } = useMyPlayWishes(user?.id)
+  const [onlyWished, setOnlyWished] = useState(false)
+  useEffect(() => { if (onlyWished && !wishedIds.size) setOnlyWished(false) }, [wishedIds.size]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // En modo colección, partimos das entradas propias e aplicamos os mesmos filtros de xogo + estado
   const collectionGames = collection
@@ -92,13 +97,13 @@ export default function GamesPage() {
   }
   const sortList = list => [...list].sort(SORTERS[sortBy] || byName)
 
-  const displayedGames = sortList(mode === 'catalog' ? games : collectionGames)
+  const displayedGames = sortList(mode === 'catalog' ? (onlyWished ? games.filter(g => wishedIds.has(g.id)) : games) : collectionGames)
   const loading = mode === 'catalog' ? catalogLoading : collectionLoading
 
   // Reinicia a paxinación cando cambia o que se está a ver
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [mode, statusFilter, filters, view, sortBy])
+  }, [mode, statusFilter, filters, view, sortBy, onlyWished])
 
   const visibleGames = displayedGames.slice(0, visibleCount)
   // Só contan os escollidos que seguen á vista (se cambia o filtro, os ocultos non se tocan)
@@ -255,6 +260,15 @@ export default function GamesPage() {
                   {tx("📦 Prestados (")}{collection.filter(e => e.loaned_to).length})
                 </button>
               )}
+            </div>
+          )}
+
+          {mode === 'catalog' && wishedIds.size > 0 && (
+            <div className="flex gap-2 flex-wrap mb-4">
+              <button onClick={() => setOnlyWished(v => !v)} aria-pressed={onlyWished}
+                className={`badge transition-colors ${onlyWished ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                🎯 {tx("Quero xogar")} ({wishedIds.size})
+              </button>
             </div>
           )}
 
