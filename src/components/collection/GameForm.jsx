@@ -259,7 +259,7 @@ export default function GameForm({ game, onClose, onSaved }) {
           </div>
 
           <div><label className="label">{tx("Manual de instrucións (URL)")}</label>
-            <input className="input" placeholder="https://... (PDF ou web da editorial)" value={form.rules_url} onChange={e => set('rules_url', e.target.value)} />
+            <input className="input" placeholder={tx("https://... (PDF ou web da editorial)")} value={form.rules_url} onChange={e => set('rules_url', e.target.value)} />
           </div>
 
           <SleevesEditor value={form.sleeves} onChange={v => set('sleeves', v)} />

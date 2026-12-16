@@ -140,9 +140,9 @@ function RoomScreen({ code }) {
     navigate('/escala')
   }
 
-  const allGuessed = players.length > 0 && players.filter(p => p.user_id !== game?.psychic_id).every(p => {
-    return w.myGuess != null || p.user_id === user?.id
-  })
+  const allGuessed = players.length > 0 && players
+    .filter(p => p.user_id !== game?.psychic_id)
+    .every(p => (w.guesses || {})[p.user_id] != null)
 
   return (
     <div className="max-w-md mx-auto space-y-5">
@@ -234,7 +234,7 @@ function RoomScreen({ code }) {
           {players
             .filter(p => p.user_id !== game.psychic_id)
             .map(p => {
-              const playerGuess = p.user_id === user?.id ? myGuess : null
+              const playerGuess = (w.guesses || {})[p.user_id] ?? (p.user_id === user?.id ? myGuess : null)
               const diff = playerGuess != null ? Math.abs(playerGuess - game.target) : null
               return (
                 <div key={p.id} className="flex items-center justify-between text-sm">
@@ -271,6 +271,9 @@ function RoomScreen({ code }) {
               {p.user_id === user?.id && <span className="text-xogun-muted text-xs ml-1">{tx("(ti)")}</span>}
             </span>
             <div className="flex items-center gap-2">
+              {game?.status === 'guessing' && game?.psychic_id !== p.user_id && (w.guesses || {})[p.user_id] != null && (
+                <span className="text-xs text-green-400">{tx("✓ Respondeu")}</span>
+              )}
               {game?.psychic_id === p.user_id && (
                 <span className="text-xs text-xogun-accent">{tx("🎯 Psíquica")}</span>
               )}

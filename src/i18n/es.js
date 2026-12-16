@@ -1,5 +1,7 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "✓ Respondeu": "✓ Ha respondido",
+  "https://... (PDF ou web da editorial)": "https://... (PDF o web de la editorial)",
   "Engadir imaxe": "Añadir imagen",
   "Engadir vídeo": "Añadir vídeo",
   "Eliminar lista": "Eliminar lista",

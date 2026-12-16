@@ -46,6 +46,7 @@ export function useWavelengthGame(code, userId) {
   const [game, setGame]       = useState(null)
   const [players, setPlayers] = useState([])
   const [myGuess, setMyGuess] = useState(null)
+  const [guesses, setGuesses] = useState({})
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [guess, setGuess]     = useState(50)
@@ -71,17 +72,19 @@ export function useWavelengthGame(code, userId) {
       .order('joined_at')
     setPlayers(p || [])
 
-    // Buscar a adiviña propia desta rolda
+    // Adiviñas de todos nesta rolda (a interface só as amosa nos resultados)
+    const { data: gs } = await supabase
+      .from('wavelength_guesses')
+      .select('user_id, position')
+      .eq('game_id', g.id)
+      .eq('round', g.round)
+    const byUser = {}
+    for (const row of gs || []) byUser[row.user_id] = row.position
+    setGuesses(byUser)
     if (userId) {
-      const { data: myG } = await supabase
-        .from('wavelength_guesses')
-        .select('position')
-        .eq('game_id', g.id)
-        .eq('user_id', userId)
-        .eq('round', g.round)
-        .maybeSingle()
-      setMyGuess(myG?.position ?? null)
-      if (myG?.position != null) setGuess(myG.position)
+      const mine = byUser[userId] ?? null
+      setMyGuess(mine)
+      if (mine != null) setGuess(mine)
     }
 
     setLoading(false)
@@ -204,7 +207,7 @@ export function useWavelengthGame(code, userId) {
   }
 
   return {
-    game, players, myPlayer, myGuess, isHost, isPsychic, loading, notFound,
+    game, players, myPlayer, myGuess, guesses, isHost, isPsychic, loading, notFound,
     guess, setGuess,
     submitGuess, nextRound, startGame, showResults, deleteGame,
     refetch: fetchAll,
