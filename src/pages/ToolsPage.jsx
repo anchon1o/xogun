@@ -1,24 +1,8 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
 import { useAppConfig } from '../contexts/AppConfigContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useGameSession } from '../contexts/GameSessionContext'
 import { useToolPresets } from '../hooks/useToolPresets'
-import DiceWidget from '../components/tools/DiceWidget'
-import ScoreWidget from '../components/tools/ScoreWidget'
-import TimerWidget from '../components/tools/TimerWidget'
-import TurnWidget from '../components/tools/TurnWidget'
-import MusicWidget from '../components/tools/MusicWidget'
-import FirstPlayerWidget from '../components/tools/FirstPlayerWidget'
-import ResourceBankWidget from '../components/tools/ResourceBankWidget'
-import ObjectiveCounterWidget from '../components/tools/ObjectiveCounterWidget'
-import MatchNotesWidget from '../components/tools/MatchNotesWidget'
-import TeamGeneratorWidget from '../components/tools/TeamGeneratorWidget'
-import RoleDealerWidget from '../components/tools/RoleDealerWidget'
-import SoundboardWidget from '../components/tools/SoundboardWidget'
-import CharacterSheetWidget from '../components/tools/CharacterSheetWidget'
-import SocialGameLauncherWidget from '../components/tools/SocialGameLauncherWidget'
-import WavelengthLauncherWidget from '../components/tools/WavelengthLauncherWidget'
-import Top10LauncherWidget from '../components/tools/Top10LauncherWidget'
 import SessionSetup from '../components/tools/SessionSetup'
 import FullscreenButton from '../components/shared/FullscreenButton'
 import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
@@ -28,6 +12,38 @@ import { supabase } from '../lib/supabase'
 import QuickGuide from '../components/collection/QuickGuide'
 import { tx } from '../i18n'
 import useEscapeKey from '../hooks/useEscapeKey'
+import lazyPage from '../lib/lazyPage'
+
+// Cada ferramenta descárgase ao abrila (e, despois de amosar a páxina, as demais en segundo plano
+// para que queden na caché e funcionen sen rede na mesa)
+const toolLoaders = []
+function lazyTool(load) { toolLoaders.push(load); return lazyPage(load) }
+const DiceWidget = lazyTool(() => import('../components/tools/DiceWidget'))
+const ScoreWidget = lazyTool(() => import('../components/tools/ScoreWidget'))
+const TimerWidget = lazyTool(() => import('../components/tools/TimerWidget'))
+const TurnWidget = lazyTool(() => import('../components/tools/TurnWidget'))
+const MusicWidget = lazyTool(() => import('../components/tools/MusicWidget'))
+const FirstPlayerWidget = lazyTool(() => import('../components/tools/FirstPlayerWidget'))
+const ResourceBankWidget = lazyTool(() => import('../components/tools/ResourceBankWidget'))
+const ObjectiveCounterWidget = lazyTool(() => import('../components/tools/ObjectiveCounterWidget'))
+const MatchNotesWidget = lazyTool(() => import('../components/tools/MatchNotesWidget'))
+const TeamGeneratorWidget = lazyTool(() => import('../components/tools/TeamGeneratorWidget'))
+const RoleDealerWidget = lazyTool(() => import('../components/tools/RoleDealerWidget'))
+const SoundboardWidget = lazyTool(() => import('../components/tools/SoundboardWidget'))
+const CharacterSheetWidget = lazyTool(() => import('../components/tools/CharacterSheetWidget'))
+const SocialGameLauncherWidget = lazyTool(() => import('../components/tools/SocialGameLauncherWidget'))
+const WavelengthLauncherWidget = lazyTool(() => import('../components/tools/WavelengthLauncherWidget'))
+const Top10LauncherWidget = lazyTool(() => import('../components/tools/Top10LauncherWidget'))
+function preloadTools() { toolLoaders.forEach(load => { load().catch(() => {}) }) }
+
+function ToolLoading() {
+  return (
+    <div className="flex items-center justify-center py-10" role="status" aria-live="polite">
+      <span className="w-5 h-5 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />
+      <span className="sr-only">{tx("Cargando…")}</span>
+    </div>
+  )
+}
 
 // Guía rápida do xogo da sesión, a man durante a partida
 function GuideModal({ gameId, onClose }) {
@@ -158,7 +174,7 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
           ))}
         </div>
         <FullscreenButton containerRef={containerRef} className="px-2 py-2.5 flex-shrink-0" />
-        <button onClick={() => setShowConfig(true)} className="px-3 py-2.5 text-xogun-muted flex-shrink-0">
+        <button onClick={() => setShowConfig(true)} className="px-3 py-2.5 text-xogun-muted flex-shrink-0" aria-label={tx("Escoller ferramentas")}>
           <ChevronDown size={16} />
         </button>
       </div>
@@ -185,14 +201,14 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
       <div className={`flex-1 overflow-y-auto overflow-x-hidden p-4 ${tall ? '' : 'min-h-[420px]'}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {ActiveComponent ? (
           <WidgetErrorBoundary key={widgets[active]?.id} label={widgets[active]?.label}>
-            <ActiveComponent />
+            <Suspense fallback={<ToolLoading />}><ActiveComponent /></Suspense>
           </WidgetErrorBoundary>
         ) : <p className="text-xogun-muted text-center py-10 text-sm">{tx("Ningunha ferramenta activada. Toca a frecha arriba para elixir.")}</p>}
       </div>
       {widgets.length > 0 && (
         <div className="flex justify-center gap-2 py-2 bg-xogun-surface border-t border-xogun-border">
-          {widgets.map((_, i) => (
-            <button key={i} onClick={() => setActive(i)}
+          {widgets.map((w, i) => (
+            <button key={w.id} onClick={() => setActive(i)} aria-label={w.label} aria-current={i === active ? 'true' : undefined}
               className={`rounded-full transition-all duration-200 ${i === active ? 'w-5 h-2 bg-xogun-accent' : 'w-2 h-2 bg-xogun-border'}`} />
           ))}
         </div>
@@ -210,12 +226,12 @@ function WidgetCard({ w, onToggle }) {
         <span className="font-display text-sm text-xogun-accent">{w.emoji} {w.label}</span>
         <div className="flex items-center gap-2">
           <FullscreenButton containerRef={containerRef} />
-          <button onClick={() => onToggle(w.id)} className="text-xogun-muted hover:text-xogun-red transition-colors text-lg leading-none">×</button>
+          <button onClick={() => onToggle(w.id)} aria-label={tx("Pechar {0}", w.label)} className="text-xogun-muted hover:text-xogun-red transition-colors text-lg leading-none px-1">×</button>
         </div>
       </div>
       <div className="p-4 flex-1 overflow-auto bg-xogun-card">
         <WidgetErrorBoundary label={w.label}>
-          <Component />
+          <Suspense fallback={<ToolLoading />}><Component /></Suspense>
         </WidgetErrorBoundary>
       </div>
     </div>
@@ -255,6 +271,13 @@ export default function ToolsPage() {
 
   // Pantalla sempre acesa mentres estás nas ferramentas
   useWakeLock(true)
+  // Descarga o resto das ferramentas cando o navegador estea libre
+  useEffect(() => {
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 1500))
+    const cancel = window.cancelIdleCallback || clearTimeout
+    const id = idle(preloadTools)
+    return () => cancel(id)
+  }, [])
   useEffect(() => {
     try { localStorage.setItem('xogun.tools.active', JSON.stringify({ sid: session?.sessionId || 'libre', ids: [...activeIds] })) } catch { /* sen almacenamento */ }
   }, [activeIds, session?.sessionId])

@@ -253,7 +253,7 @@ function RoomScreen({ code }) {
         isJudge ? (
           <div className="card space-y-3">
             <p className="text-xogun-muted text-xs">
-              {tx("Toca as respostas en orde, da")} <strong>mellor</strong> {tx("á")} <strong>peor</strong>.
+              {tx("Toca as respostas en orde, da")} <strong>{tx("mellor")}</strong> {tx("á")} <strong>{tx("peor")}</strong>.
             </p>
             <div className="space-y-2">
               {shuffledForJudge.map(a => {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown, CheckSquare, Check } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useGames } from '../hooks/useGames'
@@ -8,16 +8,19 @@ import { useMyPlayWishes } from '../hooks/usePlayWishes'
 import GameCard from '../components/shared/GameCard'
 import GameListRow from '../components/shared/GameListRow'
 import GameFilters from '../components/shared/GameFilters'
-import GameForm from '../components/collection/GameForm'
-import QuickAddGame from '../components/collection/QuickAddGame'
 import GameDetail from '../components/collection/GameDetail'
-import BggImport from '../components/collection/BggImport'
 import GameListsPanel from '../components/collection/GameListsPanel'
-import GameCompareModal from '../components/collection/GameCompareModal'
 import BulkSelectBar from '../components/collection/BulkSelectBar'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
 import { tx } from '../i18n'
+import lazyPage from '../lib/lazyPage'
+
+// Xanelas que só se usan ás veces: descárganse ao abrilas
+const GameForm = lazyPage(() => import('../components/collection/GameForm'))
+const QuickAddGame = lazyPage(() => import('../components/collection/QuickAddGame'))
+const GameCompareModal = lazyPage(() => import('../components/collection/GameCompareModal'))
+const BggImport = lazyPage(() => import('../components/collection/BggImport'))
 
 const PAGE_SIZE = 60
 
@@ -365,6 +368,12 @@ export default function GamesPage() {
         <GameDetail game={detailGame} onClose={() => setDetailGame(null)} onEdit={handleEdit} canEdit={canEdit} />
       )}
 
+      <Suspense fallback={
+        <div className="modal-backdrop" role="status" aria-live="polite">
+          <span className="w-7 h-7 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />
+          <span className="sr-only">{tx("Cargando…")}</span>
+        </div>
+      }>
       {showForm && (
         <GameForm
           game={editGame}
@@ -382,6 +391,7 @@ export default function GamesPage() {
       )}
       {showCompare && <GameCompareModal onClose={() => setShowCompare(false)} />}
       {showImport && <BggImport onClose={() => setShowImport(false)} onImported={refetch} userId={user?.id} />}
+      </Suspense>
     </div>
   )
 }

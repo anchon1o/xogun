@@ -66,7 +66,7 @@ export default function AdminAppearance() {
               {tx("Por defecto úsase o selo de Xōgun, que se adapta automaticamente á cor de acento do tema. Podes subilo a calquera servizo de imaxes (imgur, etc.) e pegar aquí a URL para usar un logo personalizado.")}
             </p>
             <div className="flex gap-2">
-              <input className="input flex-1" placeholder="https://... (URL da imaxe do logo)"
+              <input className="input flex-1" placeholder={tx("https://... (URL da imaxe do logo)")}
                 value={logoUrl} onChange={e => setLogoUrl(e.target.value)} />
               <button onClick={saveLogo} className="btn-primary flex-shrink-0">{tx("Gardar")}</button>
             </div>

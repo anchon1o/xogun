@@ -127,6 +127,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M5 Teclado e lectores de pantalla: a tecla Escape pecha as xanelas que non a tiñan (editar partida, novo torneo, rematar partida do Marcador, feedback, guía e preset de Ferramentas, «Ferramentas activas», moeda dos dados, eliminar playlist) co novo `useEscapeKey` (só a última aberta; nunca mentres hai un confirmDialog; mentres garda non pecha). O formulario de ficha e o de plantilla non se pechan con Escape para non perder o escrito. Nomes para lectores de pantalla nos botóns só con icona que quedaban (X de pechar, «+» de engadir imaxe/vídeo/nota/obxectivo/canción, papeleira das listas, controis da música, gravar en «Primeiro xogador», son dos dados); a X do aviso «partida gardada para continuar» do Marcador é máis doada de tocar (dec 2026)
 - ✔️ M6 Escala (B01, `/escala`, fóra do menú): nos resultados vense as posicións e a distancia ao obxectivo de todos, non só a propia (cárganse todas as adiviñas da rolda); mentres se adiviña, a lista de xogadores marca «✓ Respondeu» a quen xa gardou a súa posición (sen amosala). O cálculo interno «todos responderon» usaba a propia adiviña para todos. Castelán: texto de exemplo da ligazón do manual no formulario de ficha (dec 2026)
 - ✔️ M7 Rendemento: o dicionario do castelán (`src/i18n/es.js`, 84 KB, 27 KB gzip) xa non vai no bundle inicial; descárgase só se a app está en castelán. `main.jsx` é só o arrinque: `loadLang()` e despois `import('./boot.jsx')` (React + App), porque moitas constantes usan tx() ao cargar. Un complemento en `vite.config.js` pon `<link rel="modulepreload">` de boot no index.html para que se descargue á vez (sen espera extra). Se o anaco falta tras un despregue, recarga unha vez. En galego a app descarga ~90 KB menos. Comprobado a 390×844 en galego e castelán (Inicio e Ferramentas) (dec 2026)
+- ✔️ M8 Rendemento e accesibilidade: as 16 ferramentas de Ferramentas descárganse ao abrilas (círculo un instante) e, cando o navegador queda libre, todas as demais en segundo plano, así quedan na caché e funcionan sen rede na mesa. En Xogos, as xanelas «Engadir xogo», formulario de ficha, «Comparar» e «Importar BGG» descárganse ao abrilas. Bundle inicial 877 → 688 KB (gzip 248 → 196 KB). Nomes para lectores de pantalla na frecha «Escoller ferramentas», nos puntos de abaixo e na × das tarxetas (zona táctil algo maior). Castelán: «mellor/peor» do Top 10 e o exemplo da URL do logo (Admin → Aparencia). Comprobado a 390×844 (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -171,12 +172,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - Tablet/ordenador con teclado: abrir «Editar partida» en Partidas ou «Rematar partida» no Marcador e premer Escape: debe pecharse; cun «Eliminar» aberto (confirmación), Escape pecha só a confirmación
 - 🧪 Escala (`/escala`, con 3 contas): despois de «Revelar resultados» deben saír as posicións de todos; antes, na lista de xogadores, «✓ Respondeu» en quen xa gardou
 - 🧪 Cambiar a castelán coa bandeira: todo debe saír en castelán ao recargar (menús, Ferramentas, «Que xogamos?»); volver a galego e comprobar que a app abre igual de rápido ou máis
+- 🧪 Ferramentas: abrir Dados e Marcador (un instante cun círculo a primeira vez); despois, en modo avión, cambiar a Temporizador ou Turnos: deben abrir igual. Xogos → «Engadir xogo» e «Comparar» abren coma sempre
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M8 (ferramentas e xanelas de Xogos cargadas ao abrilas, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M7 (castelán cargado só cando se usa, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M6 (Escala: resultados de todos, B01, dec 2026). Revisado o castelán: todas as chaves tx() que faltan en es.js son palabras iguais nos dous idiomas. Segue sen fase nova aprobada (proposta Fase 12 xa comunicada)
 - Melloras pequenas: M5 (Escape nas xanelas e nomes nos botóns só con icona, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -202,6 +205,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 App aínda máis lixeira ao abrir: cada ferramenta e as xanelas de Engadir/Comparar/Editar xogo descárganse ao usalas (as ferramentas quedan gardadas para usalas sen rede); botóns de Ferramentas con nome para lectores de pantalla | Dec 2026 |
 | 🧪 App máis lixeira en galego: o dicionario do castelán só se descarga se a app está en castelán (~90 KB menos ao abrir) | Dec 2026 |
 | 🧪 Escala: nos resultados vense as posicións de todos os xogadores e, mentres se adiviña, quen xa respondeu | Dec 2026 |
 | 🧪 Escape pecha as xanelas (editar partida, torneo, rematar partida, feedback, Ferramentas…) e botóns só con icona con nome para lectores de pantalla | Dec 2026 |

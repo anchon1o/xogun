@@ -1355,4 +1355,9 @@ export default {
   "Pechar e poñer no calendario": "Cerrar y poner en el calendario",
   "Quedada no calendario": "Quedada en el calendario",
   "{0} pechou a quedada en «{1}»": "{0} cerró la quedada en «{1}»",
+  "Escoller ferramentas": "Elegir herramientas",
+  "Pechar {0}": "Cerrar {0}",
+  "mellor": "mejor",
+  "peor": "peor",
+  "https://... (URL da imaxe do logo)": "https://... (URL de la imagen del logo)",
 }
