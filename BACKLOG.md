@@ -124,6 +124,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
 - ✔️ M3 Temporizador: ao chegar a 0 a conta atrás soa unha alarma (tres pitidos dobres, Web Audio sen ficheiros) e o móbil vibra; botón de campá para silenciala (lémbrase na sesión). O audio desbloquéase ao tocar «Comezar» (iPhone). Nomes para lectores de pantalla nos botóns. Castelán: «Volver ver» → «Volver a ver» no reprodutor. Comprobado a 390×844 (dec 2026)
 - ✔️ M4 Rendemento das portadas: `ImagePreview` (tarxetas e filas do catálogo) xa non precarga todas as imaxes con `new Image()`; usa a propia `<img loading="lazy" decoding="async">`, así só se descargan as que se van vendo ao desprazar (menos datos no móbil). O aviso de erro ten nome para lectores de pantalla. Miniaturas das listas (selectores de xogo, comparador, torneos, escáner, Engadir xogo, Admin) tamén con `loading="lazy"` e `alt` (dec 2026)
+- ✔️ M5 Teclado e lectores de pantalla: a tecla Escape pecha as xanelas que non a tiñan (editar partida, novo torneo, rematar partida do Marcador, feedback, guía e preset de Ferramentas, «Ferramentas activas», moeda dos dados, eliminar playlist) co novo `useEscapeKey` (só a última aberta; nunca mentres hai un confirmDialog; mentres garda non pecha). O formulario de ficha e o de plantilla non se pechan con Escape para non perder o escrito. Nomes para lectores de pantalla nos botóns só con icona que quedaban (X de pechar, «+» de engadir imaxe/vídeo/nota/obxectivo/canción, papeleira das listas, controis da música, gravar en «Primeiro xogador», son dos dados); a X do aviso «partida gardada para continuar» do Marcador é máis doada de tocar (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -165,12 +166,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 «Que xogamos?» → escoller 3–4 xogos → «Mandar ao grupo» → escoller grupo e día → «Mandar»: debe abrir o grupo coa proposta resaltada. Tocar 👍 nun xogo (sae «ti») e quitalo. Con outra conta do grupo: mirar a campá (aviso 🗳️), entrar e votar; o máis votado sobe arriba coa copa. Eliminar a proposta (pide confirmación)
 - 🧪 Grupo → unha proposta túa → «Pechar e poñer no calendario»: mirar que veñen marcados os xogos votados e todos os do grupo, escoller hora e «Poñer no calendario». A proposta debe quedar «Quedada pechada» con «Ver no calendario». Con outra conta do grupo: aviso na campá → abre o Calendario coa sesión resaltada, «Vou»/«Non vou», e que se ven os outros convidados
 - 🧪 Inicio → «Quedadas do grupo»: con outra persoa do grupo, mandar unha proposta; no teu móbil debe saír no Inicio con «Votar». Votar un xogo e volver ao Inicio: desaparece. Pechar a proposta: sae como quedada co día e «Por confirmar»; cambiar a «Vou» no Calendario e mirar que pon «Vas ✓»
+- Tablet/ordenador con teclado: abrir «Editar partida» en Partidas ou «Rematar partida» no Marcador e premer Escape: debe pecharse; cun «Eliminar» aberto (confirmación), Escape pecha só a confirmación
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M5 (Escape nas xanelas e nomes nos botóns só con icona, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Fase 11 rematada (11.2 lembrete no Inicio, dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 12 «Día da quedada»: 12.1 na sesión do Calendario, botón «Xogar agora» que abre Ferramentas co xogo e os que van; 12.2 resumo da quedada no grupo (partidas dese día, quen gañou)
 - Fase 11 empezada (11.1 pechar proposta → Calendario, dec 2026). Seguinte paso: 11.2 lembrete no Inicio das propostas sen votar e das quedadas próximas
 - Fase 10 rematada (10.2 propostas e votos no grupo, dec 2026). Sen fase nova aprobada: as seguintes execucións fan melloras pequenas (M5…). Proposta de Fase 11 «Despois da quedada»: 11.1 pechar unha proposta co día e os xogos gañadores e crear a sesión no Calendario cun toque; 11.2 lembrete no Inicio das propostas do grupo sen votar
@@ -193,6 +196,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Escape pecha as xanelas (editar partida, torneo, rematar partida, feedback, Ferramentas…) e botóns só con icona con nome para lectores de pantalla | Dec 2026 |
 | 🧪 Inicio → «Quedadas do grupo»: propostas sen votar e quedadas pechadas próximas, cun toque ao grupo ou ao Calendario | Dec 2026 |
 | 🧪 Grupo → proposta → «Pechar e poñer no calendario»: sesión cos xogos máis votados, convidados avisados; arranxado que os convidados non vían as sesións do Calendario | Dec 2026 |
 | 🧪 «Que xogamos?» → «Mandar ao grupo»: os do grupo reciben un aviso e votan 👍 os xogos na páxina do grupo; ordénanse polos máis votados | Dec 2026 |

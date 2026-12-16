@@ -92,7 +92,7 @@ function ListDetail({ list, onBack, onDeleted }) {
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="btn-ghost text-xs">{tx("← Volver")}</button>
         <h2 className="font-display text-lg text-xogun-accent flex-1 truncate">{list.emoji} {list.name}</h2>
-        <button onClick={handleDelete} className="btn-ghost p-1.5 hover:text-xogun-red"><Trash2 size={14} /></button>
+        <button onClick={handleDelete} className="btn-ghost p-1.5 hover:text-xogun-red" aria-label={tx("Eliminar lista")}><Trash2 size={14} /></button>
       </div>
 
       <div className="card">

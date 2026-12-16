@@ -8,6 +8,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { leagueStandings, tablesStandings, tableSizes, tablePoints, tableLabel, roundLabel, canEdit, isPlayable } from '../../lib/tournament'
 import { tx, locale } from '../../i18n'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 // Torneos sinxelos (Plan 6.2): todos contra todos ou eliminatoria, 1 contra 1.
 // Plan 7.3: por mesas (3+ xogadores por partida, varias roldas, puntos por posto).
@@ -44,6 +45,7 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   const [saving, setSaving] = useState(false)
   const [tableSize, setTableSize] = useState(4)
   const [roundsCount, setRoundsCount] = useState(3)
+  useEscapeKey(() => { if (!saving) onClose() })
   const { games } = useGames({ search })
 
   const group = groups.find(g => g.id === groupId)

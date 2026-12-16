@@ -7,6 +7,7 @@ import {
   toSpotifyEmbedUrl, toArchiveEmbedUrl, isValidEmbedUrl,
 } from '../../hooks/usePlaylists'
 import { tx } from '../../i18n'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 const SOURCES = [
   { id: 'youtube', label: tx("YouTube"), emoji: '📺', hint: tx("Cancións soltas — reprodúcense en fondo (só audio)") },
@@ -33,7 +34,7 @@ function TrackAdder({ playlistId, onAdded }) {
     <div className="flex gap-2">
       <input className="input flex-1" placeholder={tx("URL de YouTube...")} value={url}
         onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
-      <button onClick={add} disabled={loading || !url.trim()} className="btn-secondary px-3 disabled:opacity-50">
+      <button onClick={add} disabled={loading || !url.trim()} className="btn-secondary px-3 disabled:opacity-50" aria-label={tx("Engadir")}>
         {loading ? '…' : <Plus size={14} />}
       </button>
     </div>
@@ -95,12 +96,13 @@ function EmbedPlaylistDetail({ playlist }) {
 }
 
 function DeletePlaylistModal({ playlist, onConfirm, onCancel }) {
+  useEscapeKey(onCancel)
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Eliminar playlist")}</h3>
-          <button onClick={onCancel}><X size={18} className="text-xogun-muted" /></button>
+          <button aria-label={tx("Pechar")} onClick={onCancel}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4">
           <p className="text-xogun-text text-sm">
@@ -223,11 +225,11 @@ export default function MusicWidget() {
         <div className="card flex items-center gap-3 bg-xogun-accent/5 border-xogun-accent/30">
           <Music size={16} className="text-xogun-accent flex-shrink-0" />
           <span className="flex-1 text-sm truncate">{currentTrack.title}</span>
-          <button onClick={prev} className="text-xogun-muted hover:text-xogun-text"><SkipBack size={14} /></button>
-          <button onClick={toggle} className="w-7 h-7 rounded-full bg-xogun-accent text-xogun-bg flex items-center justify-center">
+          <button onClick={prev} className="text-xogun-muted hover:text-xogun-text" aria-label={tx("Anterior")}><SkipBack size={14} /></button>
+          <button onClick={toggle} className="w-7 h-7 rounded-full bg-xogun-accent text-xogun-bg flex items-center justify-center" aria-label={playing ? tx("Pausa") : tx("Reproducir")}>
             {playing ? <Pause size={13} /> : <Play size={13} />}
           </button>
-          <button onClick={next} className="text-xogun-muted hover:text-xogun-text"><SkipForward size={14} /></button>
+          <button aria-label={tx("Seguinte")} onClick={next} className="text-xogun-muted hover:text-xogun-text"><SkipForward size={14} /></button>
         </div>
       )}
 

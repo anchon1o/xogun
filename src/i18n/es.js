@@ -1,5 +1,11 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "Engadir imaxe": "Añadir imagen",
+  "Engadir vídeo": "Añadir vídeo",
+  "Eliminar lista": "Eliminar lista",
+  "Deter a gravación": "Detener la grabación",
+  "Gravar": "Grabar",
+  "Activar son": "Activar sonido",
   "Quedadas do grupo": "Quedadas del grupo",
   "Votar": "Votar",
   "Vas ✓": "Vas ✓",

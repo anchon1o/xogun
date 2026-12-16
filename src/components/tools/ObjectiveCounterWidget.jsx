@@ -76,7 +76,7 @@ export default function ObjectiveCounterWidget() {
       <div className="flex gap-2">
         <input className="input flex-1" placeholder={tx("Novo obxectivo/misión...")} value={newObjective}
           onChange={e => setNewObjective(e.target.value)} onKeyDown={e => e.key === 'Enter' && addObjective()} />
-        <button onClick={addObjective} className="btn-secondary px-3"><Plus size={14} /></button>
+        <button onClick={addObjective} className="btn-secondary px-3" aria-label={tx("Engadir")}><Plus size={14} /></button>
       </div>
 
       {objectives.length === 0 ? (

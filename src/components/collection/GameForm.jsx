@@ -174,7 +174,7 @@ export default function GameForm({ game, onClose, onSaved }) {
       <div className="modal max-w-md">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{tx("Xogo xa existente")}</h2>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5 space-y-3">
           <p className="text-sm text-xogun-muted">{tx("Este xogo xa está no catálogo:")}</p>
@@ -196,7 +196,7 @@ export default function GameForm({ game, onClose, onSaved }) {
       <div className="modal md:max-w-4xl">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{!game ? tx("Engadir xogo ao catálogo") : isAdmin ? tx("Editar xogo") : tx("Suxerir edición")}</h2>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5 space-y-4">
           {!isAdmin && !game && (
@@ -251,7 +251,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                   </a>
                 )}
                 <input className="input flex-1" placeholder="https://..." value={newImageUrl} onChange={e => setNewImageUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addImage()} />
-                <button onClick={addImage} className="btn-secondary px-3"><Plus size={14} /></button>
+                <button onClick={addImage} className="btn-secondary px-3" aria-label={tx("Engadir imaxe")}><Plus size={14} /></button>
               </div>
               <CoverUploadButton gameKey={game?.bgg_id || game?.id || 'novo'} label={tx("Facer ou subir foto da caixa")}
                 onUploaded={url => setForm(f => ({ ...f, images: [url, ...f.images] }))} className="btn-secondary w-full justify-center" />
@@ -288,7 +288,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                 </select>
                 <input className="input flex-1 min-w-[120px]" placeholder={tx("Título")} value={newVideoTitle} onChange={e => setNewVideoTitle(e.target.value)} />
                 <input className="input flex-1 min-w-[160px]" placeholder={tx("URL de YouTube")} value={newVideoUrl} onChange={e => setNewVideoUrl(e.target.value)} onKeyDown={e => e.key==='Enter'&&addVideo()} />
-                <button onClick={addVideo} className="btn-secondary px-3 flex-shrink-0"><Plus size={14} /></button>
+                <button onClick={addVideo} className="btn-secondary px-3 flex-shrink-0" aria-label={tx("Engadir vídeo")}><Plus size={14} /></button>
               </div>
             </div>
           </div>

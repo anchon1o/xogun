@@ -27,10 +27,12 @@ import { useWakeLock } from '../hooks/useWakeLock'
 import { supabase } from '../lib/supabase'
 import QuickGuide from '../components/collection/QuickGuide'
 import { tx } from '../i18n'
+import useEscapeKey from '../hooks/useEscapeKey'
 
 // Guía rápida do xogo da sesión, a man durante a partida
 function GuideModal({ gameId, onClose }) {
   const [game, setGame] = useState(null)
+  useEscapeKey(onClose)
   useEffect(() => {
     supabase.from('games')
       .select('*')
@@ -99,12 +101,13 @@ function useLayoutMode() {
 
 function SavePresetModal({ onSave, onClose }) {
   const [name, setName] = useState('')
+  useEscapeKey(onClose)
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Gardar preset")}</h3>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 space-y-3">
           <p className="text-xogun-muted text-xs">{tx("Gardarase a configuración actual de ferramentas para este xogo.")}</p>
@@ -122,6 +125,7 @@ function SavePresetModal({ onSave, onClose }) {
 function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
   const [active, setActive] = useState(0)
   const [showConfig, setShowConfig] = useState(false)
+  useEscapeKey(() => setShowConfig(false), showConfig)
   const startX = useRef(null)
   const containerRef = useRef(null)
 
@@ -164,7 +168,7 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
           <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-display text-sm text-xogun-accent">{tx("Ferramentas activas")}</h3>
-              <button onClick={() => setShowConfig(false)}><X size={18} className="text-xogun-muted" /></button>
+              <button onClick={() => setShowConfig(false)} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
             </div>
             <div className="p-4 flex flex-col gap-2">
               {allWidgets.map(w => (

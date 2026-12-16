@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 // Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
 // gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
@@ -34,6 +35,7 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
         score: p.score || {},
       })))
   const [saving, setSaving] = useState(false)
+  useEscapeKey(() => { if (!saving) onClose() })
 
   function setPlayer(id, patch) {
     setPlayers(ps => ps.map(p => p.id === id ? { ...p, ...patch } : p))

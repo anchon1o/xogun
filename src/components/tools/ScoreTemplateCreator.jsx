@@ -41,7 +41,7 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
         <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
           <div className="modal-header">
             <h3 className="font-display text-sm text-xogun-accent">{tx("Plantilla de marcador")}</h3>
-            <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+            <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
           </div>
           <div className="p-4">
             <p className="text-xogun-muted text-sm">
@@ -61,7 +61,7 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
       <div className="modal max-w-md" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Nova plantilla de marcador")}</h3>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 space-y-4">
           <p className="text-xogun-muted text-xs">{tx("Para:")} <span className="text-xogun-text">{gameName}</span></p>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { tx } from '../../i18n'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 const DIE_SCALE = 0.94
 const PHI = (1 + Math.sqrt(5)) / 2
@@ -25,6 +26,7 @@ function CoinFaceEditor({ initialDataUrl, onSave, onClose, label }) {
   const drawing = useRef(false)
   const [color, setColor] = useState('#c8a96e')
   const [brushSize, setBrushSize] = useState(6)
+  useEscapeKey(onClose)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -81,7 +83,7 @@ function CoinFaceEditor({ initialDataUrl, onSave, onClose, label }) {
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Debuxar —")} {label}</h3>
-          <button onClick={onClose} className="text-xogun-muted text-xl">×</button>
+          <button onClick={onClose} className="text-xogun-muted text-xl" aria-label={tx("Pechar")}>×</button>
         </div>
         <div className="p-4 space-y-3">
           <canvas ref={canvasRef} width={256} height={256}
@@ -617,7 +619,7 @@ export default function DiceWidget() {
           </div>
         </div>
         <div className="flex gap-2 flex-wrap items-end pb-0.5">
-          <button onClick={toggleSound} className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${ui.sound ? 'border-xogun-accent text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
+          <button onClick={toggleSound} aria-label={ui.sound ? tx("Silenciar") : tx("Activar son")} aria-pressed={ui.sound} className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${ui.sound ? 'border-xogun-accent text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
             {ui.sound ? '🔊' : '🔇'}
           </button>
           {ui.dieType === 6 && (

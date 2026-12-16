@@ -371,7 +371,7 @@ function VoiceMode() {
         {tx("Cada xogador grava un clip curto (3s) dicindo o que queira — o seu nome, un \"ei!\", o que sexa. Ao final reproducirase o clip da persoa elixida ao chou.")}
       </p>
 
-      <button onClick={recording ? stopRecording : startRecording}
+      <button onClick={recording ? stopRecording : startRecording} aria-label={recording ? tx("Deter a gravación") : tx("Gravar")}
         className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto transition-all ${recording ? 'bg-xogun-red animate-pulse' : 'bg-xogun-accent'}`}>
         <span className="text-3xl">{recording ? '⏺️' : '🎤'}</span>
       </button>

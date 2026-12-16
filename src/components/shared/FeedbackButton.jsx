@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { useFeedback, FEEDBACK_KINDS } from '../../hooks/useFeedback'
 import { tx } from '../../i18n'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 export default function FeedbackButton() {
   const { user } = useAuth()
@@ -18,6 +19,7 @@ export default function FeedbackButton() {
   const [description, setDescription] = useState('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  useEscapeKey(() => { if (!sending) close() }, open)
 
   // Non mostrar o botón se non hai sesión
   if (!user) return null

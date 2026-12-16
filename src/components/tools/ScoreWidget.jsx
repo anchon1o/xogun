@@ -14,6 +14,7 @@ import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
 import { saveTournamentResult } from '../../hooks/useTournaments'
 import { placesFromResult } from '../../lib/tournament'
+import useEscapeKey from '../../hooks/useEscapeKey'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -50,6 +51,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
   })
   const [minutes, setMinutes] = useState(() => minutesSince(startedAt))
   const [saving, setSaving] = useState(false)
+  useEscapeKey(() => { if (!saving) onClose() })
 
   function toggleWinner(id) {
     setWinnerIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -363,7 +365,7 @@ export default function ScoreWidget() {
           <Bookmark size={14} className="text-xogun-accent flex-shrink-0" />
           <p className="text-xs flex-1">{tx("Hai unha partida deste xogo gardada para continuar.")}</p>
           <button onClick={resumeMatch} className="text-xogun-accent text-xs font-medium hover:underline flex-shrink-0">{tx("Retomar")}</button>
-          <button onClick={dismissResumable} className="text-xogun-muted hover:text-xogun-text flex-shrink-0"><X size={13} /></button>
+          <button onClick={dismissResumable} className="text-xogun-muted hover:text-xogun-text flex-shrink-0 p-1 -m-1" aria-label={tx("Pechar")}><X size={13} /></button>
         </div>
       )}
 

@@ -69,7 +69,7 @@ export default function MatchNotesWidget() {
       <div className="flex gap-2">
         <input className="input flex-1" placeholder={tx("Escribe unha nota rápida...")} value={draft}
           onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNote()} />
-        <button onClick={addNote} disabled={!draft.trim()} className="btn-secondary px-3 disabled:opacity-30">
+        <button onClick={addNote} disabled={!draft.trim()} className="btn-secondary px-3 disabled:opacity-30" aria-label={tx("Engadir")}>
           <Plus size={14} />
         </button>
       </div>

@@ -72,7 +72,7 @@ export default function BggImport({ onClose, onImported, userId }) {
       <div className="modal">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{tx("Importar desde BoardGameGeek")}</h2>
-          <button onClick={onClose}><X size={18} className="text-xogun-muted" /></button>
+          <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-5">
           {step === 'upload' && (
