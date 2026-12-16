@@ -1360,4 +1360,12 @@ export default {
   "mellor": "mejor",
   "peor": "peor",
   "https://... (URL da imaxe do logo)": "https://... (URL de la imagen del logo)",
+  "Baleirar a busca": "Borrar la búsqueda",
+  "Buscar no catálogo": "Buscar en el catálogo",
+  "Número de xogadores": "Número de jugadores",
+  "Buscar nesta colección": "Buscar en esta colección",
+  "Agochar o contrasinal": "Ocultar la contraseña",
+  "Amosar o contrasinal": "Mostrar la contraseña",
+  "Non hai conexión. Comproba a rede e volve tentalo.": "No hay conexión. Comprueba la red y vuelve a intentarlo.",
+  "Demasiados intentos. Agarda un minuto e volve tentalo.": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
 }

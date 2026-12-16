@@ -1,22 +1,36 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import Logo from '../components/shared/Logo'
 import { tx } from '../i18n'
+
+// Sen rede o erro de Supabase non é «contrasinal incorrecto»: dicilo claro.
+function loginMessage(error) {
+  if (error.xogun) return error.xogun
+  const offline = (typeof navigator !== 'undefined' && navigator.onLine === false)
+    || error.status === 0 || error.name === 'AuthRetryableFetchError' || error.name === 'TypeError'
+    || /fetch|network/i.test(error.message || '')
+  if (offline) return tx("Non hai conexión. Comproba a rede e volve tentalo.")
+  if (error.status === 429) return tx("Demasiados intentos. Agarda un minuto e volve tentalo.")
+  return tx("Usuario ou contrasinal incorrecto")
+}
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
+  const [showPass, setShowPass] = useState(false)
   const { signIn } = useAuth()
   const navigate = useNavigate()
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError(''); setLoading(true)
-    const { error } = await signIn(username, password)
-    if (error) { setError(error.xogun || tx("Usuario ou contrasinal incorrecto")); setLoading(false) }
+    let error
+    try { ({ error } = await signIn(username, password)) } catch (e) { error = e || {} }
+    if (error) { setError(loginMessage(error)); setLoading(false) }
     else navigate('/')
   }
 
@@ -31,17 +45,27 @@ export default function LoginPage() {
         <div className="card">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="label">{tx("Nome de usuario")}</label>
-              <input className="input" type="text" placeholder={tx("o teu usuario")}
+              <label className="label" htmlFor="login-user">{tx("Nome de usuario")}</label>
+              <input id="login-user" name="username" className="input" type="text" placeholder={tx("o teu usuario")}
                 value={username} onChange={e => setUsername(e.target.value)}
-                required autoFocus autoCapitalize="none" autoCorrect="off" />
+                required autoFocus autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                enterKeyHint="next" />
             </div>
             <div>
-              <label className="label">{tx("Contrasinal")}</label>
-              <input className="input" type="password" placeholder="••••••••"
-                value={password} onChange={e => setPassword(e.target.value)} required />
+              <label className="label" htmlFor="login-pass">{tx("Contrasinal")}</label>
+              <div className="relative">
+                <input id="login-pass" name="password" className="input pr-11" type={showPass ? 'text' : 'password'}
+                  placeholder="••••••••" autoComplete="current-password" autoCapitalize="none" autoCorrect="off"
+                  spellCheck={false} enterKeyHint="go"
+                  value={password} onChange={e => setPassword(e.target.value)} required />
+                <button type="button" onClick={() => setShowPass(v => !v)} aria-pressed={showPass}
+                  aria-label={showPass ? tx("Agochar o contrasinal") : tx("Amosar o contrasinal")}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-xogun-muted hover:text-xogun-text">
+                  {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
             </div>
-            {error && <p className="text-xogun-red text-sm text-center">{error}</p>}
+            {error && <p role="alert" className="text-xogun-red text-sm text-center">{error}</p>}
             <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
               {loading ? tx("Entrando...") : tx("Entrar")}
             </button>

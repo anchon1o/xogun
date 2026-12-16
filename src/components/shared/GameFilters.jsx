@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import SearchInput from './SearchInput'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import { tx } from '../../i18n'
 
@@ -20,33 +21,31 @@ export default function GameFilters({ filters, onChange }) {
   return (
     <div className="card mb-5 space-y-3">
       {/* Search */}
-      <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-        <input className="input pl-8" placeholder={tx("Buscar xogo...")} value={filters.search || ''}
-          onChange={e => set('search', e.target.value)} />
-      </div>
+      <SearchInput placeholder={tx("Buscar xogo...")} label={tx("Buscar no catálogo")}
+        value={filters.search} onChange={v => set('search', v)} />
 
       <div className="flex gap-2 flex-wrap">
         {/* Players */}
-        <input type="number" className="input w-24 sm:w-28" placeholder={tx("Xogadores")} min={1} max={20}
+        <input type="number" inputMode="numeric" className="input w-28" placeholder={tx("Xogadores")} min={1} max={20}
+          aria-label={tx("Número de xogadores")}
           value={filters.players || ''} onChange={e => set('players', e.target.value)} />
 
         {/* Duration */}
-        <select className="input w-28 sm:w-32" value={filters.maxDuration || ''}
+        <select className="input w-28 sm:w-32" value={filters.maxDuration || ''} aria-label={tx("Duración")}
           onChange={e => set('maxDuration', e.target.value)}>
           <option value="">{tx("Duración")}</option>
           {DURATIONS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
         </select>
 
         {/* Category */}
-        <select className="input w-28 sm:w-32" value={filters.category || ''}
+        <select className="input w-28 sm:w-32" value={filters.category || ''} aria-label={tx("Categoría")}
           onChange={e => set('category', e.target.value)}>
           <option value="">{tx("Categoría")}</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
         </select>
 
         {/* Mechanic */}
-        <select className="input w-28 sm:w-32" value={filters.mechanic || ''}
+        <select className="input w-28 sm:w-32" value={filters.mechanic || ''} aria-label={tx("Mecánica")}
           onChange={e => set('mechanic', e.target.value)}>
           <option value="">{tx("Mecánica")}</option>
           {mechanics.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}

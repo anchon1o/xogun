@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import { ChevronLeft, Search, Lock } from 'lucide-react'
+import { ChevronLeft, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useCollection } from '../hooks/useCollection'
@@ -8,6 +8,7 @@ import { useRatingStats } from '../hooks/useGameRating'
 import { UserAvatar } from '../hooks/useAvatars'
 import { displayName } from '../hooks/useGroups'
 import ImagePreview from '../components/shared/ImagePreview'
+import SearchInput from '../components/shared/SearchInput'
 import GameDetail from '../components/collection/GameDetail'
 import AlsoHaveButton from '../components/shared/AlsoHaveButton'
 import { useToast } from '../contexts/ToastContext'
@@ -86,10 +87,8 @@ export default function UserCollectionPage() {
             </button>
           ))}
         </div>
-        <div className="relative flex-1 min-w-[160px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-          <input className="input pl-8" placeholder={tx("Buscar")} value={query} onChange={e => setQuery(e.target.value)} />
-        </div>
+        <SearchInput className="flex-1 min-w-[160px]" placeholder={tx("Buscar")} label={tx("Buscar nesta colección")}
+          value={query} onChange={setQuery} />
       </div>
 
       {entries.length === 0 ? (

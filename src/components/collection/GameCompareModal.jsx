@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useRatingStats } from '../../hooks/useGameRating'
-import { X, Search, Plus } from 'lucide-react'
+import { X, Plus } from 'lucide-react'
 import { useGames, normalizeText } from '../../hooks/useGames'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import ImagePreview from '../shared/ImagePreview'
+import SearchInput from '../shared/SearchInput'
 import { tx } from '../../i18n'
 
 const MAX_GAMES = 3
@@ -19,11 +20,7 @@ function GamePicker({ catalog, excludeIds, onAdd }) {
 
   return (
     <div className="space-y-2">
-      <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-        <input className="input pl-8" placeholder={tx("Buscar xogo para comparar...")} value={search}
-          onChange={e => setSearch(e.target.value)} aria-label={tx("Buscar xogo para comparar...")} />
-      </div>
+      <SearchInput placeholder={tx("Buscar xogo para comparar...")} value={search} onChange={setSearch} />
       {search.trim() && (
         <div className="space-y-1">
           {results.map(g => (

@@ -4,6 +4,7 @@ import { useGames } from '../../hooks/useGames'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { tx } from '../../i18n'
+import SearchInput from '../shared/SearchInput'
 
 export default function SessionSetup({ onDone, onSkip }) {
   const { startSession } = useGameSession()
@@ -51,7 +52,7 @@ export default function SessionSetup({ onDone, onSkip }) {
           </div>
         ) : (
           <>
-            <input className="input" placeholder={tx("Buscar xogo...")} value={search} onChange={e => setSearch(e.target.value)} />
+            <SearchInput placeholder={tx("Buscar xogo...")} value={search} onChange={setSearch} />
             {search && (
               <div className="mt-1 space-y-1 max-h-40 overflow-y-auto">
                 {games.slice(0, 6).map(g => (
