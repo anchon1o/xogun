@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, X } from 'lucide-react'
 import { useNotifications } from '../../hooks/useNotifications'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx } from '../../i18n'
 
 const TYPE_EMOJI = {
@@ -19,15 +20,16 @@ const TYPE_EMOJI = {
 function timeAgo(dateStr) {
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000
   if (diff < 60) return tx("agora mesmo")
-  if (diff < 3600) return `hai ${Math.floor(diff / 60)} min`
-  if (diff < 86400) return `hai ${Math.floor(diff / 3600)} h`
-  return `hai ${Math.floor(diff / 86400)} d`
+  if (diff < 3600) return tx("hai {0} min", Math.floor(diff / 60))
+  if (diff < 86400) return tx("hai {0} h", Math.floor(diff / 3600))
+  return tx("hai {0} d", Math.floor(diff / 86400))
 }
 
 export default function NotificationBell({ userId }) {
   const { notifications, unreadCount, markAsRead, markAllAsRead, remove } = useNotifications(userId)
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
+  useEscapeKey(() => setOpen(false), open)
 
   function handleClick(n) {
     if (!n.read) markAsRead(n.id)

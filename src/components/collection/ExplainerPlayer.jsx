@@ -3,6 +3,7 @@ import { X, Pause, Play, Volume2, VolumeX, ChevronLeft, ChevronRight, FileText, 
 import { GUIDE_SECTIONS, parseGuide, slideSeconds } from './explainer'
 import ExplainerArt, { Highlight } from './ExplainerArt'
 import { hasLayout } from './TableLayout'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx } from '../../i18n'
 
 // Explicación «como se xoga» en formato historias: pantallas curtas que avanzan soas,
@@ -70,16 +71,16 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
 
   useEffect(() => () => window.speechSynthesis?.cancel(), [])
 
+  useEscapeKey(onClose)
   useEffect(() => {
     const onKey = e => {
-      if (e.key === 'Escape') onClose()
-      else if (e.key === 'ArrowRight') go(index + 1)
+      if (e.key === 'ArrowRight') go(index + 1)
       else if (e.key === 'ArrowLeft') go(index - 1)
       else if (e.key === ' ') { e.preventDefault(); setPaused(p => !p) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, go, onClose])
+  }, [index, go])
 
   function toggleVoice() {
     const v = !voice

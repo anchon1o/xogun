@@ -12,6 +12,7 @@ import { fetchPlayWishes } from '../hooks/usePlayWishes'
 import { sendProposal } from '../hooks/useGroupProposals'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
+import useEscapeKey from '../hooks/useEscapeKey'
 import { tx, locale } from '../i18n'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
@@ -139,11 +140,7 @@ function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose
   const [title, setTitle] = useState(defaultTitle)
   const [playOn, setPlayOn] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeKey(() => { if (!busy) onClose() })
   const group = groups.find(g => g.id === groupId)
   return (
     <div className="modal-backdrop" onClick={onClose}>

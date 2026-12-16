@@ -5,6 +5,7 @@ import { useGames, normalizeText } from '../../hooks/useGames'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import ImagePreview from '../shared/ImagePreview'
 import SearchInput from '../shared/SearchInput'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx } from '../../i18n'
 
 const MAX_GAMES = 3
@@ -69,10 +70,9 @@ export default function GameCompareModal({ onClose }) {
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = e => { if (e.key === 'Escape') onClose?.() }
-    window.addEventListener('keydown', onKey)
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
-  }, [onClose])
+    return () => { document.body.style.overflow = prev }
+  }, [])
+  useEscapeKey(() => onClose?.())
 
   const excludeIds = useMemo(() => selected.map(g => g.id), [selected])
   function addGame(g) { setSelected(s => (s.length >= MAX_GAMES ? s : [...s, g])) }

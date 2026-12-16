@@ -9,6 +9,7 @@ import { UserAvatar } from '../../hooks/useAvatars'
 import { confirmDialog } from '../shared/ConfirmHost'
 import ImagePreview from '../shared/ImagePreview'
 import { supabase } from '../../lib/supabase'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx, locale } from '../../i18n'
 
 const SHOWN = 3
@@ -49,11 +50,7 @@ function CloseProposalModal({ proposal, group, userId, onClose, onConfirm }) {
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape' && !saving) onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, saving])
+  useEscapeKey(() => { if (!saving) onClose() })
 
   const toggle = (setter, id) => setter(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
   const past = date && date < todayStr()

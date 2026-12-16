@@ -20,6 +20,7 @@ import GameRecommendations from './GameRecommendations'
 import LoanHistory, { loanAge } from './LoanHistory'
 import PlayWishButton from './PlayWishButton'
 import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -80,14 +81,14 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   const [lendName, setLendName] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // Bloquear o scroll do fondo e pechar con Escape
+  // Bloquear o scroll do fondo e pechar con Escape (só a xanela de máis arriba:
+  // coa explicación ou unha confirmación abertas, Escape pecha só esa)
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = e => { if (e.key === 'Escape') onClose?.() }
-    window.addEventListener('keydown', onKey)
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
-  }, [onClose])
+    return () => { document.body.style.overflow = prev }
+  }, [])
+  useEscapeKey(() => onClose?.())
 
   if (!game) return null
 

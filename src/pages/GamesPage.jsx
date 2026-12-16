@@ -13,6 +13,7 @@ import GameListsPanel from '../components/collection/GameListsPanel'
 import BulkSelectBar from '../components/collection/BulkSelectBar'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
+import useEscapeKey from '../hooks/useEscapeKey'
 import { tx } from '../i18n'
 import lazyPage from '../lib/lazyPage'
 
@@ -50,12 +51,8 @@ export default function GamesPage() {
   const toggleSelected = id => setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
   const exitSelecting = () => { setSelecting(false); setSelected(new Set()) }
   useEffect(() => { if (mode !== 'collection') exitSelecting() }, [mode])
-  useEffect(() => {
-    if (!selecting) return
-    const onKey = e => { if (e.key === 'Escape' && !detailGame) exitSelecting() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [selecting, detailGame])
+  // Escape sae da selección (se hai unha ficha aberta enriba, pecha só a ficha)
+  useEscapeKey(exitSelecting, selecting)
 
   const { games, loading: catalogLoading, refetch } = useGames(filters)
   const {

@@ -129,6 +129,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M7 Rendemento: o dicionario do castelán (`src/i18n/es.js`, 84 KB, 27 KB gzip) xa non vai no bundle inicial; descárgase só se a app está en castelán. `main.jsx` é só o arrinque: `loadLang()` e despois `import('./boot.jsx')` (React + App), porque moitas constantes usan tx() ao cargar. Un complemento en `vite.config.js` pon `<link rel="modulepreload">` de boot no index.html para que se descargue á vez (sen espera extra). Se o anaco falta tras un despregue, recarga unha vez. En galego a app descarga ~90 KB menos. Comprobado a 390×844 en galego e castelán (Inicio e Ferramentas) (dec 2026)
 - ✔️ M8 Rendemento e accesibilidade: as 16 ferramentas de Ferramentas descárganse ao abrilas (círculo un instante) e, cando o navegador queda libre, todas as demais en segundo plano, así quedan na caché e funcionan sen rede na mesa. En Xogos, as xanelas «Engadir xogo», formulario de ficha, «Comparar» e «Importar BGG» descárganse ao abrilas. Bundle inicial 877 → 688 KB (gzip 248 → 196 KB). Nomes para lectores de pantalla na frecha «Escoller ferramentas», nos puntos de abaixo e na × das tarxetas (zona táctil algo maior). Castelán: «mellor/peor» do Top 10 e o exemplo da URL do logo (Admin → Aparencia). Comprobado a 390×844 (dec 2026)
 - ✔️ M9 Entrar e buscar no móbil: Login con `autocomplete` de usuario e contrasinal (o móbil ofrece o contrasinal gardado / Face ID), etiquetas ligadas aos campos, ollo para amosar/agochar o contrasinal, teclado con «Seguinte»/«Ir» e erro anunciado aos lectores de pantalla; sen rede di «Non hai conexión» (antes «contrasinal incorrecto») e con moitos intentos «Agarda un minuto». Nova caixa de busca común `SearchInput` (catálogo, colección doutra persoa, Comparar e escoller xogo en Ferramentas): tecla «Buscar» no teclado (Intro pecha o teclado), X dentro para baleirala cun toque, Escape baléiraa e nome para lectores de pantalla. Filtros do catálogo: teclado numérico en Xogadores (xa non se corta o texto) e nomes nos selectores. Comprobado a 390×844 (dec 2026)
+- ✔️ M10 Escape sen pechar dúas cousas á vez: a ficha, o comparador, a explicación «como se xoga», «Pechar a quedada», «Mandar ao grupo» e a selección de «A miña colección» escoitaban a tecla pola súa conta, así que coa explicación aberta desde a ficha Escape pechaba as dúas, e cunha confirmación aberta na ficha pechaba tamén a ficha. Agora todas usan `useEscapeKey` (só a de máis arriba). «Mandar ao grupo» non se pecha mentres envía. A campá de avisos péchase con Escape. Castelán: «hai 5 min / 2 h / 3 d» das notificacións e do rexistro de Admin saían sempre en galego (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -176,12 +177,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Ferramentas: abrir Dados e Marcador (un instante cun círculo a primeira vez); despois, en modo avión, cambiar a Temporizador ou Turnos: deben abrir igual. Xogos → «Engadir xogo» e «Comparar» abren coma sempre
 - 🧪 Pechar sesión e volver entrar: o móbil debe ofrecer o usuario e contrasinal gardados; tocar o ollo para ver o contrasinal. En modo avión, «Entrar» debe dicir «Non hai conexión»
 - 🧪 Xogos → buscar «azul»: o teclado ten a tecla «Buscar» (péchao) e a X dentro da caixa baleira a busca
+- 🧪 Tablet/ordenador: abrir a ficha dun xogo → «Como se xoga» → Escape: debe pechar só a explicación (a ficha segue aberta); outro Escape pecha a ficha. Coa app en castelán, a campá debe dicir «hace 5 min»
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M10 (Escape pecha só a xanela de arriba; «hace N min» nos avisos en castelán, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M9 (Login con contrasinal gardado e ollo; caixa de busca con X e tecla «Buscar», dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M8 (ferramentas e xanelas de Xogos cargadas ao abrilas, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M7 (castelán cargado só cando se usa, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -209,6 +212,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Escape pecha só a xanela de arriba (antes, coa explicación aberta desde a ficha, pechaba as dúas); a campá de avisos péchase con Escape e di «hace N min» en castelán | Dec 2026 |
 | 🧪 Entrar máis doado no móbil (contrasinal gardado, ollo para velo, aviso claro sen rede) e caixas de busca con X para baleirar e tecla «Buscar» | Dec 2026 |
 | 🧪 App aínda máis lixeira ao abrir: cada ferramenta e as xanelas de Engadir/Comparar/Editar xogo descárganse ao usalas (as ferramentas quedan gardadas para usalas sen rede); botóns de Ferramentas con nome para lectores de pantalla | Dec 2026 |
 | 🧪 App máis lixeira en galego: o dicionario do castelán só se descarga se a app está en castelán (~90 KB menos ao abrir) | Dec 2026 |
