@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV } from '../lib/exportMatches'
+import { scrollBehavior } from '../lib/motion'
 import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import Leaderboard from '../components/matches/Leaderboard'
@@ -53,7 +54,7 @@ export default function MatchesPage() {
     if (!params.get('xogo')) { setGameFilter(''); setPersonFilter('') }
     scrolledRef.current = highlightId
     requestAnimationFrame(() => {
-      document.getElementById(`partida-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById(`partida-${highlightId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
     })
   }, [highlightId, matches, loading])
 
@@ -241,7 +242,7 @@ export default function MatchesPage() {
             </div>
           )}
           <Leaderboard matches={rankingMatches} group={group} gameFiltered={!!gameFilter}
-            onPickGame={k => { setGameFilter(k); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+            onPickGame={k => { setGameFilter(k); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}
             gameKey={gameKey} gameLabel={gameLabel} />
         </>
       ) : filtered.length === 0 && hasFilters ? (

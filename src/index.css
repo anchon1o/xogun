@@ -131,3 +131,17 @@ html:has([aria-modal="true"]) { overflow: hidden; }
    chegar a elas co teclado (Tab), non co dedo nin co rato. */
 [data-clickable]:focus { outline: none; }
 [data-clickable]:focus-visible { outline: 2px solid var(--xogun-accent); outline-offset: 2px; }
+
+/* Quen pide «reducir o movemento» no sistema (Android/iPhone → Accesibilidade):
+   sen animacións de entrada, rebotes, pulsos nin desprazamentos suaves. Os
+   círculos de carga seguen xirando (dan a entender que algo está a cargar). */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *:not([class~="animate-spin"]),
+  *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

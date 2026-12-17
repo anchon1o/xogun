@@ -9,6 +9,7 @@ import { UserAvatar } from '../../hooks/useAvatars'
 import { confirmDialog } from '../shared/ConfirmHost'
 import ImagePreview from '../shared/ImagePreview'
 import { supabase } from '../../lib/supabase'
+import { scrollBehavior } from '../../lib/motion'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx, locale } from '../../i18n'
 
@@ -252,7 +253,7 @@ export default function GroupProposals({ group, userId, highlightId, onOpenGame 
     if (!highlightId || loading) return
     const idx = proposals.findIndex(p => p.id === highlightId)
     if (idx >= SHOWN) setShowAll(true)
-    const t = setTimeout(() => document.getElementById(`proposta-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+    const t = setTimeout(() => document.getElementById(`proposta-${highlightId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }), 150)
     return () => clearTimeout(t)
   }, [highlightId, loading, proposals.length]) // eslint-disable-line react-hooks/exhaustive-deps
 

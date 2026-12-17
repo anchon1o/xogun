@@ -9,6 +9,7 @@ import { useGames } from '../hooks/useGames'
 import { UserAvatar } from '../hooks/useAvatars'
 import { useToast } from '../contexts/ToastContext'
 import { tx, locale } from '../i18n'
+import { scrollBehavior } from '../lib/motion'
 
 const RSVP_LABELS = {
   pending: { label: tx("Por confirmar"), emoji: '❓' },
@@ -213,7 +214,7 @@ export default function CalendarPage() {
   // Chegar desde un aviso ou desde unha proposta do grupo: baixar ata a sesión
   useEffect(() => {
     if (!highlightId || loading) return
-    const t = setTimeout(() => document.getElementById(`sesion-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+    const t = setTimeout(() => document.getElementById(`sesion-${highlightId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }), 150)
     return () => clearTimeout(t)
   }, [highlightId, loading])
 

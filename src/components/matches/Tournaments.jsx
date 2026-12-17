@@ -7,6 +7,7 @@ import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { leagueStandings, tablesStandings, tableSizes, tablePoints, tableLabel, roundLabel, canEdit, isPlayable } from '../../lib/tournament'
+import { scrollBehavior } from '../../lib/motion'
 import { tx, locale } from '../../i18n'
 import useEscapeKey from '../../hooks/useEscapeKey'
 
@@ -468,7 +469,7 @@ export default function Tournaments({ userId, groups, suggestions, initialId }) 
     if (error) { toast.error(tx("Non se puido crear o torneo")); return }
     setShowNew(false)
     setOpenId(t.id)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: scrollBehavior() })
   }
 
   async function handleResult(t, pairingId, winner) {
