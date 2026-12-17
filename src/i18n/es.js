@@ -1381,4 +1381,5 @@ export default {
   "Segundos": "Segundos",
   "Límite de roldas": "Límite de rondas",
   "Persoas": "Personas",
+  "Quitar canción": "Quitar canción",
 }

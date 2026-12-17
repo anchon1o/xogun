@@ -4,6 +4,7 @@ import { useAppConfig } from '../../contexts/AppConfigContext'
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
+import { clickableProps } from '../../lib/clickable'
 
 export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false }) {
   const { isFieldVisible } = useAppConfig()
@@ -57,7 +58,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
   }
 
   return (
-    <div onClick={() => onOpenDetail?.(game)}
+    <div {...clickableProps(() => onOpenDetail?.(game))}
       className="card-hover flex flex-col group animate-fade-in relative p-2.5 sm:p-4">
       {/* Cover */}
       <div className={`rounded-lg overflow-hidden bg-xogun-surface flex items-center justify-center mb-2 sm:mb-3 flex-shrink-0 relative ${compact ? 'h-28' : 'aspect-[4/3]'}`}>
@@ -80,7 +81,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
         {canEdit && onEdit && (
           <button onClick={e => { e.stopPropagation(); onEdit(game) }} aria-label={tx("Editar xogo")}
             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-sm flex items-center justify-center
-                       md:opacity-0 md:group-hover:opacity-100 transition-opacity text-white hover:bg-black/80">
+                       md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity text-white hover:bg-black/80">
             <Edit2 size={13} />
           </button>
         )}
@@ -136,7 +137,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
         <div className="relative mt-3">
           <button onClick={e => { e.stopPropagation(); setMenuOpen(o => !o) }}
             className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all
-              md:opacity-0 md:group-hover:opacity-100
+              md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100
               ${currentStatus ? 'bg-xogun-accent/20 text-xogun-accent border border-xogun-accent/30' : 'btn-secondary'}`}>
             {currentStatus ? <>{currentStatus.emoji} {currentStatus.label}</> : <><Plus size={11} /> {tx("Engadir")}</>}
             <ChevronDown size={11} />

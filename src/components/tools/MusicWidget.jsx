@@ -7,6 +7,7 @@ import {
   toSpotifyEmbedUrl, toArchiveEmbedUrl, isValidEmbedUrl,
 } from '../../hooks/usePlaylists'
 import { tx } from '../../i18n'
+import { clickableProps } from '../../lib/clickable'
 import useEscapeKey from '../../hooks/useEscapeKey'
 
 const SOURCES = [
@@ -63,10 +64,10 @@ function YoutubePlaylistDetail({ playlist }) {
           return (
             <div key={t.id}
               className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm cursor-pointer transition-colors ${isCurrent ? 'bg-xogun-accent/10 text-xogun-accent' : 'hover:bg-xogun-surface text-xogun-text'}`}
-              onClick={() => isCurrent ? toggle() : playAll(i)}>
+              {...clickableProps(() => isCurrent ? toggle() : playAll(i))}>
               {isCurrent && playing ? <Pause size={13} className="flex-shrink-0" /> : <Play size={13} className="flex-shrink-0 opacity-50" />}
               <span className="flex-1 truncate">{t.title}</span>
-              <button onClick={e => { e.stopPropagation(); removeTrack(t.id) }} className="text-xogun-muted hover:text-xogun-red flex-shrink-0"><X size={12} /></button>
+              <button onClick={e => { e.stopPropagation(); removeTrack(t.id) }} aria-label={tx("Quitar canción")} className="text-xogun-muted hover:text-xogun-red flex-shrink-0 p-1 -m-1"><X size={12} /></button>
             </div>
           )
         })}

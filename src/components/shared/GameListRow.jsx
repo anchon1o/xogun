@@ -3,6 +3,7 @@ import { Users, Clock, Star, Plus, Check, Edit2, ChevronDown, Eye } from 'lucide
 import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollection'
 import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
+import { clickableProps } from '../../lib/clickable'
 
 export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
   const image = game.images?.[0]
@@ -23,7 +24,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
   }
 
   return (
-    <div onClick={() => onClick?.(game)}
+    <div {...clickableProps(() => onClick?.(game))}
       className="card flex items-center gap-3 hover:border-xogun-accent/50 transition-colors cursor-pointer group relative">
       <div className="w-12 h-12 rounded-lg overflow-hidden bg-xogun-surface flex items-center justify-center flex-shrink-0 relative">
         {image ? <ImagePreview src={image} alt={game.name} size={48} fallbackIcon="🎲" /> : <span className="text-xl">🎲</span>}
@@ -76,7 +77,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
 
       {canEdit && onEdit && (
         <button onClick={e => { e.stopPropagation(); onEdit(game) }} aria-label={tx("Editar xogo")}
-          className="btn-ghost p-1.5 flex-shrink-0 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100 transition-opacity">
+          className="btn-ghost p-1.5 flex-shrink-0 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
           <Edit2 size={13} />
         </button>
       )}

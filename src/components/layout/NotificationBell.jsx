@@ -4,6 +4,7 @@ import { Bell, X } from 'lucide-react'
 import { useNotifications } from '../../hooks/useNotifications'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx } from '../../i18n'
+import { clickableProps } from '../../lib/clickable'
 
 const TYPE_EMOJI = {
   friend_request: '👋',
@@ -62,7 +63,7 @@ export default function NotificationBell({ userId }) {
                 <p className="text-xogun-muted text-xs text-center py-8">{tx("Sen notificacións")}</p>
               ) : (
                 notifications.map(n => (
-                  <div key={n.id} onClick={() => handleClick(n)}
+                  <div key={n.id} {...clickableProps(() => handleClick(n))}
                     className={`flex items-start gap-2 px-3 py-2.5 border-b border-xogun-border/50 last:border-0 cursor-pointer hover:bg-xogun-surface transition-colors ${!n.read ? 'bg-xogun-accent/5' : ''}`}>
                     <span className="text-lg flex-shrink-0">{TYPE_EMOJI[n.type] || '🔔'}</span>
                     <div className="flex-1 min-w-0">
