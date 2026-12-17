@@ -144,7 +144,7 @@ function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose
   useEscapeKey(() => { if (!busy) onClose() })
   const group = groups.find(g => g.id === groupId)
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <form className="modal max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()} onSubmit={async e => {
         e.preventDefault(); if (!group || !title.trim()) return
         setBusy(true); await onSend({ group, title: title.trim(), playOn }); setBusy(false)

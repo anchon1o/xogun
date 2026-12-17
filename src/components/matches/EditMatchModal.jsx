@@ -95,7 +95,7 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent truncate">{tx("Editar partida")}</h3>

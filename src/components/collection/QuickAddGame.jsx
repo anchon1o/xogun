@@ -59,8 +59,8 @@ export default function QuickAddGame({ onClose, onSaved, onManual, user, profile
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()}
-        className="bg-xogun-surface border border-xogun-border w-full sm:max-w-lg max-h-[92vh] rounded-t-2xl sm:rounded-2xl flex flex-col animate-fade-in">
+      <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={tx("Engadir xogo")}
+        className="bg-xogun-surface overscroll-contain border border-xogun-border w-full sm:max-w-lg max-h-[92vh] rounded-t-2xl sm:rounded-2xl flex flex-col animate-fade-in">
         <div className="flex items-center gap-2 p-4 pb-2">
           <h2 className="font-display text-lg text-xogun-accent flex-1">{tx("Engadir xogos")}</h2>
           <button onClick={onClose} className="btn-ghost p-1.5" aria-label={tx("Pechar")}><X size={18} /></button>

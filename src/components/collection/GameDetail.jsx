@@ -374,7 +374,7 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
 
   return (
     <div className="fixed inset-0 z-50 md:bg-black/70 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-6" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} role="dialog" aria-label={game.name}
+      <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={game.name}
         className="h-full w-full md:h-auto md:max-h-[92vh] md:max-w-5xl md:rounded-2xl bg-xogun-bg md:border md:border-xogun-border overflow-y-auto overscroll-contain">
 
         {/* Barra superior */}

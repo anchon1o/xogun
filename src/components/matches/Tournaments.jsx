@@ -78,7 +78,7 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal max-w-md" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Novo torneo")}</h3>

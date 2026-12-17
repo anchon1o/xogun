@@ -66,7 +66,7 @@ export default function FeedbackButton() {
 
       {/* Modal */}
       {open && (
-        <div className="modal-backdrop" onClick={close}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={close}>
           <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-display text-sm text-xogun-accent">

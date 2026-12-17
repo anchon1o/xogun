@@ -124,7 +124,7 @@ export default function GameCompareModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 md:bg-black/60 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} role="dialog" aria-label={tx("Comparar xogos")}
+      <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={tx("Comparar xogos")}
         className="h-full w-full md:h-auto md:max-h-[90vh] md:max-w-3xl md:rounded-2xl bg-xogun-bg md:bg-xogun-card md:border md:border-xogun-border flex flex-col">
         <div className="flex items-center gap-2 px-2 md:px-4 h-14 border-b border-xogun-border flex-shrink-0">
           <h3 className="font-display text-base text-xogun-accent flex-1 pl-2">{tx("Comparar xogos")}</h3>

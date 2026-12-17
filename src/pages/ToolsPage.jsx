@@ -56,7 +56,7 @@ function GuideModal({ gameId, onClose }) {
       .then(({ data }) => setGame(data))
   }, [gameId])
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal max-w-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><BookOpen size={16} /> {game?.name || tx("Guía")}</h2>
@@ -119,7 +119,7 @@ function SavePresetModal({ onSave, onClose }) {
   const [name, setName] = useState('')
   useEscapeKey(onClose)
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Gardar preset")}</h3>
@@ -180,7 +180,7 @@ function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
       </div>
 
       {showConfig && (
-        <div className="modal-backdrop" onClick={() => setShowConfig(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setShowConfig(false)}>
           <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="font-display text-sm text-xogun-accent">{tx("Ferramentas activas")}</h3>

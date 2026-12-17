@@ -158,7 +158,7 @@ export default function GameForm({ game, onClose, onSaved }) {
   }
 
   if (suggestionSent) return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal max-w-sm">
         <div className="p-8 text-center">
           <div className="text-4xl mb-3">✅</div>
@@ -170,7 +170,7 @@ export default function GameForm({ game, onClose, onSaved }) {
   )
 
   if (duplicate) return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal max-w-md">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{tx("Xogo xa existente")}</h2>
@@ -192,7 +192,7 @@ export default function GameForm({ game, onClose, onSaved }) {
   )
 
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal md:max-w-4xl">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{!game ? tx("Engadir xogo ao catálogo") : isAdmin ? tx("Editar xogo") : tx("Suxerir edición")}</h2>

@@ -70,7 +70,7 @@ export default function AdminAvatars() {
       )}
 
       {showForm && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal max-w-lg">
             <div className="modal-header">
               <h3 className="font-display text-base text-xogun-accent">{editItem ? tx("Editar") : tx("Novo")} avatar</h3>

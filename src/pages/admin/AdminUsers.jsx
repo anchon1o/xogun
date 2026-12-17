@@ -22,7 +22,7 @@ function Avatar({ name, color, size = 'w-9 h-9 text-sm' }) {
 
 function Modal({ title, onClose, children, footer }) {
   return (
-    <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal max-w-md">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{title}</h2>

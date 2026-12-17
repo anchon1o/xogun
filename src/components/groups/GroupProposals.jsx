@@ -65,7 +65,7 @@ function CloseProposalModal({ proposal, group, userId, onClose, onConfirm }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={() => !saving && onClose()}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => !saving && onClose()}>
       <div className="modal max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={tx("Pechar a quedada")}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent truncate">{tx("Pechar a quedada")}</h3>

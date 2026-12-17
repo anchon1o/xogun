@@ -37,7 +37,7 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
 
   if (!gameId) {
     return (
-      <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
         <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
           <div className="modal-header">
             <h3 className="font-display text-sm text-xogun-accent">{tx("Plantilla de marcador")}</h3>
@@ -57,7 +57,7 @@ export default function ScoreTemplateCreator({ gameId, gameName, onClose, onCrea
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal max-w-md" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Nova plantilla de marcador")}</h3>

@@ -61,7 +61,7 @@ function MetaSection({ title, table, emojiCol = false }) {
         </div>
       )}
       {showForm && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal max-w-sm">
             <div className="modal-header">
               <h3 className="font-display text-base text-xogun-accent">{editItem ? tx("Editar") : tx("Engadir")} {title.toLowerCase()}</h3>

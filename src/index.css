@@ -86,10 +86,10 @@
     @apply text-xogun-muted text-sm;
   }
   .modal-backdrop {
-    @apply fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4;
+    @apply fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overscroll-contain;
   }
   .modal {
-    @apply bg-xogun-card border border-xogun-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-slide-up;
+    @apply bg-xogun-card border border-xogun-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain animate-slide-up;
   }
   .modal-header {
     @apply flex items-center justify-between p-5 border-b border-xogun-border;
@@ -108,3 +108,8 @@
 /* Caixas de busca (SearchInput): sen a X propia do navegador, que xa levan a súa */
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+/* Cunha xanela aberta (modal, ficha, comparador, Engadir xogo, explicación,
+   confirmación) a páxina de detrás non se despraza ao arrastrar o dedo. */
+html:has(.modal-backdrop),
+html:has([aria-modal="true"]) { overflow: hidden; }

@@ -68,7 +68,7 @@ export default function BggImport({ onClose, onImported, userId }) {
   }
 
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{tx("Importar desde BoardGameGeek")}</h2>

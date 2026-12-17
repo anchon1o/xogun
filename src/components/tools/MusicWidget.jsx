@@ -98,7 +98,7 @@ function EmbedPlaylistDetail({ playlist }) {
 function DeletePlaylistModal({ playlist, onConfirm, onCancel }) {
   useEscapeKey(onCancel)
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onCancel}>
       <div className="modal max-w-xs" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Eliminar playlist")}</h3>

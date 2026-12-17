@@ -101,7 +101,7 @@ export default function ExplainerPlayer({ game, startAt = 0, onClose, onVideo })
   const Icon = slide?.icon
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black text-white flex flex-col select-none" role="dialog" aria-label={tx("Como se xoga {0}", game?.name)}>
+    <div className="fixed inset-0 z-[80] bg-black text-white flex flex-col select-none" role="dialog" aria-modal="true" aria-label={tx("Como se xoga {0}", game?.name)}>
       {cover && <div className="absolute inset-0 bg-cover bg-center opacity-25 blur-2xl scale-110" style={{ backgroundImage: `url(${cover})` }} />}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-black/90" />
 
