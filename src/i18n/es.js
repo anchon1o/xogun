@@ -1382,4 +1382,6 @@ export default {
   "Límite de roldas": "Límite de rondas",
   "Persoas": "Personas",
   "Quitar canción": "Quitar canción",
+  "Sen conexión: as ferramentas funcionan; a colección e as partidas non se gardan": "Sin conexión: las herramientas funcionan; la colección y las partidas no se guardan",
+  "Conexión recuperada": "Conexión recuperada",
 }

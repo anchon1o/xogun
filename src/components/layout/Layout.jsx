@@ -7,6 +7,7 @@ import MusicPlayer from '../shared/MusicPlayer'
 import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
+import OfflineBanner from './OfflineBanner'
 import LangSelector from '../shared/LangSelector'
 import { tx } from '../../i18n'
 import { PageLoading } from '../../lib/lazyPage.jsx'
@@ -140,6 +141,7 @@ export default function Layout() {
             ))}
           </nav>
         )}
+        <OfflineBanner />
       </header>
 
       <main className={`flex-1 max-w-7xl mx-auto w-full px-4 py-6 ${user ? 'pb-24 md:pb-6' : ''}`}>
