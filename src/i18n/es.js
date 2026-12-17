@@ -1377,4 +1377,8 @@ export default {
   "Compartir convite": "Compartir invitación",
   "leva {0}": "lo lleva {0}",
   "Copiado": "Copiado",
+  "Minutos": "Minutos",
+  "Segundos": "Segundos",
+  "Límite de roldas": "Límite de rondas",
+  "Persoas": "Personas",
 }

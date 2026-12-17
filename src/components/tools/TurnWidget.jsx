@@ -272,7 +272,7 @@ export default function TurnWidget() {
             {tx("Rolda")} <span className="text-xogun-text font-bold">{round}</span>
             {roundLimit && <span className="text-xogun-muted"> / {roundLimit}</span>}
           </span>
-          <input type="number" min={1} placeholder={tx("Límite")} value={roundLimit}
+          <input type="number" inputMode="numeric" min={1} placeholder={tx("Límite")} aria-label={tx("Límite de roldas")} value={roundLimit}
             onChange={e => setRoundLimit(e.target.value)}
             className="input w-16 py-1 text-xs" />
         </div>

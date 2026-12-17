@@ -207,7 +207,7 @@ function GroupDetail({ group, userId, actions }) {
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
             <input className="input pl-8" placeholder={tx("Buscar")} value={query} onChange={e => setQuery(e.target.value)} />
           </div>
-          <input className="input w-28" type="number" min={1} placeholder={tx("Xogadores")} value={players} onChange={e => setPlayers(e.target.value)} />
+          <input className="input w-28" type="number" inputMode="numeric" min={1} placeholder={tx("Xogadores")} aria-label={tx("Xogadores")} value={players} onChange={e => setPlayers(e.target.value)} />
           <button onClick={() => setOnlyMissing(v => !v)}
             className={`px-3 rounded-lg border text-xs ${onlyMissing ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
             {tx("Só os que eu non teño")}

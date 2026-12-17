@@ -358,7 +358,7 @@ function PhaseControls({ game, onStartPhase, onOpenVoting, onClearPhase }) {
     <div className="card space-y-2">
       <p className="label mb-0">{tx("Controlar fase (visible para todos)")}</p>
       <div className="flex items-center gap-2">
-        <input type="number" min={1} max={60} value={minutes} onChange={e => setMinutes(Number(e.target.value))}
+        <input type="number" inputMode="numeric" min={1} max={60} aria-label={tx("Minutos")} value={minutes} onChange={e => setMinutes(Number(e.target.value))}
           className="input w-16 py-1 text-xs" />
         <span className="text-xogun-muted text-xs">minutos</span>
       </div>

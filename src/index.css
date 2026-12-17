@@ -113,3 +113,16 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
    confirmación) a páxina de detrás non se despraza ao arrastrar o dedo. */
 html:has(.modal-backdrop),
 html:has([aria-modal="true"]) { overflow: hidden; }
+
+/* iPhone/iPad: Safari amplía a páxina ao tocar un campo con letra de menos de
+   16 px (e non volve). Só alí, os campos pequenos pasan a 16 px; os grandes
+   (text-lg e maiores) quedan como están. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    /* [class~=…] e non .text-sm: se non, Tailwind copiaría esta regra en cada @apply text-sm */
+    [class~="input"]:not([class~="text-lg"]):not([class~="text-xl"]):not([class~="text-2xl"]),
+    input[class~="text-xs"], input[class~="text-sm"],
+    select[class~="text-xs"], select[class~="text-sm"],
+    textarea[class~="text-xs"], textarea[class~="text-sm"] { font-size: 16px; }
+  }
+}

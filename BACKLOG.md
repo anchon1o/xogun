@@ -132,6 +132,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M10 Escape sen pechar dúas cousas á vez: a ficha, o comparador, a explicación «como se xoga», «Pechar a quedada», «Mandar ao grupo» e a selección de «A miña colección» escoitaban a tecla pola súa conta, así que coa explicación aberta desde a ficha Escape pechaba as dúas, e cunha confirmación aberta na ficha pechaba tamén a ficha. Agora todas usan `useEscapeKey` (só a de máis arriba). «Mandar ao grupo» non se pecha mentres envía. A campá de avisos péchase con Escape. Castelán: «hai 5 min / 2 h / 3 d» das notificacións e do rexistro de Admin saían sempre en galego (dec 2026)
 - ✔️ M11 Compartir desde o móbil (`src/lib/share.js`: `shareOrCopy`, `canNativeShare`, `copyText`): no móbil (pantalla táctil con `navigator.share`) «Copiar convite» do grupo pasa a «Compartir convite» e «Copiar» da barra de «Que xogamos?» a «Compartir», que abren o menú do sistema (WhatsApp, Telegram…); no ordenador seguen copiando. Se se cancela o menú non sae ningún aviso; se o portapapeis falla, copia cun textarea temporal. Tamén a ligazón das salas de Xogo social, Escala e Top 10. O texto copiado de «Que xogamos?» levaba «xog.» e «leva» sempre en galego (agora «jug.» / «lo lleva» en castelán). Nomes para lectores de pantalla e zona táctil máis grande nos botóns de copiar código e compartir ligazón das salas e no «+» de engadir xogador do Xogo social (dec 2026)
 - ✔️ M12 Xanelas no móbil: coa xanela aberta (Rematar partida, Editar partida, Novo torneo, Mandar ao grupo, Feedback, Engadir xogo, ficha, comparador, explicación, confirmacións…) a páxina de detrás xa non se despraza ao arrastrar o dedo, e ao chegar ao final da xanela o desprazamento non «pasa» á páxina (`overscroll-contain` en `.modal` e no fondo). Regra CSS única en `index.css` (`html:has(.modal-backdrop), html:has([aria-modal="true"])`), sen JS. Todas as xanelas levan `role="dialog"` e `aria-modal="true"` (os lectores de pantalla non len o de detrás); «Engadir xogo» ten nome. Comprobado a 390×844 (dec 2026)
+- ✔️ M13 Campos no iPhone: Safari ampliaba a páxina ao tocar calquera campo con letra pequena (buscas, marcador, temporizador, formularios…) e quedaba ampliada. Agora, só en iPhone/iPad, os campos pequenos teñen letra de 16 px (regra en `index.css` con `@supports (-webkit-touch-callout: none)` e selectores `[class~=…]`); os grandes non cambian. Teclado numérico (`inputMode`) nos campos de números que non o tiñan: ano, idade, xogadores e duración da ficha (complexidade con decimais), minutos/segundos do Temporizador, límite de roldas de Turnos, persoas de «Que xogamos?», xogadores do grupo e minutos do Xogo social; os puntos do Marcador seguen co teclado que permite negativos. Nomes para lectores de pantalla nestes campos (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -182,12 +183,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Tablet/ordenador: abrir a ficha dun xogo → «Como se xoga» → Escape: debe pechar só a explicación (a ficha segue aberta); outro Escape pecha a ficha. Coa app en castelán, a campá debe dicir «hace 5 min»
 - 🧪 No móbil: Grupo → «Compartir convite» debe abrir o menú de compartir (WhatsApp…); «Que xogamos?» → escoller 2 xogos → «Compartir». No ordenador os botóns seguen dicindo «Copiar». Coa app en castelán, o texto compartido debe dicir «jug.» e «lo lleva»
 - 🧪 Ferramentas → Marcador → «Rematar partida» (ou Partidas → lapis, ou «Engadir xogo»): coa xanela aberta, arrastrar o dedo por fóra dela e ao final da lista: a páxina de detrás non debe moverse; dentro da xanela desprázase coma sempre
+- 🧪 iPhone: tocar a caixa de busca de Xogos, os puntos do Marcador ou os minutos do Temporizador: a páxina non debe ampliarse (antes facía zoom e había que reducila cos dedos). En «Que xogamos?» e no Temporizador sae o teclado só de números
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M13 (sen zoom ao tocar campos no iPhone; teclado numérico, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M12 (a páxina de detrás non se move coas xanelas abertas no móbil; `aria-modal`, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M11 (compartir convite e plan de «Que xogamos?» co menú do móbil, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M10 (Escape pecha só a xanela de arriba; «hace N min» nos avisos en castelán, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -218,6 +221,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 iPhone: a páxina xa non se amplía ao tocar unha caixa de texto (busca, marcador, temporizador…); teclado só de números nos campos de cifras | Dec 2026 |
 | 🧪 Xanelas no móbil: a páxina de detrás xa non se despraza mentres hai unha xanela aberta (marcador, partidas, engadir xogo, ficha…) | Dec 2026 |
 | 🧪 Compartir desde o móbil: o convite do grupo e os xogos escollidos en «Que xogamos?» abren o menú de compartir (WhatsApp…); no ordenador cópianse. O texto en castelán xa non leva palabras en galego | Dec 2026 |
 | 🧪 Escape pecha só a xanela de arriba (antes, coa explicación aberta desde a ficha, pechaba as dúas); a campá de avisos péchase con Escape e di «hace N min» en castelán | Dec 2026 |

@@ -217,15 +217,15 @@ export default function GameForm({ game, onClose, onSaved }) {
             <div><label className="label">{tx("Deseñador")}</label><input className="input" value={form.designer} onChange={e => set('designer', e.target.value)} /></div>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div><label className="label">{tx("Ano")}</label><input className="input" type="number" value={form.year_published} onChange={e => set('year_published', e.target.value)} /></div>
-            <div><label className="label">{tx("Idade")}</label><input className="input" type="number" value={form.age} onChange={e => set('age', e.target.value)} placeholder="8+" /></div>
-            <div><label className="label">{tx("Complexidade (1-5)")}</label><input className="input" type="number" step="0.1" min={1} max={5} value={form.complexity} onChange={e => set('complexity', e.target.value)} /></div>
+            <div><label className="label">{tx("Ano")}</label><input className="input" type="number" inputMode="numeric" value={form.year_published} onChange={e => set('year_published', e.target.value)} /></div>
+            <div><label className="label">{tx("Idade")}</label><input className="input" type="number" inputMode="numeric" value={form.age} onChange={e => set('age', e.target.value)} placeholder="8+" /></div>
+            <div><label className="label">{tx("Complexidade (1-5)")}</label><input className="input" type="number" inputMode="decimal" step="0.1" min={1} max={5} value={form.complexity} onChange={e => set('complexity', e.target.value)} /></div>
           </div>
           <div className="grid grid-cols-4 gap-2">
-            <div><label className="label">{tx("Xog. mín.")}</label><input className="input" type="number" min={1} value={form.min_players} onChange={e => set('min_players', e.target.value)} /></div>
-            <div><label className="label">{tx("Xog. máx.")}</label><input className="input" type="number" min={1} value={form.max_players} onChange={e => set('max_players', e.target.value)} /></div>
-            <div><label className="label">{tx("Dur. mín.")}</label><input className="input" type="number" value={form.min_duration} onChange={e => set('min_duration', e.target.value)} placeholder="min" /></div>
-            <div><label className="label">{tx("Dur. máx.")}</label><input className="input" type="number" value={form.max_duration} onChange={e => set('max_duration', e.target.value)} placeholder="min" /></div>
+            <div><label className="label">{tx("Xog. mín.")}</label><input className="input" type="number" inputMode="numeric" min={1} value={form.min_players} onChange={e => set('min_players', e.target.value)} /></div>
+            <div><label className="label">{tx("Xog. máx.")}</label><input className="input" type="number" inputMode="numeric" min={1} value={form.max_players} onChange={e => set('max_players', e.target.value)} /></div>
+            <div><label className="label">{tx("Dur. mín.")}</label><input className="input" type="number" inputMode="numeric" value={form.min_duration} onChange={e => set('min_duration', e.target.value)} placeholder="min" /></div>
+            <div><label className="label">{tx("Dur. máx.")}</label><input className="input" type="number" inputMode="numeric" value={form.max_duration} onChange={e => set('max_duration', e.target.value)} placeholder="min" /></div>
           </div>
           <div><label className="label">{tx("Ficha en BoardGameGeek (opcional)")}</label>
             <input className="input" value={form.bgg_id} onChange={e => set('bgg_id', e.target.value)}

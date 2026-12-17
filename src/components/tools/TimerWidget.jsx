@@ -129,11 +129,11 @@ export default function TimerWidget() {
           </div>
           {showCustom && (
             <div className="flex items-center gap-2 justify-center animate-fade-in">
-              <input type="number" min={0} max={99} placeholder="min" value={customMin}
+              <input type="number" inputMode="numeric" min={0} max={99} placeholder="min" aria-label={tx("Minutos")} value={customMin}
                 onChange={e => setCustomMin(e.target.value)}
                 className="input w-16 text-center" />
               <span className="text-xogun-muted text-sm">:</span>
-              <input type="number" min={0} max={59} placeholder="seg" value={customSec}
+              <input type="number" inputMode="numeric" min={0} max={59} placeholder="seg" aria-label={tx("Segundos")} value={customSec}
                 onChange={e => setCustomSec(e.target.value)}
                 className="input w-16 text-center" />
               <button onClick={applyCustom} className="btn-secondary text-xs px-3">{tx("Usar")}</button>

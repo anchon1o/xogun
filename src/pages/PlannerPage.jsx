@@ -400,7 +400,7 @@ export default function PlannerPage() {
             <p className="label">{tx("Cantos sodes?")}</p>
             <div className="flex items-center gap-2">
               <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => Math.max(1, (Number(p) || 1) - 1))} aria-label={tx("Menos")}>−</button>
-              <input className="input w-16 text-center text-lg font-display" type="number" min={1} max={30}
+              <input className="input w-16 text-center text-lg font-display" type="number" inputMode="numeric" min={1} max={30} aria-label={tx("Persoas")}
                 value={people} onChange={e => setPeople(e.target.value)} />
               <button className="btn-secondary w-11 h-11 text-lg" onClick={() => setPeople(p => (Number(p) || 0) + 1)} aria-label={tx("Máis")}>+</button>
             </div>
