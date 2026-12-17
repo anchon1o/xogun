@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Check, Gauge, Star, Split, Tag, X, Send } from 'lucide-react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -14,6 +14,7 @@ import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import useEscapeKey from '../hooks/useEscapeKey'
 import { tx, locale } from '../i18n'
+import { shareOrCopy, canNativeShare } from '../lib/share'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -378,9 +379,11 @@ export default function PlannerPage() {
   const defaultGroupId = groups.find(g => g.id === fromGroup)?.id || groups.find(groupSelected)?.id
 
   async function copyText() {
-    const lines = selectedItems.map(it => `• ${it.game.name} (${playersLabel(it.game)} xog., ${fmtMins(it.mins)}) — leva ${it.owners.join(', ')}`)
+    const lines = selectedItems.map(it => `• ${it.game.name} (${tx("{0} xog.", playersLabel(it.game))}, ${fmtMins(it.mins)}) — ${tx("leva {0}", it.owners.join(', '))}`)
     const text = `${tx("🎲 Xogos para {0}", planLabel)}\n${lines.join('\n')}`
-    try { await navigator.clipboard.writeText(text); toast.success(tx("Copiado: pégao no grupo")) } catch { toast.error(tx("Non se puido copiar")) }
+    const r = await shareOrCopy(text, { title: tx("Que xogamos?") })
+    if (r === 'copied') toast.success(tx("Copiado: pégao no grupo"))
+    else if (r === 'failed') toast.error(tx("Non se puido copiar"))
   }
 
   return (
@@ -545,7 +548,9 @@ export default function PlannerPage() {
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length === 1 ? tx("1 escollido") : tx("{0} escollidos", selectedItems.length)}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>
-            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5"><Copy size={13} /> {tx("Copiar")}</button>
+            <button onClick={copyText} className="btn-secondary text-xs flex items-center gap-1.5">
+              {canNativeShare() ? <><Share2 size={13} /> {tx("Compartir")}</> : <><Copy size={13} /> {tx("Copiar")}</>}
+            </button>
             {groups.length > 0 && (
               <button onClick={() => setSending(true)} className="btn-secondary text-xs flex items-center gap-1.5"><Send size={13} /> {tx("Mandar ao grupo")}</button>
             )}

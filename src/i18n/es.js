@@ -1371,4 +1371,10 @@ export default {
   "Amosar o contrasinal": "Mostrar la contraseña",
   "Non hai conexión. Comproba a rede e volve tentalo.": "No hay conexión. Comprueba la red y vuelve a intentarlo.",
   "Demasiados intentos. Agarda un minuto e volve tentalo.": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+  // M11 compartir
+  "Copiar o código": "Copiar el código",
+  "Compartir a ligazón": "Compartir el enlace",
+  "Compartir convite": "Compartir invitación",
+  "leva {0}": "lo lleva {0}",
+  "Copiado": "Copiado",
 }

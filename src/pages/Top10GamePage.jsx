@@ -6,6 +6,7 @@ import { useToast } from '../contexts/ToastContext'
 import { useTop10Game, createTop10Game } from '../hooks/useTop10Game'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { tx } from '../i18n'
+import { shareOrCopy, copyText } from '../lib/share'
 
 const LAST_CODE_KEY = 'xogun-last-top10-code'
 function saveLastCode(code) { try { localStorage.setItem(LAST_CODE_KEY, code) } catch {} }
@@ -119,16 +120,17 @@ function RoomScreen({ code }) {
 
   const { game, players, isHost, isJudge, myAnswer, roundAnswers, answeredCount, nonJudgePlayers, allSubmitted, rankOrder, leaderboard } = t
 
-  function copyCode() {
-    navigator.clipboard?.writeText(code)
+  async function copyCode() {
+    if (!(await copyText(code))) { toast.error(tx("Non se puido copiar")); return }
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
-  function shareLink() {
+  async function shareLink() {
     const url = `${window.location.origin}/top10/${code}`
-    navigator.clipboard?.writeText(url)
-    toast.success(tx("Enlace copiado — compárteo cos xogadores"))
+    const r = await shareOrCopy(url)
+    if (r === 'copied') toast.success(tx("Enlace copiado — compárteo cos xogadores"))
+    else if (r === 'failed') toast.error(tx("Non se puido copiar"))
   }
 
   async function handleStart() {
@@ -179,8 +181,8 @@ function RoomScreen({ code }) {
         {game?.round > 0 && <p className="text-xogun-muted text-xs">{tx("Rolda")} {game.round}</p>}
         <div className="flex items-center justify-center gap-2 mt-2">
           <span className="font-display text-2xl tracking-widest text-xogun-accent">{code}</span>
-          <button onClick={copyCode} className="text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
-          <button onClick={shareLink} className="text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
+          <button onClick={copyCode} aria-label={tx("Copiar o código")} className="p-1.5 -m-1 text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
+          <button onClick={shareLink} aria-label={tx("Compartir a ligazón")} className="p-1.5 -m-1 text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
         </div>
         {copied && <p className="text-xogun-accent text-[10px]">{tx("Código copiado")}</p>}
       </div>

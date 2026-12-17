@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
-import { Plus, LogIn, Copy, Users, Search, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
+import { Plus, LogIn, Copy, Share2, Users, Search, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useGroups, useSharedLibrary, displayName } from '../hooks/useGroups'
@@ -13,6 +13,7 @@ import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import GroupProposals from '../components/groups/GroupProposals'
 import { tx } from '../i18n'
+import { shareOrCopy, canNativeShare } from '../lib/share'
 
 const EMOJIS = ['🎲', '♟️', '🃏', '🐉', '🍻', '🏡', '🎉', '🧩', '⚔️', '🌊']
 
@@ -20,8 +21,10 @@ function inviteText(g) {
   return tx("Únete ao grupo «{0}» en Xōgun: entra en {1}/grupos e pon o código {2}", g.name, window.location.origin, g.code)
 }
 
-async function copy(text, toast, ok = 'Copiado') {
-  try { await navigator.clipboard.writeText(text); toast.success(ok) } catch { toast.error(tx("Non se puido copiar")) }
+async function copy(text, toast, ok = tx("Copiado"), title) {
+  const r = await shareOrCopy(text, { title })
+  if (r === 'copied') toast.success(ok)
+  else if (r === 'failed') toast.error(tx("Non se puido copiar"))
 }
 
 // ── Lista de grupos + crear / entrar ──────────────────────────────────────────
@@ -148,8 +151,10 @@ function GroupDetail({ group, userId, actions }) {
           <p className="text-xs text-xogun-muted">{tx("Código para entrar")}</p>
           <p className="font-mono text-2xl tracking-[0.3em] text-xogun-accent">{group.code}</p>
         </div>
-        <button onClick={() => copy(inviteText(group), toast, tx("Convite copiado: pégao no grupo de WhatsApp"))} className="btn-secondary text-xs flex items-center gap-1.5">
-          <Copy size={13} /> {tx("Copiar convite")}
+        <button onClick={() => copy(inviteText(group), toast, tx("Convite copiado: pégao no grupo de WhatsApp"), group.name)} className="btn-secondary text-xs flex items-center gap-1.5">
+          {canNativeShare()
+            ? <><Share2 size={13} /> {tx("Compartir convite")}</>
+            : <><Copy size={13} /> {tx("Copiar convite")}</>}
         </button>
         {group.isAdmin && (
           <button onClick={async () => {

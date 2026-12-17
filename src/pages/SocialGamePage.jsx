@@ -11,6 +11,7 @@ import { SOCIAL_PRESETS, buildRolePool, getRoleInfo } from '../lib/socialGamePre
 import { UserAvatar } from '../hooks/useAvatars'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { tx } from '../i18n'
+import { shareOrCopy, copyText } from '../lib/share'
 
 const TEAM_COLORS = { good: '#6ec87e', evil: '#c86e6e', neutral: '#c8a96e' }
 
@@ -395,15 +396,16 @@ function RoomScreen({ code }) {
 
   const { game, players, myPlayer, myRole, myVote, tally, isHost } = social
 
-  function copyCode() {
-    navigator.clipboard?.writeText(code)
+  async function copyCode() {
+    if (!(await copyText(code))) { toast.error(tx("Non se puido copiar")); return }
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
-  function shareLink() {
+  async function shareLink() {
     const url = `${window.location.origin}/social/${code}`
-    navigator.clipboard?.writeText(url)
-    toast.success(tx("Enlace copiado — compárteo cos xogadores"))
+    const r = await shareOrCopy(url)
+    if (r === 'copied') toast.success(tx("Enlace copiado — compárteo cos xogadores"))
+    else if (r === 'failed') toast.error(tx("Non se puido copiar"))
   }
 
   async function handleClaim(playerId) {
@@ -460,8 +462,8 @@ function RoomScreen({ code }) {
         <h1 className="font-display text-xl text-xogun-text">{game.name || tx("Partida social")}</h1>
         <div className="flex items-center justify-center gap-2 mt-2">
           <span className="font-display text-2xl tracking-widest text-xogun-accent">{code}</span>
-          <button onClick={copyCode} className="text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
-          <button onClick={shareLink} className="text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
+          <button onClick={copyCode} aria-label={tx("Copiar o código")} className="p-1.5 -m-1 text-xogun-muted hover:text-xogun-accent"><Copy size={15} /></button>
+          <button onClick={shareLink} aria-label={tx("Compartir a ligazón")} className="p-1.5 -m-1 text-xogun-muted hover:text-xogun-accent"><Share2 size={15} /></button>
         </div>
         {copied && <p className="text-xogun-accent text-[10px]">{tx("Código copiado")}</p>}
       </div>
@@ -507,7 +509,7 @@ function RoomScreen({ code }) {
         <div className="flex gap-2">
           <input className="input flex-1" placeholder={tx("Engadir outro xogador...")} value={newSlotName}
             onChange={e => setNewSlotName(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddSlot()} />
-          <button onClick={handleAddSlot} className="btn-secondary px-3"><Plus size={14} /></button>
+          <button onClick={handleAddSlot} aria-label={tx("Engadir xogador")} className="btn-secondary px-3"><Plus size={14} /></button>
         </div>
       )}
 
