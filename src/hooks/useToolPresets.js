@@ -33,10 +33,10 @@ export function useToolPresets(gameId, userId) {
     setLoading(false)
   }
 
-  async function createPreset(uid, name, config) {
+  async function createPreset(uid, name, config, { approved = false } = {}) {
     const { data, error } = await supabase
       .from('score_templates')
-      .insert({ game_id: gameId, name, config, created_by: uid, approved: false })
+      .insert({ game_id: gameId, name, config, created_by: uid, approved: !!approved })
       .select().single()
     if (!error) fetch()
     return { data, error }

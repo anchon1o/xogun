@@ -234,7 +234,7 @@ export default {
   "Dá unha pista sen dicir o número": "Da una pista sin decir el número",
   "Dálle a túa nota, aínda que non o teñas": "Dale tu nota, aunque no lo tengas",
   "Editar xogo": "Editar juego",
-  "Efectos de sonido curtos — soan á vez que a música, sen interromperse mutuamente.": "Efectos de sonido cortos — suenan a la vez que la música, sin interrumpirse mutuamente.",
+  "Efectos de son curtos — soan á vez que a música, sen interromperse mutuamente.": "Efectos de sonido cortos — suenan a la vez que la música, sin interrumpirse mutuamente.",
   "Eliminar \"{0}\"?": "¿Eliminar \"{0}\"?",
   "Eliminar a lista \"{0}\"?": "¿Eliminar la lista \"{0}\"?",
   "Eliminar a playlist \"": "¿Eliminar la playlist \"",
@@ -1423,4 +1423,8 @@ export default {
   "Repartir roles": "Repartir roles",
   "Rol {0}": "Rol {0}",
   "Quitar rol {0}": "Quitar rol {0}",
+  "Categoría {0}": "Categoría {0}",
+  "Quitar a categoría {0}": "Quitar la categoría {0}",
+  "Escribe polo menos unha categoría de puntuación": "Escribe al menos una categoría de puntuación",
+  "Non se puido gardar a plantilla. Téntao de novo.": "No se pudo guardar la plantilla. Inténtalo de nuevo.",
 }
