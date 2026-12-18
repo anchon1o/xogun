@@ -140,7 +140,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M18 Cambiar de páxina: ao entrar noutra páxina (barra inferior, ligazóns, avisos) a pantalla empeza arriba; antes, desde o fondo do catálogo, «Partidas» ou «Ferramentas» abrían xa desprazadas. Co «Atrás» non se toca. O título da pestana (e no selector de apps do móbil e no historial) di a páxina: «Partidas · Xōgun» (`RouteEffects.jsx` en Layout). O menú de usuario (avatar) péchase ao tocar fóra del ou con Escape; antes quedaba aberto por riba da páxina. Comprobado a 390×844 (dec 2026)
 - ✔️ M19 Ferramentas na mesa: no Marcador a papeleira dun xogador está xusto ao lado de «Desfacer» e quitaba o xogador cos seus puntos sen preguntar; agora, se ten puntos, pide confirmación (confirmDialog). «Desfacer» e a papeleira teñen zona táctil maior e «Desfacer» queda apagado se ese xogador non ten puntos; o botón «+» é algo maior. Banco de recursos: a papeleira de cada recurso só se vía co rato (no móbil non había xeito de quitar un recurso); agora vese sempre no móbil, e os −/+ son máis grandes (32 px). Obxectivos, Turnos e Equipos: botóns máis doados de tocar. Nomes para lectores de pantalla en todos estes botóns e campos (puntos de cada xogador, nome, seccións das plantillas ligadas á súa etiqueta). Castelán: «N / M asentos» de Turnos saía en galego. Comprobado a 390×844 (dec 2026)
 - ✔️ M20 Ferramentas que faltaban: en Notas, «Borrar todas as notas» borraba todo dun toque sen preguntar; agora pide confirmación («Borrar as N notas deste xogo?», confirmDialog) e o botón é máis doado de tocar. A caixa de nota ten nome e tecla «Enviar» no teclado (Intro non engade a nota a medio escribir co teclado de acentos/predición). Xogador inicial: as papeleiras dos xogadores e das gravacións de voz, e o ▶️ de escoitar cada gravación, eran moi pequenas e sen nome; agora teñen zona táctil maior e nome para lectores de pantalla; os campos de nome e os modos (Ruleta, Carta…) tamén. Dados: −/+ da cantidade máis grandes (36 px) e con nome. Personaxes: papeleira con nome e zona maior. Botón de pantalla completa con nome. Comprobado a 390×844 (dec 2026)
-
+- ✔️ M21 Repartir roles e configurar sesión: en «Repartir roles» (tamén o modo Mentiroso) cada rol víase ata tocalo outra vez, así que ao pasar o móbil o seguinte podía ver o do anterior; agora só se ve un de cada vez (tocar outro agocha o anterior) e un aviso lémbrao. O repartimento gárdase na sesión (`useToolState`): ao recargar ou bloquear o móbil seguen os mesmos roles (antes perdíanse e había que repartir de novo, co impostor cambiado), sempre agochados. «Novo repartimento» pide confirmación (confirmDialog). Botóns de quitar xogador/rol máis grandes e con nome; «Repartir palabra/roles» traducido enteiro. Configurar sesión de Ferramentas: Intro nun nome pasa ao seguinte (no último engade outro e ponse nel; antes engadía un baleiro sen mover o cursor), tecla «Seguinte» no teclado, X de quitar xogo e xogador con nome e zona táctil maior. Comprobado a 390×844 (dec 2026)
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
 - Ficha: pestanas, explicación con voz, vídeo, disposición na mesa, fundas
@@ -198,12 +198,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Xogos: baixar ata o fondo do catálogo e tocar «Partidas» na barra inferior: debe abrir arriba; «Atrás» volve. Tocar o avatar (menú) e despois fóra: o menú péchase
 - 🧪 Ferramentas → Marcador: apuntar puntos a dous xogadores e tocar a papeleira dun deles: debe preguntar «Quitar a … e os seus puntos?» (sen puntos quítase directamente). Ferramentas → Banco de recursos: no móbil vese a papeleira pequena de cada recurso
 - 🧪 Ferramentas → Notas: escribir dúas notas e tocar «Borrar todas as notas»: debe preguntar antes. Xogador inicial → engadir 3 xogadores e quitar un coa papeleira (doada de tocar co dedo)
+- 🧪 Ferramentas → Repartir roles → «Mentiroso» con 3 nomes → «Repartir palabra»: tocar Ana (ve a palabra) e despois Brais: o de Ana agóchase. Recargar a páxina: os roles seguen (agochados). «Novo repartimento» pregunta antes. Ferramentas → «Nova sesión»: escribir un nome e premer «Seguinte» no teclado: pasa ao seguinte campo
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M21 (Repartir roles: un rol á vista de cada vez e repartimento que non se perde ao recargar; Intro en Configurar sesión, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M20 (Notas pide confirmación antes de borralas todas; botóns de Xogador inicial, Dados e Personaxes máis doados de tocar e con nome, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M19 (Marcador pregunta antes de quitar un xogador con puntos; botóns das ferramentas máis doados de tocar, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M18 (páxina nova empeza arriba, título da pestana por páxina, menú de usuario pechable tocando fóra, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -242,6 +244,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Repartir roles: só se ve un rol de cada vez (ao pasar o móbil non se ve o anterior), o repartimento non se perde ao recargar e «Novo repartimento» pregunta; en «Nova sesión» Intro pasa ao seguinte nome | Dec 2026 |
 | 🧪 Notas: «Borrar todas as notas» pide confirmación; botóns de Xogador inicial (papeleiras, escoitar gravación), Dados (−/+) e Personaxes máis doados de tocar e con nome | Dec 2026 |
 | 🧪 Marcador: pregunta antes de quitar un xogador que ten puntos; botóns de Marcador, Recursos, Obxectivos, Turnos e Equipos máis doados de tocar no móbil (a papeleira dos recursos xa se ve) | Dec 2026 |
 | 🧪 Ao cambiar de páxina a pantalla empeza arriba (antes saía desprazada), título da pestana con nome da páxina e menú do avatar que se pecha tocando fóra | Dec 2026 |

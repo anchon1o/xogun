@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Gamepad2, Plus, X, Users, LayoutList } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
 import { useGameSession } from '../../contexts/GameSessionContext'
@@ -20,7 +20,21 @@ export default function SessionSetup({ onDone, onSkip }) {
   useEffect(() => { setSelectedTemplateId(null) }, [selectedGame?.id])
 
   function updateName(i, val) { setNames(n => n.map((x, j) => j === i ? val : x)) }
-  function addSlot() { setNames(n => [...n, '']) }
+  // Intro nun nome: vai ao seguinte; no último, engade outro e ponse nel
+  const inputRefs = useRef([])
+  const focusNext = useRef(null)
+  useEffect(() => {
+    if (focusNext.current == null) return
+    inputRefs.current[focusNext.current]?.focus()
+    focusNext.current = null
+  }, [names.length])
+  function addSlot() { focusNext.current = names.length; setNames(n => [...n, '']) }
+  function onNameKey(e, i) {
+    if (e.key !== 'Enter' || e.nativeEvent?.isComposing) return
+    e.preventDefault()
+    if (i < names.length - 1) inputRefs.current[i + 1]?.focus()
+    else if (names[i].trim()) addSlot()
+  }
   function removeSlot(i) { setNames(n => n.filter((_, j) => j !== i)) }
 
   function confirm() {
@@ -48,7 +62,7 @@ export default function SessionSetup({ onDone, onSkip }) {
               ? <img src={selectedGame.images[0]} alt="" className="w-8 h-8 rounded object-cover" />
               : <span className="text-lg">🎲</span>}
             <span className="text-sm flex-1">{selectedGame.name}</span>
-            <button onClick={() => setSelectedGame(null)} className="text-xogun-muted hover:text-xogun-red"><X size={14} /></button>
+            <button onClick={() => setSelectedGame(null)} aria-label={tx("Quitar o xogo")} className="text-xogun-muted hover:text-xogun-red p-2 -m-1"><X size={16} /></button>
           </div>
         ) : (
           <>
@@ -94,11 +108,13 @@ export default function SessionSetup({ onDone, onSkip }) {
         <div className="space-y-2">
           {names.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n}
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} aria-label={tx("Xogador {0}", i + 1)} value={n}
+                ref={el => { inputRefs.current[i] = el }}
+                enterKeyHint="next" autoCapitalize="words"
                 onChange={e => updateName(i, e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && addSlot()} />
+                onKeyDown={e => onNameKey(e, i)} />
               {names.length > 1 && (
-                <button onClick={() => removeSlot(i)} className="text-xogun-muted hover:text-xogun-red px-1"><X size={14} /></button>
+                <button onClick={() => removeSlot(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-3 min-w-[40px] flex items-center justify-center"><X size={16} /></button>
               )}
             </div>
           ))}

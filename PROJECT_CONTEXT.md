@@ -227,6 +227,7 @@ Detalle e estados en **BACKLOG.md**.
 - P88 (dec 2026): `RouteEffects` (dentro de Layout) fai scrollTo(0,0) cando cambia a ruta (non os parámetros ?…) e a navegación non é POP, e pon `document.title` = «Páxina · Xōgun» segundo o primeiro segmento (táboa `TITLES`; unha páxina nova engádese alí). As páxinas que resaltan un elemento desprázanse despois (rAF/timeout), así que non chocan. Menús despregables: pechar con `useEscapeKey` e `pointerdown` fóra.
 - P89 (dec 2026): Nas ferramentas, quitar un xogador que xa ten puntos (Marcador) pide confirmDialog; sen puntos quítase directamente. Botóns de icona nas ferramentas con zona táctil ≥ 28 px e `aria-label`; os que só se ven con hover levan `md:` (no móbil sempre visibles).
 - P90 (dec 2026): Borrar varias cousas dunha vez nas ferramentas (todas as notas, etc.) sempre con confirmDialog; borrar unha soa cousa sen datos importantes pode ir directo. `FullscreenButton` só pon a súa zona táctil (`p-1.5 -m-1.5`) se non se lle pasa `className`.
+- P91 (dec 2026): Ferramentas con información secreta (Repartir roles): só un segredo á vista de cada vez e nunca visible tras recargar (o «visto» vai en useState, non en useToolState); o repartimento si se garda con `useToolState` para non cambialo ao recargar. Volver repartir pide confirmDialog.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

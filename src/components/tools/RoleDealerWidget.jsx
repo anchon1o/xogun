@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Shuffle, Plus, Trash2, EyeOff, RotateCcw, Sparkles } from 'lucide-react'
+import { Shuffle, Plus, Trash2, EyeOff, Eye, RotateCcw, Sparkles } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
+import { useToolState } from '../../hooks/useToolState'
+import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
 
 const PLAYER_COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -28,13 +30,16 @@ export default function RoleDealerWidget() {
   const session = useGameSession()
   const hasSession = session?.hasActiveSession
 
-  const [localNames, setLocalNames] = useState(['', ''])
-  const [roles, setRoles] = useState([''])
-  const [mode, setMode] = useState('roles') // 'roles' | 'word'
-  const [customWords, setCustomWords] = useState('')
-  const [assignments, setAssignments] = useState(null)
-  const [impostorId, setImpostorId] = useState(null)
-  const [revealed, setRevealed] = useState({})
+  // Gárdase na sesión: ao recargar ou bloquear o móbil o repartimento segue igual
+  // (se se perdese, habería que repartir outra vez e o impostor cambiaría).
+  const [localNames, setLocalNames] = useToolState('roles.names', ['', ''])
+  const [roles, setRoles] = useToolState('roles.list', [''])
+  const [mode, setMode] = useToolState('roles.mode', 'roles') // 'roles' | 'word'
+  const [customWords, setCustomWords] = useToolState('roles.words', '')
+  const [assignments, setAssignments] = useToolState('roles.deal', null)
+  // Só un rol á vista de cada vez, e nunca despois de recargar: así, ao pasar o móbil,
+  // o seguinte non ve o rol do anterior.
+  const [revealedId, setRevealedId] = useState(null)
 
   const players = hasSession
     ? playersFromSession(session.players)
@@ -62,8 +67,7 @@ export default function RoleDealerWidget() {
     const result = {}
     players.forEach((p, i) => { result[p.id] = trimmed[i] })
     setAssignments(result)
-    setImpostorId(null)
-    setRevealed({})
+    setRevealedId(null)
   }
 
   function dealWordGame() {
@@ -79,20 +83,20 @@ export default function RoleDealerWidget() {
         : `🗝️ ${word}`
     })
     setAssignments(result)
-    setImpostorId(impostor.id)
-    setRevealed({})
+    setRevealedId(null)
   }
 
   function deal() { mode === 'word' ? dealWordGame() : dealRoles() }
 
   function toggleReveal(playerId) {
-    setRevealed(r => ({ ...r, [playerId]: !r[playerId] }))
+    setRevealedId(id => (id === playerId ? null : playerId))
   }
 
-  function reset() {
+  async function reset() {
+    const ok = await confirmDialog(tx("Repartir de novo? Os roles actuais pérdense."), { confirmLabel: tx("Novo repartimento") })
+    if (!ok) return
     setAssignments(null)
-    setImpostorId(null)
-    setRevealed({})
+    setRevealedId(null)
   }
 
   if (!assignments) {
@@ -107,9 +111,9 @@ export default function RoleDealerWidget() {
             <label className="label">{tx("Xogadores")}</label>
             {localNames.map((n, i) => (
               <div key={i} className="flex gap-2">
-                <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
+                <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} aria-label={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
                 {localNames.length > 2 && (
-                  <button onClick={() => removePlayerSlot(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
+                  <button onClick={() => removePlayerSlot(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-3 min-w-[40px] flex items-center justify-center"><Trash2 size={14} /></button>
                 )}
               </div>
             ))}
@@ -141,7 +145,7 @@ export default function RoleDealerWidget() {
               </p>
             </div>
             <label className="label">{tx("Palabras personalizadas (opcional)")}</label>
-            <input className="input" placeholder={tx("Praia, Piano, Dragón... (separadas por comas)")}
+            <input className="input" aria-label={tx("Palabras personalizadas (opcional)")} placeholder={tx("Praia, Piano, Dragón... (separadas por comas)")}
               value={customWords} onChange={e => setCustomWords(e.target.value)} />
             <p className="text-xogun-muted text-[11px]">{tx("Se o deixas baleiro, úsase un banco de palabras xa incluído.")}</p>
           </div>
@@ -150,9 +154,9 @@ export default function RoleDealerWidget() {
             <label className="label">{tx("Roles a repartir")}</label>
             {roles.map((r, i) => (
               <div key={i} className="flex gap-2">
-                <input className="input flex-1" placeholder={tx("Nome do rol...")} value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
+                <input className="input flex-1" placeholder={tx("Nome do rol...")} aria-label={tx("Rol {0}", i + 1)} value={r} onChange={e => updateRoleSlot(i, e.target.value)} />
                 {roles.length > 1 && (
-                  <button onClick={() => removeRoleSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
+                  <button onClick={() => removeRoleSlot(i)} aria-label={tx("Quitar rol {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-3 min-w-[40px] flex items-center justify-center"><Trash2 size={14} /></button>
                 )}
               </div>
             ))}
@@ -166,7 +170,7 @@ export default function RoleDealerWidget() {
         <button onClick={deal}
           disabled={mode === 'word' ? players.length < 3 : (players.length < 2 || roles.every(r => !r.trim()))}
           className="btn-primary flex items-center gap-2 disabled:opacity-50">
-          <Shuffle size={15} /> {tx("Repartir")} {mode === 'word' ? 'palabra' : 'roles'}
+          <Shuffle size={15} /> {mode === 'word' ? tx("Repartir palabra") : tx("Repartir roles")}
         </button>
       </div>
     )
@@ -175,19 +179,29 @@ export default function RoleDealerWidget() {
   return (
     <div className="space-y-4">
       <p className="text-xogun-muted text-xs">{tx("Cada xogador debe premer no seu nome para ver o seu rol en privado.")}</p>
+      <p className="text-xogun-muted text-[11px]">{tx("Toca outra vez para agochalo antes de pasar o móbil. Só se ve un rol de cada vez.")}</p>
       <div className="space-y-2">
-        {players.map(p => (
-          <button key={p.id} onClick={() => toggleReveal(p.id)}
-            className="w-full card flex items-center gap-3 text-left hover:border-xogun-accent/50 transition-colors">
-            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
-            <span className="text-sm font-medium flex-1">{p.name}</span>
-            {revealed[p.id] ? (
-              <span className="font-display text-sm text-xogun-accent text-right max-w-[60%]">{assignments[p.id]}</span>
-            ) : (
-              <EyeOff size={14} className="text-xogun-muted" />
-            )}
-          </button>
-        ))}
+        {players.map(p => {
+          const shown = revealedId === p.id
+          return (
+            <button key={p.id} onClick={() => toggleReveal(p.id)} aria-pressed={shown}
+              aria-label={shown ? tx("Agochar o rol de {0}", p.name) : tx("Ver o rol de {0}", p.name)}
+              className={`w-full card flex items-center gap-3 text-left min-h-[52px] transition-colors ${shown ? 'border-xogun-accent/60' : 'hover:border-xogun-accent/50'}`}>
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
+              <span className="text-sm font-medium flex-1">{p.name}</span>
+              {shown ? (
+                <>
+                  <span className="font-display text-sm text-xogun-accent text-right max-w-[60%]" aria-live="polite">{assignments[p.id] || tx("Sen rol: repartide de novo")}</span>
+                  <Eye size={14} className="text-xogun-accent flex-shrink-0" aria-hidden="true" />
+                </>
+              ) : (
+                <span className="flex items-center gap-1.5 text-xogun-muted text-[11px]">
+                  {tx("Ver")} <EyeOff size={14} aria-hidden="true" />
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
       <button onClick={reset} className="btn-secondary flex items-center gap-1.5 text-xs">
         <RotateCcw size={12} /> {tx("Novo repartimento")}

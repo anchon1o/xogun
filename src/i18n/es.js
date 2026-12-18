@@ -1414,4 +1414,13 @@ export default {
   "Total: {0} / {1} asentos": "Total: {0} / {1} asientos",
   "Menos equipos": "Menos equipos",
   "Máis equipos": "Más equipos",
+  "Repartir de novo? Os roles actuais pérdense.": "¿Repartir de nuevo? Los roles actuales se pierden.",
+  "Toca outra vez para agochalo antes de pasar o móbil. Só se ve un rol de cada vez.": "Toca otra vez para ocultarlo antes de pasar el móvil. Solo se ve un rol cada vez.",
+  "Agochar o rol de {0}": "Ocultar el rol de {0}",
+  "Ver o rol de {0}": "Ver el rol de {0}",
+  "Sen rol: repartide de novo": "Sin rol: repartid de nuevo",
+  "Repartir palabra": "Repartir palabra",
+  "Repartir roles": "Repartir roles",
+  "Rol {0}": "Rol {0}",
+  "Quitar rol {0}": "Quitar rol {0}",
 }
