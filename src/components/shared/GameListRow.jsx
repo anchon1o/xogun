@@ -55,7 +55,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
       </div>
 
       {rating?.avg > 0 && (
-        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0" title={tx("{0} valoración{1} en Xōgun", rating.count, rating.count !== 1 ? 's' : '')}>
+        <span className="text-xogun-accent text-xs flex items-center gap-0.5 flex-shrink-0" title={rating.count === 1 ? tx("1 valoración en Xōgun") : tx("{0} valoracións en Xōgun", rating.count)}>
           <Star size={11} />{rating.avg.toFixed(1)}
         </span>
       )}

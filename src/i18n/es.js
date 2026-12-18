@@ -1,6 +1,11 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
   "✓ Respondeu": "✓ Ha respondido",
+  "1 valoración en Xōgun": "1 valoración en Xōgun",
+  "{0} valoracións en Xōgun": "{0} valoraciones en Xōgun",
+  "Necesitas polo menos {0} xogadores": "Necesitas al menos {0} jugadores",
+  "1 xogador": "1 jugador",
+  "1 persoa": "1 persona",
   "https://... (PDF ou web da editorial)": "https://... (PDF o web de la editorial)",
   "Engadir imaxe": "Añadir imagen",
   "Engadir vídeo": "Añadir vídeo",

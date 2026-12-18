@@ -48,7 +48,7 @@ function GroupList({ groups, loading, onCreate, onJoin }) {
               <span className="text-3xl" aria-hidden="true">{g.emoji || '🎲'}</span>
               <div className="flex-1 min-w-0">
                 <p className="font-display text-lg truncate">{g.name}</p>
-                <p className="text-xogun-muted text-xs">{g.members.length} persoa{g.members.length !== 1 ? 's' : ''}</p>
+                <p className="text-xogun-muted text-xs">{g.members.length === 1 ? tx("1 persoa") : tx("{0} persoas", g.members.length)}</p>
               </div>
               <div className="flex -space-x-2">
                 {g.members.slice(0, 4).map(m => <UserAvatar key={m.id} profile={m} size={28} className="ring-2 ring-xogun-card rounded-full" />)}

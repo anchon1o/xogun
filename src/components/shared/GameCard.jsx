@@ -108,7 +108,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
             </span>
           )}
           {rating?.avg > 0 && (
-            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent" title={tx("{0} valoración{1} en Xōgun", rating.count, rating.count !== 1 ? 's' : '')}>
+            <span className="flex items-center gap-0.5 ml-auto text-xogun-accent" title={rating.count === 1 ? tx("1 valoración en Xōgun") : tx("{0} valoracións en Xōgun", rating.count)}>
               <Star size={10} />{rating.avg.toFixed(1)}
             </span>
           )}

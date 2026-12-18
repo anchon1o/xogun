@@ -157,7 +157,7 @@ export default function GameListsPanel({ userId }) {
               <span className="text-2xl flex-shrink-0">{l.emoji}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{l.name}</p>
-                <p className="text-xogun-muted text-xs">{l.game_list_items?.[0]?.count || 0} xogos</p>
+                <p className="text-xogun-muted text-xs">{(l.game_list_items?.[0]?.count || 0) === 1 ? tx("1 xogo") : tx("{0} xogos", l.game_list_items?.[0]?.count || 0)}</p>
               </div>
             </button>
           ))}

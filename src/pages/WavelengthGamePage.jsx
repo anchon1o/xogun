@@ -164,7 +164,7 @@ function RoomScreen({ code }) {
       {game?.status === 'waiting' && (
         <div className="card text-center space-y-3">
           <p className="text-xogun-muted text-sm">
-            {players.length} xogador{players.length !== 1 ? 'es' : ''} {tx("na sala. Agardando a que o anfitrión inicie.")}
+            {players.length === 1 ? tx("1 xogador") : tx("{0} xogadores", players.length)} {tx("na sala. Agardando a que o anfitrión inicie.")}
           </p>
           {isHost && (
             <button onClick={handleStartGame} disabled={players.length < 2}

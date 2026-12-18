@@ -183,7 +183,7 @@ function CreateGameScreen({ onBack }) {
           <Plus size={12} /> {tx("Engadir rol")}
         </button>
         <p className={`text-[11px] ${countsMatch ? 'text-xogun-accent' : 'text-xogun-red'}`}>
-          {validRoles.length} {tx("roles /")} {validNames.length} xogadores {countsMatch ? '✓' : tx("— deben coincidir")}
+          {validRoles.length} {tx("roles /")} {tx("{0} xogadores", validNames.length)} {countsMatch ? '✓' : tx("— deben coincidir")}
         </p>
       </div>
 

@@ -124,7 +124,7 @@ export default function TeamGeneratorWidget() {
         <Shuffle size={15} /> {tx("Xerar equipos")}
       </button>
       {players.length < numTeams && (
-        <p className="text-xogun-muted text-xs">{tx("Necesitas polo menos")} {numTeams} xogadores</p>
+        <p className="text-xogun-muted text-xs">{tx("Necesitas polo menos {0} xogadores", numTeams)}</p>
       )}
 
       {teams && (
