@@ -138,6 +138,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ M16 Aviso sen rede (`OfflineBanner.jsx`, dentro da cabeceira fixa): cando o móbil queda sen conexión sae unha franxa vermella «Sen conexión: as ferramentas funcionan; a colección e as partidas non se gardan» (escoita os eventos `online`/`offline` do navegador); ao volver a rede, «Conexión recuperada» 3 s. Anúnciase aos lectores de pantalla (`role="status"`). Así na mesa sábese por que non garda unha partida ou non carga a colección. Comprobado a 390×844 (dec 2026)
 - ✔️ M17 Castelán e plurais: textos que saían sempre en galego ou mal en castelán: «N valoracións en Xōgun» das tarxetas e filas (en castelán dicía «valoracións»), «N xogos» das listas, «N persoas» na lista de Grupos, «Necesitas polo menos N xogadores» en Equipos, e «N xogadores» nas salas de Xogo social, Escala e Top 10 (singular «1 xogador» / «1 persoa» / «1 xogo»). Revisión automática de todos os tx() sen entrada en `es.js`: o resto son palabras iguais nas dúas linguas. Sen feedback aberto en Admin (dec 2026)
 - ✔️ M18 Cambiar de páxina: ao entrar noutra páxina (barra inferior, ligazóns, avisos) a pantalla empeza arriba; antes, desde o fondo do catálogo, «Partidas» ou «Ferramentas» abrían xa desprazadas. Co «Atrás» non se toca. O título da pestana (e no selector de apps do móbil e no historial) di a páxina: «Partidas · Xōgun» (`RouteEffects.jsx` en Layout). O menú de usuario (avatar) péchase ao tocar fóra del ou con Escape; antes quedaba aberto por riba da páxina. Comprobado a 390×844 (dec 2026)
+- ✔️ M19 Ferramentas na mesa: no Marcador a papeleira dun xogador está xusto ao lado de «Desfacer» e quitaba o xogador cos seus puntos sen preguntar; agora, se ten puntos, pide confirmación (confirmDialog). «Desfacer» e a papeleira teñen zona táctil maior e «Desfacer» queda apagado se ese xogador non ten puntos; o botón «+» é algo maior. Banco de recursos: a papeleira de cada recurso só se vía co rato (no móbil non había xeito de quitar un recurso); agora vese sempre no móbil, e os −/+ son máis grandes (32 px). Obxectivos, Turnos e Equipos: botóns máis doados de tocar. Nomes para lectores de pantalla en todos estes botóns e campos (puntos de cada xogador, nome, seccións das plantillas ligadas á súa etiqueta). Castelán: «N / M asentos» de Turnos saía en galego. Comprobado a 390×844 (dec 2026)
 
 ### 📱 Para probar no móbil (o máis importante marcado 🧪)
 - Engadir un xogo con «Engadir xogo» (buscar por nome e por ligazón de BGG) e en modo «Varios»
@@ -194,12 +195,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Modo avión cunha páxina aberta: debe saír arriba a franxa vermella «Sen conexión…» e o Marcador ou o Temporizador seguen funcionando; ao quitar o modo avión sae «Conexión recuperada» uns segundos
 - 🧪 Coa app en castelán: Grupos → a lista debe dicir «3 personas»; Xogos → listas «5 juegos»; manter o dedo/rato sobre a estrela dunha tarxeta: «2 valoraciones en Xōgun»
 - 🧪 Xogos: baixar ata o fondo do catálogo e tocar «Partidas» na barra inferior: debe abrir arriba; «Atrás» volve. Tocar o avatar (menú) e despois fóra: o menú péchase
+- 🧪 Ferramentas → Marcador: apuntar puntos a dous xogadores e tocar a papeleira dun deles: debe preguntar «Quitar a … e os seus puntos?» (sen puntos quítase directamente). Ferramentas → Banco de recursos: no móbil vese a papeleira pequena de cada recurso
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- Melloras pequenas: M19 (Marcador pregunta antes de quitar un xogador con puntos; botóns das ferramentas máis doados de tocar, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M18 (páxina nova empeza arriba, título da pestana por páxina, menú de usuario pechable tocando fóra, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M17 (castelán e plurais que quedaban en galego, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M16 (aviso «Sen conexión» na cabeceira, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -236,6 +239,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Marcador: pregunta antes de quitar un xogador que ten puntos; botóns de Marcador, Recursos, Obxectivos, Turnos e Equipos máis doados de tocar no móbil (a papeleira dos recursos xa se ve) | Dec 2026 |
 | 🧪 Ao cambiar de páxina a pantalla empeza arriba (antes saía desprazada), título da pestana con nome da páxina e menú do avatar que se pecha tocando fóra | Dec 2026 |
 | 🧪 Castelán: «N valoraciones», «N juegos», «N personas» e «N jugadores» que saían en galego ou mal | Dec 2026 |
 | 🧪 Aviso «Sen conexión» arriba cando o móbil queda sen rede (as ferramentas seguen funcionando) e «Conexión recuperada» ao volver | Dec 2026 |

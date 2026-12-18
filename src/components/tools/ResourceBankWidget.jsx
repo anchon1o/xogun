@@ -78,7 +78,8 @@ export default function ResourceBankWidget() {
             <span>{res.icon}</span>
             <span className="text-xs text-xogun-text">{res.name}</span>
             {resources.length > 1 && (
-              <button onClick={() => removeResource(res.id)} className="text-xogun-muted hover:text-xogun-red opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={() => removeResource(res.id)} aria-label={tx("Quitar {0}", res.name)}
+                className="text-xogun-muted hover:text-xogun-red p-1.5 -m-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                 <Trash2 size={10} />
               </button>
             )}
@@ -91,7 +92,7 @@ export default function ResourceBankWidget() {
 
       {showAddResource && (
         <div className="card flex items-center gap-2 animate-fade-in">
-          <select className="input w-20" value={newResourceIcon} onChange={e => setNewResourceIcon(e.target.value)}>
+          <select className="input w-20" aria-label={tx("Icona")} value={newResourceIcon} onChange={e => setNewResourceIcon(e.target.value)}>
             {RESOURCE_ICONS.map(i => <option key={i} value={i}>{i}</option>)}
           </select>
           <input className="input flex-1" placeholder={tx("Nome do recurso")} value={newResourceName}
@@ -111,13 +112,13 @@ export default function ResourceBankWidget() {
               {resources.map(res => (
                 <div key={res.id} className="flex items-center gap-1.5 bg-xogun-surface rounded-lg px-2 py-1.5">
                   <span className="text-sm">{res.icon}</span>
-                  <button onClick={() => adjust(p.id, res.id, -1)} className="w-6 h-6 rounded flex items-center justify-center text-xogun-muted hover:text-xogun-text hover:bg-xogun-card transition-colors">
+                  <button onClick={() => adjust(p.id, res.id, -1)} aria-label={tx("{0}: un {1} menos", p.name, res.name)} className="w-8 h-8 rounded flex items-center justify-center text-xogun-muted hover:text-xogun-text hover:bg-xogun-card transition-colors">
                     <Minus size={12} />
                   </button>
                   <span className="font-display text-base font-bold w-6 text-center" style={{ color: p.color }}>
                     {getCount(p.id, res.id)}
                   </span>
-                  <button onClick={() => adjust(p.id, res.id, 1)} className="w-6 h-6 rounded flex items-center justify-center text-xogun-muted hover:text-xogun-text hover:bg-xogun-card transition-colors">
+                  <button onClick={() => adjust(p.id, res.id, 1)} aria-label={tx("{0}: un {1} máis", p.name, res.name)} className="w-8 h-8 rounded flex items-center justify-center text-xogun-muted hover:text-xogun-text hover:bg-xogun-card transition-colors">
                     <Plus size={12} />
                   </button>
                 </div>

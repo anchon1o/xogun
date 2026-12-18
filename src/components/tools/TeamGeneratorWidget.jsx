@@ -81,7 +81,7 @@ export default function TeamGeneratorWidget() {
             <div key={i} className="flex gap-2">
               <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
-                <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
+                <button onClick={() => removePlayer(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
               )}
             </div>
           ))}
@@ -94,9 +94,9 @@ export default function TeamGeneratorWidget() {
       <div className="flex items-center gap-3">
         <label className="text-xogun-muted text-xs uppercase tracking-wider">{tx("Nº de equipos")}</label>
         <div className="flex items-center gap-2">
-          <button onClick={() => setNumTeams(n => Math.max(2, n - 1))} className="w-7 h-7 rounded-lg bg-xogun-surface border border-xogun-border text-xogun-text">−</button>
+          <button onClick={() => setNumTeams(n => Math.max(2, n - 1))} aria-label={tx("Menos equipos")} className="w-7 h-7 rounded-lg bg-xogun-surface border border-xogun-border text-xogun-text">−</button>
           <span className="font-display font-bold w-6 text-center">{numTeams}</span>
-          <button onClick={() => setNumTeams(n => Math.min(4, n + 1))} className="w-7 h-7 rounded-lg bg-xogun-surface border border-xogun-border text-xogun-text">+</button>
+          <button onClick={() => setNumTeams(n => Math.min(4, n + 1))} aria-label={tx("Máis equipos")} className="w-7 h-7 rounded-lg bg-xogun-surface border border-xogun-border text-xogun-text">+</button>
         </div>
       </div>
 

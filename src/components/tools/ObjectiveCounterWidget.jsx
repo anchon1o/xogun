@@ -102,15 +102,16 @@ export default function ObjectiveCounterWidget() {
                     const done = isDone(p.id, obj.id)
                     return (
                       <button key={p.id} onClick={() => toggle(p.id, obj.id)}
-                        title={p.name}
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${done ? 'border-transparent' : 'border-xogun-border bg-xogun-surface'}`}
+                        title={p.name} aria-label={`${p.name}: ${obj.name}`} aria-pressed={done}
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all ${done ? 'border-transparent' : 'border-xogun-border bg-xogun-surface'}`}
                         style={done ? { backgroundColor: p.color, color: '#181206' } : {}}>
                         {done ? <Check size={13} /> : <span className="text-[9px] text-xogun-muted">{p.name[0]}</span>}
                       </button>
                     )
                   })}
                 </div>
-                <button onClick={() => removeObjective(obj.id)} className="text-xogun-muted hover:text-xogun-red flex-shrink-0"><Trash2 size={13} /></button>
+                <button onClick={() => removeObjective(obj.id)} aria-label={tx("Quitar {0}", obj.name)}
+                  className="text-xogun-muted hover:text-xogun-red flex-shrink-0 p-2 -m-1"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>

@@ -225,6 +225,7 @@ Detalle e estados en **BACKLOG.md**.
 - P86 (dec 2026): Movemento reducido: `@media (prefers-reduced-motion: reduce)` en `index.css` deixa animacións e transicións a 0,01 ms (agás `animate-spin`). Desprazamentos por código sempre con `behavior: scrollBehavior()` (`src/lib/motion.js`), nunca `'smooth'` directamente.
 - P87 (dec 2026): Sen rede, `OfflineBanner` (dentro da cabeceira de `Layout`) avisa cos eventos `online`/`offline`. Os cambios feitos sen rede NON se gardan nin se poñen en cola (só as ferramentas, en localStorage); o texto do aviso non debe prometer que se gardarán despois.
 - P88 (dec 2026): `RouteEffects` (dentro de Layout) fai scrollTo(0,0) cando cambia a ruta (non os parámetros ?…) e a navegación non é POP, e pon `document.title` = «Páxina · Xōgun» segundo o primeiro segmento (táboa `TITLES`; unha páxina nova engádese alí). As páxinas que resaltan un elemento desprázanse despois (rAF/timeout), así que non chocan. Menús despregables: pechar con `useEscapeKey` e `pointerdown` fóra.
+- P89 (dec 2026): Nas ferramentas, quitar un xogador que xa ten puntos (Marcador) pide confirmDialog; sen puntos quítase directamente. Botóns de icona nas ferramentas con zona táctil ≥ 28 px e `aria-label`; os que só se ven con hover levan `md:` (no móbil sempre visibles).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

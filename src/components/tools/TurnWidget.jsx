@@ -213,14 +213,14 @@ export default function TurnWidget() {
               <div key={key} className="flex items-center justify-between text-xs">
                 <span className="text-xogun-muted">{label}</span>
                 <div className="flex items-center gap-1.5">
-                  <button onClick={() => adjustSide(key, -1)} className="w-5 h-5 rounded bg-xogun-surface flex items-center justify-center"><Minus size={10} /></button>
+                  <button onClick={() => adjustSide(key, -1)} aria-label={tx("{0}: un menos", label)} className="w-7 h-7 rounded bg-xogun-surface flex items-center justify-center"><Minus size={10} /></button>
                   <span className="w-4 text-center">{distribution?.[key] ?? 0}</span>
-                  <button onClick={() => adjustSide(key, 1)} className="w-5 h-5 rounded bg-xogun-surface flex items-center justify-center"><Plus size={10} /></button>
+                  <button onClick={() => adjustSide(key, 1)} aria-label={tx("{0}: un máis", label)} className="w-7 h-7 rounded bg-xogun-surface flex items-center justify-center"><Plus size={10} /></button>
                 </div>
               </div>
             ))}
             <p className={`text-[10px] ${distValid ? 'text-xogun-accent' : 'text-xogun-red'}`}>
-              {tx("Total:")} {distTotal} / {seats.length} asentos {distValid ? '✓' : tx("(debe cadrar)")}
+              {tx("Total: {0} / {1} asentos", distTotal, seats.length)} {distValid ? '✓' : tx("(debe cadrar)")}
             </p>
           </div>
         )}
@@ -238,7 +238,7 @@ export default function TurnWidget() {
             <div key={i} className="flex gap-2">
               <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
-                <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red transition-colors px-2"><Trash2 size={14} /></button>
+                <button onClick={() => removePlayer(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red transition-colors px-2"><Trash2 size={14} /></button>
               )}
             </div>
           ))}

@@ -109,7 +109,7 @@ export default function RoleDealerWidget() {
               <div key={i} className="flex gap-2">
                 <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayerSlot(i, e.target.value)} />
                 {localNames.length > 2 && (
-                  <button onClick={() => removePlayerSlot(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
+                  <button onClick={() => removePlayerSlot(i)} aria-label={tx("Quitar xogador {0}", i + 1)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
                 )}
               </div>
             ))}

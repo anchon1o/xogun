@@ -89,7 +89,8 @@ export default function MatchNotesWidget() {
                     <Clock size={9} /> {formatTime(note.time)}
                   </p>
                 </div>
-                <button onClick={() => removeNote(note.id)} className="text-xogun-muted hover:text-xogun-red flex-shrink-0">
+                <button onClick={() => removeNote(note.id)} aria-label={tx("Borrar nota")}
+                  className="text-xogun-muted hover:text-xogun-red flex-shrink-0 p-2 -m-1.5">
                   <Trash2 size={13} />
                 </button>
               </div>

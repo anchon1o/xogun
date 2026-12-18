@@ -278,7 +278,13 @@ export default function ScoreWidget() {
     const id = crypto.randomUUID()
     setPlayers(p => [...p, { id, name: tx("Xogador {0}", p.length + 1), scores: [], sections: {}, color: COLORS[p.length % COLORS.length] }])
   }
-  function removePlayer(id) { setPlayers(p => p.filter(x => x.id !== id)) }
+  // Na mesa é doado tocar a papeleira sen querer: se ten puntos, pregunta antes
+  async function removePlayer(id) {
+    const pl = players.find(x => x.id === id)
+    const hasPoints = pl && (pl.scores.length > 0 || Object.values(pl.sections || {}).some(v => v !== '' && v != null))
+    if (hasPoints && !(await confirmDialog(tx("Quitar a {0} e os seus puntos?", pl.name || tx("este xogador")), { confirmLabel: tx("Quitar"), danger: true }))) return
+    setPlayers(p => p.filter(x => x.id !== id))
+  }
   function updateName(id, name) { setPlayers(p => p.map(x => x.id === id ? { ...x, name } : x)) }
 
   // Modo xenérico (rondas)
@@ -461,15 +467,16 @@ export default function ScoreWidget() {
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
                   <input className="bg-transparent text-sm font-medium flex-1 min-w-0 outline-none border-b border-transparent focus:border-xogun-accent text-xogun-text"
-                    value={p.name} onChange={e => updateName(p.id, e.target.value)} />
+                    value={p.name} onChange={e => updateName(p.id, e.target.value)} aria-label={tx("Nome do xogador")} />
                   <span className="font-display text-lg font-bold flex-shrink-0" style={{ color: p.color }}>{total}</span>
-                  <button onClick={() => removePlayer(p.id)} className="text-xogun-muted hover:text-xogun-red transition-colors flex-shrink-0"><Trash2 size={13} /></button>
+                  <button onClick={() => removePlayer(p.id)} aria-label={tx("Quitar a {0}", p.name)}
+                    className="text-xogun-muted hover:text-xogun-red transition-colors flex-shrink-0 p-2 -m-1"><Trash2 size={13} /></button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {sections.map(sec => (
                     <div key={sec.id}>
-                      <label className="text-xogun-muted text-[10px] block mb-0.5">{sec.label}</label>
-                      <input type="number" className="input py-1 text-sm"
+                      <label htmlFor={`sc-${p.id}-${sec.id}`} className="text-xogun-muted text-[10px] block mb-0.5">{sec.label}</label>
+                      <input id={`sc-${p.id}-${sec.id}`} type="number" className="input py-1 text-sm"
                         value={p.sections[sec.id] ?? ''}
                         onChange={e => updateSection(p.id, sec.id, e.target.value)}
                         placeholder="0" />
@@ -489,17 +496,20 @@ export default function ScoreWidget() {
               <div key={p.id} className="flex items-center gap-2 p-2 rounded-xl border border-xogun-border bg-xogun-surface">
                 <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
                 <input className="bg-transparent text-sm font-medium flex-1 min-w-0 outline-none border-b border-transparent focus:border-xogun-accent text-xogun-text"
-                  value={p.name} onChange={e => updateName(p.id, e.target.value)} />
+                  value={p.name} onChange={e => updateName(p.id, e.target.value)} aria-label={tx("Nome do xogador")} />
                 <span className="font-display text-lg font-bold flex-shrink-0" style={{ color: p.color }}>{total}</span>
-                <input type="number" placeholder="+/-"
+                <input type="number" placeholder="+/-" aria-label={tx("Puntos de {0}", p.name)}
                   className="w-16 text-center text-sm bg-xogun-card border border-xogun-border rounded-lg px-2 py-1 text-xogun-text outline-none focus:border-xogun-accent"
                   value={inputs[p.id] || ''}
                   onChange={e => setInputs(i => ({ ...i, [p.id]: e.target.value }))}
                   onKeyDown={e => e.key === 'Enter' && addScore(p.id)} />
-                <button onClick={() => addScore(p.id)} className="w-8 h-8 rounded-lg flex items-center justify-center text-xogun-bg text-sm font-bold flex-shrink-0"
+                <button onClick={() => addScore(p.id)} aria-label={tx("Sumar a {0}", p.name)} className="w-9 h-9 rounded-lg flex items-center justify-center text-xogun-bg text-sm font-bold flex-shrink-0"
                   style={{ background: `linear-gradient(135deg, ${p.color}, ${p.color}99)` }}>+</button>
-                <button onClick={() => undoScore(p.id)} className="text-xogun-muted hover:text-xogun-text transition-colors text-xs px-1" title={tx("Desfacer")}>↩</button>
-                <button onClick={() => removePlayer(p.id)} className="text-xogun-muted hover:text-xogun-red transition-colors"><Trash2 size={13} /></button>
+                <button onClick={() => undoScore(p.id)} disabled={p.scores.length === 0}
+                  aria-label={tx("Desfacer a última de {0}", p.name)} title={tx("Desfacer")}
+                  className="text-xogun-muted hover:text-xogun-text transition-colors text-sm w-7 h-9 flex items-center justify-center flex-shrink-0 disabled:opacity-30">↩</button>
+                <button onClick={() => removePlayer(p.id)} aria-label={tx("Quitar a {0}", p.name)}
+                  className="text-xogun-muted hover:text-xogun-red transition-colors w-7 h-9 flex items-center justify-center flex-shrink-0"><Trash2 size={13} /></button>
               </div>
             )
           })}
