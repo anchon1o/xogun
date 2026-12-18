@@ -28,8 +28,9 @@ export function useFullscreen(containerRef) {
 export default function FullscreenButton({ containerRef, className = '' }) {
   const { isFullscreen, toggle } = useFullscreen(containerRef)
   return (
-    <button onClick={toggle} className={`text-xogun-muted hover:text-xogun-accent transition-colors ${className}`}
-      title={isFullscreen ? tx("Saír de pantalla completa") : tx("Pantalla completa")}>
+    <button onClick={toggle} className={`text-xogun-muted hover:text-xogun-accent transition-colors ${className || 'p-1.5 -m-1.5'}`}
+      title={isFullscreen ? tx("Saír de pantalla completa") : tx("Pantalla completa")}
+      aria-label={isFullscreen ? tx("Saír de pantalla completa") : tx("Pantalla completa")} aria-pressed={isFullscreen}>
       {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
     </button>
   )

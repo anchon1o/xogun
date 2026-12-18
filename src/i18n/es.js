@@ -1,5 +1,14 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "Borrar as {0} notas deste xogo?": "¿Borrar las {0} notas de este juego?",
+  "Borrar": "Borrar",
+  "Nota nova": "Nota nueva",
+  "Escoitar o xogador {0}": "Escuchar al jugador {0}",
+  "Borrar a gravación do xogador {0}": "Borrar la grabación del jugador {0}",
+  "Quitar o xogador {0}": "Quitar al jugador {0}",
+  "Un dado menos": "Un dado menos",
+  "Un dado máis": "Un dado más",
+  "Eliminar o personaxe": "Eliminar el personaje",
   "✓ Respondeu": "✓ Ha respondido",
   "1 valoración en Xōgun": "1 valoración en Xōgun",
   "{0} valoracións en Xōgun": "{0} valoraciones en Xōgun",

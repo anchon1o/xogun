@@ -51,7 +51,8 @@ function CharacterSheet({ character, template, onUpdate, onDelete, onBack }) {
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="btn-ghost text-xs flex items-center gap-1"><ArrowLeft size={13} /> {tx("Volver")}</button>
         <h3 className="font-display text-lg flex-1 truncate" style={{ color: style.accent }}>{style.emoji} {character.name}</h3>
-        <button onClick={async () => { if (await confirmDialog(tx("Eliminar \"{0}\"?", character.name), { confirmLabel: tx("Eliminar"), danger: true })) onDelete(character.id) }} className="text-xogun-muted hover:text-xogun-red">
+        <button onClick={async () => { if (await confirmDialog(tx("Eliminar \"{0}\"?", character.name), { confirmLabel: tx("Eliminar"), danger: true })) onDelete(character.id) }}
+          aria-label={tx("Eliminar o personaxe")} className="text-xogun-muted hover:text-xogun-red p-2 -m-1">
           <Trash2 size={15} />
         </button>
       </div>

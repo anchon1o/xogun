@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Trash2, Clock } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { tx, locale } from '../../i18n'
+import { confirmDialog } from '../shared/ConfirmHost'
 
 const STORAGE_KEY = (gameId) => `xogun-notes-${gameId ?? 'no-game'}`
 
@@ -49,9 +50,10 @@ export default function MatchNotesWidget() {
     setNotes(n => n.filter(x => x.id !== id))
   }
 
-  function clearAll() {
+  async function clearAll() {
     if (notes.length === 0) return
-    setNotes([])
+    const ok = await confirmDialog(tx("Borrar as {0} notas deste xogo?", notes.length), { confirmLabel: tx("Borrar"), danger: true })
+    if (ok) setNotes([])
   }
 
   function formatTime(d) {
@@ -68,7 +70,8 @@ export default function MatchNotesWidget() {
 
       <div className="flex gap-2">
         <input className="input flex-1" placeholder={tx("Escribe unha nota rápida...")} value={draft}
-          onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && addNote()} />
+          onChange={e => setDraft(e.target.value)} enterKeyHint="send" aria-label={tx("Nota nova")}
+          onKeyDown={e => e.key === 'Enter' && !e.nativeEvent.isComposing && addNote()} />
         <button onClick={addNote} disabled={!draft.trim()} className="btn-secondary px-3 disabled:opacity-30" aria-label={tx("Engadir")}>
           <Plus size={14} />
         </button>
@@ -96,7 +99,7 @@ export default function MatchNotesWidget() {
               </div>
             ))}
           </div>
-          <button onClick={clearAll} className="text-xogun-muted hover:text-xogun-red text-xs transition-colors w-full text-center">
+          <button onClick={clearAll} className="text-xogun-muted hover:text-xogun-red text-xs transition-colors w-full text-center py-2">
             {tx("Borrar todas as notas")}
           </button>
         </>

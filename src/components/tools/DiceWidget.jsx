@@ -611,11 +611,11 @@ export default function DiceWidget() {
         <div>
           <div className="text-xogun-muted text-xs font-mono uppercase tracking-wider mb-1">{tx("Cantidade")}</div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setQty(-1)} disabled={ui.qty <= 1 || ui.dieType === 100}
-              className="w-8 h-8 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">−</button>
+            <button onClick={() => setQty(-1)} disabled={ui.qty <= 1 || ui.dieType === 100} aria-label={tx("Un dado menos")}
+              className="w-9 h-9 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">−</button>
             <span className="font-mono font-semibold w-8 text-center">{ui.dieType === 100 ? tx("2×d10") : ui.qty}</span>
-            <button onClick={() => setQty(1)} disabled={ui.qty >= 8 || ui.dieType === 100}
-              className="w-8 h-8 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">+</button>
+            <button onClick={() => setQty(1)} disabled={ui.qty >= 8 || ui.dieType === 100} aria-label={tx("Un dado máis")}
+              className="w-9 h-9 rounded-lg border border-xogun-border bg-xogun-surface text-xogun-text disabled:opacity-30 hover:border-xogun-accent transition-colors">+</button>
           </div>
         </div>
         <div className="flex gap-2 flex-wrap items-end pb-0.5">

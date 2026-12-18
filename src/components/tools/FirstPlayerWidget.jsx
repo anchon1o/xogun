@@ -382,11 +382,13 @@ function VoiceMode() {
         <div className="space-y-1.5">
           {recordings.map((r, i) => (
             <div key={r.id} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-xogun-surface border border-xogun-border">
-              <button onClick={() => playClip(r.id, r.blobUrl)} className="text-xogun-accent flex-shrink-0">
+              <button onClick={() => playClip(r.id, r.blobUrl)} aria-label={tx("Escoitar o xogador {0}", i + 1)}
+                className="text-xogun-accent flex-shrink-0 p-1.5 -m-1">
                 {playingId === r.id ? '🔊' : '▶️'}
               </button>
               <span className="flex-1 text-sm text-left">{tx("Xogador")} {i + 1}</span>
-              <button onClick={() => removeRecording(r.id)} className="text-xogun-muted hover:text-xogun-red"><Trash2 size={12} /></button>
+              <button onClick={() => removeRecording(r.id)} aria-label={tx("Borrar a gravación do xogador {0}", i + 1)}
+                className="text-xogun-muted hover:text-xogun-red p-2 -m-1.5"><Trash2 size={13} /></button>
             </div>
           ))}
         </div>
@@ -440,9 +442,10 @@ export default function FirstPlayerWidget() {
         <div className="space-y-2 max-w-xs mx-auto">
           {localNames.map((n, i) => (
             <div key={i} className="flex gap-2">
-              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
+              <input className="input flex-1" placeholder={tx("Xogador {0}", i + 1)} aria-label={tx("Xogador {0}", i + 1)} value={n} onChange={e => updatePlayer(i, e.target.value)} />
               {localNames.length > 2 && (
-                <button onClick={() => removePlayer(i)} className="text-xogun-muted hover:text-xogun-red px-2"><Trash2 size={13} /></button>
+                <button onClick={() => removePlayer(i)} aria-label={tx("Quitar o xogador {0}", i + 1)}
+                  className="text-xogun-muted hover:text-xogun-red px-2.5 min-h-[36px]"><Trash2 size={14} /></button>
               )}
             </div>
           ))}
@@ -455,7 +458,7 @@ export default function FirstPlayerWidget() {
       {/* Mode selector */}
       <div className="flex rounded-lg overflow-hidden border border-xogun-border w-fit mx-auto flex-wrap">
         {[['roulette', tx("🎡 Ruleta")], ['cards', tx("🃏 Carta máis alta")], ['finger', tx("👆 Último dedo")], ['voice', tx("🎤 Voz")]].map(([m, label]) => (
-          <button key={m} onClick={() => setMode(m)}
+          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
             className={`px-4 py-2 text-sm font-medium transition-colors ${mode === m ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted hover:text-xogun-text bg-xogun-surface'}`}>
             {label}
           </button>
