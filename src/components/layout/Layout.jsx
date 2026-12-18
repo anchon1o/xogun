@@ -1,4 +1,4 @@
-import { useState, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
@@ -8,6 +8,8 @@ import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
 import OfflineBanner from './OfflineBanner'
+import RouteEffects from './RouteEffects'
+import useEscapeKey from '../../hooks/useEscapeKey'
 import LangSelector from '../shared/LangSelector'
 import { tx } from '../../i18n'
 import { PageLoading } from '../../lib/lazyPage.jsx'
@@ -18,6 +20,19 @@ export default function Layout() {
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef(null)
+
+  // O menú de usuario péchase ao tocar fóra del ou con Escape
+  // (antes quedaba aberto por riba da páxina ata volver tocar o avatar)
+  useEscapeKey(() => setUserMenuOpen(false), userMenuOpen)
+  useEffect(() => {
+    if (!userMenuOpen) return
+    const onDown = e => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) setUserMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [userMenuOpen])
 
   async function handleSignOut() {
     await signOut(); navigate('/'); setUserMenuOpen(false)
@@ -41,6 +56,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-xogun-bg">
+      <RouteEffects appName={config.app_name || tx("Xōgun")} />
       <header className="bg-xogun-surface border-b border-xogun-border sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
@@ -67,7 +83,7 @@ export default function Layout() {
               <NotificationBell userId={user.id} />
             )}
             {user ? (
-              <div className="relative">
+              <div className="relative" ref={userMenuRef}>
                 <button onClick={() => setUserMenuOpen(o => !o)} aria-label={tx("Menú de usuario")} aria-expanded={userMenuOpen}
                   className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-xogun-border hover:border-xogun-accent transition-colors">
                   <UserAvatar profile={profile} size={28} />
