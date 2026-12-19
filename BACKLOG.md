@@ -122,10 +122,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 **Fase 12 · Arranxos prioritarios** (Antonio deixou a orde a Claude, dec 2026: primeiro o barato que afecta á mesa)
 - ✔️ 12.1 Ferramentas → «Configurar sesión» (`SessionSetup.jsx`): o catálogo cárgase unha vez ao abrir (`useGames()`) e a busca fíltrao no móbil sen acentos («aval» atopa «Ávalon»), primeiro os que empezan polo texto escrito; xa non hai unha consulta por letra, así que escribir é inmediato aínda con mala cobertura. Mentres carga di «Cargando...» e, se non se puido cargar (sen rede), «Non se puido cargar o catálogo. Podes seguir sen xogo.» en vez de «Sen resultados». Comprobado a 390×844 con datos de proba (dec 2026)
 - ✔️ 12.2 Partidas → Torneos → «Novo torneo» (`Tournaments.jsx`) e Retos (`ChallengesPage.jsx`): catálogo cargado unha vez e filtrado sen acentos («avalon» atopa «Ávalon»), caixa común `SearchInput` (X, tecla «Buscar», Escape baléiraa sen pechar a xanela), «Cargando...»/«Sen resultados» (en Retos antes non dicía nada). X de quitar o xogo con nome e zona táctil maior. Comprobado a 390×844 con datos de proba (dec 2026)
-- ⬜ 12.3 Busca sen acentos en «A miña colección» (`GamesPage.jsx`, modo colección) e na colección doutra persoa (`UserCollectionPage.jsx`), igual ca o catálogo
+- ✔️ 12.3 Busca sen acentos en «A miña colección» (`GamesPage.jsx`) e na colección doutra persoa (`UserCollectionPage.jsx`): «avalon» atopa «Ávalon». Ademais, no catálogo de Xogos a busca xa non volve descargar o catálogo enteiro en cada letra (`useGames` recibe os filtros sen `search` e o nome fíltrase no cliente con `normalizeText`). Fase 12 rematada (dec 2026)
 
 **Fase 13 · Día da quedada** (proposta xa comunicada; aprobada por delegación, dec 2026)
-- ⬜ 13.1 Na sesión do Calendario, botón «Xogar agora»: abre Ferramentas co xogo (ou escoller entre os da quedada) e os que van (rsvp «Vou» + quen a creou) como xogadores
+- ✔️ 13.1 Calendario → botón «▶ Xogar agora · N xogadores» nas sesións do día (mesmo día ou ±12 h da hora): abre Ferramentas cunha sesión nova co xogo e como xogadores quen a creou + os convidados con «Vou». Se a quedada ten varios xogos («Azul · The Mind», das propostas pechadas) búscanse no catálogo polo nome e sae unha xanela «A que xogades agora?» (ou «Sen xogo»). Se había unha sesión aberta en Ferramentas pregunta antes (confirmDialog); con menos de 2 xogadores avisa de engadilos. Comprobado a 390×844 con datos de proba (dec 2026)
 - ⬜ 13.2 Resumo da quedada na páxina do grupo: partidas gardadas ese día polos convidados, quen gañou cada unha
 
 **Fase 14 · Pulido**
@@ -225,12 +225,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Xogos → «As miñas listas» → «Nova lista»: escribir o nome e premer Intro (créase e ábrese). Buscar «azul» e engadir un xogo; «← Volver»: a lista debe dicir «1 xogo». Entrar e eliminala coa papeleira: desaparece sen recargar
 - 🧪 Perfil: borrar o nome e «Gardar cambios»: debe avisar «Escribe un nome para mostrar». Cambiar a cor e gardar. Calendario → «Nova sesión» → buscar «aval» (sen acento) e escoller; a sesión creada di o día da semana. Convidar a alguén: o seu aviso abre a sesión resaltada
 - 🧪 Ferramentas → «Nova sesión» → buscar «aval» (sen acento): sae «Ávalon» ao momento. Partidas → Torneos → «Novo torneo» → buscar un xogo sen acentos e tocar a X para baleirar
+- 🧪 Calendario: crear unha sesión para hoxe (ou pechar unha proposta do grupo con varios xogos para hoxe), marcar «Vou» con outra conta e tocar «Xogar agora»: escoller o xogo e comprobar en Ferramentas o xogo e os nomes. Xogos → «A miña colección» → buscar «avalon» sen acento
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- 12.3 e 13.1 feitas (busca sen acentos na colección e catálogo sen descargas por letra; «Xogar agora» no Calendario, dec 2026). Seguinte paso: 13.2 resumo da quedada na páxina do grupo
 - 12.1 e 12.2 feitas (busca de xogo sen descargar o catálogo en cada letra e sen acentos en Nova sesión, Torneos e Retos, dec 2026). Seguinte paso: 12.3 busca sen acentos en «A miña colección» e na colección doutra persoa
 - Novo plan (dec 2026, orde decidida por Claude por delegación de Antonio): Fase 12 arranxos prioritarios (12.1 busca en Nova sesión de Ferramentas) → Fase 13 «Día da quedada» → Fase 14 pulido. Seguinte paso: 12.1
 - Melloras pequenas: M25 (Perfil avisa se non garda e non admite nome baleiro; Calendario: busca de xogo sen descargar o catálogo en cada letra, día da semana, sen sesións dobres, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
@@ -276,6 +278,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Calendario → «Xogar agora» o día da quedada: abre Ferramentas co xogo (ou escoller entre os da quedada) e os que van como xogadores. Busca sen acentos en «A miña colección» e na doutra persoa; o catálogo xa non se descarga de novo en cada letra | Dec 2026 |
 | 🧪 Busca de xogo máis rápida e sen acentos en Ferramentas → «Nova sesión», «Novo torneo» e Retos (xa non descarga o catálogo en cada letra); aviso se non carga o catálogo sen rede | Dec 2026 |
 | 🧪 Perfil: avisa se non se garda (antes dicía «Gardado» igual) e non deixa o nome baleiro; cores máis doadas de tocar. Calendario: busca de xogo máis rápida e sen acentos, día da semana en cada sesión, sen sesións dobres e o convite abre a sesión | Dec 2026 |
 | 🧪 Listas: eliminar unha lista desaparece sen recargar, «N xogos» ao día ao volver, busca para engadir máis rápida e sen acentos, Intro crea a lista e avisos se algo falla | Dec 2026 |

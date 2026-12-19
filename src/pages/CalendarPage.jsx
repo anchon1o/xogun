@@ -1,6 +1,9 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Calendar, Plus, X, Check, Trash2, Users, CalendarPlus } from 'lucide-react'
+import { useSearchParams, useNavigate } from 'react-router-dom'
+import { Calendar, Plus, X, Check, Trash2, Users, CalendarPlus, Play } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { useGameSession } from '../contexts/GameSessionContext'
+import useEscapeKey from '../hooks/useEscapeKey'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { useAuth } from '../contexts/AuthContext'
 import { useSessionCalendar } from '../hooks/useSessionCalendar'
@@ -156,10 +159,47 @@ function downloadIcs(session) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function SessionCard({ session, userId, onRsvp, onDelete, highlight }) {
+// «Xogar agora» (Plan 13.1): sae o día da quedada (desde 12 h antes ata 12 h despois da hora)
+const PLAY_WINDOW_MS = 12 * 60 * 60 * 1000
+function isPlayDay(session) {
+  const t = new Date(session.planned_at).getTime()
+  const now = Date.now()
+  const sameDay = new Date(t).toDateString() === new Date(now).toDateString()
+  return sameDay || Math.abs(now - t) <= PLAY_WINDOW_MS
+}
+
+// Xanela para escoller entre os xogos dunha quedada con varios
+function PickGameModal({ games, onPick, onClose }) {
+  useEscapeKey(onClose)
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pick-game-title" onClick={onClose}>
+      <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3 id="pick-game-title" className="font-display text-sm text-xogun-accent">{tx("A que xogades agora?")}</h3>
+          <button onClick={onClose} aria-label={tx("Pechar")} className="p-1.5 -m-1.5"><X size={18} className="text-xogun-muted" /></button>
+        </div>
+        <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+          {games.map((g, i) => (
+            <button key={g.id || g.name + i} onClick={() => onPick(g)}
+              className="w-full text-left px-3 py-3 rounded-lg border border-xogun-border hover:border-xogun-accent/60 hover:bg-xogun-surface text-sm flex items-center gap-3">
+              {g.images?.[0]
+                ? <img src={g.images[0]} alt="" loading="lazy" className="w-9 h-9 rounded object-cover flex-shrink-0" />
+                : <span className="w-9 h-9 rounded bg-xogun-surface flex items-center justify-center flex-shrink-0" aria-hidden="true">🎲</span>}
+              <span className="flex-1 min-w-0 truncate">{g.name}</span>
+            </button>
+          ))}
+          <button onClick={() => onPick(null)} className="btn-ghost w-full text-xs">{tx("Sen xogo (só xogadores)")}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SessionCard({ session, userId, onRsvp, onDelete, onPlay, playing, highlight }) {
   const isCreator = session.created_by === userId
   const myInvite = session.session_invites?.find(i => i.user_id === userId)
   const date = new Date(session.planned_at)
+  const goingCount = 1 + (session.session_invites || []).filter(i => i.rsvp === 'going').length
 
   return (
     <div id={`sesion-${session.id}`} className={`card ${highlight ? 'border-xogun-accent ring-1 ring-xogun-accent/40' : ''}`}>
@@ -198,6 +238,15 @@ function SessionCard({ session, userId, onRsvp, onDelete, highlight }) {
         </div>
       </div>
 
+      {isPlayDay(session) && (
+        <button onClick={() => onPlay(session)} disabled={playing}
+          className="btn-primary w-full mt-3 flex items-center justify-center gap-2 text-sm min-h-[44px] disabled:opacity-60">
+          <Play size={15} aria-hidden="true" />
+          {playing ? tx("Preparando...") : tx("Xogar agora")}
+          {!playing && <span className="text-xs opacity-80">· {goingCount === 1 ? tx("1 xogador") : tx("{0} xogadores", goingCount)}</span>}
+        </button>
+      )}
+
       {!isCreator && myInvite && (
         <div className="flex gap-2 mt-3">
           <button onClick={() => onRsvp(session.id, 'going')} aria-pressed={myInvite.rsvp === 'going'}
@@ -223,6 +272,49 @@ export default function CalendarPage() {
   const [creating, setCreating] = useState(false)
   const [params] = useSearchParams()
   const highlightId = params.get('sesion')
+  const navigate = useNavigate()
+  const gameSession = useGameSession()
+  const [playingId, setPlayingId] = useState(null)
+  const [pick, setPick] = useState(null) // { games, names }
+
+  // Plan 13.1: «Xogar agora» abre Ferramentas co xogo da quedada e os que van
+  // (quen a creou + convidados con «Vou») como xogadores
+  async function handlePlay(session) {
+    if (playingId) return
+    setPlayingId(session.id)
+    try {
+      const { data: creator } = await supabase.from('profiles').select('display_name').eq('id', session.created_by).maybeSingle()
+      const names = [
+        creator?.display_name,
+        ...(session.session_invites || []).filter(i => i.rsvp === 'going' && i.user_id !== session.created_by).map(i => i.profiles?.display_name),
+      ].map(n => (n || '').trim()).filter(Boolean)
+      const uniqueNames = [...new Set(names)]
+
+      let games = []
+      if (session.game_id) {
+        games = [{ id: session.game_id, name: session.games?.name || session.game_name || '', images: session.games?.images || [] }]
+      } else if (session.game_name) {
+        // Quedada con varios xogos: gárdase «A · B»; búscanse no catálogo polo nome
+        const parts = session.game_name.split(' · ').map(x => x.trim()).filter(Boolean)
+        const { data } = await supabase.from('games').select('id, name, images').in('name', parts)
+        games = parts.map(n => (data || []).find(g => g.name === n)).filter(Boolean)
+      }
+
+      if (games.length > 1) { setPick({ games, names: uniqueNames }); return }
+      await startPlaying(games[0] || null, uniqueNames)
+    } catch {
+      toast.error(tx("Non se puido preparar a partida — téntao de novo"))
+    } finally {
+      setPlayingId(null)
+    }
+  }
+
+  async function startPlaying(game, names) {
+    if (gameSession?.hasActiveSession && !(await confirmDialog(tx("Hai unha sesión aberta en Ferramentas. Empezar esta no seu lugar?"), { confirmLabel: tx("Empezar"), cancelLabel: tx("Cancelar") }))) return
+    gameSession.startSession(game, names.length ? names : [tx("Xogador 1")])
+    if (names.length < 2) toast.info(tx("Engade en Ferramentas os xogadores que faltan"))
+    navigate('/ferramentas')
+  }
 
   // Chegar desde un aviso ou desde unha proposta do grupo: baixar ata a sesión
   useEffect(() => {
@@ -285,7 +377,8 @@ export default function CalendarPage() {
             ) : (
               <div className="space-y-2">
                 {upcoming.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} highlight={s.id === highlightId} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete}
+                    onPlay={handlePlay} playing={playingId === s.id} highlight={s.id === highlightId} />
                 ))}
               </div>
             )}
@@ -296,12 +389,18 @@ export default function CalendarPage() {
               <h2 className="font-medium text-sm text-xogun-muted uppercase tracking-wider mb-2">{tx("Pasadas")}</h2>
               <div className="space-y-2 opacity-60">
                 {past.map(s => (
-                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete} highlight={s.id === highlightId} />
+                  <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete}
+                    onPlay={handlePlay} playing={playingId === s.id} highlight={s.id === highlightId} />
                 ))}
               </div>
             </div>
           )}
         </>
+      )}
+
+      {pick && (
+        <PickGameModal games={pick.games} onClose={() => setPick(null)}
+          onPick={g => { const names = pick.names; setPick(null); startPlaying(g, names) }} />
       )}
     </div>
   )

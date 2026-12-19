@@ -1460,4 +1460,11 @@ export default {
   "Outra cor": "Otro color",
   "Inicial do nome": "Inicial del nombre",
   "Non se puido cargar o catálogo. Podes seguir sen xogo.": "No se pudo cargar el catálogo. Puedes seguir sin juego.",
+  "A que xogades agora?": "¿A qué jugáis ahora?",
+  "Sen xogo (só xogadores)": "Sin juego (solo jugadores)",
+  "Preparando...": "Preparando...",
+  "Xogar agora": "Jugar ahora",
+  "Non se puido preparar a partida — téntao de novo": "No se pudo preparar la partida — inténtalo de nuevo",
+  "Hai unha sesión aberta en Ferramentas. Empezar esta no seu lugar?": "Hay una sesión abierta en Herramientas. ¿Empezar esta en su lugar?",
+  "Engade en Ferramentas os xogadores que faltan": "Añade en Herramientas los jugadores que faltan",
 }

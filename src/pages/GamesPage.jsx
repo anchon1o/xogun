@@ -1,7 +1,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown, CheckSquare, Check } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { useGames } from '../hooks/useGames'
+import { useGames, normalizeText } from '../hooks/useGames'
 import { useCollection, COLLECTION_STATUSES } from '../hooks/useCollection'
 import { useRatingStats } from '../hooks/useGameRating'
 import { useMyPlayWishes } from '../hooks/usePlayWishes'
@@ -54,7 +54,12 @@ export default function GamesPage() {
   // Escape sae da selección (se hai unha ficha aberta enriba, pecha só a ficha)
   useEscapeKey(exitSelecting, selecting)
 
-  const { games, loading: catalogLoading, refetch } = useGames(filters)
+  // A busca por nome faise aquí, sen acentos (Plan 12.3): ao escribir non se volve descargar o catálogo
+  const { search: _search, ...serverFilters } = filters
+  const searchQ = normalizeText(filters.search)
+  const matchesSearch = g => !searchQ || normalizeText(g.name).includes(searchQ)
+  const { games: catalogGames, loading: catalogLoading, refetch } = useGames(serverFilters)
+  const games = searchQ ? catalogGames.filter(matchesSearch) : catalogGames
   const {
     collection, loading: collectionLoading,
     addToCollection, removeFromCollection, setVisibility,
@@ -76,8 +81,7 @@ export default function GamesPage() {
     .map(entry => ({ ...entry.games, _entry: entry }))
     .filter(g => {
       if (!g) return false
-      const q = filters.search?.toLowerCase()
-      if (q && !g.name?.toLowerCase().includes(q)) return false
+      if (!matchesSearch(g)) return false
       if (filters.players && (g.min_players > filters.players || g.max_players < filters.players)) return false
       if (filters.maxDuration && g.min_duration > filters.maxDuration) return false
       if (filters.category && !g.category_ids?.includes(Number(filters.category))) return false

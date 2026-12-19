@@ -7,6 +7,7 @@ import { useCollection } from '../hooks/useCollection'
 import { useRatingStats } from '../hooks/useGameRating'
 import { UserAvatar } from '../hooks/useAvatars'
 import { displayName } from '../hooks/useGroups'
+import { normalizeText } from '../hooks/useGames'
 import ImagePreview from '../components/shared/ImagePreview'
 import SearchInput from '../components/shared/SearchInput'
 import GameDetail from '../components/collection/GameDetail'
@@ -51,10 +52,10 @@ export default function UserCollectionPage() {
   }, [userId])
 
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = normalizeText(query)
     return entries
       .filter(e => e.status === tab)
-      .filter(e => !q || e.games.name.toLowerCase().includes(q))
+      .filter(e => !q || normalizeText(e.games.name).includes(q))
       .sort((a, b) => a.games.name.localeCompare(b.games.name, 'gl'))
   }, [entries, tab, query])
 
