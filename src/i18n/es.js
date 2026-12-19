@@ -1454,4 +1454,9 @@ export default {
   "Non se puido eliminar a lista": "No se pudo eliminar la lista",
   "Non se puido engadir o xogo á lista": "No se pudo añadir el juego a la lista",
   "Non se puido quitar o xogo da lista": "No se pudo quitar el juego de la lista",
+  "Escribe un nome para mostrar": "Escribe un nombre para mostrar",
+  "Non se puido gardar o perfil — téntao de novo": "No se pudo guardar el perfil — inténtalo de nuevo",
+  "Cor {0}": "Color {0}",
+  "Outra cor": "Otro color",
+  "Inicial do nome": "Inicial del nombre",
 }

@@ -231,6 +231,7 @@ Detalle e estados en **BACKLOG.md**.
 - P92 (dec 2026): Formularios en xanela (plantilla de marcador…): tocar o fondo só pecha se non hai nada escrito; X e «Cancelar» pechan sempre. `createPreset(uid, nome, config, { approved })`: as plantillas de admin gárdanse aprobadas.
 - P93 (dec 2026): En Amigos, a páxina e a busca usan a mesma instancia de `useFriendships` (props), así `sent` actualízase ao mandar unha solicitude. Buscas contra a BD mentres se escribe: con pausa (~300 ms) e descartando respostas vellas. Campos de código (grupo): limpar espazos/símbolos e pasar a maiúsculas no onChange, sen `maxLength` (cortaría o texto pegado antes de limpalo).
 - P94 (dec 2026): Listas (`GameListsPanel`): unha soa instancia de `useGameLists` (o panel pasa `deleteList` ao detalle) e `refetch` ao volver se cambiaron os xogos. Buscadores de xogos que filtran o catálogo: cargalo unha vez (`useGames()`) e filtrar no cliente con `normalizeText`, nunca `useGames({ search })` por letra.
+- P95 (dec 2026): Gardar formularios: comprobar sempre o `{ error }` que devolve a función (p. ex. `updateProfile`) antes de dicir «Gardado»; se falla, `toast.error`. Botóns de crear con estado «Creando...» e protección contra dobre toque. Os avisos de convite a unha sesión levan a `/calendario?sesion=<id>`.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR
