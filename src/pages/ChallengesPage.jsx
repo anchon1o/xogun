@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Swords, Plus, X, Check, Flag, Trash2, Calendar } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useFriendships } from '../hooks/useFriendships'
 import { useChallenges } from '../hooks/useChallenges'
-import { useGames } from '../hooks/useGames'
+import { useGames, normalizeText } from '../hooks/useGames'
+import SearchInput from '../components/shared/SearchInput'
 import { UserAvatar } from '../hooks/useAvatars'
 import { useToast } from '../contexts/ToastContext'
 import { tx, locale } from '../i18n'
@@ -23,7 +24,13 @@ function NewChallengeForm({ friends, getFriendProfile, onCreate, onCancel }) {
   const [deadline, setDeadline] = useState('')
   const [gameSearch, setGameSearch] = useState('')
   const [selectedGame, setSelectedGame] = useState(null)
-  const { games } = useGames({ search: gameSearch })
+  // Catálogo cargado unha vez e filtrado aquí, sen acentos
+  const { games, loading: gamesLoading } = useGames()
+  const results = useMemo(() => {
+    const q = normalizeText(gameSearch)
+    if (!q) return []
+    return games.filter(g => normalizeText(g.name).includes(q)).slice(0, 5)
+  }, [games, gameSearch])
 
   function handleCreate() {
     if (!toUser || !title.trim()) return
@@ -49,17 +56,18 @@ function NewChallengeForm({ friends, getFriendProfile, onCreate, onCancel }) {
         {selectedGame ? (
           <div className="flex items-center gap-2 bg-xogun-surface rounded-lg px-2 py-1.5">
             <span className="text-sm flex-1">{selectedGame.name}</span>
-            <button onClick={() => setSelectedGame(null)} className="text-xogun-muted hover:text-xogun-red"><X size={13} /></button>
+            <button onClick={() => setSelectedGame(null)} aria-label={tx("Quitar o xogo")} className="text-xogun-muted hover:text-xogun-red p-2 -m-1.5"><X size={13} /></button>
           </div>
         ) : (
           <>
-            <input className="input" placeholder={tx("Buscar xogo...")} value={gameSearch} onChange={e => setGameSearch(e.target.value)} />
+            <SearchInput placeholder={tx("Buscar xogo...")} value={gameSearch} onChange={setGameSearch} />
             {gameSearch && (
               <div className="mt-1 space-y-1 max-h-32 overflow-y-auto">
-                {games.slice(0, 5).map(g => (
+                {results.map(g => (
                   <button key={g.id} onClick={() => { setSelectedGame(g); setGameSearch('') }}
                     className="w-full text-left px-2 py-1.5 rounded hover:bg-xogun-surface text-sm">{g.name}</button>
                 ))}
+                {results.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1" role="status">{gamesLoading ? tx("Cargando...") : tx("Sen resultados")}</p>}
               </div>
             )}
           </>

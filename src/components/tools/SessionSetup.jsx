@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Gamepad2, Plus, X, Users, LayoutList } from 'lucide-react'
-import { useGames } from '../../hooks/useGames'
+import { useGames, normalizeText } from '../../hooks/useGames'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { tx } from '../../i18n'
@@ -12,7 +12,16 @@ export default function SessionSetup({ onDone, onSkip }) {
   const [selectedGame, setSelectedGame] = useState(null)
   const [names, setNames] = useState(['', ''])
   const [selectedTemplateId, setSelectedTemplateId] = useState(null)
-  const { games } = useGames({ search })
+  // O catálogo cárgase unha vez e fíltrase aquí, sen acentos (antes pedíase enteiro en cada letra)
+  const { games, loading: gamesLoading, error: gamesError } = useGames()
+  const results = useMemo(() => {
+    const q = normalizeText(search)
+    if (!q) return []
+    const found = games.filter(g => normalizeText(g.name).includes(q))
+    // Primeiro os que empezan polo texto escrito
+    found.sort((a, b) => (normalizeText(b.name).startsWith(q) ? 1 : 0) - (normalizeText(a.name).startsWith(q) ? 1 : 0))
+    return found.slice(0, 6)
+  }, [games, search])
   const { presets } = useToolPresets(selectedGame?.id)
 
   const scoreTemplates = presets.filter(p => p.config?.scoreSections?.length > 0)
@@ -69,14 +78,20 @@ export default function SessionSetup({ onDone, onSkip }) {
             <SearchInput placeholder={tx("Buscar xogo...")} value={search} onChange={setSearch} />
             {search && (
               <div className="mt-1 space-y-1 max-h-40 overflow-y-auto">
-                {games.slice(0, 6).map(g => (
+                {results.map(g => (
                   <button key={g.id} onClick={() => { setSelectedGame(g); setSearch('') }}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-xogun-card transition-colors text-sm text-left">
                     {g.images?.[0] ? <img src={g.images[0]} alt="" loading="lazy" className="w-6 h-6 rounded object-cover" /> : <span>🎲</span>}
                     {g.name}
                   </button>
                 ))}
-                {games.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">{tx("Sen resultados")}</p>}
+                {results.length === 0 && (
+                  <p className="text-xogun-muted text-xs py-2 px-1" role="status">
+                    {gamesLoading ? tx("Cargando...")
+                      : gamesError ? tx("Non se puido cargar o catálogo. Podes seguir sen xogo.")
+                      : tx("Sen resultados")}
+                  </p>
+                )}
               </div>
             )}
           </>

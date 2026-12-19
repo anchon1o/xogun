@@ -1459,4 +1459,5 @@ export default {
   "Cor {0}": "Color {0}",
   "Outra cor": "Otro color",
   "Inicial do nome": "Inicial del nombre",
+  "Non se puido cargar o catálogo. Podes seguir sen xogo.": "No se pudo cargar el catálogo. Puedes seguir sin juego.",
 }

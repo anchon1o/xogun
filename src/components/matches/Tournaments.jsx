@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Minus, X, Trophy, Swords, ChevronLeft, ChevronRight, Trash2, Gamepad2, Users, Crown, RotateCcw } from 'lucide-react'
 import { useTournaments } from '../../hooks/useTournaments'
-import { useGames } from '../../hooks/useGames'
+import { useGames, normalizeText } from '../../hooks/useGames'
+import SearchInput from '../shared/SearchInput'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
@@ -47,7 +48,8 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
   const [tableSize, setTableSize] = useState(4)
   const [roundsCount, setRoundsCount] = useState(3)
   useEscapeKey(() => { if (!saving) onClose() })
-  const { games } = useGames({ search })
+  // Catálogo cargado unha vez e filtrado aquí, sen acentos («avalon» atopa «Ávalon»)
+  const { games, loading: gamesLoading } = useGames()
 
   const group = groups.find(g => g.id === groupId)
   const has = n => players.some(p => p.toLowerCase() === n.toLowerCase())
@@ -56,7 +58,11 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
     const seen = new Set()
     return names.filter(n => { const k = n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true })
   }, [group, suggestions])
-  const searchResults = search ? games.filter(g => g.name.toLowerCase().includes(search.toLowerCase())).slice(0, 6) : []
+  const searchResults = useMemo(() => {
+    const q = normalizeText(search)
+    if (!q) return []
+    return games.filter(g => normalizeText(g.name).includes(q)).slice(0, 6)
+  }, [games, search])
 
   function add(n) {
     const v = (n || '').trim().slice(0, 40)
@@ -119,11 +125,11 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
             {game ? (
               <div className="flex items-center gap-2 card py-2">
                 <span className="text-sm flex-1 truncate">{game.name}</span>
-                <button onClick={() => setGame(null)} aria-label={tx("Quitar xogo")} className="text-xogun-muted hover:text-xogun-red p-1"><X size={14} /></button>
+                <button onClick={() => setGame(null)} aria-label={tx("Quitar xogo")} className="text-xogun-muted hover:text-xogun-red p-2 -m-1"><X size={14} /></button>
               </div>
             ) : (
               <>
-                <input className="input" placeholder={tx("Buscar xogo...")} value={search} onChange={e => setSearch(e.target.value)} />
+                <SearchInput placeholder={tx("Buscar xogo...")} value={search} onChange={setSearch} />
                 {search && (
                   <div className="mt-1 space-y-1 max-h-40 overflow-y-auto">
                     {searchResults.map(g => (
@@ -133,7 +139,7 @@ function NewTournamentModal({ suggestions, groups, onClose, onCreate }) {
                         {g.name}
                       </button>
                     ))}
-                    {searchResults.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1">{tx("Sen resultados")}</p>}
+                    {searchResults.length === 0 && <p className="text-xogun-muted text-xs py-2 px-1" role="status">{gamesLoading ? tx("Cargando...") : tx("Sen resultados")}</p>}
                   </div>
                 )}
               </>
