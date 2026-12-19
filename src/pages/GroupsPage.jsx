@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
-import { Plus, LogIn, Copy, Share2, Users, Search, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
+import { Plus, LogIn, Copy, Share2, Users, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useGroups, useSharedLibrary, displayName } from '../hooks/useGroups'
@@ -14,6 +14,7 @@ import GameDetail from '../components/collection/GameDetail'
 import GroupProposals from '../components/groups/GroupProposals'
 import { tx } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
+import SearchInput from '../components/shared/SearchInput'
 
 const EMOJIS = ['🎲', '♟️', '🃏', '🐉', '🍻', '🏡', '🎉', '🧩', '⚔️', '🌊']
 
@@ -61,13 +62,15 @@ function GroupList({ groups, loading, onCreate, onJoin }) {
       <div className="grid md:grid-cols-2 gap-4">
         <form className="card space-y-3" onSubmit={async e => {
           e.preventDefault(); if (!code.trim()) return
-          setBusy(true); await onJoin(code.trim()); setBusy(false); setCode('')
+          setBusy(true); const ok = await onJoin(code.trim()); setBusy(false); if (ok) setCode('')
         }}>
           <p className="font-medium flex items-center gap-2"><LogIn size={16} className="text-xogun-accent" /> {tx("Entrar cun código")}</p>
           <p className="text-xogun-muted text-xs">{tx("Pídello a alguén do grupo. Son 6 letras.")}</p>
           <div className="flex gap-2">
-            <input className="input flex-1 uppercase tracking-[0.3em] font-mono text-center text-lg" maxLength={6}
-              value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ABC234" autoCapitalize="characters" />
+            <input className="input flex-1 uppercase tracking-[0.3em] font-mono text-center text-lg"
+              value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder="ABC234"
+              autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
+              aria-label={tx("Código do grupo")} />
             <button className="btn-primary" disabled={busy || code.trim().length < 6}>{tx("Entrar")}</button>
           </div>
         </form>
@@ -79,12 +82,13 @@ function GroupList({ groups, loading, onCreate, onJoin }) {
           <p className="font-medium flex items-center gap-2"><Plus size={16} className="text-xogun-accent" /> {tx("Crear un grupo")}</p>
           <div className="flex flex-wrap gap-1">
             {EMOJIS.map(em => (
-              <button type="button" key={em} onClick={() => setEmoji(em)}
+              <button type="button" key={em} onClick={() => setEmoji(em)} aria-pressed={emoji === em} aria-label={tx("Icona {0}", em)}
                 className={`w-9 h-9 rounded-lg text-lg ${emoji === em ? 'bg-xogun-accent/20 ring-1 ring-xogun-accent' : 'hover:bg-xogun-surface'}`}>{em}</button>
             ))}
           </div>
           <div className="flex gap-2">
-            <input className="input flex-1" value={name} maxLength={50} onChange={e => setName(e.target.value)} placeholder={tx("Os do xoves, Casa rural…")} />
+            <input className="input flex-1" value={name} maxLength={50} onChange={e => setName(e.target.value)} placeholder={tx("Os do xoves, Casa rural…")}
+              enterKeyHint="done" aria-label={tx("Nome do grupo")} />
             <button className="btn-secondary" disabled={busy || name.trim().length < 2}>{tx("Crear")}</button>
           </div>
         </form>
@@ -198,17 +202,14 @@ function GroupDetail({ group, userId, actions }) {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Library size={16} /> {tx("Ludoteca do grupo")}</h2>
           <div className="flex rounded-lg overflow-hidden border border-xogun-border text-xs">
-            <button onClick={() => setTab('owned')} className={`px-3 py-1.5 ${tab === 'owned' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted'}`}>{tx("Os que temos")}</button>
-            <button onClick={() => setTab('wishlist')} className={`px-3 py-1.5 ${tab === 'wishlist' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted'}`}>{tx("Os que queremos")}</button>
+            <button onClick={() => setTab('owned')} aria-pressed={tab === 'owned'} className={`px-3 py-1.5 ${tab === 'owned' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted'}`}>{tx("Os que temos")}</button>
+            <button onClick={() => setTab('wishlist')} aria-pressed={tab === 'wishlist'} className={`px-3 py-1.5 ${tab === 'wishlist' ? 'bg-xogun-accent text-xogun-bg' : 'text-xogun-muted'}`}>{tx("Os que queremos")}</button>
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-            <input className="input pl-8" placeholder={tx("Buscar")} value={query} onChange={e => setQuery(e.target.value)} />
-          </div>
+          <SearchInput className="flex-1 min-w-[180px]" placeholder={tx("Buscar")} label={tx("Buscar na ludoteca")} value={query} onChange={setQuery} />
           <input className="input w-28" type="number" inputMode="numeric" min={1} placeholder={tx("Xogadores")} aria-label={tx("Xogadores")} value={players} onChange={e => setPlayers(e.target.value)} />
-          <button onClick={() => setOnlyMissing(v => !v)}
+          <button onClick={() => setOnlyMissing(v => !v)} aria-pressed={onlyMissing}
             className={`px-3 rounded-lg border text-xs ${onlyMissing ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
             {tx("Só os que eu non teño")}
           </button>
@@ -279,8 +280,8 @@ export default function GroupsPage() {
   }
   async function onJoin(code) {
     const { data, error } = await g.joinGroup(code)
-    if (error) toast.error(/Non existe/.test(error.message) ? tx("Ese código non existe") : error.message)
-    else { toast.success(tx("Entraches en «{0}»", data.name)); navigate(`/grupos/${data.id}`) }
+    if (error) { toast.error(/Non existe/.test(error.message) ? tx("Ese código non existe") : error.message); return false }
+    toast.success(tx("Entraches en «{0}»", data.name)); navigate(`/grupos/${data.id}`); return true
   }
 
   if (id) {

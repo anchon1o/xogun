@@ -184,13 +184,13 @@ export default function GamesPage() {
         {mode !== 'lists' && (
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex rounded-lg overflow-hidden border border-xogun-border">
-              <button onClick={() => setView('dense')} title={tx("Mosaico compacto")} className={`p-2 transition-colors ${view === 'dense' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('dense')} title={tx("Mosaico compacto")} aria-label={tx("Mosaico compacto")} aria-pressed={view === 'dense'} className={`p-2 transition-colors ${view === 'dense' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <Grid3x3 size={15} />
               </button>
-              <button onClick={() => setView('grid')} title={tx("Tarxetas")} className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('grid')} title={tx("Tarxetas")} aria-label={tx("Tarxetas")} aria-pressed={view === 'grid'} className={`p-2 transition-colors ${view === 'grid' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <LayoutGrid size={15} />
               </button>
-              <button onClick={() => setView('list')} className={`p-2 transition-colors ${view === 'list' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
+              <button onClick={() => setView('list')} title={tx("Lista")} aria-label={tx("Lista")} aria-pressed={view === 'list'} className={`p-2 transition-colors ${view === 'list' ? 'bg-xogun-accent text-xogun-bg' : 'bg-xogun-card text-xogun-muted hover:text-xogun-text'}`}>
                 <List size={15} />
               </button>
             </div>

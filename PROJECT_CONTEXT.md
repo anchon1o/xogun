@@ -229,6 +229,7 @@ Detalle e estados en **BACKLOG.md**.
 - P90 (dec 2026): Borrar varias cousas dunha vez nas ferramentas (todas as notas, etc.) sempre con confirmDialog; borrar unha soa cousa sen datos importantes pode ir directo. `FullscreenButton` só pon a súa zona táctil (`p-1.5 -m-1.5`) se non se lle pasa `className`.
 - P91 (dec 2026): Ferramentas con información secreta (Repartir roles): só un segredo á vista de cada vez e nunca visible tras recargar (o «visto» vai en useState, non en useToolState); o repartimento si se garda con `useToolState` para non cambialo ao recargar. Volver repartir pide confirmDialog.
 - P92 (dec 2026): Formularios en xanela (plantilla de marcador…): tocar o fondo só pecha se non hai nada escrito; X e «Cancelar» pechan sempre. `createPreset(uid, nome, config, { approved })`: as plantillas de admin gárdanse aprobadas.
+- P93 (dec 2026): En Amigos, a páxina e a busca usan a mesma instancia de `useFriendships` (props), así `sent` actualízase ao mandar unha solicitude. Buscas contra a BD mentres se escribe: con pausa (~300 ms) e descartando respostas vellas. Campos de código (grupo): limpar espazos/símbolos e pasar a maiúsculas no onChange, sen `maxLength` (cortaría o texto pegado antes de limpalo).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

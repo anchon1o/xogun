@@ -45,7 +45,7 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
   return (
     <div className="card space-y-3">
       <div>
-        <label className="label">{tx("Xogo (opcional)")}</label>
+        <label className="label" htmlFor="ses-game">{tx("Xogo (opcional)")}</label>
         {selectedGame ? (
           <div className="flex items-center gap-2 bg-xogun-surface rounded-lg px-2 py-1.5">
             <span className="text-sm flex-1">{selectedGame.name}</span>
@@ -53,7 +53,7 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
           </div>
         ) : (
           <>
-            <input className="input" placeholder={tx("Buscar xogo...")} value={gameSearch} onChange={e => setGameSearch(e.target.value)} />
+            <input id="ses-game" type="search" enterKeyHint="search" autoComplete="off" className="input" placeholder={tx("Buscar xogo...")} value={gameSearch} onChange={e => setGameSearch(e.target.value)} />
             {gameSearch && (
               <div className="mt-1 space-y-1 max-h-32 overflow-y-auto">
                 {games.slice(0, 5).map(g => (
@@ -68,23 +68,23 @@ function NewSessionForm({ friends, getFriendProfile, onCreate, onCancel }) {
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="label">{tx("Data")}</label>
-          <input type="date" className="input" value={date} onChange={e => setDate(e.target.value)} />
+          <label className="label" htmlFor="ses-date">{tx("Data")}</label>
+          <input id="ses-date" type="date" className="input" value={date} onChange={e => setDate(e.target.value)} />
         </div>
         <div>
-          <label className="label">{tx("Hora")}</label>
-          <input type="time" className="input" value={time} onChange={e => setTime(e.target.value)} />
+          <label className="label" htmlFor="ses-time">{tx("Hora")}</label>
+          <input id="ses-time" type="time" className="input" value={time} onChange={e => setTime(e.target.value)} />
         </div>
       </div>
 
       <div>
-        <label className="label">{tx("Notas (opcional)")}</label>
-        <textarea className="input" rows={2} placeholder={tx("Onde quedamos, que levar...")} value={notes} onChange={e => setNotes(e.target.value)} />
+        <label className="label" htmlFor="ses-notes">{tx("Notas (opcional)")}</label>
+        <textarea id="ses-notes" className="input" rows={2} placeholder={tx("Onde quedamos, que levar...")} value={notes} onChange={e => setNotes(e.target.value)} />
       </div>
 
       {friends.length > 0 && (
         <div>
-          <label className="label flex items-center gap-1.5"><Users size={11} /> {tx("Convidar amigos")}</label>
+          <p className="label flex items-center gap-1.5"><Users size={11} aria-hidden="true" /> {tx("Convidar amigos")}</p>
           <div className="space-y-1 max-h-32 overflow-y-auto">
             {friends.map(f => {
               const p = getFriendProfile(f)

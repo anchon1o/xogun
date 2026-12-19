@@ -107,8 +107,8 @@ function ListDetail({ list, onBack, onDeleted }) {
           {items.map(item => (
             <div key={item.id} className="relative">
               <GameListRow game={item.games} />
-              <button onClick={() => removeGame(item.game_id)}
-                className="absolute top-1/2 -translate-y-1/2 right-3 text-xogun-muted hover:text-xogun-red">
+              <button onClick={() => removeGame(item.game_id)} aria-label={tx("Quitar {0} da lista", item.games?.name || '')}
+                className="absolute top-1/2 -translate-y-1/2 right-1 w-9 h-9 flex items-center justify-center text-xogun-muted hover:text-xogun-red">
                 <X size={14} />
               </button>
             </div>

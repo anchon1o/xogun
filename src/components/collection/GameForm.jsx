@@ -238,7 +238,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                 <div key={i} className="flex gap-2 items-center">
                   <ImagePreview src={url} size={40} />
                   <span className="text-xs text-xogun-muted flex-1 truncate">{url}</span>
-                  <button onClick={() => removeImage(i)} className="text-xogun-muted hover:text-xogun-red"><Trash2 size={13} /></button>
+                  <button type="button" onClick={() => removeImage(i)} aria-label={tx("Quitar a imaxe")} className="text-xogun-muted hover:text-xogun-red w-8 h-8 -m-1.5 flex items-center justify-center"><Trash2 size={13} /></button>
                 </div>
               ))}
               <div className="flex gap-2 items-center">
@@ -276,7 +276,7 @@ export default function GameForm({ game, onClose, onSaved }) {
                 <div key={i} className="flex gap-2 items-center bg-xogun-surface rounded-lg px-2 py-1.5">
                   <span className="badge border-xogun-border text-xogun-muted text-[10px] flex-shrink-0">{v.type}</span>
                   <span className="text-xs flex-1 truncate">{v.title}</span>
-                  <button onClick={() => removeVideo(i)} className="text-xogun-muted hover:text-xogun-red flex-shrink-0"><Trash2 size={13} /></button>
+                  <button type="button" onClick={() => removeVideo(i)} aria-label={tx("Quitar o vídeo")} className="text-xogun-muted hover:text-xogun-red flex-shrink-0 w-8 h-8 -m-1.5 flex items-center justify-center"><Trash2 size={13} /></button>
                 </div>
               ))}
               <div className="flex gap-2 flex-wrap">

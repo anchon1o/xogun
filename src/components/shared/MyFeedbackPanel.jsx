@@ -2,6 +2,7 @@ import { Trash2, Clock } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFeedback, statusMeta, kindMeta } from '../../hooks/useFeedback'
 import { tx, locale } from '../../i18n'
+import { confirmDialog } from './ConfirmHost'
 
 export default function MyFeedbackPanel() {
   const { user } = useAuth()
@@ -40,8 +41,9 @@ export default function MyFeedbackPanel() {
                       <p className="text-xogun-muted text-xs mt-1 break-words">{f.description}</p>
                     )}
                   </div>
-                  <button onClick={() => deleteFeedback(f.id)}
-                    className="text-xogun-muted hover:text-xogun-red flex-shrink-0">
+                  <button onClick={async () => { if (await confirmDialog(tx("Eliminar este envío?"), { confirmLabel: tx("Eliminar"), danger: true })) deleteFeedback(f.id) }}
+                    aria-label={tx("Eliminar este envío")}
+                    className="text-xogun-muted hover:text-xogun-red flex-shrink-0 w-9 h-9 -m-2 flex items-center justify-center">
                     <Trash2 size={13} />
                   </button>
                 </div>

@@ -137,7 +137,7 @@ function PlaylistDetail({ playlist, onBack, onDeleted }) {
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="btn-ghost text-xs">{tx("← Volver")}</button>
         <h3 className="font-medium text-sm flex-1 truncate">{playlist.name}</h3>
-        <button onClick={() => setConfirming(true)} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={13} /></button>
+        <button onClick={() => setConfirming(true)} aria-label={tx("Eliminar a playlist")} className="btn-ghost p-1.5 hover:text-xogun-red"><Trash2 size={13} /></button>
       </div>
       {playlist.source_type === 'youtube' || !playlist.source_type
         ? <YoutubePlaylistDetail playlist={playlist} />

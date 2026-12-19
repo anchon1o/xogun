@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback } from 'react'
 import { CheckCircle, XCircle, Info, X } from 'lucide-react'
+import { tx } from '../i18n'
 
 const ToastContext = createContext(null)
 
@@ -42,7 +43,7 @@ export function ToastProvider({ children }) {
               style={{ backgroundColor: '#181510' }}>
               <Icon size={16} className="flex-shrink-0" />
               <span className="text-sm flex-1">{t.message}</span>
-              <button onClick={() => dismiss(t.id)} className="flex-shrink-0 opacity-70 hover:opacity-100">
+              <button onClick={() => dismiss(t.id)} aria-label={tx("Pechar o aviso")} className="flex-shrink-0 opacity-70 hover:opacity-100 w-8 h-8 -m-2 flex items-center justify-center">
                 <X size={14} />
               </button>
             </div>
