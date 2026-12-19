@@ -119,6 +119,23 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - ✔️ 11.1 Pechar unha proposta e poñela no Calendario: na páxina do grupo, quen mandou a proposta (ou un admin do grupo) ten «Pechar e poñer no calendario». Abre unha xanela con día (o da proposta) e hora (18:00), os xogos (marcados os que teñen votos; se ninguén votou, o primeiro) e a quen convidar (todos os do grupo marcados) e notas. Crea a sesión no Calendario (un xogo → ese xogo; varios → «Azul · The Mind»; nas notas van o grupo e o título), convida e avisa a cada un («X pechou a quedada en «grupo»» → `/calendario?sesion=<id>`, que resalta a sesión e baixa ata ela). A proposta queda «Quedada pechada» co día e hora, «Ver no calendario», os xogos escollidos cun visto e primeiro, o resto esvaído e sen votar. **Arranxo:** os convidados non vían as sesións do Calendario (RLS de `matches`); agora si, e tamén ven quen máis vai. Ademais, a hora das sesións novas gárdase coa zona horaria do móbil (antes podía saír 1 h desprazada). `sql/cousas-16-pechar-proposta.sql` (aplicado). Comprobado a 390×844 con datos de proba (dec 2026)
 - ✔️ 11.2 Lembrete no Inicio (`GroupReminders.jsx`, sección «Quedadas do grupo» debaixo das cifras): as propostas dos teus grupos dos últimos 30 días, doutras persoas, sen pechar, sen día pasado e nas que aínda non votaches ningún xogo (grupo, día e nº de xogos, «Votar» → páxina do grupo coa proposta resaltada; «Tes N propostas sen votar»), e as quedadas pechadas que veñen nas próximas 3 semanas (título, día e hora, xogos, e se vas / non vas / por confirmar → Calendario coa sesión resaltada). Se non hai nada, non sae. Tamén: «N persoas» dos grupos no Inicio sen traducir. Comprobado a 390×844 con datos de proba (dec 2026). Fase 11 rematada
 
+**Fase 12 · Arranxos prioritarios** (Antonio deixou a orde a Claude, dec 2026: primeiro o barato que afecta á mesa)
+- ⬜ 12.1 Ferramentas → «Nova sesión» (`SessionSetup.jsx`): a busca de xogo descarga o catálogo enteiro en cada letra e sen rede non funciona na mesa. Cargar o catálogo unha vez (`useGames()`), filtrar con `normalizeText` e `SearchInput`, como en Listas e Calendario (P94)
+- ⬜ 12.2 Partidas → Torneos → «Novo torneo» (`Tournaments.jsx`) e Retos (`ChallengesPage.jsx`): a mesma busca por letra; en Torneos ademais con acentos («avalon» non atopa «Ávalon»)
+- ⬜ 12.3 Busca sen acentos en «A miña colección» (`GamesPage.jsx`, modo colección) e na colección doutra persoa (`UserCollectionPage.jsx`), igual ca o catálogo
+
+**Fase 13 · Día da quedada** (proposta xa comunicada; aprobada por delegación, dec 2026)
+- ⬜ 13.1 Na sesión do Calendario, botón «Xogar agora»: abre Ferramentas co xogo (ou escoller entre os da quedada) e os que van (rsvp «Vou» + quen a creou) como xogadores
+- ⬜ 13.2 Resumo da quedada na páxina do grupo: partidas gardadas ese día polos convidados, quen gañou cada unha
+
+**Fase 14 · Pulido**
+- ⬜ 14.1 Estatísticas → «Partidas por mes»: últimos 6 meses seguidos (tamén os baleiros) e nomes dos meses co `locale`
+- ⬜ 14.2 Catálogo máis lixeiro: `useGames` e `GameRecommendations` piden `select('*')` (inclúe as explicacións nos dous idiomas). Pedir só as columnas da lista e cargar o resto ao abrir a ficha. Con coidado: revisar antes que campos usa cada pantalla
+- ⬜ 14.3 Admin: busca de usuarios sen acentos, nomes para lectores de pantalla nos botóns só con icona e revisión a 390×844
+- ⬜ 14.4 Inicio no móbil: orde e lonxitude das seccións (prestados, esquecidos, quedadas, grupos)
+- ⬜ 14.5 Páxina dun grupo a 390×844: ludoteca combinada e propostas con moitos xogos
+- ⬜ 14.6 Castelán en Partidas → Clasificación e nos CSV exportados (cabeceiras)
+
 **Melloras pequenas (plan rematado agás o que decide Antonio)**
 - ✔️ M1 Rendemento: as páxinas pouco usadas (perfil, amigos, estatísticas, fundas, calendario, grupos, partidas, colección doutra persoa), as de xogos fóra do menú e todo o Admin cárganse ao entrar nelas (`lazyPage`). Bundle inicial 1.070 → 887 KB (gzip 293 → 254 KB). Se un despregue novo deixa sen o anaco, recarga unha vez soa (dec 2026)
 - ✔️ M2 Móbil e accesibilidade: o lapis de editar nas filas da vista lista víase só co rato (agora sempre no móbil); os botóns −/+ de veces xogado teñen zona táctil máis grande sen cambiar o aspecto; nomes para lectores de pantalla en lapis, −/+, campá, menú de usuario, menú móbil e X de pechar (dec 2026)
@@ -213,6 +230,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 ## 🔜 Seguinte
 
+- Novo plan (dec 2026, orde decidida por Claude por delegación de Antonio): Fase 12 arranxos prioritarios (12.1 busca en Nova sesión de Ferramentas) → Fase 13 «Día da quedada» → Fase 14 pulido. Seguinte paso: 12.1
 - Melloras pequenas: M25 (Perfil avisa se non garda e non admite nome baleiro; Calendario: busca de xogo sen descargar o catálogo en cada letra, día da semana, sen sesións dobres, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M24 (Listas: eliminar unha lista desaparece ao momento, números ao día, busca sen descargar o catálogo en cada letra, avisos de erro, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
 - Melloras pequenas: M23 (Amigos: a solicitude enviada aparece ao momento e a busca non se borra; código de grupo pegado con espazos; botóns só con icona con nome, dec 2026). Segue sen fase nova aprobada (proposta Fase 12 «Día da quedada» xa comunicada)
