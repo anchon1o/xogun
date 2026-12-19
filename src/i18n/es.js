@@ -1448,4 +1448,10 @@ export default {
   "Buscar usuarios": "Buscar usuarios",
   "Usuario": "Usuario",
   "Amigos": "Amigos",
+  "Icona da lista": "Icono de la lista",
+  "Nome da lista": "Nombre de la lista",
+  "Engadir {0} á lista": "Añadir {0} a la lista",
+  "Non se puido eliminar a lista": "No se pudo eliminar la lista",
+  "Non se puido engadir o xogo á lista": "No se pudo añadir el juego a la lista",
+  "Non se puido quitar o xogo da lista": "No se pudo quitar el juego de la lista",
 }
