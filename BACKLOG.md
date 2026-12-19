@@ -126,10 +126,10 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 13 · Día da quedada** (proposta xa comunicada; aprobada por delegación, dec 2026)
 - ✔️ 13.1 Calendario → botón «▶ Xogar agora · N xogadores» nas sesións do día (mesmo día ou ±12 h da hora): abre Ferramentas cunha sesión nova co xogo e como xogadores quen a creou + os convidados con «Vou». Se a quedada ten varios xogos («Azul · The Mind», das propostas pechadas) búscanse no catálogo polo nome e sae unha xanela «A que xogades agora?» (ou «Sen xogo»). Se había unha sesión aberta en Ferramentas pregunta antes (confirmDialog); con menos de 2 xogadores avisa de engadilos. Comprobado a 390×844 con datos de proba (dec 2026)
-- ⬜ 13.2 Resumo da quedada na páxina do grupo: partidas gardadas ese día polos convidados, quen gañou cada unha
+- ✔️ 13.2 Resumo da quedada na páxina do grupo (`SessionSummary.jsx`, dentro de cada proposta pechada): desde 6 h antes da hora, «Resumo da quedada · N partidas · tempo total» coas partidas rematadas que gardaron quen creou a sesión e os convidados entre 6 h antes e 18 h despois da hora: xogo, xogadores, duración e 🏆 quen gañou (ou «Sen gañador»); se alguén gañou máis dunha, «Ana gañou 3 partidas». As túas levan a Partidas resaltadas. Pasada a hora e sen partidas, lembra gardalas co Marcador → «Rematar partida». Función `xogun.session_matches` (`sql/cousas-17-resumo-quedada.sql`, aplicado; SECURITY DEFINER porque as partidas do Marcador son privadas); sen ela non se amosa nada. Comprobado a 390×844 con datos de proba (dec 2026). Fase 13 rematada
 
 **Fase 14 · Pulido**
-- ⬜ 14.1 Estatísticas → «Partidas por mes»: últimos 6 meses seguidos (tamén os baleiros) e nomes dos meses co `locale`
+- ✔️ 14.1 Estatísticas → «Partidas por mes»: sempre os últimos 6 meses seguidos ata o actual (os baleiros cunha liña gris e 0; antes saltaban e un mes con partidas hai un ano aparecía ao lado do actual), nomes dos meses no idioma da app («xan», «ene»; co ano se non é o actual) e cada barra lida polos lectores de pantalla («decembro de 2026: 3 partidas»). Sae con 1 mes con partidas (antes facían falta 2) (dec 2026)
 - ⬜ 14.2 Catálogo máis lixeiro: `useGames` e `GameRecommendations` piden `select('*')` (inclúe as explicacións nos dous idiomas). Pedir só as columnas da lista e cargar o resto ao abrir a ficha. Con coidado: revisar antes que campos usa cada pantalla
 - ⬜ 14.3 Admin: busca de usuarios sen acentos, nomes para lectores de pantalla nos botóns só con icona e revisión a 390×844
 - ⬜ 14.4 Inicio no móbil: orde e lonxitude das seccións (prestados, esquecidos, quedadas, grupos)
@@ -226,12 +226,14 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Perfil: borrar o nome e «Gardar cambios»: debe avisar «Escribe un nome para mostrar». Cambiar a cor e gardar. Calendario → «Nova sesión» → buscar «aval» (sen acento) e escoller; a sesión creada di o día da semana. Convidar a alguén: o seu aviso abre a sesión resaltada
 - 🧪 Ferramentas → «Nova sesión» → buscar «aval» (sen acento): sae «Ávalon» ao momento. Partidas → Torneos → «Novo torneo» → buscar un xogo sen acentos e tocar a X para baleirar
 - 🧪 Calendario: crear unha sesión para hoxe (ou pechar unha proposta do grupo con varios xogos para hoxe), marcar «Vou» con outra conta e tocar «Xogar agora»: escoller o xogo e comprobar en Ferramentas o xogo e os nomes. Xogos → «A miña colección» → buscar «avalon» sen acento
+- 🧪 Día dunha quedada pechada: gardar 2 partidas co Marcador → «Rematar partida» (ti e outra persoa convidada); na páxina do grupo, a proposta pechada debe amosar «Resumo da quedada» coas dúas e quen gañou. Estatísticas → «Partidas por mes»: 6 meses seguidos co nome do mes
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- 13.2 e 14.1 feitas (resumo da quedada no grupo; partidas por mes con 6 meses seguidos, dec 2026). Fase 13 rematada. Seguinte paso: 14.2 catálogo máis lixeiro
 - 12.3 e 13.1 feitas (busca sen acentos na colección e catálogo sen descargas por letra; «Xogar agora» no Calendario, dec 2026). Seguinte paso: 13.2 resumo da quedada na páxina do grupo
 - 12.1 e 12.2 feitas (busca de xogo sen descargar o catálogo en cada letra e sen acentos en Nova sesión, Torneos e Retos, dec 2026). Seguinte paso: 12.3 busca sen acentos en «A miña colección» e na colección doutra persoa
 - Novo plan (dec 2026, orde decidida por Claude por delegación de Antonio): Fase 12 arranxos prioritarios (12.1 busca en Nova sesión de Ferramentas) → Fase 13 «Día da quedada» → Fase 14 pulido. Seguinte paso: 12.1
@@ -278,6 +280,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Grupo → proposta pechada: «Resumo da quedada» coas partidas gardadas ese día polos que ían e quen gañou cada unha. Estatísticas: «Partidas por mes» cos últimos 6 meses seguidos e meses no idioma da app | Dec 2026 |
 | 🧪 Calendario → «Xogar agora» o día da quedada: abre Ferramentas co xogo (ou escoller entre os da quedada) e os que van como xogadores. Busca sen acentos en «A miña colección» e na doutra persoa; o catálogo xa non se descarga de novo en cada letra | Dec 2026 |
 | 🧪 Busca de xogo máis rápida e sen acentos en Ferramentas → «Nova sesión», «Novo torneo» e Retos (xa non descarga o catálogo en cada letra); aviso se non carga o catálogo sen rede | Dec 2026 |
 | 🧪 Perfil: avisa se non se garda (antes dicía «Gardado» igual) e non deixa o nome baleiro; cores máis doadas de tocar. Calendario: busca de xogo máis rápida e sen acentos, día da semana en cada sesión, sen sesións dobres e o convite abre a sesión | Dec 2026 |

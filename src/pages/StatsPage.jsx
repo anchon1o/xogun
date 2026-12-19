@@ -5,9 +5,20 @@ import { useCollection } from '../hooks/useCollection'
 import { getUnlockedAchievements } from '../lib/achievements'
 import { exportStatsToCSV } from '../lib/exportMatches'
 import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
-import { tx } from '../i18n'
+import { tx, locale } from '../i18n'
 
-const MONTH_LABELS = [tx("Xan"), 'Feb', 'Mar', 'Abr', tx("Mai"), tx("Xuñ"), tx("Xul"), 'Ago', tx("Set"), tx("Out"), 'Nov', tx("Dec")]
+// Nome curto do mes no idioma da app («xan», «ene»…); o ano só se cambia respecto do actual
+function monthLabel(month) {
+  const [y, m] = month.split('-').map(Number)
+  const d = new Date(y, m - 1, 1)
+  let s = ''
+  try { s = d.toLocaleDateString(locale, { month: 'short' }).replace(/\.$/, '') } catch { s = String(m) }
+  return y !== new Date().getFullYear() ? `${s} ${String(y).slice(2)}` : s
+}
+function monthLong(month) {
+  const [y, m] = month.split('-').map(Number)
+  try { return new Date(y, m - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) } catch { return month }
+}
 
 function StatCard({ icon, label, value, sub }) {
   return (
@@ -75,22 +86,22 @@ export default function StatsPage() {
       )}
 
       {/* Matches per month */}
-      {stats.matchesByMonth.length > 1 && (
+      {stats.matchesByMonth.some(m => m.count > 0) && (
         <div className="card">
-          <p className="label mb-3">{tx("Partidas por mes")}</p>
-          <div className="flex items-end gap-2 h-24">
-            {stats.matchesByMonth.map(({ month, count }) => {
-              const [year, m] = month.split('-')
-              return (
-                <div key={month} className="flex-1 flex flex-col items-center gap-1">
-                  <span className="text-xogun-accent text-xs font-bold">{count}</span>
-                  <div className="w-full bg-xogun-accent/30 rounded-t transition-all"
-                    style={{ height: `${Math.max(8, (count / maxMonthCount) * 60)}px`, backgroundColor: 'var(--xogun-accent)', opacity: 0.7 }} />
-                  <span className="text-xogun-muted text-[10px]">{MONTH_LABELS[parseInt(m) - 1]}</span>
-                </div>
-              )
-            })}
-          </div>
+          <p className="label mb-3">{tx("Partidas por mes")} <span className="text-xogun-muted font-normal">· {tx("últimos 6 meses")}</span></p>
+          <ul className="flex items-end gap-2 h-24">
+            {stats.matchesByMonth.map(({ month, count }) => (
+              <li key={month} className="flex-1 min-w-0 flex flex-col items-center gap-1"
+                aria-label={count === 1 ? tx("{0}: 1 partida", monthLong(month)) : tx("{0}: {1} partidas", monthLong(month), count)}>
+                <span className={`text-xs font-bold ${count ? 'text-xogun-accent' : 'text-xogun-muted'}`} aria-hidden="true">{count}</span>
+                <div className="w-full rounded-t transition-all" aria-hidden="true"
+                  style={count
+                    ? { height: `${Math.max(8, (count / maxMonthCount) * 60)}px`, backgroundColor: 'var(--xogun-accent)', opacity: 0.7 }
+                    : { height: '2px', backgroundColor: 'var(--xogun-border)' }} />
+                <span className="text-xogun-muted text-[10px] truncate max-w-full" aria-hidden="true">{monthLabel(month)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

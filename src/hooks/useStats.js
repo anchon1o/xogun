@@ -66,10 +66,13 @@ export function useStats(matches, userId, userName) {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
       monthCounts[key] = (monthCounts[key] || 0) + 1
     })
-    const matchesByMonth = Object.entries(monthCounts)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-6)
-      .map(([month, count]) => ({ month, count }))
+    // Últimos 6 meses seguidos ata o actual (tamén os baleiros)
+    const now = new Date()
+    const matchesByMonth = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1)
+      const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+      return { month, count: monthCounts[month] || 0 }
+    })
 
     return {
       totalMatches: withMe.length,

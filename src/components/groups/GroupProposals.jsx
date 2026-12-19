@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { UserAvatar } from '../../hooks/useAvatars'
 import { confirmDialog } from '../shared/ConfirmHost'
 import ImagePreview from '../shared/ImagePreview'
+import SessionSummary from './SessionSummary'
 import { supabase } from '../../lib/supabase'
 import { scrollBehavior } from '../../lib/motion'
 import useEscapeKey from '../../hooks/useEscapeKey'
@@ -183,6 +184,10 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
             <Link to={`/calendario?sesion=${proposal.match_id}`} className="text-xogun-accent font-medium flex-shrink-0 py-1">{tx("Ver no calendario")}</Link>
           )}
         </div>
+      )}
+
+      {closed && proposal.match_id && session?.planned_at && (
+        <SessionSummary matchId={proposal.match_id} plannedAt={session.planned_at} userId={userId} />
       )}
 
       <ul className="space-y-1.5">

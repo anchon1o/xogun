@@ -30,6 +30,7 @@ Pendente de confirmar con Antonio:
 - [x] `sql/cousas-14-quero-xogar.sql` aplicado (táboa `play_wishes`)
 - [x] `sql/cousas-15-propostas-grupo.sql` aplicado (táboas `group_proposals`, `group_proposal_votes`)
 - [x] `sql/cousas-16-pechar-proposta.sql` aplicado (pechar proposta → sesión; convidados ven as sesións)
+- [x] `sql/cousas-17-resumo-quedada.sql` aplicado (función `session_matches` para o resumo da quedada)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -234,6 +235,7 @@ Detalle e estados en **BACKLOG.md**.
 - P95 (dec 2026): Gardar formularios: comprobar sempre o `{ error }` que devolve a función (p. ex. `updateProfile`) antes de dicir «Gardado»; se falla, `toast.error`. Botóns de crear con estado «Creando...» e protección contra dobre toque. Os avisos de convite a unha sesión levan a `/calendario?sesion=<id>`.
 - P96 (dec 2026): Antonio deixa a Claude a prioridade das melloras. Orde: Fase 12 arranxos baratos que afectan á mesa (buscas que descargan o catálogo por letra ou con acentos) → Fase 13 «Día da quedada» (aprobada) → Fase 14 pulido (estatísticas, catálogo lixeiro, Admin, revisións móbil, castelán). A tarefa automática segue o plan de BACKLOG.md.
 - P97 (dec 2026): Buscas por nome en Xogos (catálogo e colección) e na colección doutra persoa: sempre no cliente con `normalizeText`; `useGames` non recibe `search` (cada letra non volve pedir o catálogo). «Xogar agora» (13.1) sae nas sesións planificadas do mesmo día ou a ±12 h; xogadores = quen creou + `rsvp = 'going'` (nomes amosados); quedadas con varios xogos (`game_id` null, `game_name` «A · B») búscanse no catálogo por nome exacto. Non se liga a sesión planificada coa partida que se garde despois.
+- P98 (dec 2026): Resumo da quedada (13.2) coa función SECURITY DEFINER `xogun.session_matches(p_session)`: só para quen creou a sesión ou está convidado; devolve as partidas `finished` gardadas polo creador ou os convidados (calquera rsvp) con `COALESCE(started_at, finished_at, created_at)` entre planned_at −6 h e +18 h, cos xogadores (nome amosado ou convidado, winner) en JSON. Non se ligan partidas á sesión. Sen a función, o bloque non sae. «Partidas por mes» de Estatísticas = sempre os 6 últimos meses seguidos; meses con `toLocaleDateString(locale, { month: 'short' })`.
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

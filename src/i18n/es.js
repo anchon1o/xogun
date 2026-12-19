@@ -1467,4 +1467,8 @@ export default {
   "Non se puido preparar a partida — téntao de novo": "No se pudo preparar la partida — inténtalo de nuevo",
   "Hai unha sesión aberta en Ferramentas. Empezar esta no seu lugar?": "Hay una sesión abierta en Herramientas. ¿Empezar esta en su lugar?",
   "Engade en Ferramentas os xogadores que faltan": "Añade en Herramientas los jugadores que faltan",
+  "Aínda non hai partidas gardadas desta quedada. Gardádeas en Ferramentas → Marcador → «Rematar partida» e saen aquí.": "Todavía no hay partidas guardadas de esta quedada. Guardadlas en Herramientas → Marcador → «Terminar partida» y salen aquí.",
+  "Resumo da quedada": "Resumen de la quedada",
+  "Sen gañador": "Sin ganador",
+  "{0} gañou {1} partidas": "{0} ganó {1} partidas",
 }
