@@ -17,6 +17,7 @@ import { placesFromResult } from '../../lib/tournament'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import ScoreChart from '../matches/ScoreChart'
 import { MatchPhotoPicker } from '../matches/MatchPhoto'
+import ShareMatchButton from '../matches/ShareMatchButton'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -117,7 +118,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
     if (photoLost) toast.error(tx("A foto non se puido gardar coa partida"))
-    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name), scores: Object.fromEntries(totals.map(p => [p.name, p.total])) })
+    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name), scores: Object.fromEntries(totals.map(p => [p.name, p.total])), date: now.toISOString(), durationMins: duration, photoUrl: photoLost ? null : photo })
     onClose()
   }
 
@@ -469,6 +470,17 @@ export default function ScoreWidget() {
             </Link>
             )}
           </div>
+          {lastSaved.scores && (
+            <ShareMatchButton className="mt-2 text-xs text-xogun-accent hover:underline flex items-center gap-1.5 min-h-[32px]" data={{
+              gameName: lastSaved.gameName,
+              date: lastSaved.date,
+              durationMins: lastSaved.durationMins,
+              photoUrl: lastSaved.photoUrl,
+              players: Object.entries(lastSaved.scores).map(([name, total]) => ({
+                name, total, winner: (lastSaved.winners || []).includes(name),
+              })),
+            }} />
+          )}
           <p className="text-xogun-muted text-[11px] mt-2">{tx("«Outra partida» mantén os xogadores e pon o marcador a cero.")}</p>
         </div>
       )}

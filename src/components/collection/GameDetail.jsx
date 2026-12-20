@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { X, ChevronLeft, ChevronRight, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
 import { useFullGame } from '../../hooks/useGames'
@@ -22,6 +22,7 @@ import LoanHistory, { loanAge } from './LoanHistory'
 import PlayWishButton from './PlayWishButton'
 import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import useEscapeKey from '../../hooks/useEscapeKey'
+import { MatchPhotoStrip } from '../matches/MatchPhoto'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -77,6 +78,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, incrementPlayed, decrementPlayed } = useCollection(user?.id)
   const { owners } = useGameOwners(game?.id)
   const { stats } = useGameStats(game?.id)
+  const navigate = useNavigate()
   const { loans } = useLoanHistory(user?.id, game?.id)
   const [tab, setTab] = useState('play')
   const [hoverRating, setHoverRating] = useState(0)
@@ -316,6 +318,8 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
         <Fact icon={Timer} label={tx("duración media")} value={stats.avgDuration ? `${stats.avgDuration}′` : null} />
         <Fact icon={Medal} label={stats.record ? tx("récord · {0}", stats.record.name) : tx("récord")} value={stats.record?.points ?? null} />
       </div>
+      <MatchPhotoStrip photos={stats.photos} gameName={game.name} formatDate={shortDate}
+        onOpenMatch={id => { onClose?.(); navigate(`/partidas?xogo=${game.id}&partida=${id}`) }} />
       {stats.ranking.length > 0 && (
         <div className="space-y-2">
           <p className="label mb-0">{tx("Quen gaña máis")}</p>

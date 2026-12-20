@@ -19,12 +19,16 @@ export function useGameStats(gameId) {
     let cancel = false
     if (!gameId) { setLoading(false); return }
     setLoading(true)
-    supabase
+    const cols = 'id, finished_at, created_at, duration_mins, match_players(user_id, guest_name, winner, score, profiles(display_name, email))'
+    const query = withPhoto => supabase
       .from('matches')
-      .select('id, finished_at, created_at, duration_mins, match_players(user_id, guest_name, winner, score, profiles(display_name, email))')
+      .select(withPhoto ? `${cols}, photo_url` : cols)
       .eq('game_id', gameId)
       .eq('status', 'finished')
       .order('finished_at', { ascending: false })
+    // Se a base aínda non ten `photo_url` (sql/cousas-18), repítese sen ela
+    query(true)
+      .then(res => res.error ? query(false) : res)
       .then(({ data }) => {
         if (cancel) return
         const matches = data || []
@@ -50,6 +54,13 @@ export function useGameStats(gameId) {
           avgDuration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : null,
           ranking,
           record,
+          // Fotos da mesa (16.1), da máis recente á máis antiga
+          photos: matches.filter(m => m.photo_url).map(m => ({
+            id: m.id,
+            url: m.photo_url,
+            date: m.finished_at || m.created_at,
+            winners: (m.match_players || []).filter(p => p.winner).map(p => p.profiles?.display_name || p.guest_name || '?'),
+          })),
           recent: matches.slice(0, 5).map(m => ({
             id: m.id,
             date: m.finished_at || m.created_at,

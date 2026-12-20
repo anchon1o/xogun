@@ -9,6 +9,7 @@ import ScoreChart from '../components/matches/ScoreChart'
 import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import { MatchPhotoThumb } from '../components/matches/MatchPhoto'
+import ShareMatchButton from '../components/matches/ShareMatchButton'
 import Leaderboard from '../components/matches/Leaderboard'
 import Tournaments from '../components/matches/Tournaments'
 import { useGroups } from '../hooks/useGroups'
@@ -330,6 +331,19 @@ export default function MatchesPage() {
                 <span className={`badge flex-shrink-0 ${match.status === 'finished' ? 'border-green-500/30 text-green-400' : match.status === 'planned' ? 'border-xogun-accent/30 text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
                   {match.status === 'finished' ? tx("Rematada") : match.status === 'planned' ? tx("Planificada") : tx("En curso")}
                 </span>
+                {match.status === 'finished' && (
+                  <ShareMatchButton iconOnly className="-mr-2" data={{
+                    gameName: gameLabel(match),
+                    date: match.finished_at || match.started_at || match.created_at,
+                    durationMins: match.duration_mins,
+                    photoUrl: match.photo_url,
+                    players: (match.match_players || []).map(p => ({
+                      name: playerName(p),
+                      total: typeof p.score?.total === 'number' ? p.score.total : null,
+                      winner: !!p.winner,
+                    })),
+                  }} />
+                )}
                 {match.created_by === user?.id && (
                   <button onClick={() => setEditing(match)} aria-label={tx("Editar partida")}
                     className="w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-accent">
