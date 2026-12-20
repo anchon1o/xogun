@@ -15,6 +15,7 @@ import useEscapeKey from '../../hooks/useEscapeKey'
 import { tx, locale } from '../../i18n'
 
 const SHOWN = 3
+const SHOWN_ITEMS = 5 // xogos á vista en cada proposta; o resto con «Ver os N restantes» (Plan 14.5)
 
 function playersLabel(g) {
   if (!g.min_players && !g.max_players) return '?'
@@ -154,6 +155,11 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
   const top = items[0]?.voters.length || 0
   const voters = new Set(proposal.items.flatMap(it => it.voters))
   const canRemove = proposal.created_by === userId || group.isAdmin
+  const [expanded, setExpanded] = useState(false)
+  // Pechada: só os escollidos á vista; aberta: os 5 máis votados (6 se só sobra un)
+  const limit = closed ? Math.max(chosen.size, 1) : SHOWN_ITEMS
+  const shownItems = expanded || items.length <= limit + 1 ? items : items.slice(0, limit)
+  const hiddenItems = items.length - shownItems.length
 
   return (
     <div id={`proposta-${proposal.id}`} className={`card min-w-0 space-y-3 ${highlight ? 'border-xogun-accent ring-1 ring-xogun-accent/40' : ''}`}>
@@ -191,7 +197,7 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
       )}
 
       <ul className="space-y-1.5">
-        {items.map(it => {
+        {shownItems.map(it => {
           const mine = it.voters.includes(userId)
           const leader = !closed && top > 0 && it.voters.length === top
           const picked = closed && chosen.has(it.game_id)
@@ -224,6 +230,14 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
           )
         })}
       </ul>
+      {(hiddenItems > 0 || (expanded && items.length > limit + 1)) && (
+        <button type="button" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}
+          className="text-xs text-xogun-accent py-1.5 -my-1.5">
+          {expanded ? tx("Ver menos")
+            : closed ? (hiddenItems === 1 ? tx("Ver o outro xogo proposto") : tx("Ver os outros {0} xogos propostos", hiddenItems))
+            : (hiddenItems === 1 ? tx("Ver o xogo restante") : tx("Ver os {0} restantes", hiddenItems))}
+        </button>
+      )}
 
       {!closed && canRemove && (
         <button onClick={() => onCloseProposal(proposal)} className="btn-secondary w-full text-sm flex items-center justify-center gap-1.5">

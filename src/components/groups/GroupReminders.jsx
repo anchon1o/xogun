@@ -9,6 +9,7 @@ import { tx, locale } from '../../i18n'
 
 const RECENT_DAYS = 30   // propostas máis vellas xa non se lembran
 const AHEAD_DAYS = 21    // quedadas que se amosan
+const MAX_SHOWN = 4      // no móbil, o resto tras «Ver N máis» (Plan 14.4)
 const DAY = 864e5
 
 function todayISO() {
@@ -27,6 +28,7 @@ function fmtDay(d) {
 export default function GroupReminders({ groups, userId }) {
   const [pending, setPending] = useState([])
   const [upcoming, setUpcoming] = useState([])
+  const [showAll, setShowAll] = useState(false)
   const groupKey = groups.map(g => g.id).join(',')
 
   useEffect(() => {
@@ -72,6 +74,10 @@ export default function GroupReminders({ groups, userId }) {
   if (!pending.length && !upcoming.length) return null
   const groupOf = id => groups.find(g => g.id === id)
   const groupLabel = id => { const g = groupOf(id); return g ? `${g.emoji || '🎲'} ${g.name}` : '' }
+  // Primeiro as quedadas (teñen data), despois as propostas sen votar
+  const shownUpcoming = showAll ? upcoming : upcoming.slice(0, MAX_SHOWN)
+  const shownPending = showAll ? pending : pending.slice(0, Math.max(0, MAX_SHOWN - shownUpcoming.length))
+  const hidden = upcoming.length + pending.length - shownUpcoming.length - shownPending.length
 
   return (
     <section className="card p-4 border-xogun-accent/40">
@@ -79,7 +85,7 @@ export default function GroupReminders({ groups, userId }) {
         <Vote size={14} className="text-xogun-accent" /> {tx("Quedadas do grupo")}
       </h2>
       <ul className="space-y-1">
-        {upcoming.map(({ proposal, match, rsvp }) => (
+        {shownUpcoming.map(({ proposal, match, rsvp }) => (
           <li key={proposal.id}>
             <Link to={`/calendario?sesion=${match.id}`}
               className="flex items-center gap-3 -mx-2 px-2 py-2 rounded-lg hover:bg-xogun-surface transition-colors">
@@ -98,7 +104,7 @@ export default function GroupReminders({ groups, userId }) {
             </Link>
           </li>
         ))}
-        {pending.map(p => (
+        {shownPending.map(p => (
           <li key={p.id}>
             <Link to={`/grupos/${p.group_id}?proposta=${p.id}`}
               className="flex items-center gap-3 -mx-2 px-2 py-2 rounded-lg hover:bg-xogun-surface transition-colors">
@@ -115,6 +121,12 @@ export default function GroupReminders({ groups, userId }) {
           </li>
         ))}
       </ul>
+      {hidden > 0 && (
+        <button type="button" onClick={() => setShowAll(true)}
+          className="text-xs text-xogun-accent mt-1 py-1.5 -my-0.5">
+          {hidden === 1 ? tx("Ver 1 máis") : tx("Ver {0} máis", hidden)}
+        </button>
+      )}
       {pending.length > 0 && (
         <p className="text-[11px] text-xogun-muted mt-2">
           {pending.length === 1 ? tx("Tes 1 proposta sen votar.") : tx("Tes {0} propostas sen votar.", pending.length)}

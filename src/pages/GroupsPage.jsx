@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Plus, LogIn, Copy, Share2, Users, ChevronLeft, RefreshCw, LogOut, Shield, X, Sparkles, Library } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -97,6 +97,10 @@ function GroupList({ groups, loading, onCreate, onJoin }) {
   )
 }
 
+// No móbil a ludoteca e a xente poden ser moi longas (Plan 14.5)
+const LIBRARY_PAGE = 24
+const SHOWN_MEMBERS = 6
+
 // ── Detalle dun grupo ─────────────────────────────────────────────────────────
 function GroupDetail({ group, userId, actions }) {
   const toast = useToast()
@@ -112,6 +116,9 @@ function GroupDetail({ group, userId, actions }) {
   const [tab, setTab] = useState('owned')
   const [detail, setDetail] = useState(null)
   const [params] = useSearchParams()
+  const [libLimit, setLibLimit] = useState(LIBRARY_PAGE)
+  const [allMembers, setAllMembers] = useState(false)
+  useEffect(() => { setLibLimit(LIBRARY_PAGE) }, [tab, query, players, onlyMissing])
 
   const nameOf = id => displayName(group.members.find(m => m.id === id))
 
@@ -144,7 +151,7 @@ function GroupDetail({ group, userId, actions }) {
         <span className="text-5xl" aria-hidden="true">{group.emoji || '🎲'}</span>
         <div className="flex-1 min-w-[200px]">
           <h1 className="font-display text-3xl text-xogun-accent">{group.name}</h1>
-          <p className="text-xogun-muted text-sm">{group.members.length} {tx("persoas ·")} {ownedCount} {tx("xogos entre todos")}</p>
+          <p className="text-xogun-muted text-sm">{group.members.length === 1 ? tx("1 persoa") : tx("{0} persoas", group.members.length)} · {ownedCount === 1 ? tx("1 xogo entre todos") : tx("{0} xogos entre todos", ownedCount)}</p>
         </div>
         <Link to={`/que-xogamos?grupo=${group.id}`} className="btn-primary flex items-center gap-1.5"><Sparkles size={15} /> {tx("Que xogamos?")}</Link>
       </div>
@@ -174,9 +181,9 @@ function GroupDetail({ group, userId, actions }) {
 
       {/* Membros */}
       <section className="space-y-2">
-        <h2 className="font-display text-lg text-xogun-accent">{tx("Xente")}</h2>
+        <h2 className="font-display text-lg text-xogun-accent">{tx("Xente")} <span className="text-xs text-xogun-muted font-sans">({group.members.length})</span></h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-          {group.members.map(m => (
+          {(allMembers ? group.members : group.members.slice(0, SHOWN_MEMBERS + (group.members.length === SHOWN_MEMBERS + 1 ? 1 : 0))).map(m => (
             <div key={m.id} className="card flex items-center gap-3 py-2.5">
               <UserAvatar profile={m} size={34} />
               <Link to={m.id === userId ? '/catalogo' : `/coleccion/${m.id}`} className="flex-1 min-w-0 hover:text-xogun-accent">
@@ -195,6 +202,11 @@ function GroupDetail({ group, userId, actions }) {
             </div>
           ))}
         </div>
+        {group.members.length > SHOWN_MEMBERS + 1 && (
+          <button type="button" onClick={() => setAllMembers(v => !v)} aria-expanded={allMembers} className="text-sm text-xogun-accent py-1">
+            {allMembers ? tx("Ver menos") : tx("Ver todos ({0})", group.members.length)}
+          </button>
+        )}
       </section>
 
       {/* Ludoteca do grupo */}
@@ -218,8 +230,10 @@ function GroupDetail({ group, userId, actions }) {
         {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p> : library.length === 0 ? (
           <p className="text-xogun-muted text-sm">{tx("Nada por aquí")}{query || players || onlyMissing ? tx(" con eses filtros") : ''}.</p>
         ) : (
+          <>
+          <p className="text-[11px] text-xogun-muted -mt-1">{library.length === 1 ? tx("1 xogo") : tx("{0} xogos", library.length)}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {library.map(it => {
+            {library.slice(0, libLimit).map(it => {
               const r = ratingStats[it.game.id]
               return (
                 <div key={it.game.id} className="relative flex">
@@ -241,6 +255,13 @@ function GroupDetail({ group, userId, actions }) {
               )
             })}
           </div>
+          {library.length > libLimit && (
+            <button type="button" onClick={() => setLibLimit(n => n + LIBRARY_PAGE * 2)}
+              className="btn-secondary w-full text-sm">
+              {tx("Ver máis ({0})", library.length - libLimit)}
+            </button>
+          )}
+          </>
         )}
       </section>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, Shuffle, LayoutGrid, Grid3x3, List, Library, BookOpen, ListChecks, GitCompare, Download, ChevronDown, CheckSquare, Check } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useGames, normalizeText } from '../hooks/useGames'
@@ -30,6 +31,14 @@ export default function GamesPage() {
   const toast = useToast()
   const [mode, setMode] = useState('catalog') // 'catalog' | 'collection' | 'lists'
   const [statusFilter, setStatusFilter] = useState('all')
+  // Ligazóns do Inicio: /catalogo?ver=coleccion (e &estado=prestados) abren a colección (Plan 14.4)
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (!user || params.get('ver') !== 'coleccion') return
+    setMode('collection')
+    setStatusFilter(params.get('estado') === 'prestados' ? 'loaned' : 'all')
+    setParams({}, { replace: true })
+  }, [user, params]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('xogun.sort') || 'name' } catch { return 'name' } })
   useEffect(() => { try { localStorage.setItem('xogun.sort', sortBy) } catch { /* nada */ } }, [sortBy])
   const [filters, setFilters] = useState({ search: '', players: '', maxDuration: '', category: '', mechanic: '' })
