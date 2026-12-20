@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Star, Sparkles } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { GAME_LIST_COLUMNS } from '../../hooks/useGames'
 import { useRatingStats } from '../../hooks/useGameRating'
 import ImagePreview from '../shared/ImagePreview'
 import { tx } from '../../i18n'
@@ -78,7 +79,7 @@ function reason(r) {
 async function loadCandidates(game) {
   const cats = game.category_ids || []
   const mechs = game.mechanic_ids || []
-  const q = () => supabase.from('games').select('*').eq('approved', true).neq('id', game.id)
+  const q = () => supabase.from('games').select(GAME_LIST_COLUMNS).eq('approved', true).neq('id', game.id)
 
   // Quen lle deu ≥ 7 a este xogo, e que outros xogos lle gustan
   const coLikes = {}

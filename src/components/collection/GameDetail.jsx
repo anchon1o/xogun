@@ -3,6 +3,7 @@ import { sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { Link } from 'react-router-dom'
 import { X, ChevronLeft, ChevronRight, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
+import { useFullGame } from '../../hooks/useGames'
 import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
@@ -65,7 +66,9 @@ export default function GameDetail({ game, onClose, ...rest }) {
   )
 }
 
-function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
+function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }) {
+  // Plan 14.2: as listas traen o xogo sen descrición nin explicacións; complétase aquí
+  const { game, loading: loadingFull } = useFullGame(listGame)
   const { categories, mechanics } = useCatalogMeta()
   const { user, profile } = useAuth()
   const toast = useToast()
@@ -98,7 +101,7 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   const ownersOthers = owners.filter(o => o.profiles?.id !== user?.id && o.status === 'owned')
   const gameCategories = (game.category_ids || []).map(id => categories.find(c => c.id === id)).filter(Boolean)
   const gameMechanics = (game.mechanic_ids || []).map(id => mechanics.find(m => m.id === id)).filter(Boolean)
-  const edit = canEdit && onEdit ? () => onEdit(game) : null
+  const edit = canEdit && onEdit && !loadingFull ? () => onEdit(game) : null
 
   async function setStatus(status) {
     if (!user) return toast.info(tx("Inicia sesión para engadilo á túa colección"))
@@ -250,7 +253,12 @@ function GameDetailView({ game, onClose, onEdit, canEdit, onOpenGame }) {
   // ── Pestanas ──
   const tabPlay = (
     <>
-      <QuickGuide game={game} onEdit={edit} />
+      {loadingFull
+        ? <div className="flex items-center justify-center py-8" role="status" aria-live="polite">
+            <span className="w-5 h-5 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />
+            <span className="sr-only">{tx("Cargando…")}</span>
+          </div>
+        : <QuickGuide game={game} onEdit={edit} />}
       <GameRecommendations game={game} onOpen={onOpenGame}
         isMine={id => hasGame(id) && getEntry(id)?.status === 'owned'} />
     </>

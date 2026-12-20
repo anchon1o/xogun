@@ -3,8 +3,10 @@ import { supabase } from '../../lib/supabase'
 import { adminApi, randomPassword } from '../../lib/adminApi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
-import { Plus, Edit2, Trash2, Shield, UserX, UserCheck, KeyRound, Search, Copy, Dices } from 'lucide-react'
+import { Plus, Edit2, Trash2, Shield, UserX, UserCheck, KeyRound, Copy, Dices } from 'lucide-react'
 import { tx, locale } from '../../i18n'
+import { normalizeText } from '../../hooks/useGames'
+import SearchInput from '../../components/shared/SearchInput'
 
 const USERNAME_DOMAIN = '@xogun.app'
 const toUsername = email => email?.replace(USERNAME_DOMAIN, '') || ''
@@ -26,7 +28,7 @@ function Modal({ title, onClose, children, footer }) {
       <div className="modal max-w-md">
         <div className="modal-header">
           <h2 className="font-display text-lg text-xogun-accent">{title}</h2>
-          <button onClick={onClose} className="text-xogun-muted hover:text-xogun-text text-xl" aria-label={tx("Pechar")}>×</button>
+          <button onClick={onClose} className="text-xogun-muted hover:text-xogun-text text-xl w-9 h-9 -m-2 flex items-center justify-center" aria-label={tx("Pechar")}>×</button>
         </div>
         <div className="p-5 space-y-4">{children}</div>
         <div className="modal-footer">{footer}</div>
@@ -49,10 +51,10 @@ function PasswordField({ value, onChange, label }) {
         <input className="input flex-1 font-mono" type="text" value={value} autoComplete="new-password"
           autoCapitalize="none" autoCorrect="off" spellCheck={false}
           onChange={e => onChange(e.target.value)} placeholder={tx("mínimo 6 caracteres")} />
-        <button type="button" onClick={() => onChange(randomPassword())} className="btn-secondary px-3" title={tx("Xerar un contrasinal")}>
+        <button type="button" onClick={() => onChange(randomPassword())} className="btn-secondary px-3" title={tx("Xerar un contrasinal")} aria-label={tx("Xerar un contrasinal")}>
           <Dices size={15} />
         </button>
-        <button type="button" onClick={copy} disabled={!value} className="btn-secondary px-3 disabled:opacity-40" title={tx("Copiar")}>
+        <button type="button" onClick={copy} disabled={!value} className="btn-secondary px-3 disabled:opacity-40" title={tx("Copiar")} aria-label={tx("Copiar o contrasinal")}>
           <Copy size={15} />
         </button>
       </div>
@@ -100,12 +102,12 @@ export default function AdminUsers() {
     if (!form.username) return setError(tx("Pon un nome de usuario"))
     if (mode === 'create') {
       if (form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
-      return run('admin-create-user', form, `Usuario "${form.username}" creado`)
+      return run('admin-create-user', form, tx("Usuario \"{0}\" creado", form.username))
     }
     if (form.password && form.password.length < 6) return setError(tx("O contrasinal debe ter polo menos 6 caracteres"))
     const body = { userId: target.id, username: form.username, display_name: form.display_name, is_admin: form.is_admin, avatar_color: form.avatar_color }
     if (form.password) body.password = form.password
-    return run('admin-update-user', body, 'Usuario actualizado')
+    return run('admin-update-user', body, tx("Usuario actualizado"))
   }
 
   function savePassword() {
@@ -114,13 +116,14 @@ export default function AdminUsers() {
   }
 
   async function toggleActive(u) {
-    const { error } = await adminApi('admin-update-user', { userId: u.id, is_active: !u.is_active })
+    const { error } = await adminApi('admin-update-user', { userId: u.id, is_active: u.is_active === false })
     if (error) toast.error(error)
-    else { toast.success(u.is_active ? 'Usuario desactivado' : 'Usuario activado'); fetchUsers() }
+    else { toast.success(u.is_active === false ? tx("Usuario activado") : tx("Usuario desactivado")); fetchUsers() }
   }
 
-  const q = query.trim().toLowerCase()
-  const shown = users.filter(u => !q || (u.display_name || '').toLowerCase().includes(q) || toUsername(u.email).includes(q))
+  // Plan 14.3: sen acentos nin maiúsculas («brais» atopa «Bráis»)
+  const q = normalizeText(query)
+  const shown = users.filter(u => !q || normalizeText(u.display_name).includes(q) || normalizeText(toUsername(u.email)).includes(q))
   const isMe = u => u.id === me?.id
 
   return (
@@ -128,16 +131,13 @@ export default function AdminUsers() {
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="font-display text-xl text-xogun-accent">{tx("Usuarios")}</h2>
-          <p className="text-xogun-muted text-xs">{users.length} {users.length === 1 ? 'persoa' : 'persoas'} {tx("· entran só co nome de usuario")}</p>
+          <p className="text-xogun-muted text-xs">{users.length === 1 ? tx("1 persoa") : tx("{0} persoas", users.length)} {tx("· entran só co nome de usuario")}</p>
         </div>
-        <button onClick={() => open('create')} className="btn-primary flex items-center gap-1.5 text-sm"><Plus size={15} /> {tx("Novo usuario")}</button>
+        <button onClick={() => open('create')} className="btn-primary flex items-center gap-1.5 text-sm whitespace-nowrap flex-shrink-0"><Plus size={15} /> {tx("Novo usuario")}</button>
       </div>
 
       {users.length > 5 && (
-        <div className="relative mb-4">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-xogun-muted" />
-          <input className="input pl-9" value={query} onChange={e => setQuery(e.target.value)} placeholder={tx("Buscar usuario")} />
-        </div>
+        <SearchInput className="mb-4" value={query} onChange={setQuery} placeholder={tx("Buscar usuario")} />
       )}
 
       {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando...")}</p> : shown.length === 0 ? (
@@ -157,13 +157,14 @@ export default function AdminUsers() {
                 <p className="text-xogun-muted text-xs">@{toUsername(u.email)} · {u.last_seen ? tx("Última conexión: {0}", new Date(u.last_seen).toLocaleDateString(locale)) : tx("Nunca conectado")}</p>
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
-                <button onClick={() => open('password', u)} className="btn-ghost p-2" title={tx("Cambiar contrasinal")}><KeyRound size={15} /></button>
-                <button onClick={() => open('edit', u)} className="btn-ghost p-2" title={tx("Editar")}><Edit2 size={15} /></button>
+                <button onClick={() => open('password', u)} className="btn-ghost p-2.5" title={tx("Cambiar contrasinal")} aria-label={tx("Cambiar o contrasinal de {0}", u.display_name || toUsername(u.email))}><KeyRound size={15} /></button>
+                <button onClick={() => open('edit', u)} className="btn-ghost p-2.5" title={tx("Editar")} aria-label={tx("Editar {0}", u.display_name || toUsername(u.email))}><Edit2 size={15} /></button>
                 {!isMe(u) && <>
-                  <button onClick={() => toggleActive(u)} className="btn-ghost p-2" title={u.is_active === false ? tx("Activar") : tx("Desactivar")}>
+                  <button onClick={() => toggleActive(u)} className="btn-ghost p-2.5" title={u.is_active === false ? tx("Activar") : tx("Desactivar")}
+                    aria-label={(u.is_active === false ? tx("Activar {0}", u.display_name || toUsername(u.email)) : tx("Desactivar {0}", u.display_name || toUsername(u.email)))}>
                     {u.is_active === false ? <UserCheck size={15} /> : <UserX size={15} />}
                   </button>
-                  <button onClick={() => open('delete', u)} className="btn-ghost p-2 hover:text-xogun-red" title={tx("Eliminar")}><Trash2 size={15} /></button>
+                  <button onClick={() => open('delete', u)} className="btn-ghost p-2.5 hover:text-xogun-red" title={tx("Eliminar")} aria-label={tx("Eliminar {0}", u.display_name || toUsername(u.email))}><Trash2 size={15} /></button>
                 </>}
               </div>
             </div>
@@ -229,7 +230,7 @@ export default function AdminUsers() {
         <Modal title={tx("Eliminar usuario")} onClose={close}
           footer={<>
             <button onClick={close} className="btn-secondary">{tx("Cancelar")}</button>
-            <button onClick={() => run('admin-delete-user', { userId: target.id }, 'Usuario eliminado')} disabled={saving}
+            <button onClick={() => run('admin-delete-user', { userId: target.id }, tx("Usuario eliminado"))} disabled={saving}
               className="btn-primary bg-xogun-red border-xogun-red disabled:opacity-50">{saving ? tx("Eliminando...") : tx("Eliminar")}</button>
           </>}>
           <p className="text-sm">{tx("Vas eliminar a")} <b>{target.display_name || toUsername(target.email)}</b> (@{toUsername(target.email)}).</p>

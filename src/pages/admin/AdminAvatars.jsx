@@ -60,8 +60,8 @@ export default function AdminAvatars() {
                   <button onClick={() => toggleActive(av)} className={`text-xs px-1.5 py-0.5 rounded border transition-colors ${av.active ? 'border-green-500/30 text-green-400' : 'border-xogun-border text-xogun-muted'}`}>
                     {av.active ? tx("On") : tx("Off")}
                   </button>
-                  <button onClick={() => openEdit(av)} className="btn-ghost p-0.5"><Edit2 size={11} /></button>
-                  <button onClick={() => handleDelete(av.id)} className="btn-ghost p-0.5 hover:text-xogun-red"><Trash2 size={11} /></button>
+                  <button onClick={() => openEdit(av)} className="btn-ghost p-1.5 -m-0.5" aria-label={tx("Editar {0}", av.name)}><Edit2 size={12} /></button>
+                  <button onClick={() => handleDelete(av.id)} className="btn-ghost p-1.5 -m-0.5 hover:text-xogun-red" aria-label={tx("Eliminar {0}", av.name)}><Trash2 size={12} /></button>
                 </div>
               </div>
             )
@@ -74,7 +74,7 @@ export default function AdminAvatars() {
           <div className="modal max-w-lg">
             <div className="modal-header">
               <h3 className="font-display text-base text-xogun-accent">{editItem ? tx("Editar") : tx("Novo")} avatar</h3>
-              <button onClick={() => setShowForm(false)} className="text-xogun-muted text-xl">×</button>
+              <button onClick={() => setShowForm(false)} className="text-xogun-muted text-xl w-9 h-9 -m-2 flex items-center justify-center" aria-label={tx("Pechar")}>×</button>
             </div>
             <div className="p-5 space-y-4">
               <div><label className="label">{tx("Nome")}</label>

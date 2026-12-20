@@ -7,7 +7,7 @@ import { useCollection } from '../hooks/useCollection'
 import { useRatingStats } from '../hooks/useGameRating'
 import { UserAvatar } from '../hooks/useAvatars'
 import { displayName } from '../hooks/useGroups'
-import { normalizeText } from '../hooks/useGames'
+import { normalizeText, GAME_LIST_COLUMNS } from '../hooks/useGames'
 import ImagePreview from '../components/shared/ImagePreview'
 import SearchInput from '../components/shared/SearchInput'
 import GameDetail from '../components/collection/GameDetail'
@@ -41,7 +41,7 @@ export default function UserCollectionPage() {
     setLoading(true)
     Promise.all([
       supabase.from('profiles').select('id, display_name, email, avatar_id, avatar_color, bio, city').eq('id', userId).single(),
-      supabase.from('user_games').select('status, personal_rating, times_played, loaned_to, games(*)').eq('user_id', userId),
+      supabase.from('user_games').select(`status, personal_rating, times_played, loaned_to, games(${GAME_LIST_COLUMNS})`).eq('user_id', userId),
     ]).then(([p, e]) => {
       if (cancel) return
       setPerson(p.data)

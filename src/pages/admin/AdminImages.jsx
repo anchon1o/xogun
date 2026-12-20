@@ -292,14 +292,14 @@ function Row({ game, failed, onPhoto, onWeb, toast }) {
         {failed && <p className="text-[10px] text-xogun-red truncate flex items-center gap-1"><X size={10} />{failed}</p>}
       </div>
       <input ref={camRef} type="file" accept="image/*" className="hidden" onChange={photo} />
-      <button onClick={() => camRef.current?.click()} disabled={busy} className="btn-ghost p-2" title={tx("Foto ou ficheiro")}><Camera size={15} /></button>
-      <button onClick={() => web()} disabled={busy || !game.bgg_id} className="btn-ghost p-2 disabled:opacity-30" title={tx("Buscar en BGG")}>
+      <button onClick={() => camRef.current?.click()} disabled={busy} className="btn-ghost p-2" title={tx("Foto ou ficheiro")} aria-label={tx("Foto ou ficheiro")}><Camera size={15} /></button>
+      <button onClick={() => web()} disabled={busy || !game.bgg_id} className="btn-ghost p-2 disabled:opacity-30" title={tx("Buscar en BGG")} aria-label={tx("Buscar en BGG")}>
         {busy ? <Loader2 size={15} className="animate-spin" /> : <Wand2 size={15} />}
       </button>
-      <a href={googleUrl(game.name)} target="_blank" rel="noopener noreferrer" className="btn-ghost p-2" title={tx("Buscar en Google Imaxes")}><Search size={15} /></a>
-      <input className="input flex-1 min-w-0 text-sm" placeholder={tx("Pega a URL da imaxe…")} value={paste}
+      <a href={googleUrl(game.name)} target="_blank" rel="noopener noreferrer" className="btn-ghost p-2" title={tx("Buscar en Google Imaxes")} aria-label={tx("Buscar en Google Imaxes")}><Search size={15} /></a>
+      <input className="input flex-1 min-w-0 text-sm" placeholder={tx("Pega a URL da imaxe…")} aria-label={tx("Pega a URL da imaxe…")} value={paste}
         onChange={e => setPaste(e.target.value)} onKeyDown={e => e.key === 'Enter' && paste.trim() && web(paste.trim())} />
-      <button onClick={() => web(paste.trim())} disabled={!paste.trim() || busy} className="btn-secondary p-2 disabled:opacity-30"><Check size={15} /></button>
+      <button onClick={() => web(paste.trim())} disabled={!paste.trim() || busy} className="btn-secondary p-2 disabled:opacity-30" aria-label={tx("Gardar esta imaxe")}><Check size={15} /></button>
     </div>
   )
 }

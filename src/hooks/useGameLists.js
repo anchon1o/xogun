@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { GAME_LIST_COLUMNS } from './useGames'
 
 export function useGameLists(userId) {
   const [lists, setLists]     = useState([])
@@ -72,7 +73,7 @@ export function useGameListItems(listId) {
     setLoading(true)
     const { data } = await supabase
       .from('game_list_items')
-      .select('*, games(*)')
+      .select(`*, games(${GAME_LIST_COLUMNS})`)
       .eq('list_id', listId)
       .order('sort_order')
     setItems(data || [])
@@ -83,7 +84,7 @@ export function useGameListItems(listId) {
     const { data, error } = await supabase
       .from('game_list_items')
       .insert({ list_id: listId, game_id: gameId, note, sort_order: items.length })
-      .select('*, games(*)').single()
+      .select(`*, games(${GAME_LIST_COLUMNS})`).single()
     if (!error) setItems(i => [...i, data])
     return { error }
   }

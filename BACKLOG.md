@@ -130,8 +130,8 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 **Fase 14 · Pulido**
 - ✔️ 14.1 Estatísticas → «Partidas por mes»: sempre os últimos 6 meses seguidos ata o actual (os baleiros cunha liña gris e 0; antes saltaban e un mes con partidas hai un ano aparecía ao lado do actual), nomes dos meses no idioma da app («xan», «ene»; co ano se non é o actual) e cada barra lida polos lectores de pantalla («decembro de 2026: 3 partidas»). Sae con 1 mes con partidas (antes facían falta 2) (dec 2026)
-- ⬜ 14.2 Catálogo máis lixeiro: `useGames` e `GameRecommendations` piden `select('*')` (inclúe as explicacións nos dous idiomas). Pedir só as columnas da lista e cargar o resto ao abrir a ficha. Con coidado: revisar antes que campos usa cada pantalla
-- ⬜ 14.3 Admin: busca de usuarios sen acentos, nomes para lectores de pantalla nos botóns só con icona e revisión a 390×844
+- ✔️ 14.2 Catálogo máis lixeiro: as listas (catálogo, «A miña colección», listas, ludoteca do grupo, colección doutra persoa, recomendacións) piden só `GAME_LIST_COLUMNS` (sen descrición nin explicacións nos dous idiomas, que eran o 80 % do peso): o catálogo baixa de ~1,3 MB a ~380 KB en cada carga. A ficha completa o xogo ao abrila (`useFullGame`: un círculo un instante no lugar de «Como se xoga»; a segunda vez é inmediato) e o formulario de editar cárgao enteiro antes de amosarse (sen iso gardaría as explicacións baleiras); se non se pode cargar, avisa e non deixa editar. Comprobado a 390×844 con datos de proba (dec 2026)
+- ✔️ 14.3 Admin: Usuarios busca sen acentos («brais» atopa «Bráis») coa caixa común `SearchInput`; botóns de contrasinal, editar, activar e eliminar co nome da persoa para lectores de pantalla e zona táctil maior; «Novo usuario» xa non se parte en dúas liñas no móbil. **Arranxo:** «Desactivar» non facía nada nos usuarios sen valor gardado en `is_active` (enviaba `true`). Avisos e «N persoas» en castelán. Resto de Admin: nomes nos botóns só con icona (Avatares, Catálogo, Feedback, Imaxes, Presets, Aparencia), X de pechar máis doadas de tocar, interruptores de Funcións como «switch», e a papeleira das cores de Aparencia víase só co rato (agora sempre no móbil). Comprobado a 390×844 con datos de proba (dec 2026)
 - ⬜ 14.4 Inicio no móbil: orde e lonxitude das seccións (prestados, esquecidos, quedadas, grupos)
 - ⬜ 14.5 Páxina dun grupo a 390×844: ludoteca combinada e propostas con moitos xogos
 - ⬜ 14.6 Castelán en Partidas → Clasificación e nos CSV exportados (cabeceiras)
@@ -227,12 +227,15 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 - 🧪 Ferramentas → «Nova sesión» → buscar «aval» (sen acento): sae «Ávalon» ao momento. Partidas → Torneos → «Novo torneo» → buscar un xogo sen acentos e tocar a X para baleirar
 - 🧪 Calendario: crear unha sesión para hoxe (ou pechar unha proposta do grupo con varios xogos para hoxe), marcar «Vou» con outra conta e tocar «Xogar agora»: escoller o xogo e comprobar en Ferramentas o xogo e os nomes. Xogos → «A miña colección» → buscar «avalon» sen acento
 - 🧪 Día dunha quedada pechada: gardar 2 partidas co Marcador → «Rematar partida» (ti e outra persoa convidada); na páxina do grupo, a proposta pechada debe amosar «Resumo da quedada» coas dúas e quen gañou. Estatísticas → «Partidas por mes»: 6 meses seguidos co nome do mes
+- 🧪 Xogos: o catálogo e a colección deben cargar igual ou máis rápido. Abrir unha ficha: «Como se xoga» aparece tras un círculo dun instante; pestana Info coa descrición. Editar a ficha dun xogo con explicación (lapis): os pasos deben saír cubertos, cambiar un dato e gardar; a explicación non se perde
+- 🧪 Admin → Usuarios: buscar un nome sen acentos; desactivar e activar un usuario (debe cambiar a «Inactivo» e volver)
 - Escáner: Engadir xogo → «Escanear» → apuntar á caixa (Android) ou escribir os números (iPhone); a primeira vez vincular o xogo, a segunda debe saír só
 
 ---
 
 ## 🔜 Seguinte
 
+- 14.2 e 14.3 feitas (catálogo sen explicacións nas listas, ~1,3 MB → ~380 KB; Admin con busca sen acentos, botóns con nome e arranxo de «Desactivar», dec 2026). Seguinte paso: 14.4 Inicio no móbil
 - 13.2 e 14.1 feitas (resumo da quedada no grupo; partidas por mes con 6 meses seguidos, dec 2026). Fase 13 rematada. Seguinte paso: 14.2 catálogo máis lixeiro
 - 12.3 e 13.1 feitas (busca sen acentos na colección e catálogo sen descargas por letra; «Xogar agora» no Calendario, dec 2026). Seguinte paso: 13.2 resumo da quedada na páxina do grupo
 - 12.1 e 12.2 feitas (busca de xogo sen descargar o catálogo en cada letra e sen acentos en Nova sesión, Torneos e Retos, dec 2026). Seguinte paso: 12.3 busca sen acentos en «A miña colección» e na colección doutra persoa
@@ -280,6 +283,7 @@ Orde: **1 Colección → 2 Ferramentas para a partida → 3 Organizar a que xoga
 
 | Feito | Data |
 |---|---|
+| 🧪 Catálogo e colección máis lixeiros (sen as explicacións nas listas: ~1,3 MB → ~380 KB); a ficha e o formulario cárgana ao abrilos. Admin: busca de usuarios sen acentos, botóns con nome para lectores de pantalla e «Desactivar» que non funcionaba nalgúns usuarios | Dec 2026 |
 | 🧪 Grupo → proposta pechada: «Resumo da quedada» coas partidas gardadas ese día polos que ían e quen gañou cada unha. Estatísticas: «Partidas por mes» cos últimos 6 meses seguidos e meses no idioma da app | Dec 2026 |
 | 🧪 Calendario → «Xogar agora» o día da quedada: abre Ferramentas co xogo (ou escoller entre os da quedada) e os que van como xogadores. Busca sen acentos en «A miña colección» e na doutra persoa; o catálogo xa non se descarga de novo en cada letra | Dec 2026 |
 | 🧪 Busca de xogo máis rápida e sen acentos en Ferramentas → «Nova sesión», «Novo torneo» e Retos (xa non descarga o catálogo en cada letra); aviso se non carga o catálogo sen rede | Dec 2026 |

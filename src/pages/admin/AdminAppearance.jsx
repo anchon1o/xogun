@@ -88,8 +88,8 @@ export default function AdminAppearance() {
           {accentPresets.map(color => (
             <div key={color} className="relative group">
               <div className="w-10 h-10 rounded-lg border-2 border-xogun-border" style={{ backgroundColor: color }} />
-              <button onClick={() => removeColor(color)}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-xogun-red text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={() => removeColor(color)} aria-label={tx("Quitar a cor {0}", color)}
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-xogun-red text-white flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 transition-opacity">
                 <Trash2 size={10} />
               </button>
             </div>

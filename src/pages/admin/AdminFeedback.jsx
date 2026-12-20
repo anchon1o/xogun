@@ -74,8 +74,8 @@ export default function AdminFeedback() {
                     <span className={`badge border-current ${st.color} text-[10px]`}>
                       {st.emoji} {st.label}
                     </span>
-                    <button onClick={() => handleDelete(f.id)}
-                      className="text-xogun-muted hover:text-xogun-red">
+                    <button onClick={() => handleDelete(f.id)} aria-label={tx("Eliminar")}
+                      className="text-xogun-muted hover:text-xogun-red p-2 -m-1.5">
                       <Trash2 size={13} />
                     </button>
                   </div>

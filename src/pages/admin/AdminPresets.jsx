@@ -106,7 +106,7 @@ export default function AdminPresets() {
                       {p.games?.name || tx("Xogo descoñecido")} · {isScoreTemplate ? tx("Plantilla de marcador") : tx("Preset de ferramentas")}
                     </p>
                   </div>
-                  <button onClick={() => remove(p)} className="btn-ghost p-1.5 hover:text-xogun-red flex-shrink-0"><XCircle size={14} /></button>
+                  <button onClick={() => remove(p)} className="btn-ghost p-2 hover:text-xogun-red flex-shrink-0" aria-label={tx("Eliminar {0}", p.name)}><XCircle size={15} /></button>
                 </div>
               )
             })}

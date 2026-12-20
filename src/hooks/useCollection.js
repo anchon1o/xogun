@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { GAME_LIST_COLUMNS } from './useGames'
 import { tx } from '../i18n'
 import { logLoanStart, logLoanEnd } from './useLoanHistory'
 
@@ -38,7 +39,7 @@ export function useCollection(userId) {
     setLoading(true)
     const { data } = await supabase
       .from('user_games')
-      .select('*, games(*)')
+      .select(`*, games(${GAME_LIST_COLUMNS})`)
       .eq('user_id', userId)
       .order('name', { foreignTable: 'games' })
     setCollection(data || [])
@@ -51,7 +52,7 @@ export function useCollection(userId) {
     const { data, error } = await supabase
       .from('user_games')
       .upsert(payload, { onConflict: 'user_id,game_id' })
-      .select('*, games(*)').single()
+      .select(`*, games(${GAME_LIST_COLUMNS})`).single()
     if (!error) { setCollection(c => [data, ...c.filter(x => x.game_id !== gameId)]); announceChange(instanceId) }
     return { error }
   }
@@ -65,7 +66,7 @@ export function useCollection(userId) {
   async function updateEntry(gameId, updates) {
     const { data, error } = await supabase
       .from('user_games').update(updates).eq('user_id', userId).eq('game_id', gameId)
-      .select('*, games(*)').single()
+      .select(`*, games(${GAME_LIST_COLUMNS})`).single()
     if (!error) { setCollection(c => c.map(x => x.game_id === gameId ? data : x)); announceChange(instanceId) }
     return { error }
   }
@@ -75,7 +76,7 @@ export function useCollection(userId) {
     if (!gameIds?.length) return { error: null }
     const { data, error } = await supabase
       .from('user_games').update(updates).eq('user_id', userId).in('game_id', gameIds)
-      .select('*, games(*)')
+      .select(`*, games(${GAME_LIST_COLUMNS})`)
     if (!error) {
       const byGame = new Map((data || []).map(d => [d.game_id, d]))
       setCollection(c => c.map(x => byGame.get(x.game_id) || x))

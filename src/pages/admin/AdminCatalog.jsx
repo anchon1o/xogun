@@ -54,8 +54,8 @@ function MetaSection({ title, table, emojiCol = false }) {
               <button onClick={() => toggleActive(item)} className={`text-xs px-2 py-0.5 rounded border transition-colors ${item.active ? 'border-green-500/30 text-green-400 hover:border-xogun-red/30 hover:text-xogun-red' : 'border-xogun-border text-xogun-muted hover:border-green-500/30 hover:text-green-400'}`}>
                 {item.active ? tx("Activo") : tx("Inactivo")}
               </button>
-              <button onClick={() => openEdit(item)} className="btn-ghost p-1"><Edit2 size={12} /></button>
-              <button onClick={() => handleDelete(item.id)} className="btn-ghost p-1 hover:text-xogun-red"><Trash2 size={12} /></button>
+              <button onClick={() => openEdit(item)} className="btn-ghost p-2" aria-label={tx("Editar {0}", item.name)}><Edit2 size={13} /></button>
+              <button onClick={() => handleDelete(item.id)} className="btn-ghost p-2 hover:text-xogun-red" aria-label={tx("Eliminar {0}", item.name)}><Trash2 size={13} /></button>
             </div>
           ))}
         </div>
@@ -65,7 +65,7 @@ function MetaSection({ title, table, emojiCol = false }) {
           <div className="modal max-w-sm">
             <div className="modal-header">
               <h3 className="font-display text-base text-xogun-accent">{editItem ? tx("Editar") : tx("Engadir")} {title.toLowerCase()}</h3>
-              <button onClick={() => setShowForm(false)} className="text-xogun-muted text-xl">×</button>
+              <button onClick={() => setShowForm(false)} className="text-xogun-muted text-xl w-9 h-9 -m-2 flex items-center justify-center" aria-label={tx("Pechar")}>×</button>
             </div>
             <div className="p-4 space-y-3">
               {emojiCol && <div><label className="label">{tx("Emoji")}</label><input className="input" value={form.emoji} onChange={e => setForm(f=>({...f,emoji:e.target.value}))} placeholder="🎲" /></div>}

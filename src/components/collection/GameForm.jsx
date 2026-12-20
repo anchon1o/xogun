@@ -3,7 +3,7 @@ import { X, Plus, Trash2, Search, Play } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
 import { useCatalogMeta } from '../../hooks/useCatalogMeta'
-import { useGames } from '../../hooks/useGames'
+import { useGames, useFullGame } from '../../hooks/useGames'
 import { supabase } from '../../lib/supabase'
 import ImagePreview from '../shared/ImagePreview'
 import CoverUploadButton from '../shared/CoverUploadButton'
@@ -27,7 +27,32 @@ function parseBggId(v) {
   return m ? Number(m[1]) : undefined
 }
 
-export default function GameForm({ game, onClose, onSaved }) {
+// Plan 14.2: se o xogo vén dunha lista (sen descrición nin explicacións), cárgase enteiro antes de
+// amosar o formulario; se non, ao gardar deixaría baleiras as explicacións.
+export default function GameForm(props) {
+  const { game, onClose } = props
+  const { loading, failed } = useFullGame(game)
+  if (game && (loading || failed)) {
+    return (
+      <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={game.name}>
+        <div className="modal max-w-sm p-6 text-center space-y-4">
+          {failed
+            ? <>
+                <p className="text-sm" role="alert">{tx("Non se puido cargar a ficha. Comproba a conexión e téntao de novo.")}</p>
+                <button className="btn-secondary" onClick={onClose}>{tx("Pechar")}</button>
+              </>
+            : <div role="status" aria-live="polite" className="flex justify-center">
+                <span className="w-6 h-6 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />
+                <span className="sr-only">{tx("Cargando…")}</span>
+              </div>}
+        </div>
+      </div>
+    )
+  }
+  return <GameFormInner {...props} />
+}
+
+function GameFormInner({ game, onClose, onSaved }) {
   const { user, profile } = useAuth()
   const { isFieldVisible } = useAppConfig()
   const { categories, mechanics } = useCatalogMeta()

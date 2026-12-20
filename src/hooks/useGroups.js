@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { GAME_LIST_COLUMNS } from './useGames'
 
 const PROFILE_FIELDS = 'id, display_name, email, avatar_id, avatar_color'
 
@@ -88,7 +89,7 @@ export function useSharedLibrary(userIds) {
     setLoading(true)
     supabase
       .from('user_games')
-      .select('user_id, status, loaned_to, games(*)')
+      .select(`user_id, status, loaned_to, games(${GAME_LIST_COLUMNS})`)
       .in('user_id', key.split(','))
       .in('status', ['owned', 'wishlist'])
       .then(({ data }) => { if (!cancel) { setEntries((data || []).filter(e => e.games)); setLoading(false) } })
