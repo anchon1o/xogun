@@ -5,6 +5,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
 import useEscapeKey from '../../hooks/useEscapeKey'
+import { MatchPhotoPicker } from './MatchPhoto'
 
 // Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
 // gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
@@ -35,7 +36,10 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
         score: p.score || {},
       })))
   const [saving, setSaving] = useState(false)
-  useEscapeKey(() => { if (!saving) onClose() })
+  // Foto da mesa (15.2): só se envía se cambiou (sen a columna, o resto gárdase igual)
+  const [photo, setPhoto] = useState(match.photo_url || null)
+  const [uploading, setUploading] = useState(false)
+  useEscapeKey(() => { if (!saving && !uploading) onClose() })
 
   function setPlayer(id, patch) {
     setPlayers(ps => ps.map(p => p.id === id ? { ...p, ...patch } : p))
@@ -46,6 +50,7 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
     const mins = parseInt(minutes, 10)
     const duration = Number.isFinite(mins) && mins > 0 ? Math.min(mins, 1440) : null
     const updates = { duration_mins: duration, notes: notes.trim() || null }
+    if ((photo || null) !== (match.photo_url || null)) updates.photo_url = photo || null
     if (date) {
       // Mantén a hora orixinal e cambia só o día
       const prev = new Date(match[dateField] || match.created_at || Date.now())
@@ -145,6 +150,13 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
             </div>
           )}
 
+          {match.status === 'finished' && (
+            <div>
+              <p className="label mb-1">{tx("Foto da mesa")}</p>
+              <MatchPhotoPicker value={photo} onChange={setPhoto} onBusy={setUploading} />
+            </div>
+          )}
+
           <label className="block">
             <span className="label mb-0.5 block">{tx("Notas")}</span>
             <textarea className="input text-sm" rows={2} value={notes} onChange={e => setNotes(e.target.value)}
@@ -158,7 +170,7 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
           </button>
           <div className="flex gap-2">
             <button onClick={onClose} className="btn-secondary">{tx("Cancelar")}</button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
+            <button onClick={handleSave} disabled={saving || uploading} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
               <Save size={14} /> {saving ? tx("Gardando...") : tx("Gardar")}
             </button>
           </div>

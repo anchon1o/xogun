@@ -16,6 +16,7 @@ import { saveTournamentResult } from '../../hooks/useTournaments'
 import { placesFromResult } from '../../lib/tournament'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import ScoreChart from '../matches/ScoreChart'
+import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -53,7 +54,10 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
   })
   const [minutes, setMinutes] = useState(() => minutesSince(startedAt))
   const [saving, setSaving] = useState(false)
-  useEscapeKey(() => { if (!saving) onClose() })
+  // Foto da mesa (15.2): xa subida ao escollela; gárdase a URL coa partida
+  const [photo, setPhoto] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  useEscapeKey(() => { if (!saving && !uploading) onClose() })
 
   function toggleWinner(id) {
     setWinnerIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -73,11 +77,13 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     }))
     let error
     let savedId = matchId
+    let photoLost = false
     if (matchId) {
       // Partida retomada: péchase e actualízanse os xogadores (por nome)
-      ;({ error } = await updateMatch(matchId, {
-        status: 'finished', finished_at: now.toISOString(), duration_mins: duration, scores,
-      }))
+      const closing = { status: 'finished', finished_at: now.toISOString(), duration_mins: duration, scores }
+      ;({ error } = await updateMatch(matchId, photo ? { ...closing, photo_url: photo } : closing))
+      // Se a base aínda non ten a columna da foto (sql/cousas-18), gárdase sen ela
+      if (error && photo) { ;({ error } = await updateMatch(matchId, closing)); if (!error) photoLost = true }
       if (!error) {
         const { data: existing } = await supabase.from('match_players').select('id, guest_name').eq('match_id', matchId)
         const byName = new Map((existing || []).map(r => [r.guest_name, r.id]))
@@ -89,7 +95,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       }
     } else {
       let data
-      ;({ data, error } = await createMatch({
+      const row = {
         game_id: gameId || null,
         game_name: gameName || null,
         status: 'finished',
@@ -97,7 +103,9 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
         finished_at: now.toISOString(),
         duration_mins: duration,
         scores,
-      }, matchPlayers))
+      }
+      ;({ data, error } = await createMatch(photo ? { ...row, photo_url: photo } : row, matchPlayers))
+      if (error && photo) { ;({ data, error } = await createMatch(row, matchPlayers)); if (!error) photoLost = true }
       savedId = data?.id || null
     }
     if (error) {
@@ -108,6 +116,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     const bumped = await bumpTimesPlayed(user?.id, gameId)
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
+    if (photoLost) toast.error(tx("A foto non se puido gardar coa partida"))
     onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name), scores: Object.fromEntries(totals.map(p => [p.name, p.total])) })
     onClose()
   }
@@ -115,7 +124,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
   const winners = sorted.filter(p => winnerIds.has(p.id))
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => { if (!saving && !uploading && !photo) onClose() }}>
       <div className="modal max-w-sm" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="font-display text-sm text-xogun-accent">{tx("Rematar partida")}</h3>
@@ -161,11 +170,16 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
             </div>
           )}
 
+          <div>
+            <p className="label mb-1">{tx("Foto da mesa")} <span className="text-xogun-muted font-normal">· {tx("opcional")}</span></p>
+            <MatchPhotoPicker value={photo} onChange={setPhoto} onBusy={setUploading} />
+          </div>
+
           {gameId && <p className="text-xogun-muted text-xs">{tx("Se tes o xogo na colección, súmase unha partida ás túas veces xogado.")}</p>}
         </div>
         <div className="modal-footer">
           <button onClick={onClose} className="btn-secondary">{tx("Seguir xogando")}</button>
-          <button onClick={handleSave} disabled={saving} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
+          <button onClick={handleSave} disabled={saving || uploading} className="btn-primary disabled:opacity-50 flex items-center gap-1.5">
             <Flag size={14} /> {saving ? tx("Gardando...") : tx("Gardar partida")}
           </button>
         </div>

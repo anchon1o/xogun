@@ -8,6 +8,7 @@ import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, 
 import ScoreChart from '../components/matches/ScoreChart'
 import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
+import { MatchPhotoThumb } from '../components/matches/MatchPhoto'
 import Leaderboard from '../components/matches/Leaderboard'
 import Tournaments from '../components/matches/Tournaments'
 import { useGroups } from '../hooks/useGroups'
@@ -315,6 +316,10 @@ export default function MatchesPage() {
                       </div>
                     )
                   })()}
+                  {match.photo_url && (
+                    <MatchPhotoThumb url={match.photo_url} className="mt-2 w-28 h-20"
+                      alt={tx("Foto da mesa: {0}", gameLabel(match))} />
+                  )}
                   {match.notes && (
                     <p className="text-xogun-muted text-xs mt-2 flex items-start gap-1 whitespace-pre-line">
                       <StickyNote size={11} className="mt-0.5 flex-shrink-0" />{match.notes}

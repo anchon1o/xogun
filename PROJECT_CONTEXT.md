@@ -31,6 +31,7 @@ Pendente de confirmar con Antonio:
 - [x] `sql/cousas-15-propostas-grupo.sql` aplicado (táboas `group_proposals`, `group_proposal_votes`)
 - [x] `sql/cousas-16-pechar-proposta.sql` aplicado (pechar proposta → sesión; convidados ven as sesións)
 - [x] `sql/cousas-17-resumo-quedada.sql` aplicado (función `session_matches` para o resumo da quedada)
+- [x] `sql/cousas-18-foto-partida.sql` aplicado (`matches.photo_url` e función `session_match_photos`)
 
 **Plan de traballo:** ver «🗺️ Plan de traballo» en BACKLOG.md (Colección → Partida → Organizar).
 
@@ -240,6 +241,7 @@ Detalle e estados en **BACKLOG.md**.
 - P100 (dec 2026): Inicio con sesión, orde fixa: continuar partida → quedadas do grupo → Que xogamos? → cifras (ligazóns) → prestados (3) → esquecidos → grupos → instalar → últimos → portadas (admin) → Ferramentas. `GamesPage` acepta `?ver=coleccion` (e `&estado=prestados`) para abrir «A miña colección» e borra o parámetro ao aplicalo. Listas longas no móbil recortadas con «Ver máis»: quedadas do Inicio 4, ludoteca do grupo 24 (+48), xente do grupo 6, xogos por proposta 5 (pechadas: os escollidos). Se só sobraría 1, amósase enteiro.
 - P101 (dec 2026): CSV exportados sempre con `downloadCSV` de `src/lib/exportMatches.js`: separador «;» (Excel gl/es), BOM UTF-8, `\r\n`; nome con `csvFilename(tx("partidas"), …)` (sen acentos, no idioma da app). Clasificación exportable (`exportLeaderboardToCSV`). Fase 14 e plan rematados; proposta Fase 15 «Partida máis rica» (15.1 marcador por roldas con gráfica en `matches.scores`; 15.2 foto da mesa).
 - P102 (dec 2026): Fase 15 empezada por delegación. Roldas do Marcador (15.1): seguen gardándose por xogador en `match_players.score.rounds` (xa existía); `matches.scores` queda `{nome: total}` porque EditMatchModal o reescribe e o le `placesFromResult`. A gráfica (`ScoreChart`, SVG propio sen librarías) usa os acumulados (`cumulative` de `lib/scoreRounds.js`) e só se amosa con 2+ roldas e se as roldas suman o total gardado (`roundsFromMatchPlayers`). «Anotar rolda» completa con 0 a quen ía atrasado para aliñar as roldas.
+- P103 (dec 2026): Foto da mesa (15.2) en `matches.photo_url` (URL pública de `xogun-capas/partidas/…`, 1200 px WebP con `uploadMatchPhoto`). Súbese ao escollela, antes de gardar a partida; quitar a foto só pon a columna a null (borrar ficheiros do bucket só admin). Ao gardar, se falla con foto reinténtase sen ela (base sen a columna) e avísase. EditMatchModal só envía `photo_url` se cambiou. O resumo da quedada colle as fotos coa función nova `session_match_photos` (mesmas regras ca `session_matches`; non se cambiou esa para evitar DROP FUNCTION). Visor: `PhotoViewer`/`MatchPhotoThumb` en `components/matches/MatchPhoto.jsx`. Fase 15 rematada; proposta Fase 16 «Recordos das partidas» (16.1 fotos na ficha; 16.2 compartir o resultado).
 - P39: A busca do catálogo faise no cliente con normalizeText (sen acentos).
 
 ## 8. Regras técnicas — NON TOCAR

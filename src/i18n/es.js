@@ -1512,4 +1512,11 @@ export default {
   "Agochar a evolución": "Ocultar la evolución",
   "Ver a evolución ({0} roldas)": "Ver la evolución ({0} rondas)",
   "Ver a evolución": "Ver la evolución",
+  "Foto da mesa": "Foto de la mesa",
+  "opcional": "opcional",
+  "Cambiar a foto": "Cambiar la foto",
+  "Quitar a foto": "Quitar la foto",
+  "Ver a foto da mesa": "Ver la foto de la mesa",
+  "Foto da mesa: {0}": "Foto de la mesa: {0}",
+  "A foto non se puido gardar coa partida": "La foto no se pudo guardar con la partida",
 }
