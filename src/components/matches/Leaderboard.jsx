@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { Trophy, Crown } from 'lucide-react'
+import { Trophy, Crown, Download } from 'lucide-react'
+import { exportLeaderboardToCSV, csvFilename } from '../../lib/exportMatches'
 import { tx, locale } from '../../i18n'
 
 // Clasificación (Fase 6.1): calcúlase no cliente a partir das partidas rematadas
@@ -14,7 +15,7 @@ const playerName = p => p.profiles?.display_name || p.guest_name || tx("Convidad
 const personKey = p => playerName(p).trim().toLowerCase()
 const MEDALS = ['🥇', '🥈', '🥉']
 
-export default function Leaderboard({ matches, group, gameFiltered, onPickGame, gameKey, gameLabel }) {
+export default function Leaderboard({ matches, group, gameFiltered, gameName, onPickGame, gameKey, gameLabel }) {
   const { rows, champions, total } = useMemo(() => {
     const memberIds = new Set((group?.members || []).map(m => m.id))
     const memberNames = new Set((group?.members || []).map(m => (m.display_name || '').trim().toLowerCase()).filter(Boolean))
@@ -109,9 +110,15 @@ export default function Leaderboard({ matches, group, gameFiltered, onPickGame, 
             ))}
           </tbody>
         </table>
-        <p className="text-[11px] text-xogun-muted px-4 py-2 border-t border-xogun-border">
-          {tx("Orde: vitorias, despois % de vitorias. Conta as partidas rematadas que ves en Partidas.")}
-        </p>
+        <div className="flex items-center gap-2 px-4 py-2 border-t border-xogun-border">
+          <p className="text-[11px] text-xogun-muted flex-1">
+            {tx("Orde: vitorias, despois % de vitorias. Conta as partidas rematadas que ves en Partidas.")}
+          </p>
+          <button onClick={() => exportLeaderboardToCSV(rows, csvFilename(tx("clasificación"), group?.name, gameFiltered && gameName))}
+            className="btn-ghost text-xs flex items-center gap-1.5 -mr-2 min-h-[36px] flex-shrink-0">
+            <Download size={13} /> {tx("Exportar CSV")}
+          </button>
+        </div>
       </div>
 
       {!gameFiltered && champions.length > 0 && (

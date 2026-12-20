@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
-import { exportMatchesToCSV } from '../lib/exportMatches'
+import { exportMatchesToCSV, csvFilename } from '../lib/exportMatches'
 import { scrollBehavior } from '../lib/motion'
 import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
 import EditMatchModal from '../components/matches/EditMatchModal'
@@ -117,7 +117,9 @@ export default function MatchesPage() {
   }
 
   function handleExport() {
-    exportMatchesToCSV(filtered, `xogun-partidas-${activeTab}.csv`)
+    const tabName = { finished: tx("xogadas"), planned: tx("planificadas"), all: tx("todas") }[activeTab]
+    const gameName = gameFilter ? gameOptions.find(o => o.key === gameFilter)?.label : ''
+    exportMatchesToCSV(filtered, csvFilename(tx("partidas"), tabName, gameName))
   }
 
   return (
@@ -125,7 +127,7 @@ export default function MatchesPage() {
       <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
         <div>
           <h1 className="section-title">{tx("Historial de partidas")}</h1>
-          <p className="section-subtitle">{matches.length} {tx("partidas rexistradas")}</p>
+          <p className="section-subtitle">{matches.length === 1 ? tx("1 partida rexistrada") : tx("{0} partidas rexistradas", matches.length)}</p>
         </div>
         <div className="flex gap-2">
           {!isRanking && !isTournaments && filtered.length > 0 && (
@@ -242,6 +244,7 @@ export default function MatchesPage() {
             </div>
           )}
           <Leaderboard matches={rankingMatches} group={group} gameFiltered={!!gameFilter}
+            gameName={gameOptions.find(o => o.key === gameFilter)?.label}
             onPickGame={k => { setGameFilter(k); window.scrollTo({ top: 0, behavior: scrollBehavior() }) }}
             gameKey={gameKey} gameLabel={gameLabel} />
         </>
@@ -277,7 +280,7 @@ export default function MatchesPage() {
                       <span className="flex items-center gap-1"><Clock size={10} />{match.duration_mins} min</span>
                     )}
                     {match.match_players?.length > 0 && (
-                      <span className="flex items-center gap-1"><Users size={10} />{tx("{0} xogadores", match.match_players.length)}</span>
+                      <span className="flex items-center gap-1"><Users size={10} />{match.match_players.length === 1 ? tx("1 xogador") : tx("{0} xogadores", match.match_players.length)}</span>
                     )}
                   </div>
                   {match.match_players?.length > 0 && (

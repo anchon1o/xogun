@@ -70,7 +70,7 @@ export default function StatsPage() {
         <StatCard icon={<Trophy size={15} />} label={tx("Vitorias")} value={stats.totalWins} />
         <StatCard icon={<TrendingUp size={15} />} label={tx("% Vitorias")} value={`${stats.winRate}%`} />
         <StatCard icon={<Flame size={15} />} label={tx("Racha actual")} value={stats.winStreak}
-          sub={stats.longestWinStreak > stats.winStreak ? `Máx: ${stats.longestWinStreak}` : null} />
+          sub={stats.longestWinStreak > stats.winStreak ? tx("Máx.: {0}", stats.longestWinStreak) : null} />
       </div>
 
       {/* Most played game */}

@@ -1,5 +1,10 @@
 // Tradución ao castelán. Clave: texto galego. Se falta unha entrada, amósase o galego.
 export default {
+  "estatísticas": "estadísticas",
+  "Posto": "Puesto",
+  "xogadas": "jugadas",
+  "1 partida rexistrada": "1 partida registrada",
+  "{0} partidas rexistradas": "{0} partidas registradas",
   "Borrar as {0} notas deste xogo?": "¿Borrar las {0} notas de este juego?",
   "Borrar": "Borrar",
   "Nota nova": "Nota nueva",
