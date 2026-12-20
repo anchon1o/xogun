@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight, Swords } from 'lucide-react'
+import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight, Swords, LineChart } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState, mergePlayers } from '../../hooks/useToolState'
@@ -15,6 +15,8 @@ import { tx } from '../../i18n'
 import { saveTournamentResult } from '../../hooks/useTournaments'
 import { placesFromResult } from '../../lib/tournament'
 import useEscapeKey from '../../hooks/useEscapeKey'
+import ScoreChart from '../matches/ScoreChart'
+import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -41,7 +43,7 @@ async function bumpTimesPlayed(userId, gameId) {
   return !error
 }
 
-function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, onClose, onSaved }) {
+function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, roundPlayers, onClose, onSaved }) {
   const { user } = useAuth()
   const toast = useToast()
   const { createMatch, updateMatch } = useMatches(user?.id)
@@ -152,6 +154,13 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
             {winners.length === 0 && <p className="text-xogun-muted text-xs mt-1">{tx("Sen gañador (empate ou cooperativo perdido)")}</p>}
           </div>
 
+          {roundPlayers && hasRoundHistory(roundPlayers) && (
+            <div>
+              <p className="label mb-1">{tx("Evolución da partida")}</p>
+              <ScoreChart players={roundPlayers} />
+            </div>
+          )}
+
           {gameId && <p className="text-xogun-muted text-xs">{tx("Se tes o xogo na colección, súmase unha partida ás túas veces xogado.")}</p>}
         </div>
         <div className="modal-footer">
@@ -234,6 +243,9 @@ export default function ScoreWidget() {
         ]
   )
   const [inputs, setInputs] = useState({})
+  // Cela da táboa de roldas que se está corrixindo: { id, i, value }
+  const [editCell, setEditCell] = useState(null)
+  const [showChart, setShowChart] = useState(false)
   const [showSaveModal, setShowSaveModal] = useState(false)
   const [showTemplateCreator, setShowTemplateCreator] = useState(false)
   const [templateMsg, setTemplateMsg] = useState('')
@@ -295,6 +307,35 @@ export default function ScoreWidget() {
     setInputs(i => ({ ...i, [id]: '' }))
   }
   function undoScore(id) { setPlayers(p => p.map(x => x.id === id ? { ...x, scores: x.scores.slice(0, -1) } : x)) }
+
+  // Anotar a rolda enteira dunha vez: cada un co que escribiu (baleiro = 0).
+  // Quen ía atrasado complétase con 0 para que as roldas queden aliñadas na táboa.
+  const roundCount = Math.max(0, ...players.map(p => p.scores.length))
+  const pendingInputs = players.some(p => (inputs[p.id] ?? '') !== '' && !isNaN(parseInt(inputs[p.id])))
+  function addRound() {
+    setPlayers(p => p.map(x => {
+      const v = parseInt(inputs[x.id] || '0')
+      const padded = [...x.scores, ...Array(Math.max(0, roundCount - x.scores.length)).fill(0)]
+      return { ...x, scores: [...padded, isNaN(v) ? 0 : v] }
+    }))
+    setInputs({})
+  }
+
+  // Corrixir unha rolda xa anotada (tocando a cela da táboa)
+  function commitEdit() {
+    if (!editCell) return
+    const v = parseInt(editCell.value)
+    if (!isNaN(v)) {
+      setPlayers(p => p.map(x => {
+        if (x.id !== editCell.id) return x
+        const scores = [...x.scores]
+        while (scores.length < editCell.i) scores.push(0)
+        scores[editCell.i] = v
+        return { ...x, scores }
+      }))
+    }
+    setEditCell(null)
+  }
 
   // Modo plantilla (seccións)
   function updateSection(playerId, sectionId, value) {
@@ -516,30 +557,89 @@ export default function ScoreWidget() {
         </div>
       )}
 
-      {/* Rondas (só modo xenérico) */}
-      {!hasSections && hasScores && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+      {!hasSections && players.length >= 2 && !hasScores && (
+        <p className="text-xogun-muted text-[11px] -mt-2">{tx("Escribe os puntos de todos e toca «Anotar rolda», ou suma a cada un co +.")}</p>
+      )}
+
+      {/* Rondas (só modo xenérico): táboa rolda × xogador; tocar unha cela corríxea */}
+      {!hasSections && hasScores && (() => {
+        const rp = players.map(p => ({ rounds: p.scores }))
+        // Cabeceira co primeiro nome; se dous coinciden («Xogador 1», «Xogador 2»), o nome enteiro
+        const firsts = players.map(p => (p.name || '').split(' ')[0])
+        const head = (p, i) => firsts.filter(f => f === firsts[i]).length > 1 ? p.name : firsts[i]
+        return (
+        <div className="overflow-x-auto -mx-1 px-1">
+          <table className="w-full text-xs tabular-nums">
+            <caption className="sr-only">{tx("Puntos por rolda")}</caption>
             <thead>
               <tr className="border-b border-xogun-border">
-                <th className="text-left py-1 pr-2 text-xogun-muted font-medium">{tx("Rolda")}</th>
-                {players.map(p => <th key={p.id} className="text-center px-1 text-xogun-muted font-medium" style={{ color: p.color }}>{p.name.split(' ')[0]}</th>)}
+                <th scope="col" className="text-left py-1 pr-2 text-xogun-muted font-medium">{tx("Rolda")}</th>
+                {players.map((p, i) => <th key={p.id} scope="col" className="text-center px-1 font-medium" style={{ color: p.color }}><span className="block truncate max-w-[5.5rem] mx-auto">{head(p, i)}</span></th>)}
               </tr>
             </thead>
             <tbody>
-              {Array.from({ length: Math.max(...players.map(p => p.scores.length)) }, (_, i) => (
+              {Array.from({ length: roundCount }, (_, i) => {
+                const leaders = roundLeaders(rp, i)
+                return (
                 <tr key={i} className="border-b border-xogun-border/30">
-                  <td className="py-1 pr-2 text-xogun-muted">{tx("R")}{i + 1}</td>
-                  {players.map(p => <td key={p.id} className="text-center px-1 text-xogun-text">{p.scores[i] ?? '—'}</td>)}
+                  <th scope="row" className="py-0.5 pr-2 text-xogun-muted font-normal text-left">{tx("R")}{i + 1}</th>
+                  {players.map((p, pi) => {
+                    const editing = editCell && editCell.id === p.id && editCell.i === i
+                    const val = p.scores[i]
+                    return (
+                      <td key={p.id} className="text-center px-0.5">
+                        {editing ? (
+                          <input type="number" autoFocus value={editCell.value}
+                            aria-label={tx("Puntos de {0} na rolda {1}", p.name, i + 1)}
+                            onChange={e => setEditCell(c => ({ ...c, value: e.target.value }))}
+                            onBlur={commitEdit}
+                            onKeyDown={e => { if (e.key === 'Enter') commitEdit(); if (e.key === 'Escape') { e.stopPropagation(); setEditCell(null) } }}
+                            className="w-14 text-center bg-xogun-card border border-xogun-accent rounded px-1 py-0.5 text-xogun-text outline-none" />
+                        ) : (
+                          <button type="button" onClick={() => setEditCell({ id: p.id, i, value: val ?? '' })}
+                            aria-label={tx("Corrixir os puntos de {0} na rolda {1}", p.name, i + 1)}
+                            className={`w-full min-h-[28px] rounded hover:bg-xogun-surface ${leaders.includes(pi) ? 'font-bold' : 'text-xogun-text'}`}
+                            style={leaders.includes(pi) ? { color: p.color } : undefined}>
+                            {val ?? '—'}
+                          </button>
+                        )}
+                      </td>
+                    )
+                  })}
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
+            <tfoot>
+              <tr className="border-t border-xogun-border">
+                <th scope="row" className="py-1 pr-2 text-xogun-muted font-medium text-left">{tx("Total")}</th>
+                {totals.map(p => <td key={p.id} className="text-center px-1 font-display font-bold text-sm" style={{ color: p.color }}>{p.total}</td>)}
+              </tr>
+            </tfoot>
           </table>
+          <div className="flex items-center justify-between gap-2 mt-1">
+            <p className="text-xogun-muted text-[10px]">{tx("Toca un número para corrixilo.")}</p>
+            {hasRoundHistory(rp) && (
+              <button onClick={() => setShowChart(v => !v)} aria-expanded={showChart}
+                className="text-xs text-xogun-accent hover:underline flex items-center gap-1 min-h-[28px] flex-shrink-0">
+                <LineChart size={12} /> {showChart ? tx("Agochar a evolución") : tx("Ver a evolución")}
+              </button>
+            )}
+          </div>
+          {showChart && hasRoundHistory(rp) && (
+            <ScoreChart className="mt-2" players={players.map(p => ({ name: p.name, color: p.color, rounds: p.scores }))} />
+          )}
         </div>
-      )}
+        )
+      })()}
 
       {/* Actions */}
       <div className="flex gap-2 pt-1 flex-wrap items-center">
+        {!hasSections && players.length >= 2 && pendingInputs && (
+          <button onClick={addRound} className="btn-primary flex items-center gap-1.5 text-xs py-1.5">
+            <Plus size={12} /> {tx("Anotar rolda {0}", roundCount + 1)}
+          </button>
+        )}
         {!hasSections && <button onClick={addPlayer} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5"><Plus size={12} /> {tx("Xogador")}</button>}
         {user && !hasSections && session?.game && (
           <button onClick={() => setShowTemplateCreator(true)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
@@ -564,6 +664,7 @@ export default function ScoreWidget() {
           totals={totals} sorted={sorted}
           gameId={session?.game?.id} gameName={session?.game?.name}
           matchId={activeMatchId} startedAt={roundStartedAt || session?.startedAt}
+          roundPlayers={hasSections ? null : totals.map(p => ({ name: p.name, color: p.color, rounds: p.scores }))}
           onClose={() => setShowSaveModal(false)}
           onSaved={handleSaved}
         />

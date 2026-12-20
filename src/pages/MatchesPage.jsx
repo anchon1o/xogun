@@ -4,7 +4,9 @@ import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV, csvFilename } from '../lib/exportMatches'
 import { scrollBehavior } from '../lib/motion'
-import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices } from 'lucide-react'
+import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices, LineChart } from 'lucide-react'
+import ScoreChart from '../components/matches/ScoreChart'
+import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import Leaderboard from '../components/matches/Leaderboard'
 import Tournaments from '../components/matches/Tournaments'
@@ -34,6 +36,8 @@ export default function MatchesPage() {
   const [gameFilter, setGameFilter] = useState(() => params.get('xogo') || '')
   const [personFilter, setPersonFilter] = useState('')
   const [detail, setDetail] = useState(null)
+  // Partida coa gráfica de roldas aberta (15.1)
+  const [chartId, setChartId] = useState(null)
   const { groups } = useGroups(user?.id)
   const [groupFilter, setGroupFilter] = useState('')
   const group = groups.find(g => g.id === groupFilter) || null
@@ -297,6 +301,20 @@ export default function MatchesPage() {
                       ))}
                     </div>
                   )}
+                  {(() => {
+                    const rp = roundsFromMatchPlayers(match.match_players || [], playerName)
+                    if (!hasRoundHistory(rp)) return null
+                    const open = chartId === match.id
+                    return (
+                      <div className="mt-2">
+                        <button onClick={() => setChartId(open ? null : match.id)} aria-expanded={open}
+                          className="text-xs text-xogun-accent hover:underline flex items-center gap-1 min-h-[28px]">
+                          <LineChart size={12} /> {open ? tx("Agochar a evolución") : tx("Ver a evolución ({0} roldas)", Math.max(...rp.map(p => p.rounds.length)))}
+                        </button>
+                        {open && <ScoreChart players={rp} className="mt-1 max-w-md" />}
+                      </div>
+                    )
+                  })()}
                   {match.notes && (
                     <p className="text-xogun-muted text-xs mt-2 flex items-start gap-1 whitespace-pre-line">
                       <StickyNote size={11} className="mt-0.5 flex-shrink-0" />{match.notes}
