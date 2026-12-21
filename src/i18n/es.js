@@ -1563,4 +1563,17 @@ export default {
   "Falta quen leve 1 xogo": "Falta quien lleve 1 juego",
   "Falta quen leve {0} xogos": "Falta quien lleve {0} juegos",
   "Non se puido gardar — téntao de novo": "No se pudo guardar — inténtalo de nuevo",
+  // Plan 18.1: o que levas á quedada (Inicio)
+  "Para levar á quedada": "Para llevar a la quedada",
+  "Comprometícheste a levar 1 xogo.": "Te comprometiste a llevar 1 juego.",
+  "Comprometícheste a levar {0} xogos.": "Te comprometiste a llevar {0} juegos.",
+  "Tamén o leva: {0}": "También lo lleva: {0}",
+  "Está prestado a {0}": "Está prestado a {0}",
+  "Dixeches «Non vou»: quita a marca para que o leve outra persoa.": "Dijiste «No voy»: quita la marca para que lo lleve otra persona.",
+  // Plan 18.2: «Que xogamos?» para unha quedada
+  "Para unha quedada": "Para una quedada",
+  "1 xogo levado": "1 juego llevado",
+  "{0} xogos levados": "{0} juegos llevados",
+  "Xa o leva á quedada: {0}": "Ya lo lleva a la quedada: {0}",
+  "Contamos con quen vai e cos seus xogos; os que xa leva alguén saen primeiro (📦).": "Contamos con quien va y con sus juegos; los que ya lleva alguien salen primero (📦).",
 }

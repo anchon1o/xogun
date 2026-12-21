@@ -115,6 +115,9 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
             {item.rating && <span className="flex items-center gap-1 text-xogun-accent"><Star size={11} />{item.rating.avg.toFixed(1)}</span>}
             {item.fresh && <span className="text-emerald-400" title={tx("Ninguén de vós o xogou aínda")}>✨ {tx("Sen estrear")}</span>}
           </p>
+          {item.bringers?.length > 0 && (
+            <p className="text-[11px] text-xogun-green truncate">📦 {tx("Xa o leva á quedada: {0}", item.bringers.join(', '))}</p>
+          )}
           {item.wishers?.length > 0 && (
             <p className="text-[11px] text-xogun-accent truncate">🎯 {tx("Queren xogalo:")} {item.wishers.join(', ')}</p>
           )}
@@ -218,7 +221,56 @@ export default function PlannerPage() {
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
   const [sending, setSending] = useState(false)
+  // Plan 18.2: próximas quedadas (Calendario) e quen leva cada xogo (session_bring)
+  const [sessions, setSessions] = useState([]) // [{ id, planned_at, title, going: [{id, name}] }]
+  const [sessionId, setSessionId] = useState(null)
+  const [bring, setBring] = useState({})       // { match_id: { game_id: [user_id] } }
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!user) return
+    let alive = true
+    ;(async () => {
+      try {
+        const now = Date.now()
+        const { data: ms, error } = await supabase.from('matches')
+          .select('id, planned_at, game_name, created_by, games(name)')
+          .eq('status', 'planned')
+          .gte('planned_at', new Date(now - 4 * 36e5).toISOString())
+          .lte('planned_at', new Date(now + 21 * 864e5).toISOString())
+          .order('planned_at').limit(20)
+        if (error || !ms?.length) return
+        const ids = ms.map(m => m.id)
+        const [{ data: inv }, { data: br }, { data: creators }] = await Promise.all([
+          supabase.from('session_invites').select('match_id, user_id, rsvp, profiles(display_name)').in('match_id', ids),
+          supabase.from('session_bring').select('match_id, game_id, user_id').in('match_id', ids),
+          supabase.from('profiles').select('id, display_name').in('id', [...new Set(ms.map(m => m.created_by))]),
+        ])
+        if (!alive) return
+        const list = ms
+          // Só as quedadas nas que estou (creei ou convidáronme)
+          .filter(m => m.created_by === user.id || (inv || []).some(i => i.match_id === m.id && i.user_id === user.id))
+          .map(m => {
+            const going = [{ id: m.created_by, name: (creators || []).find(c => c.id === m.created_by)?.display_name || tx("Alguén") }]
+            for (const i of (inv || []).filter(i => i.match_id === m.id && i.rsvp !== 'not_going'))
+              if (!going.some(x => x.id === i.user_id)) going.push({ id: i.user_id, name: i.profiles?.display_name || tx("Usuario") })
+            return { id: m.id, planned_at: m.planned_at, title: m.game_name || m.games?.name || tx("Sesión de xogo"), going }
+          })
+        const byMatch = {}
+        for (const r of br || []) ((byMatch[r.match_id] ||= {})[r.game_id] ||= []).push(r.user_id)
+        setSessions(list)
+        setBring(byMatch)
+      } catch { /* sen quedadas */ }
+    })()
+    return () => { alive = false }
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const activeSession = sessions.find(x => x.id === sessionId) || null
+  function pickSession(x) {
+    if (sessionId === x.id) { setSessionId(null); return }
+    setSessionId(x.id)
+    setOwnerIds(new Set(x.going.map(p => p.id)))
+    setPeople(x.going.length)
+  }
 
   // Xente que pode levar xogos: eu + amizades + compañeiros de grupo
   const members = useMemo(() => {
@@ -229,8 +281,10 @@ export default function PlannerPage() {
       const other = f.requester === user?.id ? f.addressee_profile : f.requester_profile
       if (other) add(other.id, other.display_name || tx("Amizade"))
     }
+    // Quen vai á quedada escollida, aínda que non sexa amizade nin do grupo (Plan 18.2)
+    for (const p of activeSession?.going || []) add(p.id, p.name)
     return list
-  }, [friends, groups, user, profile])
+  }, [friends, groups, user, profile, activeSession])
 
   function selectGroup(g) { setOwnerIds(new Set(g.members.map(m => m.id))) }
   const groupSelected = g => g.members.length > 0 && g.members.every(m => ownerIds.has(m.id)) && ownerIds.size === g.members.length
@@ -294,6 +348,9 @@ export default function PlannerPage() {
     const byGame = {}
     const nameOf = id => members.find(m => m.id === id)?.name || '?'
     for (const o of ownership.filter(o => !o.loaned_to)) { if (!byGame[o.game_id]) byGame[o.game_id] = []; byGame[o.game_id].push(nameOf(o.user_id)) }
+    // Xogos que alguén xa marcou «Eu levo este» na quedada escollida: van primeiro
+    const brought = (activeSession && bring[activeSession.id]) || {}
+    for (const gid of Object.keys(brought)) if (!byGame[gid]) byGame[gid] = brought[gid].map(nameOf)
     const weightTest = WEIGHT_OPTIONS.find(w => w.id === weight)?.test
     return games
       .filter(g => byGame[g.id])
@@ -302,11 +359,12 @@ export default function PlannerPage() {
         const rating = ratingStats[g.id]
         // Quen dos escollidos o marcou en «Quero xogar»: van primeiro e saen máis no programa
         const wishers = (wishes[g.id] || []).filter(id => ownerIds.has(id)).map(nameOf)
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, score: (rating?.avg || 6) + wishers.length * 1.5, fresh: !playedIds.has(g.id) }
+        const bringers = (brought[g.id] || []).map(nameOf)
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, score: (rating?.avg || 6) + wishers.length * 1.5 + (bringers.length ? 3 : 0), fresh: !playedIds.has(g.id) }
       })
       .filter(it => !onlyFresh || it.fresh)
       .filter(it => !onlyWished || it.wishers.length)
-  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished])
+  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, activeSession, bring])
   const anyWished = useMemo(() => Object.values(wishes).some(ids => ids.some(id => ownerIds.has(id))), [wishes, ownerIds])
 
   // Etiquetas presentes nos xogos dispoñibles, das máis frecuentes ás menos.
@@ -333,7 +391,7 @@ export default function PlannerPage() {
 
   const n = Math.max(1, Number(people) || 1)
   const fitsTime = it => !it.mins || it.mins <= mins
-  const byScore = (a, b) => (b.wishers?.length || 0) - (a.wishers?.length || 0) || b.score - a.score || (a.mins || 999) - (b.mins || 999)
+  const byScore = (a, b) => (b.bringers?.length ? 1 : 0) - (a.bringers?.length ? 1 : 0) || (b.wishers?.length || 0) - (a.wishers?.length || 0) || b.score - a.score || (a.mins || 999) - (b.mins || 999)
   const together = available.filter(it => fitsPlayers(it.game, n) && fitsTime(it)).sort(byScore)
   const split = n >= 6 ? [Math.ceil(n / 2), Math.floor(n / 2)] : null
   const splitGames = split ? available.filter(it => fitsPlayers(it.game, split[0]) && fitsPlayers(it.game, split[1]) && fitsTime(it) && !together.includes(it)).sort(byScore) : []
@@ -395,6 +453,36 @@ export default function PlannerPage() {
 
       {/* ── O plan ── */}
       <div className="card space-y-5">
+        {sessions.length > 0 && (
+          <div>
+            <p className="label">{tx("Para unha quedada")}</p>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {sessions.map(x => {
+                const on = sessionId === x.id
+                const nBring = Object.keys(bring[x.id] || {}).length
+                return (
+                  <button key={x.id} type="button" onClick={() => pickSession(x)} aria-pressed={on}
+                    className={`flex-shrink-0 max-w-[220px] rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-xogun-accent bg-xogun-accent/10' : 'border-xogun-border hover:border-xogun-accent/50'}`}>
+                    <span className="block text-xs text-xogun-green truncate first-letter:uppercase">
+                      {new Date(x.planned_at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span className="block text-sm truncate">{x.title}</span>
+                    <span className="block text-[11px] text-xogun-muted">
+                      {x.going.length === 1 ? tx("1 persoa") : tx("{0} persoas", x.going.length)}
+                      {nBring > 0 && ` · 📦 ${nBring === 1 ? tx("1 xogo levado") : tx("{0} xogos levados", nBring)}`}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {activeSession && (
+              <p className="text-[11px] text-xogun-muted mt-1">
+                {tx("Contamos con quen vai e cos seus xogos; os que xa leva alguén saen primeiro (📦).")}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="grid sm:grid-cols-[auto_1fr] gap-5">
           <div>
             <p className="label">{tx("Cantos sodes?")}</p>

@@ -11,6 +11,7 @@ import { tx } from '../i18n'
 import { daysSince, LONG_LOAN_DAYS } from '../hooks/useLoanHistory'
 import { loanAge } from '../components/collection/LoanHistory'
 import GroupReminders from '../components/groups/GroupReminders'
+import BringReminder from '../components/groups/BringReminder'
 import ForgottenGames from '../components/collection/ForgottenGames'
 import GameDetail from '../components/collection/GameDetail'
 
@@ -41,7 +42,7 @@ function Dashboard({ user, username, isAdmin }) {
     [tx("Prestados"), stats.loaned, stats.loaned ? '/catalogo?ver=coleccion&estado=prestados' : '/catalogo?ver=coleccion'],
   ]
 
-  // Orde no móbil (Plan 14.4): primeiro o que ten data ou está a medias (partida, quedadas),
+  // Orde no móbil (Plan 14.4): primeiro o que ten data ou está a medias (partida, quedadas, o que levas — 18.1),
   // despois «Que xogamos?», as cifras, o que hai que facer coa colección e o resto.
   return (
     <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
@@ -65,6 +66,8 @@ function Dashboard({ user, username, isAdmin }) {
       )}
 
       <GroupReminders groups={groups} userId={user.id} />
+
+      <BringReminder userId={user.id} collection={collection} />
 
       <button onClick={() => navigate('/que-xogamos')}
         className="w-full rounded-2xl p-4 sm:p-5 text-left bg-gradient-to-br from-xogun-accent/25 to-xogun-accent/5 border border-xogun-accent/40 hover:border-xogun-accent transition-colors flex sm:block items-center gap-3">
