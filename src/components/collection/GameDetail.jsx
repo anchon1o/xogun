@@ -20,6 +20,7 @@ import GameBarcodes from './GameBarcodes'
 import GameRecommendations from './GameRecommendations'
 import LoanHistory, { loanAge } from './LoanHistory'
 import PlayWishButton from './PlayWishButton'
+import BorrowGame from './BorrowGame'
 import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { MatchPhotoStrip } from '../matches/MatchPhoto'
@@ -249,6 +250,11 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
             ))}
           </div>
         </div>
+      )}
+
+      {/* Plan 20.1: pedir prestado a quen o ten (se ti non o tes) */}
+      {user && !['owned', 'favorite'].includes(entry?.status) && (
+        <BorrowGame game={game} owners={ownersOthers} userId={user.id} myName={profile?.display_name} />
       )}
 
       {/* Plan 19.1: quen máis o quere mercar (para non repetir compras) */}

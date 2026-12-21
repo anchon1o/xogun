@@ -17,6 +17,9 @@ const TYPE_EMOJI = {
   social_game: '🐺',
   group_proposal: '🗳️',
   wish_available: '🎯',
+  loan_request: '📦',
+  loan_accepted: '🤝',
+  loan_declined: '📦',
 }
 
 function timeAgo(dateStr) {

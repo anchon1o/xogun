@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { GAME_LIST_COLUMNS } from './useGames'
 import { tx } from '../i18n'
 import { logLoanStart, logLoanEnd } from './useLoanHistory'
+import { closeAcceptedLoans } from './useLoanRequests'
 import { queueWishNotify } from '../lib/wishNotify'
 
 export const COLLECTION_STATUSES = [
@@ -116,7 +117,7 @@ export function useCollection(userId) {
     const res = await updateEntry(gameId, name ? { loaned_to: name, loaned_at: at } : { loaned_to: null, loaned_at: null })
     if (!res.error) {
       if (name) await logLoanStart(userId, gameId, name, at)
-      else await logLoanEnd(userId, gameId, previous)
+      else { await logLoanEnd(userId, gameId, previous); await closeAcceptedLoans(userId, gameId) }
     }
     return res
   }
