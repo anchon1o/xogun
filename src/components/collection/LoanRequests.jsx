@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Package, Handshake } from 'lucide-react'
 import { useToast } from '../../contexts/ToastContext'
 import { UserAvatar } from '../../hooks/useAvatars'
-import { useLoanRequests, acceptLoanRequest, declineLoanRequest, cancelLoanRequest } from '../../hooks/useLoanRequests'
+import { useLoanRequests, acceptLoanRequest, declineLoanRequest, cancelLoanRequest, claimLoanReturn, confirmLoanReturn, denyLoanReturn } from '../../hooks/useLoanRequests'
 import { daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import { loanAge } from './LoanHistory'
 import { scrollBehavior } from '../../lib/motion'
@@ -14,11 +14,11 @@ import { tx } from '../../i18n'
 // `onOpen(game)` abre a ficha. Sen a táboa loan_requests ou sen nada que amosar, non sae.
 export default function LoanRequests({ userId, myName, onOpen }) {
   const toast = useToast()
-  const { available, received, sent, borrowed } = useLoanRequests(userId)
+  const { available, received, sent, borrowed, returnClaims } = useLoanRequests(userId)
   const [busy, setBusy] = useState(null)
   const [params, setParams] = useSearchParams()
   const ref = useRef(null)
-  const has = received.length + sent.length + borrowed.length > 0
+  const has = received.length + sent.length + borrowed.length + returnClaims.length > 0
 
   // Desde o aviso da campá (/?prestamos=1): baixar ata aquí
   useEffect(() => {
@@ -80,6 +80,33 @@ export default function LoanRequests({ userId, myName, onOpen }) {
         </div>
       )}
 
+      {returnClaims.length > 0 && (
+        <div>
+          <p className="text-[11px] text-xogun-muted mb-1.5">{tx("Devolvéronche?")}</p>
+          <ul className="space-y-2">
+            {returnClaims.map(r => (
+              <li key={r.id} className="rounded-xl border border-xogun-accent/40 bg-xogun-accent/10 px-3 py-2">
+                <div className="flex items-start gap-2 text-sm">
+                  <UserAvatar profile={r.requester} size={24} />
+                  <p className="flex-1 min-w-0">
+                    <b>{nameOf(r.requester)}</b> {tx("di que xa che devolveu")} {gameBtn(r.games)}
+                    <span className="block text-[11px] text-xogun-muted">{loanAge(r.return_claimed_at)}</span>
+                  </p>
+                </div>
+                <div className="flex gap-2 mt-2 justify-end">
+                  <button type="button" className="btn-ghost text-xs py-1.5" disabled={!!busy}
+                    onClick={() => run(r.id, () => denyLoanReturn(r, myName), tx("Avisámoslle de que aínda non o tes"))}>{tx("Aínda non o teño")}</button>
+                  <button type="button" className="btn-primary text-xs py-1.5" disabled={!!busy}
+                    onClick={() => run(r.id, () => confirmLoanReturn(r), tx("{0} volve estar na túa colección", r.games?.name || ''))}>
+                    {busy === r.id ? tx("Gardando...") : tx("Si, xa o teño")}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {borrowed.length > 0 && (
         <div>
           <p className="text-[11px] text-xogun-muted mb-1.5 flex items-center gap-1">
@@ -90,17 +117,30 @@ export default function LoanRequests({ userId, myName, onOpen }) {
               const since = r.answered_at || r.created_at
               const late = daysSince(since) > LONG_LOAN_DAYS
               return (
-                <li key={r.id} className="text-sm flex justify-between items-baseline gap-2 py-1">
-                  <span className="truncate">{gameBtn(r.games)}</span>
-                  <span className="text-xs whitespace-nowrap text-right">
-                    <span className="text-xogun-muted">{tx("de {0}", nameOf(r.owner))}</span>
-                    <span className={late ? 'text-xogun-red' : 'text-xogun-muted'}> · {loanAge(since)}</span>
-                  </span>
+                <li key={r.id} className="py-1">
+                  <div className="text-sm flex justify-between items-baseline gap-2">
+                    <span className="truncate">{gameBtn(r.games)}</span>
+                    <span className="text-xs whitespace-nowrap text-right">
+                      <span className="text-xogun-muted">{tx("de {0}", nameOf(r.owner))}</span>
+                      <span className={late && !r.return_claimed_at ? 'text-xogun-red' : 'text-xogun-muted'}> · {loanAge(since)}</span>
+                    </span>
+                  </div>
+                  <div className="flex justify-end">
+                    {r.return_claimed_at ? (
+                      <span className="text-[11px] text-xogun-accent py-1">{tx("Devolto ✓ · falta que {0} o confirme", nameOf(r.owner))}</span>
+                    ) : (
+                      <button type="button" className="text-xs text-xogun-accent hover:underline py-1.5 px-1" disabled={!!busy}
+                        onClick={() => run(r.id, () => claimLoanReturn(r, myName), tx("Avisamos a {0}", nameOf(r.owner)))}
+                        aria-label={tx("Xa lle devolvín {0} a {1}", r.games?.name || '', nameOf(r.owner))}>
+                        {busy === r.id ? tx("Gardando...") : tx("Xa o devolvín")}
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}
           </ul>
-          {borrowed.some(r => daysSince(r.answered_at || r.created_at) > LONG_LOAN_DAYS) && (
+          {borrowed.some(r => !r.return_claimed_at && daysSince(r.answered_at || r.created_at) > LONG_LOAN_DAYS) && (
             <p className="text-[11px] text-xogun-red mt-1">{tx("Algún leva máis dun mes na túa casa. Quizais toque devolvelo.")}</p>
           )}
         </div>

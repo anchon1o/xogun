@@ -19,6 +19,7 @@ const TYPE_EMOJI = {
   wish_available: '🎯',
   loan_request: '📦',
   loan_accepted: '🤝',
+  loan_return: '📦',
   loan_declined: '📦',
 }
 

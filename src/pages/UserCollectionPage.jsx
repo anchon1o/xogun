@@ -12,6 +12,8 @@ import ImagePreview from '../components/shared/ImagePreview'
 import SearchInput from '../components/shared/SearchInput'
 import GameDetail from '../components/collection/GameDetail'
 import AlsoHaveButton from '../components/shared/AlsoHaveButton'
+import QuickBorrowButton from '../components/collection/QuickBorrowButton'
+import { useLoanRequests } from '../hooks/useLoanRequests'
 import { useToast } from '../contexts/ToastContext'
 import { tx } from '../i18n'
 
@@ -29,6 +31,7 @@ export default function UserCollectionPage() {
   const { getEntry, addToCollection } = useCollection(user?.id)
   const ownsToo = id => getEntry(id)?.status === 'owned'
   const ratingStats = useRatingStats()
+  const loan = useLoanRequests(user?.id)
   const [person, setPerson] = useState(null)
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -117,6 +120,10 @@ export default function UserCollectionPage() {
               </button>
               {user && <AlsoHaveButton game={g} entry={getEntry(g.id)} addToCollection={addToCollection}
                 visibility={profile?.collection_visibility} toast={toast} className="top-2.5 right-2.5" />}
+              {user && user.id !== userId && tab === 'owned' && !ownsToo(g.id) && (
+                <QuickBorrowButton game={g} loan={loan} userId={user.id} myName={profile?.display_name}
+                  owners={[{ profiles: person, loaned_to: e.loaned_to }]} className="top-[2.9rem] right-2.5" />
+              )}
               </div>
             )
           })}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
-import { logLoanStart } from './useLoanHistory'
+import { logLoanStart, logLoanEnd } from './useLoanHistory'
 import { tx } from '../i18n'
 
 // Plan 20.1–20.2: pedir un xogo prestado (táboa loan_requests, sql/cousas-20).
@@ -48,6 +48,8 @@ export function useLoanRequests(userId) {
     received: requests.filter(r => r.owner_id === userId && r.status === 'pending'),
     sent: requests.filter(r => r.requester_id === userId && r.status === 'pending'),
     borrowed: requests.filter(r => r.requester_id === userId && r.status === 'accepted'),
+    // Plan 21.2: quen o ten di que xa mo devolveu e falta que eu o confirme
+    returnClaims: requests.filter(r => r.owner_id === userId && r.status === 'accepted' && r.return_claimed_at),
   }
 }
 
@@ -123,4 +125,50 @@ export async function closeAcceptedLoans(ownerId, gameId) {
       .eq('owner_id', ownerId).eq('game_id', gameId).eq('status', 'accepted').select('id')
     if (data?.length) announce()
   } catch { /* sen táboa */ }
+}
+
+// Plan 21.2 (sql/cousas-21): quen ten o xogo avisa «Xa o devolvín»; o dono confírmao.
+// Vai por unha función porque a RLS non deixa a quen pediu tocar unha petición aceptada.
+export async function claimLoanReturn(req, myName) {
+  const { data, error } = await supabase.rpc('claim_loan_return', { p_id: req.id })
+  if (error || data === false) return { error: error || new Error('not-claimed') }
+  announce()
+  try {
+    await notifyUser(req.owner_id, {
+      type: 'loan_return',
+      title: tx("{0} di que xa che devolveu {1}", myName || tx("Alguén"), req.games?.name || ''),
+      body: tx("Confírmao no Inicio cun toque."),
+      link: '/?prestamos=1',
+    })
+  } catch { /* sen aviso */ }
+  return { error: null }
+}
+
+// O dono confirma: o xogo volve á súa colección (sen prestar) e péchase o préstamo
+export async function confirmLoanReturn(req) {
+  const { error } = await supabase.from('user_games')
+    .update({ loaned_to: null, loaned_at: null }).eq('user_id', req.owner_id).eq('game_id', req.game_id)
+  if (error) return { error }
+  await logLoanEnd(req.owner_id, req.game_id, null)
+  await closeAcceptedLoans(req.owner_id, req.game_id)
+  window.dispatchEvent(new CustomEvent('xogun:collection-changed', { detail: {} }))
+  announce()
+  return { error: null }
+}
+
+// O dono aínda non o ten: quítase o aviso e avísase a quen o tiña
+export async function denyLoanReturn(req, ownerName) {
+  const { error } = await supabase.from('loan_requests')
+    .update({ return_claimed_at: null }).eq('id', req.id).eq('status', 'accepted')
+  if (error) return { error }
+  announce()
+  try {
+    await notifyUser(req.requester_id, {
+      type: 'loan_declined',
+      title: tx("{0} aínda non ten de volta {1}", ownerName || tx("Alguén"), req.games?.name || ''),
+      body: tx("Falade para pasalo. Sae no Inicio en «Que me prestaron»."),
+      link: '/?prestamos=1',
+    })
+  } catch { /* sen aviso */ }
+  return { error: null }
 }

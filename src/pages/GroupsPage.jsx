@@ -6,6 +6,8 @@ import { useToast } from '../contexts/ToastContext'
 import { useGroups, useSharedLibrary, displayName } from '../hooks/useGroups'
 import { useCollection } from '../hooks/useCollection'
 import AlsoHaveButton from '../components/shared/AlsoHaveButton'
+import QuickBorrowButton from '../components/collection/QuickBorrowButton'
+import { useLoanRequests } from '../hooks/useLoanRequests'
 import { useRatingStats } from '../hooks/useGameRating'
 import { UserAvatar } from '../hooks/useAvatars'
 import { confirmDialog } from '../components/shared/ConfirmHost'
@@ -110,6 +112,7 @@ function GroupDetail({ group, userId, actions }) {
   const { profile } = useAuth()
   const memberIds = useMemo(() => group.members.map(m => m.id), [group.members])
   const { entries, loading } = useSharedLibrary(memberIds)
+  const loan = useLoanRequests(userId)
   const [query, setQuery] = useState('')
   const [players, setPlayers] = useState('')
   const [onlyMissing, setOnlyMissing] = useState(false)
@@ -300,6 +303,11 @@ function GroupDetail({ group, userId, actions }) {
                 {!it.people.includes(userId) && (
                   <AlsoHaveButton game={it.game} entry={getEntry(it.game.id)} addToCollection={addToCollection}
                     visibility={profile?.collection_visibility} toast={toast} className="top-3 left-3" />
+                )}
+                {tab === 'owned' && !it.people.includes(userId) && getEntry(it.game.id)?.status !== 'owned' && (
+                  <QuickBorrowButton game={it.game} loan={loan} userId={userId} myName={profile?.display_name}
+                    owners={it.people.map(id => ({ profiles: group.members.find(m => m.id === id), loaned_to: it.loaned.includes(id) ? '·' : null })).filter(o => o.profiles)}
+                    className="top-[3.25rem] left-3" />
                 )}
                 </div>
               )
