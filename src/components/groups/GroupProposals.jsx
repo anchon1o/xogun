@@ -9,6 +9,7 @@ import { UserAvatar } from '../../hooks/useAvatars'
 import { confirmDialog } from '../shared/ConfirmHost'
 import ImagePreview from '../shared/ImagePreview'
 import SessionSummary from './SessionSummary'
+import SessionBring from './SessionBring'
 import { supabase } from '../../lib/supabase'
 import { scrollBehavior } from '../../lib/motion'
 import useEscapeKey from '../../hooks/useEscapeKey'
@@ -194,6 +195,12 @@ function ProposalCard({ proposal, group, userId, highlight, onVote, onRemove, on
 
       {closed && proposal.match_id && session?.planned_at && (
         <SessionSummary matchId={proposal.match_id} plannedAt={session.planned_at} userId={userId} />
+      )}
+
+      {/* Plan 17.2: quen leva cada xogo, ata 18 h despois da hora da quedada */}
+      {closed && proposal.match_id && session?.planned_at && Date.now() < new Date(session.planned_at).getTime() + 18 * 3600 * 1000 && (
+        <SessionBring matchId={proposal.match_id} userId={userId}
+          games={chosen.size ? items.filter(it => chosen.has(it.game_id)).map(it => ({ id: it.game_id, name: it.game.name })) : null} />
       )}
 
       <ul className="space-y-1.5">

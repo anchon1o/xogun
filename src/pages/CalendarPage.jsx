@@ -14,6 +14,7 @@ import { UserAvatar } from '../hooks/useAvatars'
 import { useToast } from '../contexts/ToastContext'
 import { tx, locale } from '../i18n'
 import { scrollBehavior } from '../lib/motion'
+import SessionBring from '../components/groups/SessionBring'
 
 const RSVP_LABELS = {
   pending: { label: tx("Por confirmar"), emoji: '❓' },
@@ -195,7 +196,7 @@ function PickGameModal({ games, onPick, onClose }) {
   )
 }
 
-function SessionCard({ session, userId, onRsvp, onDelete, onPlay, playing, highlight }) {
+function SessionCard({ session, userId, onRsvp, onDelete, onPlay, playing, highlight, upcoming }) {
   const isCreator = session.created_by === userId
   const myInvite = session.session_invites?.find(i => i.user_id === userId)
   const date = new Date(session.planned_at)
@@ -237,6 +238,11 @@ function SessionCard({ session, userId, onRsvp, onDelete, onPlay, playing, highl
           )}
         </div>
       </div>
+
+      {/* Plan 17.2: quen leva cada xogo (só nas próximas e se teñen xogos) */}
+      {upcoming && (session.game_id || session.game_name) && (
+        <div className="mt-3"><SessionBring matchId={session.id} userId={userId} /></div>
+      )}
 
       {isPlayDay(session) && (
         <button onClick={() => onPlay(session)} disabled={playing}
@@ -378,7 +384,7 @@ export default function CalendarPage() {
               <div className="space-y-2">
                 {upcoming.map(s => (
                   <SessionCard key={s.id} session={s} userId={user.id} onRsvp={handleRsvp} onDelete={handleDelete}
-                    onPlay={handlePlay} playing={playingId === s.id} highlight={s.id === highlightId} />
+                    onPlay={handlePlay} playing={playingId === s.id} highlight={s.id === highlightId} upcoming />
                 ))}
               </div>
             )}
