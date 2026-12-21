@@ -19,6 +19,7 @@ import ScoreChart from '../matches/ScoreChart'
 import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
+import { saveFinishedMatch, bumpTimesPlayed, queueMatch, isNetworkError, newMatchId, getPendingMatches, PENDING_EVENT } from '../../lib/pendingMatches'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -33,22 +34,9 @@ function minutesSince(startMs) {
   return mins >= 1 && mins <= 720 ? String(mins) : ''
 }
 
-// Suma +1 a «veces xogado» se o xogo está na miña colección (só podo tocar a miña)
-async function bumpTimesPlayed(userId, gameId) {
-  if (!userId || !gameId) return false
-  const { data } = await supabase.from('user_games').select('times_played')
-    .eq('user_id', userId).eq('game_id', gameId).maybeSingle()
-  if (!data) return false
-  const { error } = await supabase.from('user_games')
-    .update({ times_played: (data.times_played || 0) + 1 })
-    .eq('user_id', userId).eq('game_id', gameId)
-  return !error
-}
-
 function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, roundPlayers, onClose, onSaved }) {
   const { user } = useAuth()
   const toast = useToast()
-  const { createMatch, updateMatch } = useMatches(user?.id)
   const [winnerIds, setWinnerIds] = useState(() => {
     const top = sorted[0]?.total
     return new Set(sorted.filter(p => p.total === top && top > 0).map(p => p.id))
@@ -76,40 +64,31 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       score: { total: p.total, rounds: p.scores, sections: p.sections },
       winner: winnerIds.has(p.id),
     }))
-    let error
-    let savedId = matchId
-    let photoLost = false
-    if (matchId) {
-      // Partida retomada: péchase e actualízanse os xogadores (por nome)
-      const closing = { status: 'finished', finished_at: now.toISOString(), duration_mins: duration, scores }
-      ;({ error } = await updateMatch(matchId, photo ? { ...closing, photo_url: photo } : closing))
-      // Se a base aínda non ten a columna da foto (sql/cousas-18), gárdase sen ela
-      if (error && photo) { ;({ error } = await updateMatch(matchId, closing)); if (!error) photoLost = true }
-      if (!error) {
-        const { data: existing } = await supabase.from('match_players').select('id, guest_name').eq('match_id', matchId)
-        const byName = new Map((existing || []).map(r => [r.guest_name, r.id]))
-        for (const mp of matchPlayers) {
-          const id = byName.get(mp.guest_name)
-          if (id) await supabase.from('match_players').update(mp).eq('id', id)
-          else await supabase.from('match_players').insert({ match_id: matchId, ...mp })
-        }
-      }
-    } else {
-      let data
-      const row = {
-        game_id: gameId || null,
-        game_name: gameName || null,
-        status: 'finished',
-        started_at: duration ? new Date(now.getTime() - duration * 60000).toISOString() : null,
-        finished_at: now.toISOString(),
-        duration_mins: duration,
-        scores,
-      }
-      ;({ data, error } = await createMatch(photo ? { ...row, photo_url: photo } : row, matchPlayers))
-      if (error && photo) { ;({ data, error } = await createMatch(row, matchPlayers)); if (!error) photoLost = true }
-      savedId = data?.id || null
+    const row = {
+      ...(matchId ? {} : { id: newMatchId(), game_id: gameId || null, game_name: gameName || null }),
+      status: 'finished',
+      started_at: duration ? new Date(now.getTime() - duration * 60000).toISOString() : null,
+      finished_at: now.toISOString(),
+      duration_mins: duration,
+      scores,
+      ...(photo ? { photo_url: photo } : {}),
     }
-    if (error) {
+    const winnersList = totals.filter(p => winnerIds.has(p.id)).map(p => p.name)
+    const info = { gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration }
+    // Sen rede (17.1): gárdase no móbil e súbese só ao volver a conexión
+    const queue = (existingId) => {
+      const entry = queueMatch(user.id, { row, players: matchPlayers, matchId: existingId || matchId || null, gameId: gameId || null })
+      setSaving(false)
+      toast.info(tx("Sen conexión: a partida queda gardada no móbil e subirase cando volva a rede"))
+      onSaved?.({ ...info, id: existingId || matchId || row.id, queued: true, localId: entry.localId, photoUrl: photo })
+      onClose()
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return queue()
+    let res
+    try { res = await saveFinishedMatch(user?.id, { row, players: matchPlayers, matchId }) }
+    catch (e) { res = { error: e } }
+    if (res.error) {
+      if (isNetworkError(res.error)) return queue(res.playersPending ? res.id : null)
       setSaving(false)
       toast.error(tx("Non se puido gardar a partida — téntao de novo"))
       return
@@ -117,8 +96,8 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     const bumped = await bumpTimesPlayed(user?.id, gameId)
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
-    if (photoLost) toast.error(tx("A foto non se puido gardar coa partida"))
-    onSaved?.({ id: savedId, gameName: gameName || null, winners: totals.filter(p => winnerIds.has(p.id)).map(p => p.name), scores: Object.fromEntries(totals.map(p => [p.name, p.total])), date: now.toISOString(), durationMins: duration, photoUrl: photoLost ? null : photo })
+    if (res.photoLost) toast.error(tx("A foto non se puido gardar coa partida"))
+    onSaved?.({ ...info, id: res.id, photoUrl: res.photoLost ? null : photo })
     onClose()
   }
 
@@ -272,6 +251,19 @@ export default function ScoreWidget() {
   const [roundStartedAt, setRoundStartedAt] = useToolState('score.startedAt', null)
   const { matches } = useMatches(user?.id)
 
+  // Partida gardada sen rede (17.1): cando se sube, o aviso pasa a «Partida gardada»
+  useEffect(() => {
+    if (!lastSaved?.queued || !user) return
+    const check = () => {
+      if (!getPendingMatches(user.id).some(e => e.localId === lastSaved.localId)) {
+        setLastSaved(prev => prev?.queued ? { ...prev, queued: false } : prev)
+      }
+    }
+    check()
+    window.addEventListener(PENDING_EVENT, check)
+    return () => window.removeEventListener(PENDING_EVENT, check)
+  }, [lastSaved?.queued, lastSaved?.localId, user?.id])
+
   // Detecta se hai unha partida "active" (gardada para continuar) para este xogo
   useEffect(() => {
     if (!user || !session?.game?.id || activeMatchId) return
@@ -372,6 +364,11 @@ export default function ScoreWidget() {
     setActiveMatchId(null)
     const link = session?.tournament
     if (!link) { setLastSaved(info); return }
+    // Gardada sen rede: o torneo anótase a man cando a partida estea subida
+    if (info.queued) {
+      setLastSaved({ ...info, tournament: { id: link.id, name: link.name, pending: true } })
+      return
+    }
     const norm = s => (s || '').trim().toLowerCase()
     const won = new Set((info.winners || []).map(norm))
     const aWon = won.has(norm(link.a)), bWon = won.has(norm(link.b))
@@ -436,7 +433,10 @@ export default function ScoreWidget() {
           <div className="flex items-start gap-2">
             <CheckCircle2 size={16} className="text-xogun-accent flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium">{tx("Partida gardada")}{lastSaved.gameName ? ` · ${lastSaved.gameName}` : ''}</p>
+              <p className="text-sm font-medium">{lastSaved.queued ? tx("Partida gardada no móbil") : tx("Partida gardada")}{lastSaved.gameName ? ` · ${lastSaved.gameName}` : ''}</p>
+              {lastSaved.queued && (
+                <p className="text-xogun-muted text-xs">{tx("Sen conexión: subirase a Partidas cando volva a rede")}</p>
+              )}
               {lastSaved.winners?.length > 0 && (
                 <p className="text-xogun-muted text-xs truncate">🏆 {lastSaved.winners.join(', ')}</p>
               )}

@@ -10,6 +10,7 @@ import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import { MatchPhotoThumb } from '../components/matches/MatchPhoto'
 import ShareMatchButton from '../components/matches/ShareMatchButton'
+import PendingMatches from '../components/matches/PendingMatches'
 import Leaderboard from '../components/matches/Leaderboard'
 import Tournaments from '../components/matches/Tournaments'
 import { useGroups } from '../hooks/useGroups'
@@ -146,6 +147,8 @@ export default function MatchesPage() {
           </button>
         </div>
       </div>
+
+      <PendingMatches userId={user?.id} onSynced={refetch} />
 
       {/* Tabs */}
       <div className="flex gap-3 mb-5 border-b border-xogun-border overflow-x-auto">

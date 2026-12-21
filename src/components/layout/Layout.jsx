@@ -9,6 +9,7 @@ import Logo from '../shared/Logo'
 import NotificationBell from './NotificationBell'
 import OfflineBanner from './OfflineBanner'
 import RouteEffects from './RouteEffects'
+import PendingMatchesSync from './PendingMatchesSync'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import LangSelector from '../shared/LangSelector'
 import { tx } from '../../i18n'
@@ -57,6 +58,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-xogun-bg">
       <RouteEffects appName={config.app_name || tx("Xōgun")} />
+      <PendingMatchesSync />
       <header className="bg-xogun-surface border-b border-xogun-border sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">

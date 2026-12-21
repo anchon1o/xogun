@@ -3,7 +3,8 @@ import { WifiOff, Wifi } from 'lucide-react'
 import { tx } from '../../i18n'
 
 // Franxa fina baixo a cabeceira cando o móbil queda sen rede (na mesa pasa a miúdo).
-// As ferramentas seguen funcionando (gárdanse no dispositivo); o que vai á base de datos non.
+// As ferramentas seguen funcionando (gárdanse no dispositivo) e «Rematar partida» do Marcador
+// pon a partida en cola (lib/pendingMatches); o resto do que vai á base de datos non se garda.
 // Ao volver a rede, «Conexión recuperada» uns segundos.
 export default function OfflineBanner() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
@@ -33,7 +34,7 @@ export default function OfflineBanner() {
         <div className="bg-xogun-red/15 border-t border-xogun-red/40 text-xogun-text text-xs px-4 py-1.5
                         flex items-center justify-center gap-2 text-center">
           <WifiOff size={14} className="text-xogun-red shrink-0" aria-hidden="true" />
-          <span>{tx("Sen conexión: as ferramentas funcionan; a colección e as partidas non se gardan")}</span>
+          <span>{tx("Sen conexión: as ferramentas funcionan e as partidas do Marcador gárdanse no móbil; o resto non se garda")}</span>
         </div>
       )}
       {online && back && (
