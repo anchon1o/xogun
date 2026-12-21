@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { GAME_LIST_COLUMNS } from './useGames'
 import { tx } from '../i18n'
 import { logLoanStart, logLoanEnd } from './useLoanHistory'
+import { queueWishNotify } from '../lib/wishNotify'
 
 export const COLLECTION_STATUSES = [
   { id: 'owned',    label: tx("Teño"),      emoji: '🎲', color: '#6ec87e' },
@@ -53,7 +54,12 @@ export function useCollection(userId) {
       .from('user_games')
       .upsert(payload, { onConflict: 'user_id,game_id' })
       .select(`*, games(${GAME_LIST_COLUMNS})`).single()
-    if (!error) { setCollection(c => [data, ...c.filter(x => x.game_id !== gameId)]); announceChange(instanceId) }
+    if (!error) {
+      const before = collection.find(x => x.game_id === gameId)
+      setCollection(c => [data, ...c.filter(x => x.game_id !== gameId)]); announceChange(instanceId)
+      // Plan 19.2: avisar a quen o quere xogar
+      if (status === 'owned' && before?.status !== 'owned') queueWishNotify(userId, gameId, data?.visibility)
+    }
     return { error }
   }
 
@@ -79,6 +85,11 @@ export function useCollection(userId) {
       .select(`*, games(${GAME_LIST_COLUMNS})`)
     if (!error) {
       const byGame = new Map((data || []).map(d => [d.game_id, d]))
+      if (updates.status === 'owned') {
+        for (const d of data || []) {
+          if (collection.find(x => x.game_id === d.game_id)?.status !== 'owned') queueWishNotify(userId, d.game_id, d.visibility)
+        }
+      }
       setCollection(c => c.map(x => byGame.get(x.game_id) || x))
       announceChange(instanceId)
     }

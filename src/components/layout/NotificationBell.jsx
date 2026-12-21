@@ -16,6 +16,7 @@ const TYPE_EMOJI = {
   session_reminder: '📅',
   social_game: '🐺',
   group_proposal: '🗳️',
+  wish_available: '🎯',
 }
 
 function timeAgo(dateStr) {

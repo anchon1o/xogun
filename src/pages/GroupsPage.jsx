@@ -113,14 +113,22 @@ function GroupDetail({ group, userId, actions }) {
   const [query, setQuery] = useState('')
   const [players, setPlayers] = useState('')
   const [onlyMissing, setOnlyMissing] = useState(false)
+  const [onlyUnowned, setOnlyUnowned] = useState(false)
   const [tab, setTab] = useState('owned')
   const [detail, setDetail] = useState(null)
   const [params] = useSearchParams()
   const [libLimit, setLibLimit] = useState(LIBRARY_PAGE)
   const [allMembers, setAllMembers] = useState(false)
-  useEffect(() => { setLibLimit(LIBRARY_PAGE) }, [tab, query, players, onlyMissing])
+  useEffect(() => { setLibLimit(LIBRARY_PAGE) }, [tab, query, players, onlyMissing, onlyUnowned])
 
   const nameOf = id => displayName(group.members.find(m => m.id === id))
+
+  // Quen do grupo ten cada xogo como «Teño» (para «Os que queremos»: non mercar o que xa hai)
+  const ownersByGame = useMemo(() => {
+    const map = {}
+    for (const e of entries) if (e.status === 'owned') (map[e.games.id] ||= []).push(e.user_id)
+    return map
+  }, [entries])
 
   // Un xogo unha soa vez, con quen o ten / quen o quere
   const library = useMemo(() => {
@@ -137,8 +145,24 @@ function GroupDetail({ group, userId, actions }) {
       .filter(it => !q || it.game.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q))
       .filter(it => !n || ((!it.game.min_players || it.game.min_players <= n) && (!it.game.max_players || it.game.max_players >= n)))
       .filter(it => !onlyMissing || !hasGame(it.game.id))
-      .sort((a, b) => b.people.length - a.people.length || a.game.name.localeCompare(b.game.name, 'gl'))
-  }, [entries, tab, query, players, onlyMissing, hasGame])
+      .map(it => tab === 'wishlist' ? { ...it, owners: ownersByGame[it.game.id] || [] } : it)
+      .filter(it => tab !== 'wishlist' || !onlyUnowned || !it.owners.length)
+      .sort((a, b) => b.people.length - a.people.length
+        || (tab === 'wishlist' ? (a.owners.length ? 1 : 0) - (b.owners.length ? 1 : 0) : 0)
+        || a.game.name.localeCompare(b.game.name, 'gl'))
+  }, [entries, tab, query, players, onlyMissing, onlyUnowned, hasGame, ownersByGame])
+
+  // Resumo de «Os que queremos»: cantos xa os ten alguén e cantos quere máis dunha persoa
+  const wishSummary = useMemo(() => {
+    if (tab !== 'wishlist') return null
+    const wanted = {}
+    for (const e of entries) if (e.status === 'wishlist') (wanted[e.games.id] ||= new Set()).add(e.user_id)
+    const ids = Object.keys(wanted)
+    return {
+      owned: ids.filter(id => ownersByGame[id]?.length).length,
+      shared: ids.filter(id => wanted[id].size > 1).length,
+    }
+  }, [entries, tab, ownersByGame])
 
   const ownedCount = new Set(entries.filter(e => e.status === 'owned').map(e => e.games.id)).size
   const me = group.members.find(m => m.id === userId)
@@ -225,7 +249,26 @@ function GroupDetail({ group, userId, actions }) {
             className={`px-3 rounded-lg border text-xs ${onlyMissing ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
             {tx("Só os que eu non teño")}
           </button>
+          {tab === 'wishlist' && (
+            <button onClick={() => setOnlyUnowned(v => !v)} aria-pressed={onlyUnowned}
+              className={`px-3 py-1.5 rounded-lg border text-xs ${onlyUnowned ? 'border-xogun-accent bg-xogun-accent/15' : 'border-xogun-border text-xogun-muted'}`}>
+              {tx("Ninguén do grupo o ten")}
+            </button>
+          )}
         </div>
+        {tab === 'wishlist' && (
+          <p className="text-xs text-xogun-muted">
+            {tx("Antes de mercar un xogo, mira se outra persoa do grupo xa o ten ou tamén o quere.")}
+            {wishSummary && (wishSummary.owned > 0 || wishSummary.shared > 0) && (
+              <span className="block mt-0.5 text-xogun-text">
+                {[
+                  wishSummary.owned > 0 && (wishSummary.owned === 1 ? tx("1 xa o ten alguén do grupo") : tx("{0} xa os ten alguén do grupo", wishSummary.owned)),
+                  wishSummary.shared > 0 && (wishSummary.shared === 1 ? tx("1 quéreno varias persoas") : tx("{0} quéreno varias persoas", wishSummary.shared)),
+                ].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </p>
+        )}
 
         {loading ? <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p> : library.length === 0 ? (
           <p className="text-xogun-muted text-sm">{tx("Nada por aquí")}{query || players || onlyMissing ? tx(" con eses filtros") : ''}.</p>
@@ -244,8 +287,15 @@ function GroupDetail({ group, userId, actions }) {
                   </div>
                   <p className="text-sm font-medium leading-tight line-clamp-2">{it.game.name}</p>
                   <p className="text-[11px] text-xogun-muted mt-auto pt-1 truncate">
+                    {tab === 'wishlist' && <span aria-hidden="true">⭐ </span>}
                     {it.people.map(id => nameOf(id) + (it.loaned.includes(id) ? ' 📦' : '')).join(', ')}
                   </p>
+                  {tab === 'wishlist' && it.people.length > 1 && (
+                    <p className="text-[11px] text-xogun-text truncate">{tx("Quéreno {0} persoas", it.people.length)}</p>
+                  )}
+                  {tab === 'wishlist' && it.owners?.length > 0 && (
+                    <p className="text-[11px] text-xogun-accent truncate">✓ {tx("Xa o ten: {0}", it.owners.map(nameOf).join(', '))}</p>
+                  )}
                 </button>
                 {!it.people.includes(userId) && (
                   <AlsoHaveButton game={it.game} entry={getEntry(it.game.id)} addToCollection={addToCollection}

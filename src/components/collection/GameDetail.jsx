@@ -101,6 +101,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const myRating = mine?.rating || 0
   const others = ratings.filter(r => r.user_id !== user?.id)
   const ownersOthers = owners.filter(o => o.profiles?.id !== user?.id && o.status === 'owned')
+  const wishersOthers = owners.filter(o => o.profiles?.id !== user?.id && o.status === 'wishlist')
   const gameCategories = (game.category_ids || []).map(id => categories.find(c => c.id === id)).filter(Boolean)
   const gameMechanics = (game.mechanic_ids || []).map(id => mechanics.find(m => m.id === id)).filter(Boolean)
   const edit = canEdit && onEdit && !loadingFull ? () => onEdit(game) : null
@@ -248,6 +249,26 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
             ))}
           </div>
         </div>
+      )}
+
+      {/* Plan 19.1: quen máis o quere mercar (para non repetir compras) */}
+      {wishersOthers.length > 0 && (
+        <div>
+          <p className="text-[11px] text-xogun-muted mb-1.5">⭐ {tx("Queren telo tamén")}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {wishersOthers.map(o => (
+              <Link key={o.profiles.id} to={`/coleccion/${o.profiles.id}`} onClick={onClose}
+                className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-xogun-surface border border-xogun-border text-xs hover:border-xogun-accent">
+                <UserAvatar profile={o.profiles} size={20} /> {o.profiles.display_name || tx("Usuario")}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+      {entry?.status === 'wishlist' && ownersOthers.length > 0 && (
+        <p className="text-xs rounded-xl border border-xogun-accent/30 bg-xogun-accent/10 px-3 py-2">
+          {tx("Antes de mercalo: {0} xa o ten. Podedes probalo na próxima quedada.", ownersOthers.map(o => o.profiles.display_name || tx("Usuario")).slice(0, 3).join(', '))}
+        </p>
       )}
     </div>
   )
