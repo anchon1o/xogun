@@ -14,6 +14,7 @@ import { confirmDialog } from '../components/shared/ConfirmHost'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import GroupProposals from '../components/groups/GroupProposals'
+import GroupTopRated from '../components/groups/GroupTopRated'
 import { tx } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import SearchInput from '../components/shared/SearchInput'
@@ -235,6 +236,9 @@ function GroupDetail({ group, userId, actions }) {
           </button>
         )}
       </section>
+
+      {/* Plan 23.2: os mellor valorados polos do grupo */}
+      <GroupTopRated memberIds={memberIds} nameOf={nameOf} ownersByGame={ownersByGame} onOpenGame={setDetail} />
 
       {/* Ludoteca do grupo */}
       <section className="space-y-3">

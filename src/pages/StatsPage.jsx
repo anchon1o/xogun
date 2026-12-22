@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { useStats } from '../hooks/useStats'
@@ -6,6 +7,8 @@ import { getUnlockedAchievements } from '../lib/achievements'
 import { exportStatsToCSV } from '../lib/exportMatches'
 import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
 import { tx, locale } from '../i18n'
+import CollectionStats from '../components/collection/CollectionStats'
+import GameDetail from '../components/collection/GameDetail'
 
 // Nome curto do mes no idioma da app («xan», «ene»…); o ano só se cambia respecto do actual
 function monthLabel(month) {
@@ -38,6 +41,7 @@ export default function StatsPage() {
   const stats = useStats(matches, user?.id, userName)
   const achievements = getUnlockedAchievements(stats, collection.length)
   const unlockedCount = achievements.filter(a => a.unlocked).length
+  const [detail, setDetail] = useState(null)
 
   if (loading) return <p className="text-xogun-muted text-sm">{tx("Cargando estatísticas...")}</p>
 
@@ -72,6 +76,9 @@ export default function StatsPage() {
         <StatCard icon={<Flame size={15} />} label={tx("Racha actual")} value={stats.winStreak}
           sub={stats.longestWinStreak > stats.winStreak ? tx("Máx.: {0}", stats.longestWinStreak) : null} />
       </div>
+
+      {/* Plan 23.1: a colección en números */}
+      <CollectionStats collection={collection} onOpen={setDetail} />
 
       {/* Most played game */}
       {stats.mostPlayedGame && (
@@ -155,6 +162,8 @@ export default function StatsPage() {
           ))}
         </div>
       </div>
+
+      {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
     </div>
   )
 }

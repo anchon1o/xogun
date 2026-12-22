@@ -36,7 +36,9 @@ export default function GamesPage() {
   useEffect(() => {
     if (!user || params.get('ver') !== 'coleccion') return
     setMode('collection')
-    setStatusFilter(params.get('estado') === 'prestados' ? 'loaned' : 'all')
+    const estado = params.get('estado')
+    setStatusFilter(estado === 'prestados' ? 'loaned'
+      : COLLECTION_STATUSES.some(s => s.id === estado) ? estado : 'all')
     setParams({}, { replace: true })
   }, [user, params]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('xogun.sort') || 'name' } catch { return 'name' } })
