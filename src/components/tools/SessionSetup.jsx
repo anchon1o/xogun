@@ -5,6 +5,8 @@ import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { tx } from '../../i18n'
 import SearchInput from '../shared/SearchInput'
+import { useAuth } from '../../contexts/AuthContext'
+import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
 
 export default function SessionSetup({ onDone, onSkip }) {
   const { startSession } = useGameSession()
@@ -22,11 +24,20 @@ export default function SessionSetup({ onDone, onSkip }) {
     found.sort((a, b) => (normalizeText(b.name).startsWith(q) ? 1 : 0) - (normalizeText(a.name).startsWith(q) ? 1 : 0))
     return found.slice(0, 6)
   }, [games, search])
-  const { presets } = useToolPresets(selectedGame?.id)
+  const { user } = useAuth()
+  const { presets, loading: presetsLoading } = useToolPresets(selectedGame?.id, user?.id)
 
-  const scoreTemplates = presets.filter(p => p.config?.scoreSections?.length > 0)
+  const scoreTemplates = useMemo(() => scoreTemplatesOf(presets), [presets])
+  // Plantilla suxerida (25.1): a última usada con este xogo ou a primeira aprobada
+  const [suggestedId, setSuggestedId] = useState(null)
 
-  useEffect(() => { setSelectedTemplateId(null) }, [selectedGame?.id])
+  useEffect(() => { setSelectedTemplateId(null); setSuggestedId(null) }, [selectedGame?.id])
+  useEffect(() => {
+    if (!selectedGame || presetsLoading) return
+    const { template } = pickTemplate(scoreTemplates, selectedGame.id)
+    setSelectedTemplateId(template?.id || null)
+    setSuggestedId(template?.id || null)
+  }, [selectedGame?.id, presetsLoading, scoreTemplates])
 
   function updateName(i, val) { setNames(n => n.map((x, j) => j === i ? val : x)) }
   // Intro nun nome: vai ao seguinte; no último, engade outro e ponse nel
@@ -50,6 +61,7 @@ export default function SessionSetup({ onDone, onSkip }) {
     const validNames = names.map(n => n.trim()).filter(Boolean)
     const finalNames = validNames.length > 0 ? validNames : [tx("Xogador 1"), tx("Xogador 2")]
     const template = scoreTemplates.find(t => t.id === selectedTemplateId) || null
+    if (selectedGame && scoreTemplates.length > 0) rememberTemplate(selectedGame.id, template?.id || null)
     startSession(selectedGame, finalNames, template)
     onDone?.()
   }
@@ -103,14 +115,16 @@ export default function SessionSetup({ onDone, onSkip }) {
         <div className="mb-5">
           <label className="label flex items-center gap-1.5"><LayoutList size={11} /> {tx("Plantilla de marcador")}</label>
           <div className="space-y-1.5">
-            <button onClick={() => setSelectedTemplateId(null)}
+            <button onClick={() => setSelectedTemplateId(null)} aria-pressed={!selectedTemplateId}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm border transition-colors ${!selectedTemplateId ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
               {tx("Xenérico (rondas simples)")}
             </button>
             {scoreTemplates.map(t => (
-              <button key={t.id} onClick={() => setSelectedTemplateId(t.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm border transition-colors ${selectedTemplateId === t.id ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
-                {t.name}
+              <button key={t.id} onClick={() => setSelectedTemplateId(t.id)} aria-pressed={selectedTemplateId === t.id}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm border transition-colors flex items-center gap-2 ${selectedTemplateId === t.id ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                <span className="flex-1 min-w-0 truncate">{t.name}</span>
+                {t.id === suggestedId && <span className="text-[10px] uppercase tracking-wide opacity-80 flex-shrink-0">{tx("Suxerida")}</span>}
+                {!t.approved && <span className="text-[10px] opacity-70 flex-shrink-0">{tx("pendente")}</span>}
               </button>
             ))}
           </div>

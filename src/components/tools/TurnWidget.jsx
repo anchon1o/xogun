@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import { Plus, Trash2, Shuffle, ChevronRight, RotateCcw, Palette, LayoutGrid, Minus } from 'lucide-react'
+import { Plus, Trash2, Shuffle, ChevronRight, RotateCcw, Palette, LayoutGrid, Minus, Flag, X } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { useToolState } from '../../hooks/useToolState'
 import { FELT_COLORS, loadFeltPreference, saveFeltPreference, getFelt } from '../../lib/feltPreference'
@@ -8,6 +8,7 @@ import {
   positionsForShape, evenSides, facingSides, oneVsRest, distributionSum,
 } from '../../lib/tableShapes'
 import { tx } from '../../i18n'
+import { useStarters } from '../../lib/starters'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 
@@ -50,6 +51,11 @@ export default function TurnWidget() {
 
   const felt = getFelt(feltId)
 
+  // Quen empeza esta partida (25.2): o último apuntado en «Primeiro xogador»
+  const { starters } = useStarters()
+  const lastStarter = hasSession ? starters[starters.length - 1] : null
+  const [appliedStarterAt, setAppliedStarterAt] = useToolState('turns.starterAt', null)
+
   const basePlayers = useMemo(() => {
     if (hasSession) return session.players
     return localNames.filter(n => n.trim()).map((n, i) => ({ id: `l${i}`, name: n, color: COLORS[i % COLORS.length] }))
@@ -79,7 +85,10 @@ export default function TurnWidget() {
     if (basePlayers.length < 2) return
     const shuffled = [...basePlayers].sort(() => Math.random() - 0.5)
     setSeats(shuffled)
-    setCurrent(0); setRound(1)
+    // Se xa se sabe quen empeza, o turno ponse nel
+    const si = lastStarter ? shuffled.findIndex(p => p.id === lastStarter.id) : -1
+    setCurrent(si >= 0 ? si : 0); setRound(1)
+    if (si >= 0) setAppliedStarterAt(lastStarter.at)
     if (shape === 'rect' || shape === 'square') setDistribution(evenSides(shuffled.length))
   }
 
@@ -263,6 +272,12 @@ export default function TurnWidget() {
   }
 
   const draggedPlayer = dragIndex !== null ? seats[dragIndex] : null
+  const starterIdx = lastStarter ? seats.findIndex(p => p.id === lastStarter.id) : -1
+  const showStarter = starterIdx >= 0 && lastStarter.at !== appliedStarterAt
+  function applyStarter() {
+    setCurrent(starterIdx); setRound(1)
+    setAppliedStarterAt(lastStarter.at)
+  }
 
   return (
     <div className="space-y-4">
@@ -282,6 +297,16 @@ export default function TurnWidget() {
           <button onClick={reset} className="btn-secondary flex items-center gap-1 text-xs py-1"><RotateCcw size={11} /> {tx("Reiniciar")}</button>
         </div>
       </div>
+
+      {showStarter && (
+        <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 flex items-center gap-2 animate-fade-in" role="status">
+          <Flag size={14} className="text-xogun-accent flex-shrink-0" />
+          <p className="text-xs flex-1 min-w-0 break-words">{tx("Nesta partida empeza {0}", lastStarter.name)}</p>
+          <button onClick={applyStarter} className="btn-primary text-xs py-1.5 px-3 flex-shrink-0">{tx("Empezar por aí")}</button>
+          <button onClick={() => setAppliedStarterAt(lastStarter.at)} aria-label={tx("Pechar")}
+            className="text-xogun-muted hover:text-xogun-text flex-shrink-0 p-1.5 -m-1"><X size={13} /></button>
+        </div>
+      )}
 
       {roundLimit && round >= Number(roundLimit) && (
         <div className="bg-xogun-red/10 border border-xogun-red/30 rounded-lg px-3 py-2 text-center">

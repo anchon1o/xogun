@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
-import { Shuffle, RotateCcw, Plus, Trash2 } from 'lucide-react'
+import { Shuffle, RotateCcw, Plus, Trash2, Undo2, ChevronRight } from 'lucide-react'
 import { useGameSession } from '../../contexts/GameSessionContext'
 import { tx } from '../../i18n'
+import { useStarters, notYetStarted, nextInOrder } from '../../lib/starters'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
 const SUITS = ['♠', '♥', '♦', '♣']
@@ -11,7 +12,10 @@ function playersFromSession(sessionPlayers) {
 }
 
 // Ruleta visual xiratoria
-function RouletteMode({ players }) {
+function RouletteMode({ players: livePlayers, onPicked }) {
+  // A roda queda como estaba ata o seguinte xiro (a lista pode cambiar ao apuntar quen empeza)
+  const [frozen, setFrozen] = useState(null)
+  const players = frozen || livePlayers
   const [spinning, setSpinning] = useState(false)
   const [rotation, setRotation] = useState(0)
   const [winner, setWinner] = useState(null)
@@ -20,16 +24,21 @@ function RouletteMode({ players }) {
   const sliceAngle = 360 / Math.max(players.length, 1)
 
   function spin() {
-    if (players.length < 2 || spinning) return
+    if (livePlayers.length < 2 || spinning) return
+    const players = livePlayers
+    setFrozen(livePlayers)
     setSpinning(true)
     setWinner(null)
     const winnerIndex = Math.floor(Math.random() * players.length)
+    const slice = 360 / players.length
     // Xiro grande + aliñar para que a frecha (arriba) caia no centro do sector gañador
-    const targetAngle = 360 * 5 + (360 - (winnerIndex * sliceAngle + sliceAngle / 2))
-    setRotation(r => r + targetAngle)
+    // (desde unha volta enteira: antes, do segundo xiro en diante a frecha non caía no gañador)
+    const targetAngle = 360 * 5 + (360 - (winnerIndex * slice + slice / 2))
+    setRotation(r => r - (((r % 360) + 360) % 360) + 360 + targetAngle)
     setTimeout(() => {
       setSpinning(false)
       setWinner(players[winnerIndex])
+      onPicked?.(players[winnerIndex])
     }, 3200)
   }
 
@@ -83,7 +92,7 @@ function RouletteMode({ players }) {
 }
 
 // Carta máis alta
-function CardMode({ players }) {
+function CardMode({ players, onPicked }) {
   const [draws, setDraws] = useState(null)
   const [revealing, setRevealing] = useState(false)
 
@@ -95,7 +104,10 @@ function CardMode({ players }) {
       value: Math.floor(Math.random() * 13) + 1,
       suit: SUITS[Math.floor(Math.random() * 4)],
     }))
-    setTimeout(() => { setDraws(results); setRevealing(false) }, 600)
+    setTimeout(() => {
+      setDraws(results); setRevealing(false)
+      onPicked?.([...results].sort((a, b) => b.value - a.value)[0])
+    }, 600)
   }
 
   const cardLabel = v => v === 1 ? 'A' : v === 11 ? 'J' : v === 12 ? 'Q' : v === 13 ? 'K' : v
@@ -432,6 +444,16 @@ export default function FirstPlayerWidget() {
 
   const showPlayerSetup = mode !== 'finger' && mode !== 'voice'
 
+  // Quen empezou cada partida desta quedada (25.2): só coa sesión
+  const { starters, addStarter, undoLast } = useStarters()
+  const [noRepeat, setNoRepeat] = useState(true)
+  const sessionIds = new Set(players.map(p => p.id))
+  const myStarters = hasSession ? starters.filter(s => sessionIds.has(s.id)) : []
+  const left = hasSession && noRepeat && myStarters.length ? notYetStarted(players, myStarters) : players
+  const candidates = left.length >= 2 ? left : players
+  const nextUp = hasSession && myStarters.length ? nextInOrder(players, myStarters) : null
+  const onPicked = hasSession ? (p => addStarter(players.find(x => x.id === p.id) || p)) : undefined
+
   return (
     <div className="space-y-5">
       {showPlayerSetup && (hasSession ? (
@@ -465,10 +487,45 @@ export default function FirstPlayerWidget() {
         ))}
       </div>
 
-      {mode === 'roulette' ? <RouletteMode players={players} />
-        : mode === 'cards' ? <CardMode players={players} />
+      {mode === 'roulette' ? <RouletteMode players={candidates} onPicked={onPicked} />
+        : mode === 'cards' ? <CardMode players={candidates} onPicked={onPicked} />
         : mode === 'finger' ? <FingerMode />
         : <VoiceMode />}
+
+      {hasSession && myStarters.length > 0 && (
+        <section className="card max-w-sm mx-auto space-y-2" aria-label={tx("Quen empezou nesta quedada")}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="label mb-0">{tx("Quen empezou nesta quedada")}</p>
+            <button onClick={undoLast} className="text-xogun-muted hover:text-xogun-text text-xs flex items-center gap-1 min-h-[32px] px-1"
+              aria-label={tx("Borrar a última")}><Undo2 size={12} /> {tx("Desfacer")}</button>
+          </div>
+          <ol className="flex flex-wrap gap-1.5 text-xs">
+            {myStarters.map((s, i) => {
+              const color = players.find(p => p.id === s.id)?.color
+              return (
+                <li key={i} className="flex items-center gap-1 px-2 py-1 rounded-full bg-xogun-surface border border-xogun-border">
+                  <span className="text-xogun-muted">{i + 1}.</span>
+                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+                  <span className="truncate max-w-[7rem]">{s.name}</span>
+                </li>
+              )
+            })}
+          </ol>
+          {nextUp && (
+            <button onClick={() => addStarter(nextUp, { replaceRecent: false })}
+              className="btn-secondary w-full text-xs py-2 flex items-center justify-center gap-1.5">
+              {tx("Seguinte partida: empeza {0}", nextUp.name)} <ChevronRight size={12} />
+            </button>
+          )}
+          {(mode === 'roulette' || mode === 'cards') && players.length > 2 && (
+            <label className="flex items-center gap-2 text-xs text-xogun-muted cursor-pointer min-h-[32px]">
+              <input type="checkbox" checked={noRepeat} onChange={e => setNoRepeat(e.target.checked)} className="accent-xogun-accent w-4 h-4" />
+              {tx("Sorteo sen repetir ata que empecen todos")}
+            </label>
+          )}
+          <p className="text-xogun-muted text-[11px]">{tx("Lémbrase ata «Nova sesión». Turnos pon o turno en quen empeza.")}</p>
+        </section>
+      )}
     </div>
   )
 }

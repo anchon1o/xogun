@@ -92,7 +92,7 @@ export function GameSessionProvider({ children }) {
 
   return (
     <GameSessionContext.Provider value={{
-      sessionId, game, players, hasActiveSession, scoreTemplate, startedAt, tournament, setTournament,
+      sessionId, game, players, hasActiveSession, scoreTemplate, setScoreTemplate, startedAt, tournament, setTournament,
       startSession, clearSession, updatePlayer, addPlayer, removePlayer,
     }}>
       {children}

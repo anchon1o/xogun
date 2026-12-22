@@ -20,6 +20,8 @@ import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { RateAfterMatch } from '../collection/RatePlayed'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
+import { useToolPresets } from '../../hooks/useToolPresets'
+import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
 import { saveFinishedMatch, bumpTimesPlayed, queueMatch, isNetworkError, newMatchId, getPendingMatches, PENDING_EVENT } from '../../lib/pendingMatches'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -251,6 +253,32 @@ export default function ScoreWidget() {
   // Inicio da partida actual; tras «Outra partida» xa non vale o inicio da sesión
   const [roundStartedAt, setRoundStartedAt] = useToolState('score.startedAt', null)
   const { matches } = useMatches(user?.id)
+
+  // Plantillas do xogo da sesión (25.1): a lembrada ponse soa; se non, suxírese
+  const gameId = session?.game?.id
+  const { presets, refetch: refetchPresets } = useToolPresets(hasSession ? gameId : null, user?.id)
+  const gameTemplates = scoreTemplatesOf(presets)
+  const [tplHintHidden, setTplHintHidden] = useToolState('score.tplHintHidden', false)
+  const [tplAutoDone, setTplAutoDone] = useToolState('score.tplAuto', false)
+  const blankScores = players.every(p => p.scores.length === 0 && !Object.values(p.sections || {}).some(v => v !== '' && v != null))
+  const tplPick = pickTemplate(gameTemplates, gameId)
+  useEffect(() => {
+    if (tplAutoDone || !gameId || template || !blankScores || !gameTemplates.length) return
+    if (tplPick.reason === 'remembered') {
+      session.setScoreTemplate(tplPick.template)
+      toast.info(tx("Folla de puntos «{0}», como a última vez", tplPick.template.name))
+    }
+    setTplAutoDone(true)
+  }, [gameId, gameTemplates.length, tplAutoDone]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function applyTemplate(t) {
+    if (!session) return
+    session.setScoreTemplate(t)
+    rememberTemplate(gameId, t?.id || null)
+    if (!t) setTplHintHidden(true)
+  }
+  const showTplHint = hasSession && gameId && !template && blankScores && !tplHintHidden
+    && gameTemplates.length > 0 && tplPick.reason !== 'none' && !lastSaved
 
   // Partida gardada sen rede (17.1): cando se sube, o aviso pasa a «Partida gardada»
   useEffect(() => {
@@ -505,10 +533,36 @@ export default function ScoreWidget() {
         </div>
       )}
 
+      {showTplHint && (
+        <div className="bg-xogun-accent/10 border border-xogun-accent/30 rounded-lg px-3 py-2 animate-fade-in">
+          <div className="flex items-start gap-2">
+            <LayoutList size={14} className="text-xogun-accent flex-shrink-0 mt-0.5" />
+            <p className="text-xs flex-1">{gameTemplates.length === 1
+              ? tx("{0} ten folla de puntos: «{1}»", session.game.name, gameTemplates[0].name)
+              : tx("{0} ten {1} follas de puntos", session.game.name, gameTemplates.length)}</p>
+            <button onClick={() => { setTplHintHidden(true); rememberTemplate(gameId, null) }} aria-label={tx("Non, rondas simples")}
+              className="text-xogun-muted hover:text-xogun-text flex-shrink-0 p-1 -m-1"><X size={13} /></button>
+          </div>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {gameTemplates.slice(0, 3).map(t => (
+              <button key={t.id} onClick={() => applyTemplate(t)}
+                className="btn-primary text-xs py-1.5 px-3 max-w-full truncate">
+                {gameTemplates.length === 1 ? tx("Usala") : t.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {hasSession && (
-        <p className="text-xogun-muted text-xs -mt-1 flex items-center gap-1.5">
+        <p className="text-xogun-muted text-xs -mt-1 flex items-center gap-1.5 flex-wrap">
           {tx("Usando xogadores da sesión activa")} {session.game ? `· ${session.game.name}` : ''}
           {hasSections && <span className="flex items-center gap-1 text-xogun-accent"><LayoutList size={10} /> {template.name}</span>}
+          {hasSections && !hasScores && (
+            <button onClick={() => applyTemplate(null)} className="text-xogun-muted underline hover:text-xogun-text min-h-[28px]">
+              {tx("Usar rondas simples")}
+            </button>
+          )}
         </p>
       )}
 
@@ -706,9 +760,16 @@ export default function ScoreWidget() {
         <ScoreTemplateCreator
           gameId={session?.game?.id} gameName={session?.game?.name}
           onClose={() => setShowTemplateCreator(false)}
-          onCreated={() => {
+          onCreated={(created) => {
             setShowTemplateCreator(false)
-            setTemplateMsg(tx("✓ Plantilla gardada — selecciónaa na próxima configuración de sesión"))
+            refetchPresets?.()
+            // Se aínda non hai puntos, a plantilla nova úsase xa
+            if (created && !hasScores) {
+              applyTemplate(created)
+              setTemplateMsg(tx("✓ Plantilla gardada e en uso"))
+            } else {
+              setTemplateMsg(tx("✓ Plantilla gardada — selecciónaa na próxima configuración de sesión"))
+            }
             setTimeout(() => setTemplateMsg(''), 5000)
           }}
         />
