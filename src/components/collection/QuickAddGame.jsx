@@ -6,6 +6,7 @@ import { X, Search, Loader2, Check, PenLine, ListPlus, Users, Clock, ArrowLeft, 
 import BarcodeScan from './BarcodeScan'
 import { tx } from '../../i18n'
 import { parseGameList, MAX_LIST } from '../../lib/parseGameList'
+import { familyName } from '../../lib/expansions'
 
 // Engadir xogos rápido: escribes o nome (ou pegas a ligazón de BGG), tocas o bo e listo.
 // Primeiro mira no catálogo de Xōgun para non duplicar; despois busca en BGG.
@@ -20,6 +21,20 @@ async function lookup(body) {
   return error ? { error } : data
 }
 
+// Xogo base dunha expansión de BGG: primeiro polo ID de BGG que amplía;
+// se non, polo nome antes de «:» («Marvel United: Tales of Asgard» → «Marvel United»)
+function baseGameFor(g, catalog) {
+  if (!g?.is_expansion) return null
+  for (const id of g.base_bgg_ids || []) {
+    const hit = catalog.find(x => x.bgg_id && x.bgg_id === id)
+    if (hit) return hit.id
+  }
+  const fam = familyName(g.name)
+  if (!fam) return null
+  const n = normalizeText(fam)
+  return catalog.find(x => normalizeText(x.name) === n)?.id || null
+}
+
 // Garda un xogo de BGG no catálogo (ou reutiliza o que xa exista) e devolve o seu id
 async function saveFromBgg(g, { catalog, user, isAdmin }) {
   const existing = catalog.find(x => x.bgg_id && x.bgg_id === g.bgg_id)
@@ -32,7 +47,14 @@ async function saveFromBgg(g, { catalog, user, isAdmin }) {
     category_ids: g.category_ids || [], mechanic_ids: g.mechanic_ids || [],
     images: [], added_by: user?.id, approved: isAdmin,
   }
-  const { data, error } = await supabase.from('games').insert(payload).select('id').single()
+  // Plan 27.1: unha expansión lígase ao seu xogo base se xa está no catálogo
+  const baseId = baseGameFor(g, catalog)
+  if (baseId) payload.base_game_id = baseId
+  let { data, error } = await supabase.from('games').insert(payload).select('id').single()
+  if (error && baseId && /base_game_id/.test(error.message || '')) {
+    delete payload.base_game_id   // base sen a columna (sql/cousas-23 sen aplicar)
+    ;({ data, error } = await supabase.from('games').insert(payload).select('id').single())
+  }
   if (error) return { error: error.message }
   // A portada descárgase e gárdase en Xōgun (só admin; o resto complétase ao aprobar)
   if (isAdmin) await adminApi('admin-cover', { gameId: data.id })

@@ -8,7 +8,7 @@ export const normalizeText = s => (s || '').normalize('NFD').replace(/[\u0300-\u
 // A descrición e as explicacións nos dous idiomas (~80 % do peso do catálogo) cárganse ao abrir a ficha
 // ou o formulario (useFullGame / fetchFullGame). Se se engade unha columna a `games` que se amose
 // nas tarxetas ou filtros, hai que poñela aquí.
-export const GAME_LIST_COLUMNS = 'id, bgg_id, name, publisher, designer, artists, year_published, min_players, max_players, recommended_players, min_duration, max_duration, age, complexity, bgg_rating, languages, images, videos, rules_url, category_ids, mechanic_ids, added_by, approved, approved_by, approved_at, created_at, sleeves'
+export const GAME_LIST_COLUMNS = 'id, bgg_id, name, publisher, designer, artists, year_published, min_players, max_players, recommended_players, min_duration, max_duration, age, complexity, bgg_rating, languages, images, videos, rules_url, category_ids, mechanic_ids, added_by, approved, approved_by, approved_at, created_at, sleeves, base_game_id'
 const GAME_DETAIL_COLUMNS = 'description, guide_theme, guide_goal, guide_setup, guide_turn, guide_end, guide_tips, guide_layout, guide_images, guide_updated_by, guide_updated_at, guide_theme_es, guide_goal_es, guide_setup_es, guide_turn_es, guide_end_es, guide_tips_es, guide_layout_es'
 
 // Ten xa a descrición e as explicacións? (as filas de select('*') si; as das listas non)

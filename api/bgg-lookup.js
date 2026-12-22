@@ -84,6 +84,8 @@ async function details(id) {
     publisher: (mainPub.length ? mainPub : names('boardgamepublisher')).slice(0, 3).join(', ') || null,
     description: description || null,
     is_expansion: it.subtype === 'boardgameexpansion',
+    // Plan 27.1: xogos base que amplía (para ligala ao base se xa está no catálogo)
+    base_bgg_ids: (links.expandsboardgame || []).map(x => Number(x.objectid)).filter(Boolean).slice(0, 10),
     cover: it.imageurl || img.previewthumb || img.thumb || null,
     thumb: img.thumb || img.micro || null,
     bgg_tags: tagNamesFrom(it),

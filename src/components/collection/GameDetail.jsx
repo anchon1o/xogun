@@ -20,6 +20,7 @@ import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
 import GameRecommendations from './GameRecommendations'
+import ExpansionLink, { ExpansionOfChip } from './ExpansionLink'
 import LoanHistory, { loanAge } from './LoanHistory'
 import PlayWishButton from './PlayWishButton'
 import BorrowGame from './BorrowGame'
@@ -294,6 +295,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   // ── Pestanas ──
   const tabPlay = (
     <>
+      {game.base_game_id && <div className="mb-3"><ExpansionOfChip game={game} onOpenGame={onOpenGame} /></div>}
       {loadingFull
         ? <div className="flex items-center justify-center py-8" role="status" aria-live="polite">
             <span className="w-5 h-5 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />
@@ -410,6 +412,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
         </dd></>}
         {game.languages?.length > 0 && <><dt className="text-xogun-muted flex items-center gap-1"><Globe size={12} /> {tx("Idiomas")}</dt><dd>{game.languages.map(l => LANGUAGE_LABELS[l] || l).join(', ')}</dd></>}
       </dl>
+      <ExpansionLink game={game} user={user} isAdmin={isAdmin} toast={toast} onOpenGame={onOpenGame} />
       <GameBarcodes game={game} user={user} isAdmin={isAdmin} toast={toast} />
       {game.bgg_id && (
         <a href={`https://boardgamegeek.com/boardgame/${game.bgg_id}`} target="_blank" rel="noopener noreferrer"
