@@ -49,6 +49,16 @@ export function useGameRating(gameId, userId) {
 const listeners = new Set()
 function notifyRatingsChanged() { listeners.forEach(fn => fn()) }
 
+// Gardar a nota dun xogo sen o hook (Marcador e Inicio, Plan 22)
+export async function rateGame(userId, gameId, value) {
+  if (!userId || !gameId) return { error: tx("Sen sesión") }
+  const { error } = await supabase
+    .from('game_ratings')
+    .upsert({ user_id: userId, game_id: gameId, rating: value }, { onConflict: 'user_id,game_id' })
+  if (!error) notifyRatingsChanged()
+  return { error }
+}
+
 export function useRatingStats() {
   const [stats, setStats] = useState({})
 

@@ -13,6 +13,7 @@ import { loanAge } from '../components/collection/LoanHistory'
 import GroupReminders from '../components/groups/GroupReminders'
 import BringReminder from '../components/groups/BringReminder'
 import ForgottenGames from '../components/collection/ForgottenGames'
+import RatePlayedGames from '../components/collection/RatePlayed'
 import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
 
@@ -123,6 +124,8 @@ function Dashboard({ user, username, isAdmin }) {
           )}
         </section>
       )}
+
+      <RatePlayedGames userId={user.id} onOpen={setDetail} />
 
       <ForgottenGames collection={collection} onOpen={setDetail} />
 

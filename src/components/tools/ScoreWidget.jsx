@@ -18,6 +18,7 @@ import useEscapeKey from '../../hooks/useEscapeKey'
 import ScoreChart from '../matches/ScoreChart'
 import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import ShareMatchButton from '../matches/ShareMatchButton'
+import { RateAfterMatch } from '../collection/RatePlayed'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 import { saveFinishedMatch, bumpTimesPlayed, queueMatch, isNetworkError, newMatchId, getPendingMatches, PENDING_EVENT } from '../../lib/pendingMatches'
 
@@ -74,7 +75,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       ...(photo ? { photo_url: photo } : {}),
     }
     const winnersList = totals.filter(p => winnerIds.has(p.id)).map(p => p.name)
-    const info = { gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration }
+    const info = { gameId: gameId || null, gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration }
     // Sen rede (17.1): gárdase no móbil e súbese só ao volver a conexión
     const queue = (existingId) => {
       const entry = queueMatch(user.id, { row, players: matchPlayers, matchId: existingId || matchId || null, gameId: gameId || null })
@@ -482,6 +483,11 @@ export default function ScoreWidget() {
             }} />
           )}
           <p className="text-xogun-muted text-[11px] mt-2">{tx("«Outra partida» mantén os xogadores e pon o marcador a cero.")}</p>
+          {lastSaved.gameId && user && lastSaved.rated !== 'skip' && (
+            <RateAfterMatch userId={user.id} gameId={lastSaved.gameId} gameName={lastSaved.gameName}
+              rated={typeof lastSaved.rated === 'number' ? lastSaved.rated : null}
+              onDone={v => setLastSaved(prev => prev ? { ...prev, rated: v } : prev)} />
+          )}
         </div>
       )}
 
