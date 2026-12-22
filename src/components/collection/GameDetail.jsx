@@ -8,6 +8,8 @@ import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
+import WishDetails from './WishDetails'
+import TryBeforeBuy from './TryBeforeBuy'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
 import { UserAvatar } from '../../hooks/useAvatars'
@@ -76,7 +78,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const toast = useToast()
   const isAdmin = !!profile?.is_admin
   const { avg, count, mine, ratings, rate, clear } = useGameRating(game?.id, user?.id)
-  const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, incrementPlayed, decrementPlayed } = useCollection(user?.id)
+  const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, updateEntry, incrementPlayed, decrementPlayed } = useCollection(user?.id)
   const { owners } = useGameOwners(game?.id)
   const { stats } = useGameStats(game?.id)
   const navigate = useNavigate()
@@ -233,6 +235,12 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
               </form>
             )
           )}
+          {entry?.status === 'wishlist' && (
+            <WishDetails entry={entry} onSave={async updates => {
+              const { error } = await updateEntry(game.id, updates)
+              if (error) toast.error(tx("Non se puido gardar"))
+            }} />
+          )}
           {entry && <LoanHistory loans={loans} />}
           <PlayWishButton game={game} userId={user.id} />
         </div>
@@ -253,8 +261,16 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       )}
 
       {/* Plan 20.1: pedir prestado a quen o ten (se ti non o tes) */}
+      {/* Plan 24.2: «Próbao antes de mercalo» (en «Quero ter» e alguén o ten) */}
+      {user && entry?.status === 'wishlist' && (
+        <TryBeforeBuy game={game} userId={user.id} canBorrow
+          ownerNames={ownersOthers.map(o => o.profiles.display_name || tx("Usuario"))} />
+      )}
+
       {user && !['owned', 'favorite'].includes(entry?.status) && (
-        <BorrowGame game={game} owners={ownersOthers} userId={user.id} myName={profile?.display_name} />
+        <div id="borrow-game" className="scroll-mt-20">
+          <BorrowGame game={game} owners={ownersOthers} userId={user.id} myName={profile?.display_name} />
+        </div>
       )}
 
       {/* Plan 19.1: quen máis o quere mercar (para non repetir compras) */}
@@ -271,11 +287,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
           </div>
         </div>
       )}
-      {entry?.status === 'wishlist' && ownersOthers.length > 0 && (
-        <p className="text-xs rounded-xl border border-xogun-accent/30 bg-xogun-accent/10 px-3 py-2">
-          {tx("Antes de mercalo: {0} xa o ten. Podedes probalo na próxima quedada.", ownersOthers.map(o => o.profiles.display_name || tx("Usuario")).slice(0, 3).join(', '))}
-        </p>
-      )}
+
     </div>
   )
 

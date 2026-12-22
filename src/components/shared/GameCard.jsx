@@ -5,6 +5,7 @@ import { COLLECTION_STATUSES, VISIBILITY_OPTIONS } from '../../hooks/useCollecti
 import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
+import { WishBadge } from '../collection/WishDetails'
 
 export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false }) {
   const { isFieldVisible } = useAppConfig()
@@ -44,6 +45,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
             </span>
           )}
           {userEntry?.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] leading-none px-1 py-0.5 rounded bg-black/70">📦</span>}
+          {userEntry?.status === 'wishlist' && <WishBadge entry={userEntry} />}
         </div>
         <div className="px-1.5 pt-1 pb-1.5 w-full">
           <p className="text-[11px] leading-tight line-clamp-2 text-xogun-text min-h-[2.2em]">{game.name}</p>
@@ -78,6 +80,7 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
             📦 {userEntry.loaned_to}
           </span>
         )}
+        {userEntry?.status === 'wishlist' && <WishBadge entry={userEntry} />}
         {canEdit && onEdit && (
           <button onClick={e => { e.stopPropagation(); onEdit(game) }} aria-label={tx("Editar xogo")}
             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-sm flex items-center justify-center

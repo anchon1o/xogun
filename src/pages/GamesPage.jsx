@@ -12,6 +12,7 @@ import GameFilters from '../components/shared/GameFilters'
 import GameDetail from '../components/collection/GameDetail'
 import GameListsPanel from '../components/collection/GameListsPanel'
 import BulkSelectBar from '../components/collection/BulkSelectBar'
+import { WishlistSummary } from '../components/collection/WishDetails'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
 import useEscapeKey from '../hooks/useEscapeKey'
@@ -109,8 +110,12 @@ export default function GamesPage() {
     rating: (a, b) => (ratingStats[b.id]?.avg || 0) - (ratingStats[a.id]?.avg || 0) || byName(a, b),
     short:  (a, b) => typicalMins(a) - typicalMins(b) || byName(a, b),
     recent: (a, b) => addedAt(b) - addedAt(a) || byName(a, b),
+    // Plan 24.1: «Quero ter» por prioridade (sen prioridade ao final) e despois polo prezo
+    priority: (a, b) => (a._entry?.wish_priority || 9) - (b._entry?.wish_priority || 9)
+      || (a._entry?.wish_price ?? 1e9) - (b._entry?.wish_price ?? 1e9) || byName(a, b),
   }
-  const sortList = list => [...list].sort(SORTERS[sortBy] || byName)
+  const sortKey = sortBy === 'priority' && mode !== 'collection' ? 'name' : sortBy
+  const sortList = list => [...list].sort(SORTERS[sortKey] || byName)
 
   const displayedGames = sortList(mode === 'catalog' ? (onlyWished ? games.filter(g => wishedIds.has(g.id)) : games) : collectionGames)
   const loading = mode === 'catalog' ? catalogLoading : collectionLoading
@@ -287,15 +292,20 @@ export default function GamesPage() {
             </div>
           )}
 
+          {mode === 'collection' && statusFilter === 'wishlist' && (
+            <WishlistSummary entries={collection.filter(e => e.status === 'wishlist')} />
+          )}
+
           <GameFilters filters={filters} onChange={setFilters} />
 
           <div className="flex items-center justify-end gap-2 -mt-2 mb-4">
             <label htmlFor="sort-games" className="text-xogun-muted text-xs">{tx("Ordenar por")}</label>
-            <select id="sort-games" className="input w-auto py-1.5 text-sm" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+            <select id="sort-games" className="input w-auto py-1.5 text-sm" value={sortKey} onChange={e => setSortBy(e.target.value)}>
               <option value="name">{tx("Nome")}</option>
               <option value="rating">{tx("Mellor valorados en Xōgun")}</option>
               <option value="short">{tx("Máis curtos primeiro")}</option>
               <option value="recent">{tx("Engadidos recentemente")}</option>
+              {mode === 'collection' && <option value="priority">{tx("Quero ter: prioridade e prezo")}</option>}
             </select>
           </div>
 
