@@ -5,10 +5,11 @@ import { useStats } from '../hooks/useStats'
 import { useCollection } from '../hooks/useCollection'
 import { getUnlockedAchievements } from '../lib/achievements'
 import { exportStatsToCSV } from '../lib/exportMatches'
-import { Trophy, Swords, TrendingUp, Users, Flame, Gamepad2, Lock, Download } from 'lucide-react'
+import { Trophy, Swords, TrendingUp, Flame, Gamepad2, Lock, Download } from 'lucide-react'
 import { tx, locale } from '../i18n'
 import CollectionStats from '../components/collection/CollectionStats'
 import GameDetail from '../components/collection/GameDetail'
+import Rivals from '../components/matches/Rivals'
 
 // Nome curto do mes no idioma da app («xan», «ene»…); o ano só se cambia respecto do actual
 function monthLabel(month) {
@@ -57,7 +58,6 @@ export default function StatsPage() {
   }
 
   const maxMonthCount = Math.max(...stats.matchesByMonth.map(m => m.count), 1)
-  const maxOpponentCount = Math.max(...stats.favoriteOpponents.map(o => o.count), 1)
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -130,23 +130,8 @@ export default function StatsPage() {
         </div>
       )}
 
-      {/* Favorite opponents */}
-      {stats.favoriteOpponents.length > 0 && (
-        <div className="card">
-          <p className="label mb-3 flex items-center gap-1.5"><Users size={11} /> {tx("Con quen xogas máis")}</p>
-          <div className="space-y-2">
-            {stats.favoriteOpponents.map(o => (
-              <div key={o.name} className="flex items-center gap-2">
-                <span className="text-sm flex-1 truncate">{o.name}</span>
-                <div className="flex-1 max-w-32 h-2 bg-xogun-surface rounded-full overflow-hidden">
-                  <div className="h-full bg-xogun-accent rounded-full" style={{ width: `${(o.count / maxOpponentCount) * 100}%` }} />
-                </div>
-                <span className="text-xogun-muted text-xs w-6 text-right">{o.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Plan 26.2: rivais e balance de vitorias con cada persoa */}
+      <Rivals matches={matches} userId={user?.id} userName={userName} />
 
       {/* Achievements */}
       <div className="card">

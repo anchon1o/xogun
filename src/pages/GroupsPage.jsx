@@ -15,6 +15,7 @@ import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import GroupProposals from '../components/groups/GroupProposals'
 import GroupTopRated from '../components/groups/GroupTopRated'
+import GroupSessionHistory from '../components/groups/GroupSessionHistory'
 import { tx } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import SearchInput from '../components/shared/SearchInput'
@@ -206,6 +207,9 @@ function GroupDetail({ group, userId, actions }) {
 
       {/* Propostas de «Que xogamos?» e votos */}
       <GroupProposals group={group} userId={userId} highlightId={params.get('proposta')} onOpenGame={setDetail} />
+
+      {/* Plan 26.1: quedadas pasadas co seu resumo */}
+      <GroupSessionHistory groupId={group.id} userId={userId} />
 
       {/* Membros */}
       <section className="space-y-2">
