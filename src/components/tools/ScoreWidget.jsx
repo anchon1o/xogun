@@ -17,6 +17,7 @@ import { placesFromResult } from '../../lib/tournament'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import ScoreChart from '../matches/ScoreChart'
 import { MatchPhotoPicker } from '../matches/MatchPhoto'
+import { ExpansionPicker } from '../matches/MatchExpansions'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { RateAfterMatch } from '../collection/RatePlayed'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
@@ -49,6 +50,8 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
   // Foto da mesa (15.2): xa subida ao escollela; gárdase a URL coa partida
   const [photo, setPhoto] = useState(null)
   const [uploading, setUploading] = useState(false)
+  // Expansións coas que se xogou (28.1)
+  const [expansions, setExpansions] = useState([])
   useEscapeKey(() => { if (!saving && !uploading) onClose() })
 
   function toggleWinner(id) {
@@ -75,6 +78,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       duration_mins: duration,
       scores,
       ...(photo ? { photo_url: photo } : {}),
+      ...(expansions.length ? { expansion_ids: expansions } : {}),
     }
     const winnersList = totals.filter(p => winnerIds.has(p.id)).map(p => p.name)
     const info = { gameId: gameId || null, gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration }
@@ -100,6 +104,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
     if (res.photoLost) toast.error(tx("A foto non se puido gardar coa partida"))
+    if (res.expansionsLost) toast.error(tx("As expansións non se puideron gardar coa partida"))
     onSaved?.({ ...info, id: res.id, photoUrl: res.photoLost ? null : photo })
     onClose()
   }
@@ -152,6 +157,8 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
               <ScoreChart players={roundPlayers} />
             </div>
           )}
+
+          {gameId && <ExpansionPicker gameId={gameId} gameName={gameName} value={expansions} onChange={setExpansions} />}
 
           <div>
             <p className="label mb-1">{tx("Foto da mesa")} <span className="text-xogun-muted font-normal">· {tx("opcional")}</span></p>

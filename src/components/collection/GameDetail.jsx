@@ -27,6 +27,7 @@ import BorrowGame from './BorrowGame'
 import { useLoanHistory, daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { MatchPhotoStrip } from '../matches/MatchPhoto'
+import { ExpansionUsage } from '../matches/MatchExpansions'
 import { tx, locale } from '../../i18n'
 
 const LANGUAGE_LABELS = { gl: tx("Galego"), es: tx("Castelán"), en: tx("Inglés"), pt: tx("Portugués"), fr: tx("Francés") }
@@ -365,6 +366,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       </div>
       <MatchPhotoStrip photos={stats.photos} gameName={game.name} formatDate={shortDate}
         onOpenMatch={id => { onClose?.(); navigate(`/partidas?xogo=${game.id}&partida=${id}`) }} />
+      <ExpansionUsage usage={stats.expansions} baseOnly={stats.baseOnly} baseName={game.name} formatDate={shortDate} />
       {stats.ranking.length > 0 && (
         <div className="space-y-2">
           <p className="label mb-0">{tx("Quen gaña máis")}</p>

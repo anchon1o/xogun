@@ -6,6 +6,7 @@ import { confirmDialog } from '../shared/ConfirmHost'
 import { tx } from '../../i18n'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { MatchPhotoPicker } from './MatchPhoto'
+import { ExpansionPicker } from './MatchExpansions'
 
 // Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
 // gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
@@ -39,6 +40,9 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
   // Foto da mesa (15.2): só se envía se cambiou (sen a columna, o resto gárdase igual)
   const [photo, setPhoto] = useState(match.photo_url || null)
   const [uploading, setUploading] = useState(false)
+  // Expansións coas que se xogou (28.1): só se envían se cambiaron
+  const initialExp = Array.isArray(match.expansion_ids) ? match.expansion_ids : []
+  const [expansions, setExpansions] = useState(initialExp)
   useEscapeKey(() => { if (!saving && !uploading) onClose() })
 
   function setPlayer(id, patch) {
@@ -51,6 +55,8 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
     const duration = Number.isFinite(mins) && mins > 0 ? Math.min(mins, 1440) : null
     const updates = { duration_mins: duration, notes: notes.trim() || null }
     if ((photo || null) !== (match.photo_url || null)) updates.photo_url = photo || null
+    const expChanged = [...expansions].sort().join(',') !== [...initialExp].sort().join(',')
+    if (expChanged) updates.expansion_ids = expansions.length ? expansions : null
     if (date) {
       // Mantén a hora orixinal e cambia só o día
       const prev = new Date(match[dateField] || match.created_at || Date.now())
@@ -67,6 +73,13 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
       updates.scores = Object.fromEntries(scored.map(p => [p.name, p.totalNum ?? 0]))
     }
     let { error } = await supabase.from('matches').update(updates).eq('id', match.id)
+    // Base sen a columna `expansion_ids`: gárdase o resto e avísase
+    let expLost = false
+    if (error && expChanged) {
+      const { expansion_ids, ...rest } = updates
+      ;({ error } = await supabase.from('matches').update(rest).eq('id', match.id))
+      if (!error) expLost = true
+    }
     if (!error) {
       for (const p of scored) {
         const row = {
@@ -81,6 +94,7 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
     setSaving(false)
     if (error) { toast.error(tx("Non se puido gardar a partida — téntao de novo")); return }
     toast.success(tx("Partida actualizada"))
+    if (expLost) toast.error(tx("As expansións non se puideron gardar coa partida"))
     onSaved?.()
     onClose()
   }
@@ -148,6 +162,10 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
                 ))}
               </div>
             </div>
+          )}
+
+          {match.game_id && (
+            <ExpansionPicker gameId={match.game_id} gameName={match.games?.name || match.game_name} value={expansions} onChange={setExpansions} />
           )}
 
           {match.status === 'finished' && (

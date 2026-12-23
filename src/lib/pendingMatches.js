@@ -87,45 +87,50 @@ async function upsertPlayersByName(matchId, players) {
 // Garda unha partida rematada no servidor.
 // - `matchId`: partida retomada (ou xa creada nun intento anterior) → péchase e actualízanse os xogadores
 // - se non, insírese `row` (co seu id) e os xogadores
-// Se a base non tivese `photo_url`, repite sen a foto (`photoLost`).
+// Se a base non tivese `photo_url` ou `expansion_ids` (columnas opcionais), repite sen elas
+// (`photoLost`, `expansionsLost`).
 // Devolve { id, error, playersPending } — `playersPending`: a partida xa existe pero faltan os xogadores.
+const OPTIONAL_COLS = ['photo_url', 'expansion_ids']
 export async function saveFinishedMatch(userId, { row, players, matchId }) {
-  const withoutPhoto = r => { const { photo_url, ...rest } = r; return rest }
-  let photoLost = false
+  const withoutOptional = r => { const rest = { ...r }; for (const c of OPTIONAL_COLS) delete rest[c]; return rest }
+  const optional = Object.fromEntries(OPTIONAL_COLS.filter(c => row[c] != null && !(Array.isArray(row[c]) && !row[c].length)).map(c => [c, row[c]]))
+  const hasOptional = Object.keys(optional).length > 0
+  let lost = false
+  const flags = () => ({ photoLost: lost && !!optional.photo_url, expansionsLost: lost && !!optional.expansion_ids })
   if (matchId) {
-    const closing = withoutPhoto({ ...row })
+    const closing = withoutOptional({ ...row })
     delete closing.id
     delete closing.game_id
     delete closing.game_name
     delete closing.started_at
-    let { error } = await supabase.from('matches').update(row.photo_url ? { ...closing, photo_url: row.photo_url } : closing).eq('id', matchId)
-    if (error && row.photo_url && !isNetworkError(error)) {
+    let { error } = await supabase.from('matches').update({ ...closing, ...optional }).eq('id', matchId)
+    if (error && hasOptional && !isNetworkError(error)) {
       ;({ error } = await supabase.from('matches').update(closing).eq('id', matchId))
-      if (!error) photoLost = true
+      if (!error) lost = true
     }
     if (error) return { id: matchId, error }
     const res = await upsertPlayersByName(matchId, players)
-    return { id: matchId, error: res.error, playersPending: !!res.error, photoLost }
+    return { id: matchId, error: res.error, playersPending: !!res.error, ...flags() }
   }
 
-  const base = { ...row, created_by: userId }
+  const base = { ...withoutOptional(row), ...optional, created_by: userId }
   let { data, error } = await supabase.from('matches').insert(base).select('id').single()
-  if (error && base.photo_url && !isNetworkError(error) && error.code !== '23505') {
-    ;({ data, error } = await supabase.from('matches').insert(withoutPhoto(base)).select('id').single())
-    if (!error) photoLost = true
+  if (error && hasOptional && !isNetworkError(error) && error.code !== '23505') {
+    ;({ data, error } = await supabase.from('matches').insert(withoutOptional(base)).select('id').single())
+    if (!error) lost = true
   }
   // Xa estaba (un intento anterior chegou ao servidor): só faltan os xogadores
   if (error?.code === '23505' && row.id) {
     const res = await upsertPlayersByName(row.id, players)
-    return { id: row.id, error: res.error, playersPending: !!res.error, photoLost }
+    return { id: row.id, error: res.error, playersPending: !!res.error, ...flags() }
   }
   if (error) return { id: null, error }
   const id = data?.id || row.id
   if (players?.length) {
     const { error: pErr } = await supabase.from('match_players').insert(players.map(p => ({ match_id: id, ...p })))
-    if (pErr) return { id, error: pErr, playersPending: true, photoLost }
+    if (pErr) return { id, error: pErr, playersPending: true, ...flags() }
   }
-  return { id, error: null, photoLost }
+  return { id, error: null, ...flags() }
 }
 
 // Sobe as partidas pendentes deste usuario. Para no primeiro erro de rede.

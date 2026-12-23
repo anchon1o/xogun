@@ -1758,4 +1758,13 @@ export default {
   "Velas soltas": "Verlas sueltas",
   "Expansión:": "Expansión:",
   "Expansións:": "Expansiones:",
+  // Plan 28: expansións na mesa
+  "Con: {0}": "Con: {0}",
+  "Con que expansións?": "¿Con qué expansiones?",
+  "Expansións usadas": "Expansiones usadas",
+  "Outras ({0})": "Otras ({0})",
+  "Sen marcar = só o xogo base": "Sin marcar = solo el juego base",
+  "As expansións non se puideron gardar coa partida": "Las expansiones no se pudieron guardar con la partida",
+  "Con expansións": "Con expansiones",
+  "Só o xogo base": "Solo el juego base",
 }

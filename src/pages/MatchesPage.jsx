@@ -10,6 +10,7 @@ import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
 import { MatchPhotoThumb } from '../components/matches/MatchPhoto'
 import ShareMatchButton from '../components/matches/ShareMatchButton'
+import { MatchExpansionsLine, useGameNames } from '../components/matches/MatchExpansions'
 import PendingMatches from '../components/matches/PendingMatches'
 import Leaderboard from '../components/matches/Leaderboard'
 import Tournaments from '../components/matches/Tournaments'
@@ -94,6 +95,8 @@ export default function MatchesPage() {
   const rankingMatches = byTab.filter(m => !gameFilter || gameKey(m) === gameFilter)
 
   // Resumo das partidas rematadas que se ven: total, tempo, xogo máis xogado e vitorias
+  // Nomes das expansións usadas nas partidas (28.1)
+  const getExpName = useGameNames(matches.flatMap(m => m.expansion_ids || []))
   const summary = useMemo(() => {
     const done = filtered.filter(m => m.status === 'finished')
     if (!done.length) return null
@@ -320,6 +323,8 @@ export default function MatchesPage() {
                       </div>
                     )
                   })()}
+                  <MatchExpansionsLine ids={match.expansion_ids} baseName={match.games?.name || match.game_name}
+                    getName={getExpName} className="mt-2" />
                   {match.photo_url && (
                     <MatchPhotoThumb url={match.photo_url} className="mt-2 w-28 h-20"
                       alt={tx("Foto da mesa: {0}", gameLabel(match))} />
