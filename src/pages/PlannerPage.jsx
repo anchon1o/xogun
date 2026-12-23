@@ -17,6 +17,7 @@ import useEscapeKey from '../hooks/useEscapeKey'
 import { tx, locale } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import { cleanLocation } from '../components/collection/GameLocation'
+import { usePastSessions, pastSessionGameIds } from '../hooks/usePastSessions'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -292,9 +293,22 @@ export default function PlannerPage() {
     return () => { alive = false }
   }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const activeSession = sessions.find(x => x.id === sessionId) || null
+  // Plan 32.2: repetir unha quedada pasada (mesma xente e os xogos daquel día marcados)
+  const pastSessions = usePastSessions(user?.id)
+  const [pastId, setPastId] = useState(null)
+  const activePast = pastSessions.find(x => x.id === pastId) || null
+  function pickPast(x) {
+    if (pastId === x.id) { setPastId(null); setSelected(new Set()); return }
+    setPastId(x.id)
+    setSessionId(null)
+    setOwnerIds(new Set(x.going.map(p => p.id)))
+    setPeople(x.going.length)
+    setSelected(new Set(pastSessionGameIds(x, games)))
+  }
   function pickSession(x) {
     if (sessionId === x.id) { setSessionId(null); return }
     setSessionId(x.id)
+    setPastId(null)
     setOwnerIds(new Set(x.going.map(p => p.id)))
     setPeople(x.going.length)
   }
@@ -310,8 +324,9 @@ export default function PlannerPage() {
     }
     // Quen vai á quedada escollida, aínda que non sexa amizade nin do grupo (Plan 18.2)
     for (const p of activeSession?.going || []) add(p.id, p.name)
+    for (const p of activePast?.going || []) add(p.id, p.name)
     return list
-  }, [friends, groups, user, profile, activeSession])
+  }, [friends, groups, user, profile, activeSession, activePast])
 
   function selectGroup(g) { setOwnerIds(new Set(g.members.map(m => m.id))) }
   const groupSelected = g => g.members.length > 0 && g.members.every(m => ownerIds.has(m.id)) && ownerIds.size === g.members.length
@@ -536,6 +551,42 @@ export default function PlannerPage() {
                 {tx("Contamos con quen vai e cos seus xogos; os que xa leva alguén saen primeiro (📦).")}
               </p>
             )}
+          </div>
+        )}
+
+        {pastSessions.length > 0 && (
+          <div>
+            <p className="label">{tx("Repetir unha quedada")}</p>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {pastSessions.map(x => {
+                const on = pastId === x.id
+                return (
+                  <button key={x.id} type="button" onClick={() => pickPast(x)} aria-pressed={on}
+                    className={`flex-shrink-0 max-w-[220px] rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-xogun-accent bg-xogun-accent/10' : 'border-xogun-border hover:border-xogun-accent/50'}`}>
+                    <span className="block text-xs text-xogun-muted truncate first-letter:uppercase">
+                      {new Date(x.planned_at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </span>
+                    <span className="block text-sm truncate">{x.title}</span>
+                    <span className="block text-[11px] text-xogun-muted">
+                      {x.going.length === 1 ? tx("1 persoa") : tx("{0} persoas", x.going.length)}
+                      {x.matches > 0 && ` · ${x.matches === 1 ? tx("1 partida") : tx("{0} partidas", x.matches)}`}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {activePast && (() => {
+              const ids = pastSessionGameIds(activePast, games)
+              const shown = ids.filter(id => available.some(it => it.game.id === id)).length
+              const missing = ids.length - shown
+              return (
+                <p className="text-[11px] text-xogun-muted mt-1">
+                  {ids.length === 0 ? tx("Contamos coa mesma xente; daquela non se gardaron xogos.")
+                    : activePast.playedIds.length ? tx("Mesma xente e marcados os xogos que xogastes ({0}).", shown) : tx("Mesma xente e marcados os xogos daquela quedada ({0}).", shown)}
+                  {missing > 0 && ` ${missing === 1 ? tx("1 non o leva ninguén agora.") : tx("{0} non os leva ninguén agora.", missing)}`}
+                </p>
+              )
+            })()}
           </div>
         )}
 

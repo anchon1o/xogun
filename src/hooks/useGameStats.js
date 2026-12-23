@@ -38,6 +38,22 @@ export function useGameStats(gameId) {
         // Expansións usadas (28.2): veces e última data por expansión
         const expUse = new Map()
         let baseOnly = 0
+        // Por número de xogadores (32.1): partidas, duracións e vitorias por persoa
+        const byCount = new Map()
+        for (const m of matches) {
+          const n = (m.match_players || []).length
+          if (n > 0) {
+            const cur = byCount.get(n) || { n, count: 0, durations: [], wins: {} }
+            cur.count++
+            if (m.duration_mins) cur.durations.push(m.duration_mins)
+            for (const p of m.match_players) {
+              if (!p.winner) continue
+              const name = p.profiles?.display_name || p.profiles?.email?.replace('@xogun.app', '') || p.guest_name || '?'
+              cur.wins[name] = (cur.wins[name] || 0) + 1
+            }
+            byCount.set(n, cur)
+          }
+        }
         for (const m of matches) {
           if (m.duration_mins) durations.push(m.duration_mins)
           const exps = Array.isArray(m.expansion_ids) ? m.expansion_ids : []
@@ -68,6 +84,16 @@ export function useGameStats(gameId) {
           record,
           expansions: [...expUse.values()].sort((a, b) => b.count - a.count || String(b.last).localeCompare(String(a.last))),
           baseOnly,
+          byPlayers: [...byCount.values()].sort((a, b) => a.n - b.n).map(c => {
+            const top = Object.entries(c.wins).sort((a, b) => b[1] - a[1])
+            return {
+              n: c.n,
+              count: c.count,
+              avgDuration: c.durations.length ? Math.round(c.durations.reduce((a, b) => a + b, 0) / c.durations.length) : null,
+              // Quen máis gaña con ese número (só se gañou 2+ e non hai empate no primeiro posto)
+              topWinner: top[0] && top[0][1] >= 2 && (!top[1] || top[1][1] < top[0][1]) ? { name: top[0][0], wins: top[0][1] } : null,
+            }
+          }),
           // Fotos da mesa (16.1), da máis recente á máis antiga
           photos: matches.filter(m => m.photo_url).map(m => ({
             id: m.id,
