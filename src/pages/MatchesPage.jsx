@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV, csvFilename } from '../lib/exportMatches'
 import { scrollBehavior } from '../lib/motion'
-import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices, LineChart } from 'lucide-react'
+import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices, LineChart, RotateCcw } from 'lucide-react'
 import ScoreChart from '../components/matches/ScoreChart'
 import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
@@ -17,6 +17,12 @@ import Tournaments from '../components/matches/Tournaments'
 import { useGroups } from '../hooks/useGroups'
 import GameDetail from '../components/collection/GameDetail'
 import { supabase } from '../lib/supabase'
+import SearchInput from '../components/shared/SearchInput'
+import { normalizeText } from '../hooks/useGames'
+import { inPeriod, periodOptions, periodLabel, periodFileLabel } from '../lib/matchPeriod'
+import { useGameSession } from '../contexts/GameSessionContext'
+import { confirmDialog } from '../components/shared/ConfirmHost'
+import { useToast } from '../contexts/ToastContext'
 import { tx, locale } from '../i18n'
 
 // Claves para os filtros: o xogo polo seu id (ou o nome se non está no catálogo)
@@ -39,6 +45,11 @@ export default function MatchesPage() {
   // ?xogo=<id> (desde a ficha): abre xa filtrado por ese xogo
   const [gameFilter, setGameFilter] = useState(() => params.get('xogo') || '')
   const [personFilter, setPersonFilter] = useState('')
+  // Plan 31.1: período ('' | d30 | d90 | yAAAA | mAAAA-MM) e busca de texto
+  const [periodFilter, setPeriodFilter] = useState('')
+  const [search, setSearch] = useState('')
+  const gameSession = useGameSession()
+  const toast = useToast()
   const [detail, setDetail] = useState(null)
   // Partida coa gráfica de roldas aberta (15.1)
   const [chartId, setChartId] = useState(null)
@@ -60,6 +71,7 @@ export default function MatchesPage() {
     if (!target) return
     if (target.status !== 'finished') setActiveTab('all')
     if (!params.get('xogo')) { setGameFilter(''); setPersonFilter('') }
+    setPeriodFilter(''); setSearch('')
     scrolledRef.current = highlightId
     requestAnimationFrame(() => {
       document.getElementById(`partida-${highlightId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
@@ -86,13 +98,33 @@ export default function MatchesPage() {
     const sort = a => [...a.values()].sort((x, y) => y.n - x.n || x.label.localeCompare(y.label, locale))
     return { gameOptions: sort(games), personOptions: sort(people) }
   }, [matches])
+  const periods = useMemo(() => periodOptions(byTab), [matches, activeTab])
 
+  const q = normalizeText(search)
+  const matchesSearch = m => !q || normalizeText([
+    gameLabel(m), m.notes, ...(m.match_players || []).map(playerName),
+  ].filter(Boolean).join(' ')).includes(q)
   const filtered = byTab.filter(m =>
     (!gameFilter || gameKey(m) === gameFilter) &&
-    (!personFilter || (m.match_players || []).some(p => personKey(p) === personFilter)))
-  const hasFilters = !!(gameFilter || personFilter)
-  // Na clasificación non se filtra por persoa (filtrase por grupo)
-  const rankingMatches = byTab.filter(m => !gameFilter || gameKey(m) === gameFilter)
+    (!personFilter || (m.match_players || []).some(p => personKey(p) === personFilter)) &&
+    inPeriod(m, periodFilter) && matchesSearch(m))
+  const hasFilters = !!(gameFilter || personFilter || periodFilter || q)
+  const clearFilters = () => { setGameFilter(''); setPersonFilter(''); setPeriodFilter(''); setSearch('') }
+  // Na clasificación non se filtra por persoa (filtrase por grupo) nin por texto
+  const rankingMatches = byTab.filter(m => (!gameFilter || gameKey(m) === gameFilter) && inPeriod(m, periodFilter))
+
+  // Plan 31.2: «Xogar outra vez» = sesión nova en Ferramentas co mesmo xogo e
+  // os mesmos xogadores; o Marcador pon só a folla de puntos lembrada para ese xogo
+  async function playAgain(m) {
+    const names = [...new Set((m.match_players || []).map(p => playerName(p).trim()).filter(Boolean))]
+    if (gameSession?.hasActiveSession && !(await confirmDialog(tx("Hai unha sesión aberta en Ferramentas. Empezar esta no seu lugar?"), { confirmLabel: tx("Empezar"), cancelLabel: tx("Cancelar") }))) return
+    const game = m.game_id ? { id: m.game_id, name: m.games?.name || m.game_name || '', images: m.games?.images || [] } : null
+    const sid = gameSession.startSession(game, names.length ? names : [tx("Xogador 1")])
+    // Abrir directamente co Marcador (igual ca as partidas de torneo)
+    try { localStorage.setItem('xogun.tools.active', JSON.stringify({ sid, ids: ['scoreboard'] })) } catch { /* sen almacenamento */ }
+    if (names.length < 2) toast.info(tx("Engade en Ferramentas os xogadores que faltan"))
+    navigate('/ferramentas')
+  }
 
   // Resumo das partidas rematadas que se ven: total, tempo, xogo máis xogado e vitorias
   // Nomes das expansións usadas nas partidas (28.1)
@@ -129,7 +161,7 @@ export default function MatchesPage() {
   function handleExport() {
     const tabName = { finished: tx("xogadas"), planned: tx("planificadas"), all: tx("todas") }[activeTab]
     const gameName = gameFilter ? gameOptions.find(o => o.key === gameFilter)?.label : ''
-    exportMatchesToCSV(filtered, csvFilename(tx("partidas"), tabName, gameName))
+    exportMatchesToCSV(filtered, csvFilename(tx("partidas"), tabName, gameName, periodFileLabel(periodFilter)))
   }
 
   return (
@@ -185,6 +217,28 @@ export default function MatchesPage() {
             {personOptions.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
           </select>
           )}
+          <select aria-label={tx("Filtrar por data")} value={periodFilter} onChange={e => setPeriodFilter(e.target.value)}
+            className={`input py-2 text-sm ${isRanking ? 'col-span-2' : ''} ${periodFilter ? 'border-xogun-accent/60 text-xogun-accent' : ''}`}>
+            <option value="">{tx("Calquera data")}</option>
+            <option value="d30">{tx("Últimos 30 días")}</option>
+            <option value="d90">{tx("Últimos 3 meses")}</option>
+            {periods.months.length > 0 && (
+              <optgroup label={tx("Por meses")}>
+                {periods.months.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
+              </optgroup>
+            )}
+            {periods.years.length > 1 && (
+              <optgroup label={tx("Por anos")}>
+                {periods.years.map(o => <option key={o.key} value={o.key}>{o.label} ({o.n})</option>)}
+              </optgroup>
+            )}
+            {periodFilter && periodFilter[0] !== 'd' && ![...periods.months, ...periods.years].some(o => o.key === periodFilter) &&
+              <option value={periodFilter}>{periodLabel(periodFilter)} (0)</option>}
+          </select>
+          {!isRanking && (
+            <SearchInput value={search} onChange={setSearch} placeholder={tx("Buscar…")}
+              label={tx("Buscar nas partidas (xogo, persoa ou notas)")} className="[&_input]:py-2 [&_input]:text-sm" />
+          )}
         </div>
       )}
 
@@ -211,7 +265,7 @@ export default function MatchesPage() {
               )}
             </div>
             {hasFilters && (
-              <button onClick={() => { setGameFilter(''); setPersonFilter('') }}
+              <button onClick={clearFilters}
                 className="btn-ghost text-xs flex items-center gap-1 -mr-2 -mt-1 flex-shrink-0 min-h-[36px]">
                 <X size={13} /> {tx("Quitar filtros")}
               </button>
@@ -235,7 +289,7 @@ export default function MatchesPage() {
       )}
       {!loading && !isRanking && !isTournaments && !summary && hasFilters && (
         <div className="flex justify-end mb-3">
-          <button onClick={() => { setGameFilter(''); setPersonFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
+          <button onClick={clearFilters} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
             <X size={13} /> {tx("Quitar filtros")}
           </button>
         </div>
@@ -248,9 +302,9 @@ export default function MatchesPage() {
         <div className="text-center text-xogun-muted py-20">{tx("Cargando partidas...")}</div>
       ) : isRanking ? (
         <>
-          {(gameFilter || groupFilter) && (
+          {(gameFilter || groupFilter || periodFilter) && (
             <div className="flex justify-end -mt-1 mb-2">
-              <button onClick={() => { setGameFilter(''); setGroupFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
+              <button onClick={() => { setGameFilter(''); setGroupFilter(''); setPeriodFilter('') }} className="btn-ghost text-xs flex items-center gap-1 min-h-[36px]">
                 <X size={13} /> {tx("Quitar filtros")}
               </button>
             </div>
@@ -351,6 +405,13 @@ export default function MatchesPage() {
                       winner: !!p.winner,
                     })),
                   }} />
+                )}
+                {match.status === 'finished' && (match.game_id || match.match_players?.length > 0) && (
+                  <button onClick={() => playAgain(match)} aria-label={tx("Xogar outra vez: {0}", gameLabel(match))}
+                    title={tx("Xogar outra vez")}
+                    className="w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-accent">
+                    <RotateCcw size={14} />
+                  </button>
                 )}
                 {match.created_by === user?.id && (
                   <button onClick={() => setEditing(match)} aria-label={tx("Editar partida")}
