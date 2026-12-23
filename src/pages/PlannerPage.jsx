@@ -16,6 +16,7 @@ import GameDetail from '../components/collection/GameDetail'
 import useEscapeKey from '../hooks/useEscapeKey'
 import { tx, locale } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
+import { cleanLocation } from '../components/collection/GameLocation'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -230,6 +231,23 @@ export default function PlannerPage() {
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
   const [sending, setSending] = useState(false)
+  // Plan 29.2: onde gardo os meus xogos (user_games.location; sen a columna, baleiro)
+  const [myPlaces, setMyPlaces] = useState({})
+  useEffect(() => {
+    if (!user) return
+    let cancel = false
+    supabase.from('user_games').select('game_id, location, loaned_to, status').eq('user_id', user.id).not('location', 'is', null)
+      .then(({ data, error }) => {
+        if (cancel || error) return
+        const map = {}
+        for (const r of data || []) {
+          const loc = cleanLocation(r.location)
+          if (loc && !r.loaned_to && ['owned', 'favorite'].includes(r.status)) map[r.game_id] = loc
+        }
+        setMyPlaces(map)
+      })
+    return () => { cancel = true }
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   // Plan 18.2: próximas quedadas (Calendario) e quen leva cada xogo (session_bring)
   const [sessions, setSessions] = useState([]) // [{ id, planned_at, title, going: [{id, name}] }]
   const [sessionId, setSessionId] = useState(null)
@@ -434,6 +452,18 @@ export default function PlannerPage() {
   function selectProgram() { setSelected(new Set(program.map(it => it.game.id))) }
 
   const selectedItems = available.filter(it => selected.has(it.game.id))
+  // Onde están os xogos escollidos que levo eu, agrupados por ubicación
+  const selectedPlaces = useMemo(() => {
+    const byPlace = new Map()
+    for (const it of selectedItems) {
+      const loc = myPlaces[it.game.id]
+      if (!loc) continue
+      const key = loc.toLowerCase()
+      if (!byPlace.has(key)) byPlace.set(key, { name: loc, games: [] })
+      byPlace.get(key).games.push(it.game.name)
+    }
+    return [...byPlace.values()]
+  }, [selectedItems.map(it => it.game.id).join(','), myPlaces]) // eslint-disable-line react-hooks/exhaustive-deps
   const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${tx("{0} persoas", n)}`
 
   async function saveAsList() {
@@ -659,6 +689,14 @@ export default function PlannerPage() {
       {/* ── Barra da selección ── */}
       {selectedItems.length > 0 && (
         <div className="fixed bottom-[60px] md:bottom-0 inset-x-0 z-40 bg-xogun-surface border-t border-xogun-border shadow-2xl">
+          {selectedPlaces.length > 0 && (
+            <p className="max-w-7xl mx-auto px-4 pt-2 text-[11px] text-xogun-muted line-clamp-2"
+              title={selectedPlaces.map(p => `${p.name}: ${p.games.join(', ')}`).join(' · ')}>
+              📍 {selectedPlaces.length === 1
+                ? tx("Os teus están en «{0}»: {1}", selectedPlaces[0].name, selectedPlaces[0].games.join(', '))
+                : selectedPlaces.map((p, i) => <span key={p.name}>{i > 0 && ' · '}<b className="text-xogun-text font-medium">{p.name}</b>: {p.games.join(', ')}</span>)}
+            </p>
+          )}
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length === 1 ? tx("1 escollido") : tx("{0} escollidos", selectedItems.length)}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>

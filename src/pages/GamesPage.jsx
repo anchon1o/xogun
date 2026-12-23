@@ -13,6 +13,7 @@ import GameDetail from '../components/collection/GameDetail'
 import GameListsPanel from '../components/collection/GameListsPanel'
 import BulkSelectBar from '../components/collection/BulkSelectBar'
 import { WishlistSummary } from '../components/collection/WishDetails'
+import { usedLocations, sameLocation, locationOf } from '../components/collection/GameLocation'
 import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
 import useEscapeKey from '../hooks/useEscapeKey'
@@ -33,6 +34,8 @@ export default function GamesPage() {
   const toast = useToast()
   const [mode, setMode] = useState('catalog') // 'catalog' | 'collection' | 'lists'
   const [statusFilter, setStatusFilter] = useState('all')
+  // Plan 29.2: filtro por ubicación ('' = todas, '__none' = sen ubicación)
+  const [placeFilter, setPlaceFilter] = useState('')
   // Ligazóns do Inicio: /catalogo?ver=coleccion (e &estado=prestados) abren a colección (Plan 14.4)
   const [params, setParams] = useSearchParams()
   useEffect(() => {
@@ -91,6 +94,9 @@ export default function GamesPage() {
   // En modo colección, partimos das entradas propias e aplicamos os mesmos filtros de xogo + estado
   const collectionGames = collection
     .filter(entry => statusFilter === 'all' || (statusFilter === 'loaned' ? !!entry.loaned_to : entry.status === statusFilter))
+    .filter(entry => !placeFilter || (placeFilter === '__none'
+      ? ['owned', 'favorite'].includes(entry.status) && !entry.loaned_to && !locationOf(entry)
+      : sameLocation(locationOf(entry), placeFilter)))
     .map(entry => ({ ...entry.games, _entry: entry }))
     .filter(g => {
       if (!g) return false
@@ -101,6 +107,14 @@ export default function GamesPage() {
       if (filters.mechanic && !g.mechanic_ids?.includes(Number(filters.mechanic))) return false
       return true
     })
+
+  // Ubicacións dos xogos que están na casa (non prestados)
+  const places = usedLocations(collection.filter(locationOf).map(e => ({ location: locationOf(e) })))
+  const placesNone = places.length ? collection.filter(e => ['owned', 'favorite'].includes(e.status) && !e.loaned_to && !locationOf(e)).length : 0
+  useEffect(() => {
+    if (placeFilter && placeFilter !== '__none' && !places.some(l => sameLocation(l.name, placeFilter))) setPlaceFilter('')
+    if (placeFilter === '__none' && !placesNone) setPlaceFilter('')
+  }, [places.length, placesNone]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Orde: nome, media Xōgun, duración ou engadidos recentemente
   const typicalMins = g => g.min_duration && g.max_duration ? (g.min_duration + g.max_duration) / 2 : (g.min_duration || g.max_duration || 9999)
@@ -133,7 +147,7 @@ export default function GamesPage() {
   // Reinicia a paxinación cando cambia o que se está a ver
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [mode, statusFilter, filters, view, sortBy, onlyWished])
+  }, [mode, statusFilter, placeFilter, filters, view, sortBy, onlyWished])
 
   const visibleGames = displayedGames.slice(0, visibleCount)
   // Só contan os escollidos que seguen á vista (se cambia o filtro, os ocultos non se tocan)
@@ -288,6 +302,27 @@ export default function GamesPage() {
                 <button onClick={() => setStatusFilter('loaned')}
                   className={`badge transition-colors ${statusFilter === 'loaned' ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
                   {tx("📦 Prestados (")}{collection.filter(e => e.loaned_to).length})
+                </button>
+              )}
+            </div>
+          )}
+
+          {mode === 'collection' && places.length > 0 && (
+            <div className="flex gap-2 flex-wrap mb-4 items-center" role="group" aria-label={tx("Onde o gardo")}>
+              <span className="text-[11px] text-xogun-muted">📍 {tx("Onde:")}</span>
+              {places.map(l => {
+                const on = sameLocation(placeFilter, l.name)
+                return (
+                  <button key={l.name} onClick={() => setPlaceFilter(on ? '' : l.name)} aria-pressed={on}
+                    className={`badge transition-colors ${on ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                    {l.name} ({l.n})
+                  </button>
+                )
+              })}
+              {placesNone > 0 && (
+                <button onClick={() => setPlaceFilter(placeFilter === '__none' ? '' : '__none')} aria-pressed={placeFilter === '__none'}
+                  className={`badge transition-colors ${placeFilter === '__none' ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                  {tx("Sen dicir")} ({placesNone})
                 </button>
               )}
             </div>

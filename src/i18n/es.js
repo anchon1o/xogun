@@ -1767,4 +1767,11 @@ export default {
   "As expansións non se puideron gardar coa partida": "Las expansiones no se pudieron guardar con la partida",
   "Con expansións": "Con expansiones",
   "Só o xogo base": "Solo el juego base",
+  "Onde o gardo": "Dónde lo guardo",
+  "p. ex. Andel 2": "p. ej. Estante 2",
+  "Quitar a ubicación": "Quitar la ubicación",
+  "Ubicacións que xa usaches": "Ubicaciones que ya usaste",
+  "Onde:": "Dónde:",
+  "Sen dicir": "Sin decir",
+  "Os teus están en «{0}»: {1}": "Los tuyos están en «{0}»: {1}",
 }

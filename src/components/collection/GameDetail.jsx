@@ -9,6 +9,7 @@ import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
 import WishDetails from './WishDetails'
+import GameLocation from './GameLocation'
 import TryBeforeBuy from './TryBeforeBuy'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
@@ -80,7 +81,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const toast = useToast()
   const isAdmin = !!profile?.is_admin
   const { avg, count, mine, ratings, rate, clear } = useGameRating(game?.id, user?.id)
-  const { getEntry, hasGame, addToCollection, removeFromCollection, lendGame, updateEntry, incrementPlayed, decrementPlayed } = useCollection(user?.id)
+  const { collection, getEntry, hasGame, addToCollection, removeFromCollection, lendGame, updateEntry, incrementPlayed, decrementPlayed } = useCollection(user?.id)
   const { owners } = useGameOwners(game?.id)
   const { stats } = useGameStats(game?.id)
   const navigate = useNavigate()
@@ -236,6 +237,12 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
                 {lendName.trim() && <button className="btn-secondary text-xs">{tx("Prestar")}</button>}
               </form>
             )
+          )}
+          {['owned', 'favorite'].includes(entry?.status) && (
+            <GameLocation entry={entry} collection={collection} onSave={async updates => {
+              const { error } = await updateEntry(game.id, updates)
+              if (error) toast.error(tx("Non se puido gardar"))
+            }} />
           )}
           {entry?.status === 'wishlist' && (
             <WishDetails entry={entry} onSave={async updates => {

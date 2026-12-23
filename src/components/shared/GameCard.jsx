@@ -6,6 +6,7 @@ import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
 import { WishBadge } from '../collection/WishDetails'
+import { locationOf } from '../collection/GameLocation'
 
 export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false, expansionCount = 0 }) {
   const { isFieldVisible } = useAppConfig()
@@ -101,6 +102,9 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
         <h3 className="font-display text-sm leading-tight mb-1 line-clamp-2 text-xogun-text">{game.name}</h3>
         {expansionCount > 0 && (
           <p className="text-[11px] text-xogun-accent mb-1">🧩 {expansionCount === 1 ? tx("+1 expansión") : tx("+{0} expansións", expansionCount)}</p>
+        )}
+        {locationOf(userEntry) && (
+          <p className="text-[11px] text-xogun-muted mb-1 truncate" title={tx("Onde o gardo")}>📍 {locationOf(userEntry)}</p>
         )}
         {game.year_published && <p className="text-xogun-muted text-xs mb-1">{game.year_published}</p>}
 
