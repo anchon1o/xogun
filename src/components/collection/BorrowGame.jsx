@@ -3,6 +3,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { UserAvatar } from '../../hooks/useAvatars'
 import { useLoanRequests, requestLoan, cancelLoanRequest } from '../../hooks/useLoanRequests'
 import { tx } from '../../i18n'
+import { sharedCopyNote } from './CopyNote'
 
 // Plan 20.1: «Pedirllo prestado» na ficha dun xogo que non tes. Unha fila por persoa que o ten
 // como «Teño» (respectando a visibilidade): prestado agora, xa pedido (cancelar), xa o tes
@@ -64,6 +65,9 @@ export default function BorrowGame({ game, owners, userId, myName }) {
                     className="btn-secondary text-xs py-1 px-2.5">{tx("Pedirllo")}</button>
                 ) : null}
               </div>
+              {sharedCopyNote(o) && (
+                <p className="mt-1 text-[11px] text-xogun-accent break-words">🧾 {tx("Ollo: {0}", sharedCopyNote(o))}</p>
+              )}
               {asking === p.id && !req && (
                 <form className="mt-1.5 flex gap-1.5" onSubmit={e => { e.preventDefault(); send(p) }}>
                   <input className="input flex-1 text-xs py-1.5" maxLength={200} autoFocus enterKeyHint="send"

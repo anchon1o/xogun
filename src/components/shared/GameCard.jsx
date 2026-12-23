@@ -7,6 +7,7 @@ import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
 import { WishBadge } from '../collection/WishDetails'
 import { locationOf } from '../collection/GameLocation'
+import { copyNoteOf } from '../collection/CopyNote'
 
 export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false, expansionCount = 0 }) {
   const { isFieldVisible } = useAppConfig()
@@ -105,6 +106,9 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
         )}
         {locationOf(userEntry) && (
           <p className="text-[11px] text-xogun-muted mb-1 truncate" title={tx("Onde o gardo")}>📍 {locationOf(userEntry)}</p>
+        )}
+        {copyNoteOf(userEntry) && (
+          <p className="text-[11px] text-xogun-muted mb-1 truncate" title={tx("A miña copia")}><span aria-hidden="true">🧾</span><span className="sr-only">{tx("A miña copia")}: </span> {copyNoteOf(userEntry)}</p>
         )}
         {game.year_published && <p className="text-xogun-muted text-xs mb-1">{game.year_published}</p>}
 

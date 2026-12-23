@@ -8,6 +8,8 @@ import { daysSince, LONG_LOAN_DAYS } from '../../hooks/useLoanHistory'
 import { loanAge } from './LoanHistory'
 import { scrollBehavior } from '../../lib/motion'
 import { tx } from '../../i18n'
+import { supabase } from '../../lib/supabase'
+import { cleanCopyNote } from './CopyNote'
 
 // Inicio (Plan 20.1–20.2): peticións de préstamo que che fixeron («Prestar» / «Agora non»),
 // as que fixeches ti (cancelar) e «Que me prestaron» (xogos doutras persoas que tes na casa).
@@ -19,6 +21,7 @@ export default function LoanRequests({ userId, myName, onOpen }) {
   const [params, setParams] = useSearchParams()
   const ref = useRef(null)
   const has = received.length + sent.length + borrowed.length + returnClaims.length > 0
+  const myNotes = useMyCopyNotes(userId, [...received, ...returnClaims].map(r => r.game_id))
 
   // Desde o aviso da campá (/?prestamos=1): baixar ata aquí
   useEffect(() => {
@@ -64,6 +67,7 @@ export default function LoanRequests({ userId, myName, onOpen }) {
                     <b>{nameOf(r.requester)}</b> {tx("pídeche")} {gameBtn(r.games)}
                     <span className="block text-[11px] text-xogun-muted">{loanAge(r.created_at)}</span>
                     {r.note && <span className="block text-xs italic mt-0.5 break-words">«{r.note}»</span>}
+                    {myNotes[r.game_id] && <span className="block text-[11px] text-xogun-muted mt-0.5 break-words">🧾 {tx("A túa copia: {0}", myNotes[r.game_id])}</span>}
                   </p>
                 </div>
                 <div className="flex gap-2 mt-2 justify-end">
@@ -91,6 +95,7 @@ export default function LoanRequests({ userId, myName, onOpen }) {
                   <p className="flex-1 min-w-0">
                     <b>{nameOf(r.requester)}</b> {tx("di que xa che devolveu")} {gameBtn(r.games)}
                     <span className="block text-[11px] text-xogun-muted">{loanAge(r.return_claimed_at)}</span>
+                    {myNotes[r.game_id] && <span className="block text-[11px] text-xogun-accent mt-0.5 break-words">🧾 {tx("Revisa que volve igual: {0}", myNotes[r.game_id])}</span>}
                   </p>
                 </div>
                 <div className="flex gap-2 mt-2 justify-end">
@@ -163,4 +168,24 @@ export default function LoanRequests({ userId, myName, onOpen }) {
       )}
     </section>
   )
+}
+
+// Plan 30.2: as miñas notas da copia (user_games.copy_note) dos xogos que me piden ou me devolven.
+// Se a columna non existe ou falla, devolve {} e non se amosa nada.
+function useMyCopyNotes(userId, gameIds) {
+  const [notes, setNotes] = useState({})
+  const key = [...new Set(gameIds)].sort().join(',')
+  useEffect(() => {
+    if (!userId || !key) { setNotes({}); return }
+    let alive = true
+    supabase.from('user_games').select('game_id, copy_note').eq('user_id', userId).in('game_id', key.split(','))
+      .then(({ data, error }) => {
+        if (!alive || error) return
+        const map = {}
+        for (const row of data || []) { const n = cleanCopyNote(row.copy_note); if (n) map[row.game_id] = n }
+        setNotes(map)
+      })
+    return () => { alive = false }
+  }, [userId, key])
+  return notes
 }

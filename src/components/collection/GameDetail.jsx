@@ -10,6 +10,7 @@ import { useGameStats } from '../../hooks/useGameStats'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
 import WishDetails from './WishDetails'
 import GameLocation from './GameLocation'
+import CopyNote, { copyNoteOf } from './CopyNote'
 import TryBeforeBuy from './TryBeforeBuy'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../contexts/ToastContext'
@@ -223,7 +224,14 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
                 <span aria-hidden="true">📦</span>
                 <span className="flex-1">{tx("Prestado a")} <b>{entry.loaned_to}</b>{' '}
                   <span className={`text-xs ${daysSince(entry.loaned_at) > LONG_LOAN_DAYS ? 'text-xogun-red' : 'text-xogun-muted'}`} title={shortDate(entry.loaned_at)}>· {loanAge(entry.loaned_at)}</span></span>
-                <button className="btn-ghost text-xs" onClick={async () => { const { error } = await lendGame(game.id, null); if (!error) toast.success(tx("Devolto")) }}>{tx("Devolto")}</button>
+                <button className="btn-ghost text-xs" onClick={async () => {
+                  const { error } = await lendGame(game.id, null)
+                  if (error) return
+                  toast.success(tx("Devolto"))
+                  // Plan 30.2: lembrar revisar a copia se hai algo apuntado
+                  const note = copyNoteOf(entry)
+                  if (note) toast.info(tx("Revisa que volve igual: {0}", note), 7000)
+                }}>{tx("Devolto")}</button>
               </div>
             ) : (
               <form onSubmit={lend} className="flex gap-2">
@@ -240,6 +248,12 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
           )}
           {['owned', 'favorite'].includes(entry?.status) && (
             <GameLocation entry={entry} collection={collection} onSave={async updates => {
+              const { error } = await updateEntry(game.id, updates)
+              if (error) toast.error(tx("Non se puido gardar"))
+            }} />
+          )}
+          {['owned', 'favorite'].includes(entry?.status) && (
+            <CopyNote entry={entry} onSave={async updates => {
               const { error } = await updateEntry(game.id, updates)
               if (error) toast.error(tx("Non se puido gardar"))
             }} />

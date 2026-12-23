@@ -5,6 +5,7 @@ import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
 import { locationOf } from '../collection/GameLocation'
+import { copyNoteOf } from '../collection/CopyNote'
 
 export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick, expansionCount = 0 }) {
   const image = game.images?.[0]
@@ -44,6 +45,7 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
         </p>
         <div className="flex items-center gap-3 text-xogun-muted text-xs mt-0.5">
           {locationOf(userEntry) && <span className="truncate max-w-[9rem]" title={tx("Onde o gardo")}>📍 {locationOf(userEntry)}</span>}
+          {copyNoteOf(userEntry) && <span className="flex-shrink-0" title={`${tx("A miña copia")}: ${copyNoteOf(userEntry)}`} aria-label={`${tx("A miña copia")}: ${copyNoteOf(userEntry)}`} role="img">🧾</span>}
           {game.year_published && <span>{game.year_published}</span>}
           {(game.min_players || game.max_players) && (
             <span className="flex items-center gap-0.5">
