@@ -7,7 +7,7 @@ import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
 import { WishBadge } from '../collection/WishDetails'
 
-export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false }) {
+export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onOpenDetail, onIncrementPlayed, onDecrementPlayed, canEdit, compact = false, dense = false, expansionCount = 0 }) {
   const { isFieldVisible } = useAppConfig()
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
@@ -46,6 +46,12 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
           )}
           {userEntry?.loaned_to && <span className="absolute bottom-1 left-1 text-[10px] leading-none px-1 py-0.5 rounded bg-black/70">📦</span>}
           {userEntry?.status === 'wishlist' && <WishBadge entry={userEntry} />}
+          {expansionCount > 0 && (
+            <span className="absolute bottom-1 right-1 text-[10px] leading-none px-1 py-0.5 rounded bg-black/70 text-xogun-accent"
+              title={tx("{0} expansións", expansionCount)}>
+              🧩{expansionCount}<span className="sr-only"> {tx("expansións")}</span>
+            </span>
+          )}
         </div>
         <div className="px-1.5 pt-1 pb-1.5 w-full">
           <p className="text-[11px] leading-tight line-clamp-2 text-xogun-text min-h-[2.2em]">{game.name}</p>
@@ -93,6 +99,9 @@ export default function GameCard({ game, rating, userEntry, onSetStatus, onSetVi
       {/* Info */}
       <div className="flex-1 min-w-0">
         <h3 className="font-display text-sm leading-tight mb-1 line-clamp-2 text-xogun-text">{game.name}</h3>
+        {expansionCount > 0 && (
+          <p className="text-[11px] text-xogun-accent mb-1">🧩 {expansionCount === 1 ? tx("+1 expansión") : tx("+{0} expansións", expansionCount)}</p>
+        )}
         {game.year_published && <p className="text-xogun-muted text-xs mb-1">{game.year_published}</p>}
 
         <div className="flex items-center gap-2 flex-wrap text-xogun-muted text-xs mt-1">

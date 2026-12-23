@@ -20,7 +20,7 @@ import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
 import GameRecommendations from './GameRecommendations'
-import ExpansionLink, { ExpansionOfChip } from './ExpansionLink'
+import ExpansionLink, { ExpansionOfChip, GameExpansions } from './ExpansionLink'
 import LoanHistory, { loanAge } from './LoanHistory'
 import PlayWishButton from './PlayWishButton'
 import BorrowGame from './BorrowGame'
@@ -296,6 +296,10 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const tabPlay = (
     <>
       {game.base_game_id && <div className="mb-3"><ExpansionOfChip game={game} onOpenGame={onOpenGame} /></div>}
+      {!game.base_game_id && user && (
+        <GameExpansions game={game} onOpenGame={onOpenGame}
+          isMine={id => hasGame(id) && ['owned', 'favorite'].includes(getEntry(id)?.status)} />
+      )}
       {loadingFull
         ? <div className="flex items-center justify-center py-8" role="status" aria-live="polite">
             <span className="w-5 h-5 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />

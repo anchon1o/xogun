@@ -18,6 +18,7 @@ import { exportCollectionToCSV } from '../lib/exportMatches'
 import useEscapeKey from '../hooks/useEscapeKey'
 import { tx } from '../i18n'
 import lazyPage from '../lib/lazyPage'
+import { groupExpansions } from '../lib/expansions'
 
 // Xanelas que só se usan ás veces: descárganse ao abrilas
 const GameForm = lazyPage(() => import('../components/collection/GameForm'))
@@ -117,7 +118,16 @@ export default function GamesPage() {
   const sortKey = sortBy === 'priority' && mode !== 'collection' ? 'name' : sortBy
   const sortList = list => [...list].sort(SORTERS[sortKey] || byName)
 
-  const displayedGames = sortList(mode === 'catalog' ? (onlyWished ? games.filter(g => wishedIds.has(g.id)) : games) : collectionGames)
+  const sortedGames = sortList(mode === 'catalog' ? (onlyWished ? games.filter(g => wishedIds.has(g.id)) : games) : collectionGames)
+  // Plan 27.2: na colección, as expansións van dentro do seu xogo base (se o base tamén está á vista).
+  // Ao buscar ou seleccionar vense soltas, para atopalas e poder escollelas.
+  const [looseExp, setLooseExp] = useState(() => { try { return localStorage.getItem('xogun.looseExpansions') === '1' } catch { return false } })
+  const toggleLooseExp = () => setLooseExp(v => { try { localStorage.setItem('xogun.looseExpansions', v ? '0' : '1') } catch { /* nada */ } return !v })
+  const canGroupExp = mode === 'collection' && !searchQ && !selecting
+  const grouped = canGroupExp ? groupExpansions(sortedGames) : null
+  const hiddenExp = grouped ? sortedGames.length - grouped.list.length : 0
+  const displayedGames = grouped && !looseExp ? grouped.list : sortedGames
+  const expCount = id => (grouped && !looseExp ? grouped.byBase.get(id)?.length || 0 : 0)
   const loading = mode === 'catalog' ? catalogLoading : collectionLoading
 
   // Reinicia a paxinación cando cambia o que se está a ver
@@ -298,6 +308,17 @@ export default function GamesPage() {
 
           <GameFilters filters={filters} onChange={setFilters} />
 
+          {hiddenExp > 0 && (
+            <p className="text-xs text-xogun-muted -mt-2 mb-3 flex flex-wrap items-center gap-x-2">
+              <span>🧩 {looseExp
+                ? (hiddenExp === 1 ? tx("1 expansión á vista como xogo solto") : tx("{0} expansións á vista como xogos soltos", hiddenExp))
+                : (hiddenExp === 1 ? tx("1 expansión vai dentro do seu xogo base") : tx("{0} expansións van dentro do seu xogo base", hiddenExp))}</span>
+              <button type="button" onClick={toggleLooseExp} className="text-xogun-accent hover:underline py-1">
+                {looseExp ? tx("Agrupalas") : tx("Velas soltas")}
+              </button>
+            </p>
+          )}
+
           <div className="flex items-center justify-end gap-2 -mt-2 mb-4">
             <label htmlFor="sort-games" className="text-xogun-muted text-xs">{tx("Ordenar por")}</label>
             <select id="sort-games" className="input w-auto py-1.5 text-sm" value={sortKey} onChange={e => setSortBy(e.target.value)}>
@@ -337,6 +358,7 @@ export default function GamesPage() {
                     onEdit={handleEdit}
                     onOpenDetail={setDetailGame}
                     canEdit={canEdit}
+                    expansionCount={expCount(game.id)}
                     dense={view === 'dense'} />, view === 'dense' ? 'rounded-lg' : 'rounded-xl'
                 ))}
               </div>
@@ -360,6 +382,7 @@ export default function GamesPage() {
                     onDecrementPlayed={mode === 'collection' ? handleDecrementPlayed : null}
                     onEdit={handleEdit}
                     onClick={setDetailGame}
+                    expansionCount={expCount(game.id)}
                     canEdit={canEdit} />, 'rounded-xl'
                 ))}
               </div>

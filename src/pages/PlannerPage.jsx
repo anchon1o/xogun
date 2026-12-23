@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { groupExpansions } from '../lib/expansions'
 import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -129,6 +130,14 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
                 </span>
               ))}
             </p>
+          )}
+          {item.expansions?.length > 0 && (
+            <p className="text-[11px] text-xogun-muted truncate">🧩 {item.expansions.length === 1 ? tx("Expansión:") : tx("Expansións:")} {item.expansions.map(e => {
+              const short = e.name.replace(`${g.name}:`, '').trim() || e.name
+              // Se a leva alguén que non leva o base, dise quen
+              const extra = e.owners.filter(o => !item.owners.includes(o))
+              return extra.length ? `${short} (${extra.join(', ')})` : short
+            }).join(', ')}</p>
           )}
           <p className="text-xogun-muted text-[11px] truncate">{tx("Lévao:")} {item.owners.join(', ')}</p>
         </div>
@@ -352,16 +361,33 @@ export default function PlannerPage() {
     const brought = (activeSession && bring[activeSession.id]) || {}
     for (const gid of Object.keys(brought)) if (!byGame[gid]) byGame[gid] = brought[gid].map(nameOf)
     const weightTest = WEIGHT_OPTIONS.find(w => w.id === weight)?.test
-    return games
+    const scoreOf = it => (it.rating?.avg || 6) + it.wishers.length * 1.5 + (it.bringers.length ? 3 : 0)
+    const items = games
       .filter(g => byGame[g.id])
-      .filter(g => !weightTest || !g.complexity || weightTest(Number(g.complexity)))
       .map(g => {
         const rating = ratingStats[g.id]
         // Quen dos escollidos o marcou en «Quero xogar»: van primeiro e saen máis no programa
         const wishers = (wishes[g.id] || []).filter(id => ownerIds.has(id)).map(nameOf)
         const bringers = (brought[g.id] || []).map(nameOf)
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, score: (rating?.avg || 6) + wishers.length * 1.5 + (bringers.length ? 3 : 0), fresh: !playedIds.has(g.id) }
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, fresh: !playedIds.has(g.id) }
       })
+    // Plan 27.2: as expansións cuxo base tamén vén non saen soltas: van dentro do base
+    // (quen as quere xogar ou as leva conta para o base)
+    const { list: grouped, byBase } = groupExpansions(items, it => it.game)
+    return grouped
+      .map(it => {
+        const exps = byBase.get(it.game.id) || []
+        if (!exps.length) return { ...it, score: scoreOf(it) }
+        const uniq = arr => [...new Set(arr)]
+        const merged = {
+          ...it,
+          expansions: exps.map(e => ({ name: e.game.name, owners: e.owners })),
+          wishers: uniq([...it.wishers, ...exps.flatMap(e => e.wishers)]),
+          bringers: uniq([...it.bringers, ...exps.flatMap(e => e.bringers)]),
+        }
+        return { ...merged, score: scoreOf(merged) }
+      })
+      .filter(it => !weightTest || !it.game.complexity || weightTest(Number(it.game.complexity)))
       .filter(it => !onlyFresh || it.fresh)
       .filter(it => !onlyWished || it.wishers.length)
   }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, activeSession, bring])

@@ -170,3 +170,63 @@ export default function ExpansionLink({ game, user, isAdmin, toast, onOpenGame }
     </div>
   )
 }
+
+// Plan 27.2: na ficha do xogo base, as súas expansións (cales tes e cales non)
+export function GameExpansions({ game, isMine, onOpenGame }) {
+  const [list, setList] = useState(null)
+  const [showAll, setShowAll] = useState(false)
+  useEffect(() => {
+    setList(null); setShowAll(false)
+    if (!game?.id || game.base_game_id) return
+    let alive = true
+    supabase.from('games').select(GAME_LIST_COLUMNS).eq('base_game_id', game.id).eq('approved', true).order('name')
+      .then(({ data, error }) => { if (alive) setList(error ? [] : (data || [])) })
+    return () => { alive = false }
+  }, [game?.id, game?.base_game_id])
+
+  if (!list?.length) return null
+  const mine = list.filter(g => isMine?.(g.id))
+  // Primeiro as que tes; despois o resto, por nome
+  const sorted = [...mine, ...list.filter(g => !isMine?.(g.id))]
+  const LIMIT = 4
+  const shown = showAll || sorted.length <= LIMIT + 1 ? sorted : sorted.slice(0, LIMIT)
+  return (
+    <section className="rounded-xl border border-xogun-border bg-xogun-surface p-3 mb-3" aria-labelledby={`exp-${game.id}`}>
+      <div className="flex items-baseline justify-between gap-2 mb-2">
+        <h3 id={`exp-${game.id}`} className="text-xs uppercase tracking-wide text-xogun-muted flex items-center gap-1.5">
+          <Puzzle size={13} aria-hidden="true" /> {tx("Expansións ({0})", list.length)}
+        </h3>
+        <span className="text-[11px] text-xogun-muted">
+          {mine.length ? tx("Tes {0} de {1}", mine.length, list.length) : tx("Non tes ningunha")}
+        </span>
+      </div>
+      <ul className="space-y-1">
+        {shown.map(g => {
+          const has = isMine?.(g.id)
+          return (
+            <li key={g.id}>
+              <button type="button" onClick={() => onOpenGame?.(g)}
+                className="w-full flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-left text-sm hover:bg-xogun-card">
+                {g.images?.[0]
+                  ? <img src={g.images[0]} alt="" loading="lazy" className={`w-9 h-9 rounded object-cover flex-shrink-0 ${has ? '' : 'opacity-60'}`} />
+                  : <span className="w-9 h-9 rounded bg-xogun-card flex items-center justify-center flex-shrink-0" aria-hidden="true">🧩</span>}
+                <span className={`flex-1 min-w-0 truncate ${has ? '' : 'text-xogun-muted'}`}>
+                  {g.name.startsWith(`${game.name}:`) ? g.name.slice(game.name.length + 1).trim() || g.name : g.name}
+                </span>
+                {has
+                  ? <span className="text-[11px] text-xogun-accent flex-shrink-0">✓ {tx("A túa")}</span>
+                  : <span className="text-[11px] text-xogun-muted flex-shrink-0">{tx("Non a tes")}</span>}
+                <ChevronRight size={14} className="text-xogun-muted flex-shrink-0" aria-hidden="true" />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {shown.length < sorted.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="btn-ghost text-xs px-2 py-1.5 mt-1">
+          {tx("Ver todas ({0})", sorted.length)}
+        </button>
+      )}
+    </section>
+  )
+}

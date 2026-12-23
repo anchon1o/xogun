@@ -5,7 +5,7 @@ import ImagePreview from './ImagePreview'
 import { tx } from '../../i18n'
 import { clickableProps } from '../../lib/clickable'
 
-export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick }) {
+export default function GameListRow({ game, rating, userEntry, onSetStatus, onSetVisibility, onEdit, onIncrementPlayed, onDecrementPlayed, canEdit, onClick, expansionCount = 0 }) {
   const image = game.images?.[0]
   const [menuOpen, setMenuOpen] = useState(false)
   const [visMenuOpen, setVisMenuOpen] = useState(false)
@@ -37,7 +37,10 @@ export default function GameListRow({ game, rating, userEntry, onSetStatus, onSe
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{game.name}</p>
+        <p className="text-sm font-medium truncate">
+          {game.name}
+          {expansionCount > 0 && <span className="text-[11px] text-xogun-accent font-normal"> · 🧩 {expansionCount === 1 ? tx("+1 expansión") : tx("+{0} expansións", expansionCount)}</span>}
+        </p>
         <div className="flex items-center gap-3 text-xogun-muted text-xs mt-0.5">
           {game.year_published && <span>{game.year_published}</span>}
           {(game.min_players || game.max_players) && (
