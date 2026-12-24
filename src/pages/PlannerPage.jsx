@@ -21,6 +21,7 @@ import { usePastSessions, pastSessionGameIds } from '../hooks/usePastSessions'
 import SurprisePick from '../components/planner/SurprisePick'
 import { setNight, loadNight } from '../lib/nightPlan'
 import { confirmDialog } from '../components/shared/ConfirmHost'
+import { buildPlayedBy, fetchFinishedWithPlayers } from '../lib/explainers'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -123,6 +124,9 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
           </p>
           {item.bringers?.length > 0 && (
             <p className="text-[11px] text-xogun-green truncate">📦 {tx("Xa o leva á quedada: {0}", item.bringers.join(', '))}</p>
+          )}
+          {item.explainers?.length > 0 && !item.fresh && (
+            <p className="text-[11px] text-xogun-text/80 truncate" title={tx("Xa o xogou e pode explicalo")}>🗣️ {tx("Pode explicalo: {0}", item.explainers.join(', '))}</p>
           )}
           {item.wishers?.length > 0 && (
             <p className="text-[11px] text-xogun-accent truncate">🎯 {tx("Queren xogalo:")} {item.wishers.join(', ')}</p>
@@ -230,6 +234,9 @@ export default function PlannerPage() {
   const [saving, setSaving]       = useState(false)
   const [onlyFresh, setOnlyFresh] = useState(false)
   const [playedIds, setPlayedIds] = useState(new Set())
+  // Plan 38.1: veces xogado dos escollidos e partidas rematadas cos xogadores (quen o explica)
+  const [playRows, setPlayRows] = useState([])
+  const [finished, setFinished] = useState([])
   const [wishes, setWishes]       = useState({})
   const [onlyWished, setOnlyWished] = useState(false)
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
@@ -356,7 +363,7 @@ export default function PlannerPage() {
         .eq('approved', true),
       supabase.from('user_games').select('user_id, game_id, loaned_to, status, times_played').in('user_id', [...ownerIds]),
       // Partidas rematadas que vexo (as miñas e nas que xoguei): contan como xa xogado
-      supabase.from('matches').select('game_id').eq('status', 'finished'),
+      fetchFinishedWithPlayers(),
       // «Quero xogar» dos escollidos (sql/cousas-14; se falta a táboa, baleiro)
       fetchPlayWishes([...ownerIds]),
     ]).then(([g, o, m, w]) => {
@@ -367,8 +374,10 @@ export default function PlannerPage() {
       // «Sen estrear»: ninguén dos escollidos o marcou como xogado nin hai partida rexistrada
       setPlayedIds(new Set([
         ...rows.filter(r => r.times_played > 0).map(r => r.game_id),
-        ...(m.data || []).map(r => r.game_id),
+        ...(m || []).map(r => r.game_id),
       ]))
+      setPlayRows(rows.filter(r => r.times_played > 0))
+      setFinished(m || [])
       setWishes(w || {})
       setLoading(false)
     })
@@ -398,6 +407,9 @@ export default function PlannerPage() {
     const brought = (activeSession && bring[activeSession.id]) || {}
     for (const gid of Object.keys(brought)) if (!byGame[gid]) byGame[gid] = brought[gid].map(nameOf)
     const weightTest = WEIGHT_OPTIONS.find(w => w.id === weight)?.test
+    // Plan 38.1: quen dos que van xa o xogou (pode explicalo)
+    const goingPeople = members.filter(m => ownerIds.has(m.id))
+    const playedBy = buildPlayedBy(playRows, finished, goingPeople)
     const scoreOf = it => (it.rating?.avg || 6) + it.wishers.length * 1.5 + (it.bringers.length ? 3 : 0)
     const items = games
       .filter(g => byGame[g.id])
@@ -406,7 +418,8 @@ export default function PlannerPage() {
         // Quen dos escollidos o marcou en «Quero xogar»: van primeiro e saen máis no programa
         const wishers = (wishes[g.id] || []).filter(id => ownerIds.has(id)).map(nameOf)
         const bringers = (brought[g.id] || []).map(nameOf)
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, fresh: !playedIds.has(g.id) }
+        const explainers = (playedBy[g.id] || []).map(nameOf)
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, explainers, fresh: !playedIds.has(g.id) }
       })
     // Plan 27.2: as expansións cuxo base tamén vén non saen soltas: van dentro do base
     // (quen as quere xogar ou as leva conta para o base)
@@ -427,7 +440,7 @@ export default function PlannerPage() {
       .filter(it => !weightTest || !it.game.complexity || weightTest(Number(it.game.complexity)))
       .filter(it => !onlyFresh || it.fresh)
       .filter(it => !onlyWished || it.wishers.length)
-  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, activeSession, bring])
+  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, activeSession, bring, playRows, finished])
   const anyWished = useMemo(() => Object.values(wishes).some(ids => ids.some(id => ownerIds.has(id))), [wishes, ownerIds])
 
   // Etiquetas presentes nos xogos dispoñibles, das máis frecuentes ás menos.
@@ -483,6 +496,8 @@ export default function PlannerPage() {
     }
     return [...byPlace.values()]
   }, [selectedItems.map(it => it.game.id).join(','), myPlaces]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Plan 38.1: escollidos que ninguén dos que van xogou aínda (haberá que lelo antes)
+  const unexplained = selectedItems.filter(it => !it.explainers?.length).map(it => it.game.name)
   const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${tx("{0} persoas", n)}`
 
   async function saveAsList() {
@@ -772,6 +787,11 @@ export default function PlannerPage() {
               📍 {selectedPlaces.length === 1
                 ? tx("Os teus están en «{0}»: {1}", selectedPlaces[0].name, selectedPlaces[0].games.join(', '))
                 : selectedPlaces.map((p, i) => <span key={p.name}>{i > 0 && ' · '}<b className="text-xogun-text font-medium">{p.name}</b>: {p.games.join(', ')}</span>)}
+            </p>
+          )}
+          {unexplained.length > 0 && (
+            <p className="max-w-7xl mx-auto px-4 pt-2 text-[11px] text-xogun-muted line-clamp-2" title={unexplained.join(', ')}>
+              🗣️ {tx("Ninguén de vós xogou aínda: {0} · mirade «Como se xoga» na ficha", unexplained.join(', '))}
             </p>
           )}
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">

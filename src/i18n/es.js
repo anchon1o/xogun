@@ -1906,4 +1906,12 @@ export default {
   "Dúbida": "Duda",
   "P. ex.: «Pódese mover en diagonal?»": "P. ej.: «¿Se puede mover en diagonal?»",
   "Apuntar unha dúbida": "Apuntar una duda",
+  "Xa o xogou e pode explicalo": "Ya lo jugó y puede explicarlo",
+  "Pode explicalo: {0}": "Puede explicarlo: {0}",
+  "Ninguén de vós xogou aínda: {0} · mirade «Como se xoga» na ficha": "Nadie de vosotros ha jugado aún: {0} · mirad «Cómo se juega» en la ficha",
+  "Ninguén o xogou aínda: lede «Como se xoga» antes": "Nadie lo ha jugado aún: leed «Cómo se juega» antes",
+  "Dúbidas antes da quedada": "Dudas antes de la quedada",
+  "Hai 1 dúbida de regras sen resposta nos xogos da próxima quedada.": "Hay 1 duda de reglas sin respuesta en los juegos de la próxima quedada.",
+  "Hai {0} dúbidas de regras sen resposta nos xogos das próximas quedadas.": "Hay {0} dudas de reglas sin respuesta en los juegos de las próximas quedadas.",
+  "e {0} máis": "y {0} más",
 }

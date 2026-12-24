@@ -3,6 +3,7 @@ import { Package, Check, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../contexts/ToastContext'
 import { tx } from '../../i18n'
+import { fetchPlayedBy } from '../../lib/explainers'
 
 // Quen leva cada xogo á quedada (Plan 17.2, táboa `session_bring`, sql/cousas-19).
 // Autónomo: só precisa o id da sesión planificada (matches). Le a sesión, os convidados,
@@ -14,6 +15,7 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
   const [state, setState] = useState(null) // { games, people: {id: name}, canMark, going: Set }
   const [rows, setRows] = useState([])      // [{ game_id, user_id }]
   const [owners, setOwners] = useState({})  // { game_id: [user_id] }
+  const [played, setPlayed] = useState(null)  // Plan 38.1: { game_id: [user_id] } quen dos que van xa o xogou
   const [busy, setBusy] = useState(null)
   const givenKey = givenGames ? givenGames.map(g => g.id).join(',') : ''
 
@@ -66,6 +68,8 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
         for (const r of owned || []) (byGame[r.game_id] ||= []).push(r.user_id)
 
         if (alive) { setOwners(byGame); setState({ games, people, canMark }) }
+        const playedBy = await fetchPlayedBy(games.map(g => g.id), ids.map(id => ({ id, name: people[id] })))
+        if (alive) setPlayed(playedBy)
       } catch {
         if (alive) setState(null)
       }
@@ -118,6 +122,11 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
                     : <span className="text-xogun-muted">{tx("Ninguén o leva aínda")}</span>}
                   {ownerNames.length > 0 && <span className="text-xogun-muted"> · {tx("Téñeno: {0}", ownerNames.join(', '))}</span>}
                 </span>
+                {played && <span className="text-[11px] block">
+                  {(played[g.id] || []).length > 0
+                    ? <span className="text-xogun-text/80">🗣️ {tx("Pode explicalo: {0}", played[g.id].map(nameOf).join(', '))}</span>
+                    : <span className="text-xogun-muted">🗣️ {tx("Ninguén o xogou aínda: lede «Como se xoga» antes")}</span>}
+                </span>}
               </span>
               {canMark && (
                 <button type="button" onClick={() => toggle(g.id)} disabled={busy === g.id} aria-pressed={mine}

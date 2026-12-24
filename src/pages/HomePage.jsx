@@ -12,6 +12,7 @@ import { daysSince, LONG_LOAN_DAYS } from '../hooks/useLoanHistory'
 import { loanAge } from '../components/collection/LoanHistory'
 import GroupReminders from '../components/groups/GroupReminders'
 import BringReminder from '../components/groups/BringReminder'
+import RuleQuestionsReminder from '../components/groups/RuleQuestionsReminder'
 import ForgottenGames from '../components/collection/ForgottenGames'
 import RatePlayedGames from '../components/collection/RatePlayed'
 import LoanRequests from '../components/collection/LoanRequests'
@@ -71,6 +72,7 @@ function Dashboard({ user, username, isAdmin }) {
       <GroupReminders groups={groups} userId={user.id} />
 
       <BringReminder userId={user.id} collection={collection} />
+      <RuleQuestionsReminder userId={user.id} onOpen={setDetail} />
 
       <LoanRequests userId={user.id} myName={username} onOpen={setDetail} />
 
