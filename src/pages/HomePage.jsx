@@ -16,6 +16,7 @@ import ForgottenGames from '../components/collection/ForgottenGames'
 import RatePlayedGames from '../components/collection/RatePlayed'
 import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
+import NewInCircle from '../components/groups/NewInCircle'
 
 const MAX_LOANS = 3 // prestados á vista no Inicio; o resto con «Ver todos»
 
@@ -128,6 +129,8 @@ function Dashboard({ user, username, isAdmin }) {
       <RatePlayedGames userId={user.id} onOpen={setDetail} />
 
       <ForgottenGames collection={collection} onOpen={setDetail} />
+
+      <NewInCircle userId={user.id} groups={groups} collection={collection} onOpen={setDetail} />
 
       <section>
         <div className="flex items-center justify-between mb-2">
