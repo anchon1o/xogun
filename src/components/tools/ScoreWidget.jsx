@@ -21,7 +21,7 @@ import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import { ExpansionPicker } from '../matches/MatchExpansions'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { RateAfterMatch } from '../collection/RatePlayed'
-import { HouseRulesBanner } from '../collection/HouseRules'
+import { HouseRulesBanner, MatchHouseRulesPicker, composeMatchNotes } from '../collection/HouseRules'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
@@ -40,7 +40,7 @@ function minutesSince(startMs) {
   return mins >= 1 && mins <= 720 ? String(mins) : ''
 }
 
-function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, roundPlayers, onClose, onSaved }) {
+function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt, roundPlayers, initialVariant, onClose, onSaved }) {
   const { user } = useAuth()
   const toast = useToast()
   const [winnerIds, setWinnerIds] = useState(() => {
@@ -54,6 +54,9 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
   const [uploading, setUploading] = useState(false)
   // Expansións coas que se xogou (28.1)
   const [expansions, setExpansions] = useState([])
+  // Regras da casa e variante (37.1): vanse ás notas da partida; lémbranse para «Outra partida»
+  const [ruleGroups, setRuleGroups] = useState(() => initialVariant?.groups ?? null)
+  const [variant, setVariant] = useState(() => initialVariant?.text || '')
   useEscapeKey(() => { if (!saving && !uploading) onClose() })
 
   function toggleWinner(id) {
@@ -66,6 +69,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
     const mins = parseInt(minutes, 10)
     const duration = Number.isFinite(mins) && mins > 0 ? Math.min(mins, 1440) : null
     const scores = Object.fromEntries(totals.map(p => [p.name, p.total]))
+    const notes = composeMatchNotes(ruleGroups, variant)
     const matchPlayers = totals.map(p => ({
       guest_name: p.name,
       player_color: p.color,
@@ -81,9 +85,11 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       scores,
       ...(photo ? { photo_url: photo } : {}),
       ...(expansions.length ? { expansion_ids: expansions } : {}),
+      ...(notes ? { notes } : {}),
     }
     const winnersList = totals.filter(p => winnerIds.has(p.id)).map(p => p.name)
-    const info = { gameId: gameId || null, gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration }
+    const info = { gameId: gameId || null, gameName: gameName || null, winners: winnersList, scores, date: now.toISOString(), durationMins: duration,
+      notes: notes || null, variant: { gameId: gameId || null, groups: ruleGroups || [], text: variant.trim() } }
     // Sen rede (17.1): gárdase no móbil e súbese só ao volver a conexión
     const queue = (existingId) => {
       const entry = queueMatch(user.id, { row, players: matchPlayers, matchId: existingId || matchId || null, gameId: gameId || null })
@@ -161,6 +167,14 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
           )}
 
           {gameId && <ExpansionPicker gameId={gameId} gameName={gameName} value={expansions} onChange={setExpansions} />}
+
+          {gameId && user && <MatchHouseRulesPicker gameId={gameId} userId={user.id} value={ruleGroups} onChange={setRuleGroups} />}
+
+          <label className="block">
+            <span className="label mb-1 block">{tx("Variante ou notas")} <span className="text-xogun-muted font-normal">· {tx("opcional")}</span></span>
+            <textarea className="input text-sm w-full resize-y" rows={2} maxLength={500} value={variant} onChange={e => setVariant(e.target.value)}
+              placeholder={tx("P. ex.: «Modo experto», «sen a expansión de barcos», «empezou Ana»")} />
+          </label>
 
           <div>
             <p className="label mb-1">{tx("Foto da mesa")} <span className="text-xogun-muted font-normal">· {tx("opcional")}</span></p>
@@ -261,6 +275,8 @@ export default function ScoreWidget() {
   const [lastSaved, setLastSaved] = useToolState('score.lastSaved', null)
   // Inicio da partida actual; tras «Outra partida» xa non vale o inicio da sesión
   const [roundStartedAt, setRoundStartedAt] = useToolState('score.startedAt', null)
+  // Regras da casa e variante da última partida gardada (37.1), para non escribilas outra vez
+  const [lastVariant, setLastVariant] = useToolState('score.variant', null)
   const { matches } = useMatches(user?.id)
 
   // Plantillas do xogo da sesión (25.1): a lembrada ponse soa; se non, suxírese
@@ -765,9 +781,10 @@ export default function ScoreWidget() {
           totals={totals} sorted={sorted}
           gameId={session?.game?.id} gameName={session?.game?.name}
           matchId={activeMatchId} startedAt={roundStartedAt || session?.startedAt}
+          initialVariant={lastVariant?.gameId && lastVariant.gameId === session?.game?.id ? lastVariant : null}
           roundPlayers={hasSections ? null : totals.map(p => ({ name: p.name, color: p.color, rounds: p.scores }))}
           onClose={() => setShowSaveModal(false)}
-          onSaved={handleSaved}
+          onSaved={info => { if (info?.variant?.gameId) setLastVariant(info.variant); handleSaved(info) }}
         />
       )}
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ScrollText, Pencil, Plus, ChevronDown, X } from 'lucide-react'
 import { useHouseRules, HOUSE_RULES_MAX, cleanRules } from '../../hooks/useHouseRules'
 import { useToast } from '../../contexts/ToastContext'
@@ -150,4 +150,44 @@ export function HouseRulesBanner({ gameId, userId, gameName }) {
       ))}
     </div>
   )
+}
+
+// Plan 37.1: no Marcador → «Rematar partida», marcar con que regras da casa se xogou.
+// `value` = [{ id, name }] dos grupos escollidos; null = aínda sen decidir (ponse todas).
+export function MatchHouseRulesPicker({ gameId, userId, value, onChange }) {
+  const { withRules } = useHouseRules(gameId, userId)
+  const ids = withRules.map(g => g.id).join(',')
+  useEffect(() => {
+    if (value == null && withRules.length) onChange(withRules.map(g => ({ id: g.id, name: g.name })))
+  }, [ids]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!withRules.length) return null
+  const chosen = new Set((value || []).map(g => g.id))
+  const toggle = g => onChange(chosen.has(g.id)
+    ? (value || []).filter(v => v.id !== g.id)
+    : [...(value || []), { id: g.id, name: g.name }])
+  const many = withRules.length > 1
+  return (
+    <div>
+      <p className="label mb-1 flex items-center gap-1.5">
+        <ScrollText size={13} className="text-xogun-accent" aria-hidden="true" /> {tx("Coas regras da casa?")}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {withRules.map(g => (
+          <button key={g.id} type="button" onClick={() => toggle(g)} aria-pressed={chosen.has(g.id)}
+            className={`text-xs px-2.5 py-1.5 rounded-full border max-w-full truncate ${chosen.has(g.id) ? 'border-xogun-accent/60 bg-xogun-accent/15 text-xogun-accent' : 'border-xogun-border text-xogun-muted'}`}>
+            {chosen.has(g.id) ? '✓ ' : ''}{many ? tx("As de «{0}»", g.name) : tx("Si, coas nosas")}
+          </button>
+        ))}
+      </div>
+      {chosen.size === 0 && <p className="text-[11px] text-xogun-muted mt-1">{tx("Sen marcar = coas regras normais")}</p>}
+    </div>
+  )
+}
+
+// Texto das notas da partida: regras da casa usadas + variante escrita
+export function composeMatchNotes(groups, text) {
+  const lines = (groups || []).map(g => tx("📜 Coas regras da casa de «{0}»", g.name))
+  const t = String(text || '').trim()
+  if (t) lines.push(t)
+  return lines.join('\n').slice(0, 1000)
 }
