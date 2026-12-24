@@ -1848,4 +1848,21 @@ export default {
   "Ao gardar a partida no Marcador márcase como xogado.": "Al guardar la partida en el Marcador se marca como jugado.",
   "Borrar a orde": "Borrar el orden",
   "Agora": "Ahora",
+  // Plan 35.1 Resumo da noite
+  "Noite de xogos": "Noche de juegos",
+  "Tamén xogamos": "También jugamos",
+  "{0} xogando": "{0} jugando",
+  "Quen máis gañou": "Quién más ha ganado",
+  "Quen máis gañou: {0}": "Quién más ha ganado: {0}",
+  "Resumo copiado: pégao no grupo": "Resumen copiado: pégalo en el grupo",
+  "Resumo da noite": "Resumen de la noche",
+  "Ata agora": "Hasta ahora",
+  "Copiar": "Copiar",
+  "1 partida gardada": "1 partida guardada",
+  "{0} partidas gardadas": "{0} partidas guardadas",
+  "Garda as partidas co Marcador → «Rematar partida» para ver aquí quen gañou.": "Guarda las partidas con el Marcador → «Terminar partida» para ver aquí quién ganó.",
+  // Plan 35.2 Última vez que o xogaches
+  "Última vez que o xogaches:": "Última vez que lo jugaste:",
+  "Última partida que gardaches:": "Última partida que guardaste:",
+  "hai máis de {0} anos": "hace más de {0} años",
 }

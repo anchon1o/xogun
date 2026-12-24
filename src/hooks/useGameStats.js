@@ -19,7 +19,7 @@ export function useGameStats(gameId) {
     let cancel = false
     if (!gameId) { setLoading(false); return }
     setLoading(true)
-    const cols = 'id, finished_at, created_at, duration_mins, match_players(user_id, guest_name, winner, score, profiles(display_name, email))'
+    const cols = 'id, created_by, notes, finished_at, created_at, duration_mins, match_players(user_id, guest_name, winner, score, profiles(display_name, email))'
     const query = withExtra => supabase
       .from('matches')
       .select(withExtra ? `${cols}, photo_url, expansion_ids` : cols)
@@ -100,6 +100,19 @@ export function useGameStats(gameId) {
             url: m.photo_url,
             date: m.finished_at || m.created_at,
             winners: (m.match_players || []).filter(p => p.winner).map(p => p.profiles?.display_name || p.guest_name || '?'),
+          })),
+          // Últimas partidas con xogadores (35.2 «Última vez que o xogaches»)
+          plays: matches.slice(0, 40).map(m => ({
+            id: m.id,
+            date: m.finished_at || m.created_at,
+            createdBy: m.created_by,
+            mins: m.duration_mins || null,
+            notes: m.notes || null,
+            players: (m.match_players || []).map(p => ({
+              userId: p.user_id || null,
+              name: p.profiles?.display_name || p.profiles?.email?.replace('@xogun.app', '') || p.guest_name || '?',
+              winner: !!p.winner,
+            })),
           })),
           recent: matches.slice(0, 5).map(m => ({
             id: m.id,

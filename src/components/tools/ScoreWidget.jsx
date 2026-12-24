@@ -400,7 +400,7 @@ export default function ScoreWidget() {
   async function handleSaved(info) {
     setActiveMatchId(null)
     // Plan 34.2: o xogo queda marcado como xogado na «Orde da noite»
-    setNightDone(info?.gameId || session?.game?.id)
+    setNightDone(info?.gameId || session?.game?.id, true, { winners: info?.winners, mins: info?.durationMins, matchId: info?.id })
     const link = session?.tournament
     if (!link) { setLastSaved(info); return }
     // Gardada sen rede: o torneo anótase a man cando a partida estea subida

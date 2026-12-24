@@ -7,6 +7,7 @@ import { useFullGame } from '../../hooks/useGames'
 import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
+import LastTimePlayed from '../matches/LastTimePlayed'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
 import WishDetails from './WishDetails'
 import GameLocation from './GameLocation'
@@ -322,6 +323,9 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       {!game.base_game_id && user && (
         <GameExpansions game={game} onOpenGame={onOpenGame}
           isMine={id => hasGame(id) && ['owned', 'favorite'].includes(getEntry(id)?.status)} />
+      )}
+      {user && stats?.plays && (
+        <LastTimePlayed plays={stats.plays} userId={user.id} myName={profile?.display_name} gameId={game.id} onClose={onClose} />
       )}
       {loadingFull
         ? <div className="flex items-center justify-center py-8" role="status" aria-live="polite">

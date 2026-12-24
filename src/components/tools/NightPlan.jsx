@@ -6,6 +6,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { confirmDialog } from '../shared/ConfirmHost'
 import { useNight, nextNightGame, setNightDone, removeNightGame, moveNightGameUp, clearNight } from '../../lib/nightPlan'
 import { tx } from '../../i18n'
+import NightSummary from './NightSummary'
 
 // Plan 34.2 «Orde da noite» (Ferramentas): os xogos escollidos en «Que xogamos?»
 // en orde; marcar os xogados (o Marcador márcaos ao gardar a partida) e cun
@@ -64,6 +65,8 @@ export default function NightPlan({ onStart, defaultOpen = false }) {
         </button>
       </div>
 
+      {!next && !open && <NightSummary night={night} complete />}
+
       {open && (
         <>
           <ol className="mt-3 space-y-1.5">
@@ -101,6 +104,7 @@ export default function NightPlan({ onStart, defaultOpen = false }) {
               )
             })}
           </ol>
+          <NightSummary night={night} complete={!next} />
           <div className="flex items-center justify-between gap-2 mt-2">
             <p className="text-[11px] text-xogun-muted">{tx("Ao gardar a partida no Marcador márcase como xogado.")}</p>
             <button onClick={clearAll} className="text-xs text-xogun-muted hover:text-xogun-red flex-shrink-0">{tx("Borrar a orde")}</button>
