@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useGameSession } from '../contexts/GameSessionContext'
 import { useToolPresets } from '../hooks/useToolPresets'
 import SessionSetup from '../components/tools/SessionSetup'
+import NightPlan from '../components/tools/NightPlan'
 import FullscreenButton from '../components/shared/FullscreenButton'
 import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
 import { Gamepad2, X, ChevronDown, Users, Save, Bookmark, BookOpen } from 'lucide-react'
@@ -138,8 +139,8 @@ function SavePresetModal({ onSave, onClose }) {
   )
 }
 
-function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall }) {
-  const [active, setActive] = useState(0)
+function TabbedView({ widgets, allWidgets, activeIds, onToggle, tall, initialId }) {
+  const [active, setActive] = useState(() => Math.max(0, widgets.findIndex(w => w.id === initialId)))
   const [showConfig, setShowConfig] = useState(false)
   useEscapeKey(() => setShowConfig(false), showConfig)
   const startX = useRef(null)
@@ -268,6 +269,7 @@ export default function ToolsPage() {
   const [showSetup, setShowSetup] = useState(!session?.hasActiveSession)
   const [activeIds, setActiveIds] = useState(() => loadActiveTools(session?.sessionId) || new Set(['dice', 'scoreboard']))
   const [showGuide, setShowGuide] = useState(false)
+  const [focusTool, setFocusTool] = useState(null)
 
   // Pantalla sempre acesa mentres estás nas ferramentas
   useWakeLock(true)
@@ -320,12 +322,23 @@ export default function ToolsPage() {
     }
   }
 
+  // Plan 34.2: empezar un xogo da «Orde da noite» abre o Marcador
+  function startFromNight() {
+    setActiveIds(prev => new Set([...prev, 'scoreboard']))
+    setPresetsLoaded(true)
+    setFocusTool('scoreboard')
+    setShowSetup(false)
+  }
+
   if (showSetup) {
     return (
-      <SessionSetup
-        onDone={() => setShowSetup(false)}
-        onSkip={() => setShowSetup(false)}
-      />
+      <>
+        <NightPlan onStart={startFromNight} defaultOpen />
+        <SessionSetup
+          onDone={() => setShowSetup(false)}
+          onSkip={() => setShowSetup(false)}
+        />
+      </>
     )
   }
 
@@ -365,10 +378,12 @@ export default function ToolsPage() {
         </div>
       </div>
 
+      <NightPlan onStart={startFromNight} />
+
       {layoutMode === 'desktop' ? (
         <GridView widgets={widgets} allWidgets={allWidgets} activeIds={activeIds} onToggle={toggle} />
       ) : (
-        <TabbedView widgets={widgets} allWidgets={allWidgets} activeIds={activeIds} onToggle={toggle} tall={layoutMode === 'mobile'} />
+        <TabbedView key={session?.sessionId || 'libre'} widgets={widgets} allWidgets={allWidgets} activeIds={activeIds} onToggle={toggle} tall={layoutMode === 'mobile'} initialId={focusTool} />
       )}
 
       {showGuide && session?.game?.id && <GuideModal gameId={session.game.id} onClose={() => setShowGuide(false)} />}

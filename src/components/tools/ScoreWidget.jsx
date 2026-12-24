@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { setNightDone } from '../../lib/nightPlan'
 import { Link } from 'react-router-dom'
 import { Plus, Trash2, RotateCcw, Trophy, X, LayoutList, Bookmark, Flag, CheckCircle2, ChevronRight, Swords, LineChart } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
@@ -398,6 +399,8 @@ export default function ScoreWidget() {
   // Partida dun torneo: ao gardala anótase o resultado (gañador por nome; os dous ou ningún = empate)
   async function handleSaved(info) {
     setActiveMatchId(null)
+    // Plan 34.2: o xogo queda marcado como xogado na «Orde da noite»
+    setNightDone(info?.gameId || session?.game?.id)
     const link = session?.tournament
     if (!link) { setLastSaved(info); return }
     // Gardada sen rede: o torneo anótase a man cando a partida estea subida

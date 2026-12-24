@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { groupExpansions } from '../lib/expansions'
-import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send } from 'lucide-react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send, Moon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -18,6 +18,9 @@ import { tx, locale } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import { cleanLocation } from '../components/collection/GameLocation'
 import { usePastSessions, pastSessionGameIds } from '../hooks/usePastSessions'
+import SurprisePick from '../components/planner/SurprisePick'
+import { setNight, loadNight } from '../lib/nightPlan'
+import { confirmDialog } from '../components/shared/ConfirmHost'
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -232,6 +235,7 @@ export default function PlannerPage() {
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
   const [sending, setSending] = useState(false)
+  const [surprise, setSurprise] = useState(false)
   // Plan 29.2: onde gardo os meus xogos (user_games.location; sen a columna, baleiro)
   const [myPlaces, setMyPlaces] = useState({})
   useEffect(() => {
@@ -507,6 +511,21 @@ export default function PlannerPage() {
   }
   const defaultGroupId = groups.find(g => g.id === fromGroup)?.id || groups.find(groupSelected)?.id
 
+  // Plan 34.2: os escollidos, na orde en que se marcaron, pasan á «Orde da noite» de Ferramentas.
+  // Xogadores: os que van á quedada escollida (próxima ou repetida), se hai.
+  async function sendToNight() {
+    const byId = new Map(selectedItems.map(it => [it.game.id, it]))
+    const ordered = [...selected].map(id => byId.get(id)).filter(Boolean)
+    if (!ordered.length) return
+    const prev = loadNight()
+    if (prev && prev.games.some(g => !prev.done.includes(g.id)) &&
+      !(await confirmDialog(tx("Xa hai unha orde da noite sen rematar. Substituíla?"), { confirmLabel: tx("Substituír"), cancelLabel: tx("Cancelar") }))) return
+    const going = (activeSession || activePast)?.going || []
+    setNight(ordered.map(it => ({ ...it.game, mins: it.mins })), going.map(p => p.name))
+    toast.success(tx("Orde da noite lista en Ferramentas"))
+    navigate('/ferramentas')
+  }
+
   async function copyText() {
     const lines = selectedItems.map(it => `• ${it.game.name} (${tx("{0} xog.", playersLabel(it.game))}, ${fmtMins(it.mins)}) — ${tx("leva {0}", it.owners.join(', '))}`)
     const text = `${tx("🎲 Xogos para {0}", planLabel)}\n${lines.join('\n')}`
@@ -714,7 +733,14 @@ export default function PlannerPage() {
 
           {/* ── Todos xuntos ── */}
           <section className="space-y-2">
-            <h2 className="font-display text-lg text-xogun-accent">{tx("Para xogar os")} {n} xuntos</h2>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h2 className="font-display text-lg text-xogun-accent">{tx("Para xogar os {0} xuntos", n)}</h2>
+              {together.length >= 2 && (
+                <button onClick={() => setSurprise(true)} className="btn-secondary text-xs flex items-center gap-1.5">
+                  <Shuffle size={13} /> {tx("Sorpréndeme")}
+                </button>
+              )}
+            </div>
             {together.length ? (
               <div className="space-y-2">
                 {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
@@ -757,6 +783,7 @@ export default function PlannerPage() {
             {groups.length > 0 && (
               <button onClick={() => setSending(true)} className="btn-secondary text-xs flex items-center gap-1.5"><Send size={13} /> {tx("Mandar ao grupo")}</button>
             )}
+            <button onClick={sendToNight} className="btn-secondary text-xs flex items-center gap-1.5"><Moon size={13} /> {tx("Orde da noite")}</button>
             <button onClick={saveAsList} disabled={saving} className="btn-primary text-xs flex items-center gap-1.5 disabled:opacity-50"><ListPlus size={13} /> {tx("Gardar como lista")}</button>
           </div>
         </div>
@@ -765,6 +792,12 @@ export default function PlannerPage() {
       {sending && (
         <SendToGroupModal groups={groups} defaultGroupId={defaultGroupId} defaultTitle={planLabel}
           items={selectedItems} onClose={() => setSending(false)} onSend={sendToGroup} />
+      )}
+
+      {surprise && (
+        <SurprisePick items={together} selected={selected} fmtMins={fmtMins} playersLabel={playersLabel}
+          onClose={() => setSurprise(false)} onOpen={setDetail}
+          onChoose={id => setSelected(prev => new Set(prev).add(id))} />
       )}
 
       {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
