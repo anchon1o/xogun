@@ -58,6 +58,7 @@
 | P24 | Escáner de códigos de barras con táboa propia `game_barcodes` | Medio | 🧪 Plan 1.1–1.3 | Sen BGG: vincular código ↔ xogo a man a primeira vez |
 | P21 | Quitar do menú Xogo social, Escala, Top 10 e Retos | Baixo | 🧪 | Retos fóra do menú; lanzadores desactivados en `cousas-5` |
 | P36 | Regras da casa do grupo, variante ao rematar a partida e dúbidas de regras | Medio | 🧪 | Plan 36–37 (`cousas-27`, `cousas-28`) |
+| P37 | Quen o explica: quen xa xogou cada xogo en «Que xogamos?» e na quedada; dúbidas de regras sen resposta antes da quedada no Inicio | Baixo | 🧪 | Plan 38 (sen táboas novas) |
 | P17 | Migración a Supabase cousas (esquema `xogun`) con datos recuperados da base antiga (68 imaxes, valoracións) | Medio | 🧪 | |
 
 ---
