@@ -8,6 +8,7 @@ import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
 import LastTimePlayed from '../matches/LastTimePlayed'
+import HouseRules from './HouseRules'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
 import WishDetails from './WishDetails'
 import GameLocation from './GameLocation'
@@ -327,6 +328,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       {user && stats?.plays && (
         <LastTimePlayed plays={stats.plays} userId={user.id} myName={profile?.display_name} gameId={game.id} onClose={onClose} />
       )}
+      {user && <HouseRules gameId={game.id} userId={user.id} />}
       {loadingFull
         ? <div className="flex items-center justify-center py-8" role="status" aria-live="polite">
             <span className="w-5 h-5 rounded-full border-2 border-xogun-border border-t-xogun-accent animate-spin" aria-hidden="true" />

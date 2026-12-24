@@ -21,6 +21,7 @@ import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import { ExpansionPicker } from '../matches/MatchExpansions'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { RateAfterMatch } from '../collection/RatePlayed'
+import { HouseRulesBanner } from '../collection/HouseRules'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
@@ -541,6 +542,10 @@ export default function ScoreWidget() {
           <button onClick={() => session.setTournament(null)} aria-label={tx("Non anotar no torneo")}
             className="text-xogun-muted hover:text-xogun-text flex-shrink-0 -m-1 p-1"><X size={13} /></button>
         </div>
+      )}
+
+      {user && gameId && blankScores && !lastSaved && (
+        <HouseRulesBanner gameId={gameId} userId={user.id} gameName={session?.game?.name} />
       )}
 
       {showTplHint && (

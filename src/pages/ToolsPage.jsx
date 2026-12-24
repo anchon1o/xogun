@@ -11,6 +11,7 @@ import { Gamepad2, X, ChevronDown, Users, Save, Bookmark, BookOpen } from 'lucid
 import { useWakeLock } from '../hooks/useWakeLock'
 import { supabase } from '../lib/supabase'
 import QuickGuide from '../components/collection/QuickGuide'
+import { HouseRulesView } from '../components/collection/HouseRules'
 import { tx } from '../i18n'
 import useEscapeKey from '../hooks/useEscapeKey'
 import lazyPage from '../lib/lazyPage'
@@ -48,6 +49,7 @@ function ToolLoading() {
 
 // Guía rápida do xogo da sesión, a man durante a partida
 function GuideModal({ gameId, onClose }) {
+  const { user } = useAuth()
   const [game, setGame] = useState(null)
   useEscapeKey(onClose)
   useEffect(() => {
@@ -64,6 +66,7 @@ function GuideModal({ gameId, onClose }) {
           <button onClick={onClose} aria-label={tx("Pechar")}><X size={18} className="text-xogun-muted" /></button>
         </div>
         <div className="p-4 max-h-[70vh] overflow-y-auto">
+          {user && <HouseRulesView gameId={gameId} userId={user.id} />}
           {game ? <QuickGuide game={game} compact /> : <p className="text-xogun-muted text-sm">{tx("Cargando…")}</p>}
         </div>
       </div>
