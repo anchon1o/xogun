@@ -6,22 +6,18 @@ import { logActivity } from '../../hooks/useActivityLog'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { confirmDialog } from '../../components/shared/ConfirmHost'
 import { tx } from '../../i18n'
+import { approveGame } from '../../lib/suggestions'
+import { useToast } from '../../contexts/ToastContext'
 
 export default function AdminGames() {
   const { user } = useAuth()
+  const toast = useToast()
   const { games, loading, refetch } = usePendingGames()
 
   async function approve(game) {
-    await supabase.from('games').update({ approved: true, approved_by: user.id, approved_at: new Date().toISOString() }).eq('id', game.id)
-    logActivity(user.id, { action: 'game_approved', targetType: 'game', targetName: game.name })
-    if (game.added_by) {
-      notifyUser(game.added_by, {
-        type: 'game_approved',
-        title: tx("Xogo aprobado"),
-        body: tx("\"{0}\" xa está dispoñible no catálogo", game.name),
-        link: '/catalogo',
-      })
-    }
+    // Plan 44.2: compartido co «Por revisar» do Inicio
+    const { error } = await approveGame(game, user.id)
+    if (error) toast.error(tx("Non se puido gardar"))
     refetch()
   }
   async function reject(game) {

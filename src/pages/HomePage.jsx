@@ -20,6 +20,7 @@ import RatePlayedGames from '../components/collection/RatePlayed'
 import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
 import NewInCircle from '../components/groups/NewInCircle'
+import AdminReview from '../components/admin/AdminReview'
 
 const MAX_LOANS = 3 // prestados á vista no Inicio; o resto con «Ver todos»
 
@@ -186,6 +187,9 @@ function Dashboard({ user, username, isAdmin }) {
           </div>
         )}
       </section>
+
+      {/* Plan 44.2: xogos e suxestións pendentes de aprobar */}
+      {isAdmin && <AdminReview userId={user.id} onOpen={setDetail} />}
 
       {isAdmin && noCover > 0 && (
         <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">

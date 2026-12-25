@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
-import { notifyUser } from '../../hooks/useNotifications'
-import { logActivity } from '../../hooks/useActivityLog'
+import { useToast } from '../../contexts/ToastContext'
+import { useCatalogMeta } from '../../hooks/useCatalogMeta'
+import { resolveSuggestion, fieldLabel, valueText } from '../../lib/suggestions'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { tx } from '../../i18n'
 
 export default function AdminSuggestions() {
   const { user } = useAuth()
+  const toast = useToast()
+  const { categories, mechanics } = useCatalogMeta()
   const [suggestions, setSuggestions] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -25,27 +28,9 @@ export default function AdminSuggestions() {
   }
 
   async function resolve(suggestion, status) {
-    const { id, game_id: gameId, field, new_value: newValue, suggested_by } = suggestion
-    await supabase.from('game_edit_suggestions')
-      .update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() })
-      .eq('id', id)
-    if (status === 'approved') {
-      const update = { [field]: newValue }
-      await supabase.from('games').update(update).eq('id', gameId)
-    }
-    logActivity(user.id, {
-      action: status === 'approved' ? 'suggestion_approved' : 'suggestion_rejected',
-      targetType: 'suggestion',
-      targetName: `${suggestion.games?.name || 'xogo'} · ${field}`,
-    })
-    if (suggested_by) {
-      notifyUser(suggested_by, {
-        type: 'suggestion_approved',
-        title: status === 'approved' ? tx("Suxestión aprobada") : tx("Suxestión rexeitada"),
-        body: status === 'approved' ? tx("A túa suxestión para \"{0}\" foi aprobada", suggestion.games?.name) : tx("A túa suxestión para \"{0}\" foi rexeitada", suggestion.games?.name),
-        link: '/catalogo',
-      })
-    }
+    // Plan 44.1: a mesma lóxica ca na ficha (primeiro o xogo; se falla, queda pendente)
+    const { error } = await resolveSuggestion(suggestion, status, user.id)
+    if (error) toast.error(tx("Non se puido gardar"))
     fetch()
   }
 
@@ -60,7 +45,7 @@ export default function AdminSuggestions() {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="font-medium text-sm">{s.games?.name}</p>
-                    <p className="text-xogun-muted text-xs">{tx("Campo:")} <span className="text-xogun-accent">{s.field}</span> {tx("· Por:")} {s.profiles?.display_name || tx("Anónimo")}</p>
+                    <p className="text-xogun-muted text-xs">{tx("Campo:")} <span className="text-xogun-accent">{fieldLabel(s.field)}</span> {tx("· Por:")} {s.profiles?.display_name || tx("Anónimo")}</p>
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => resolve(s, 'approved')}
@@ -78,12 +63,12 @@ export default function AdminSuggestions() {
                   {s.old_value !== null && (
                     <div className="bg-xogun-surface rounded p-2">
                       <p className="text-xogun-muted mb-1">{tx("Valor actual:")}</p>
-                      <p className="text-xogun-text font-mono">{JSON.stringify(s.old_value)}</p>
+                      <p className="text-xogun-text whitespace-pre-line break-words line-clamp-6">{valueText(s.old_value, { categories, mechanics, field: s.field })}</p>
                     </div>
                   )}
                   <div className="bg-xogun-accent/10 rounded p-2">
                     <p className="text-xogun-muted mb-1">{tx("Novo valor:")}</p>
-                    <p className="text-xogun-accent font-mono">{JSON.stringify(s.new_value)}</p>
+                    <p className="text-xogun-accent whitespace-pre-line break-words line-clamp-6">{valueText(s.new_value, { categories, mechanics, field: s.field })}</p>
                   </div>
                 </div>
               </div>

@@ -15,6 +15,7 @@ import ExplainerPlayer from './ExplainerPlayer'
 import { parseSleeves, sleevesToText, sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { tx, lang } from '../../i18n'
 import { scrollBehavior } from '../../lib/motion'
+import { announceSuggestions } from '../../lib/suggestions'
 
 // Plan 2.4: campos da explicación que teñen versión en castelán (games.guide_*_es)
 const GUIDE_FIELDS = [...GUIDE_SECTIONS.map(g => g.field), 'guide_layout']
@@ -183,6 +184,7 @@ function GameFormInner({ game, onClose, onSaved, focusGuide = false }) {
       const { error } = await supabase.from('game_edit_suggestions').insert(suggestions)
       if (error) { setError(error.message); setSaving(false) }
       else {
+        announceSuggestions()
         setSuggestionSent(true)
         setSaving(false)
         setTimeout(() => { onClose() }, 1800)

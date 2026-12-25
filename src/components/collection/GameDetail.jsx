@@ -27,6 +27,7 @@ import { confirmDialog } from '../shared/ConfirmHost'
 import { supabase } from '../../lib/supabase'
 import QuickGuide from './QuickGuide'
 import GameBarcodes from './GameBarcodes'
+import PendingSuggestions from './PendingSuggestions'
 import GameRecommendations from './GameRecommendations'
 import ExpansionLink, { ExpansionOfChip, GameExpansions } from './ExpansionLink'
 import LoanHistory, { loanAge } from './LoanHistory'
@@ -99,6 +100,7 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
   const [cover, setCover] = useState(game?.images?.[0] || null)
   const [lendName, setLendName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [, setTick] = useState(0)
 
   // Bloquear o scroll do fondo e pechar con Escape (só a xanela de máis arriba:
   // coa explicación ou unha confirmación abertas, Escape pecha só esa)
@@ -201,6 +203,16 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
         </div>
       </div>
       <div className="hidden md:block">{chips}</div>
+
+      {/* Plan 44.1: suxestións pendentes desta ficha (admin: revisalas aquí) */}
+      {user && (
+        <PendingSuggestions game={game} userId={user.id} isAdmin={isAdmin} toast={toast}
+          onApplied={(field, value) => {
+            game[field] = value
+            if (field === 'images') setCover(value?.[0] || null)
+            setTick(t => t + 1)
+          }} />
+      )}
 
       {/* A miña colección */}
       {user && (
