@@ -7,7 +7,8 @@ import { useFullGame } from '../../hooks/useGames'
 import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
-import LastTimePlayed from '../matches/LastTimePlayed'
+import LastTimePlayed, { findMyLastPlay } from '../matches/LastTimePlayed'
+import WhoCanExplain from './WhoCanExplain'
 import HouseRules from './HouseRules'
 import RuleQuestions from './RuleQuestions'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
@@ -328,6 +329,11 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       )}
       {user && stats?.plays && (
         <LastTimePlayed plays={stats.plays} userId={user.id} myName={profile?.display_name} gameId={game.id} onClose={onClose} />
+      )}
+      {user && (
+        <WhoCanExplain gameId={game.id} userId={user.id} onClose={onClose}
+          ownerIds={new Set(owners.filter(o => ['owned', 'favorite'].includes(o.status)).map(o => o.profiles.id))}
+          iPlayed={(entry?.times_played > 0) || !!findMyLastPlay(stats?.plays, user.id, profile?.display_name)} />
       )}
       {user && <HouseRules gameId={game.id} userId={user.id} />}
       {user && <RuleQuestions gameId={game.id} userId={user.id} />}

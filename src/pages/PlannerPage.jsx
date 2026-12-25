@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { groupExpansions } from '../lib/expansions'
-import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send, Moon } from 'lucide-react'
+import { Users, Clock, Sparkles, Shuffle, ListPlus, Copy, Share2, Check, Gauge, Star, Split, Tag, X, Send, Moon, BookOpen } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
@@ -22,6 +22,10 @@ import SurprisePick from '../components/planner/SurprisePick'
 import { setNight, loadNight } from '../lib/nightPlan'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { buildPlayedBy, fetchFinishedWithPlayers } from '../lib/explainers'
+import { isFullGame, fetchFullGame } from '../hooks/useGames'
+import { hasExplainer, localizeGuide } from '../components/collection/explainer'
+import lazyPage from '../lib/lazyPage'
+const ExplainerPlayer = lazyPage(() => import('../components/collection/ExplainerPlayer'))
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -100,7 +104,7 @@ function buildProgram(candidates, totalMins, seed) {
   return program
 }
 
-function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags }) {
+function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags, onExplain }) {
   const g = item.game
   // Ata 3 etiquetas: primeiro as do filtro activo, despois categorías e mecánicas
   const keys = gameTagKeys(g, tagInfo)
@@ -128,6 +132,9 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
           {item.explainers?.length > 0 && !item.fresh && (
             <p className="text-[11px] text-xogun-text/80 truncate" title={tx("Xa o xogou e pode explicalo")}>🗣️ {tx("Pode explicalo: {0}", item.explainers.join(', '))}</p>
           )}
+          {item.fresh && item.hasGuide && onExplain && (
+            <p className="text-[11px] text-emerald-400/90 truncate">📖 {tx("Ninguén o xogou: ten explicación curta para lela antes")}</p>
+          )}
           {item.wishers?.length > 0 && (
             <p className="text-[11px] text-xogun-accent truncate">🎯 {tx("Queren xogalo:")} {item.wishers.join(', ')}</p>
           )}
@@ -151,6 +158,12 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags 
           <p className="text-xogun-muted text-[11px] truncate">{tx("Lévao:")} {item.owners.join(', ')}</p>
         </div>
       </button>
+      {item.fresh && item.hasGuide && onExplain && (
+        <button onClick={() => onExplain(g)} aria-label={tx("Ver como se xoga {0}", g.name)} title={tx("Como se xoga")}
+          className="w-9 h-9 rounded-lg border border-emerald-400/40 text-emerald-400 flex items-center justify-center flex-shrink-0 hover:bg-emerald-400/10">
+          <BookOpen size={16} aria-hidden="true" />
+        </button>
+      )}
       {extra}
     </div>
   )
@@ -239,6 +252,11 @@ export default function PlannerPage() {
   const [finished, setFinished] = useState([])
   const [wishes, setWishes]       = useState({})
   const [onlyWished, setOnlyWished] = useState(false)
+  // Plan 39.2: só xogos que alguén dos que van xa xogou; explicación curta dos «Sen estrear»
+  const [onlyExplained, setOnlyExplained] = useState(false)
+  const [guideIds, setGuideIds] = useState(() => new Set())
+  const guideCache = useRef(new Map())
+  const [player, setPlayer] = useState(null)
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
   const [sending, setSending] = useState(false)
@@ -419,7 +437,7 @@ export default function PlannerPage() {
         const wishers = (wishes[g.id] || []).filter(id => ownerIds.has(id)).map(nameOf)
         const bringers = (brought[g.id] || []).map(nameOf)
         const explainers = (playedBy[g.id] || []).map(nameOf)
-        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, explainers, fresh: !playedIds.has(g.id) }
+        return { game: g, mins: gameMins(g), owners: byGame[g.id], rating, wishers, bringers, explainers, fresh: !playedIds.has(g.id), hasGuide: guideIds.has(g.id) }
       })
     // Plan 27.2: as expansións cuxo base tamén vén non saen soltas: van dentro do base
     // (quen as quere xogar ou as leva conta para o base)
@@ -440,7 +458,50 @@ export default function PlannerPage() {
       .filter(it => !weightTest || !it.game.complexity || weightTest(Number(it.game.complexity)))
       .filter(it => !onlyFresh || it.fresh)
       .filter(it => !onlyWished || it.wishers.length)
-  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, activeSession, bring, playRows, finished])
+      .filter(it => !onlyExplained || it.explainers.length)
+  }, [games, ownership, members, weight, ratingStats, playedIds, onlyFresh, wishes, ownerIds, onlyWished, onlyExplained, guideIds, activeSession, bring, playRows, finished])
+  const anyExplained = useMemo(() => baseAvailable.some(it => it.explainers.length), [baseAvailable])
+
+  // Plan 39.2: que xogos «Sen estrear» teñen explicación curta (as listas non traen guide_*:
+  // pregúntase só polo id dos que teñen «Obxectivo»; lémbrase mentres a páxina está aberta)
+  const freshKey = useMemo(() => baseAvailable.filter(it => it.fresh).map(it => it.game.id).sort().join(','), [baseAvailable])
+  useEffect(() => {
+    if (!freshKey) return
+    const cache = guideCache.current
+    const ids = freshKey.split(',')
+    const byId = new Map(games.map(g => [g.id, g]))
+    const ask = []
+    for (const id of ids) {
+      if (cache.has(id)) continue
+      const g = byId.get(id)
+      if (g && isFullGame(g)) cache.set(id, hasExplainer(g))
+      else ask.push(id)
+    }
+    const publish = () => setGuideIds(prev => {
+      const next = new Set([...cache].filter(([, v]) => v).map(([k]) => k))
+      return next.size === prev.size && [...next].every(id => prev.has(id)) ? prev : next
+    })
+    if (!ask.length) { publish(); return }
+    let cancel = false
+    const chunks = []
+    for (let i = 0; i < ask.length; i += 120) chunks.push(ask.slice(i, i + 120))
+    Promise.all(chunks.map(c => supabase.from('games').select('id').in('id', c).not('guide_goal', 'is', null)))
+      .then(results => {
+        if (cancel) return
+        if (results.some(r => r.error)) return
+        const yes = new Set(results.flatMap(r => (r.data || []).map(x => x.id)))
+        for (const id of ask) cache.set(id, yes.has(id))
+        publish()
+      })
+    return () => { cancel = true }
+  }, [freshKey, games])
+
+  async function openExplainer(g) {
+    const { data, error } = await fetchFullGame(g)
+    const full = localizeGuide(data)
+    if (!error && hasExplainer(full)) setPlayer(full)
+    else setDetail(g)
+  }
   const anyWished = useMemo(() => Object.values(wishes).some(ids => ids.some(id => ownerIds.has(id))), [wishes, ownerIds])
 
   // Etiquetas presentes nos xogos dispoñibles, das máis frecuentes ás menos.
@@ -680,7 +741,7 @@ export default function PlannerPage() {
                 {w.label}
               </button>
             ))}
-            <button onClick={() => setOnlyFresh(v => !v)} aria-pressed={onlyFresh}
+            <button onClick={() => { setOnlyFresh(v => !v); setOnlyExplained(false) }} aria-pressed={onlyFresh}
               className={`px-3 py-1.5 rounded-full border text-sm ${onlyFresh ? 'border-emerald-400 bg-emerald-400/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
               ✨ {tx("Só sen estrear")}
             </button>
@@ -688,6 +749,12 @@ export default function PlannerPage() {
               <button onClick={() => setOnlyWished(v => !v)} aria-pressed={onlyWished}
                 className={`px-3 py-1.5 rounded-full border text-sm ${onlyWished ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
                 🎯 {tx("Só os que queredes xogar")}
+              </button>
+            )}
+            {(anyExplained || onlyExplained) && (
+              <button onClick={() => { setOnlyExplained(v => !v); setOnlyFresh(false) }} aria-pressed={onlyExplained}
+                className={`px-3 py-1.5 rounded-full border text-sm ${onlyExplained ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+                🗣️ {tx("Que alguén o saiba explicar")}
               </button>
             )}
           </div>
@@ -739,7 +806,7 @@ export default function PlannerPage() {
               </div>
               <div className="space-y-2">
                 {program.map((it, i) => (
-                  <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags}
+                  <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} onExplain={openExplainer} tagInfo={tagInfo} activeTags={activeTags}
                     extra={<span className="text-xogun-muted text-xs flex-shrink-0">{i === 0 && mins >= 180 && it.mins >= mins * 0.25 ? tx("Principal") : `${i + 1}.º`}</span>} />
                 ))}
               </div>
@@ -758,10 +825,10 @@ export default function PlannerPage() {
             </div>
             {together.length ? (
               <div className="space-y-2">
-                {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
+                {together.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} onExplain={openExplainer} tagInfo={tagInfo} activeTags={activeTags} />)}
               </div>
             ) : (
-              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' || activeTags.size || onlyFresh || onlyWished ? tx(" con ese tipo de xogo") : ''}.</p>
+              <p className="text-xogun-muted text-sm">{tx("Ningún xogo encaixa con")} {n} {tx("persoas en")} {fmtMins(mins)}{weight !== 'any' || activeTags.size || onlyFresh || onlyWished || onlyExplained ? tx(" con ese tipo de xogo") : ''}.</p>
             )}
             {unknownTime > 0 && <p className="text-xogun-muted text-[11px]">{unknownTime} {tx("sen duración na ficha: revísaa por se acaso.")}</p>}
           </section>
@@ -771,7 +838,7 @@ export default function PlannerPage() {
             <section className="space-y-2">
               <h2 className="font-display text-lg text-xogun-accent flex items-center gap-2"><Split size={16} /> {tx("Se vos dividides en dúas mesas (")}{split[0]} e {split[1]})</h2>
               <div className="space-y-2">
-                {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} tagInfo={tagInfo} activeTags={activeTags} />)}
+                {splitGames.map(it => <GameRow key={it.game.id} item={it} selected={selected.has(it.game.id)} onToggle={toggleSelected} onOpen={setDetail} onExplain={openExplainer} tagInfo={tagInfo} activeTags={activeTags} />)}
               </div>
             </section>
           )}
@@ -821,6 +888,11 @@ export default function PlannerPage() {
       )}
 
       {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
+      {player && (
+        <Suspense fallback={null}>
+          <ExplainerPlayer game={player} onClose={() => setPlayer(null)} />
+        </Suspense>
+      )}
     </div>
   )
 }

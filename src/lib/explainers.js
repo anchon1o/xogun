@@ -58,3 +58,66 @@ export async function fetchPlayedBy(gameIds, people) {
     return {}
   }
 }
+
+const PROFILE_FIELDS = 'id, display_name, email, avatar_id, avatar_color'
+
+/**
+ * Plan 39.1 · A miña xente: amizades aceptadas + compañeiros dos meus grupos (sen min),
+ * cos seus perfís. Se algunha consulta falla, devolve o que se puido ler.
+ */
+export async function fetchCircle(userId) {
+  if (!userId) return []
+  const byId = new Map()
+  try {
+    const [{ data: fr }, { data: gr }] = await Promise.all([
+      supabase.from('friendships').select('requester, addressee, status')
+        .or(`requester.eq.${userId},addressee.eq.${userId}`),
+      supabase.from('groups').select(`id, group_members(user_id, profiles(${PROFILE_FIELDS}))`),
+    ])
+    for (const g of gr || []) {
+      const members = g.group_members || []
+      if (!members.some(m => m.user_id === userId)) continue
+      for (const m of members) if (m.profiles && m.user_id !== userId) byId.set(m.user_id, m.profiles)
+    }
+    const friendIds = (fr || []).filter(f => f.status === 'accepted')
+      .map(f => (f.requester === userId ? f.addressee : f.requester))
+      .filter(id => id && id !== userId && !byId.has(id))
+    if (friendIds.length) {
+      const { data: profs } = await supabase.from('profiles').select(PROFILE_FIELDS).in('id', friendIds)
+      for (const p of profs || []) byId.set(p.id, p)
+    }
+  } catch { /* sen rede: o que haxa */ }
+  return [...byId.values()]
+}
+
+const personName = p => p?.display_name || p?.email?.replace('@xogun.app', '') || ''
+
+/**
+ * Plan 39.1 · Quen da miña xente xogou un xogo: veces xogado na súa colección (se a RLS
+ * deixa ver a fila) e partidas rematadas visibles nas que está (conta ou nome igual).
+ * Devolve [{ profile, times, plays }] ordenado de máis a menos experiencia.
+ */
+export async function fetchGameExplainers(gameId, userId) {
+  const circle = await fetchCircle(userId)
+  if (!gameId || !circle.length) return []
+  const ids = circle.map(p => p.id)
+  const [{ data: rows }, matches] = await Promise.all([
+    supabase.from('user_games').select('user_id, times_played').eq('game_id', gameId).in('user_id', ids).gt('times_played', 0)
+      .then(r => r, () => ({ data: [] })),
+    fetchFinishedWithPlayers([gameId]).catch(() => []),
+  ])
+  const stats = new Map(circle.map(p => [p.id, { profile: p, times: 0, plays: 0 }]))
+  const byName = {}
+  for (const p of circle) { const k = key(personName(p)); if (k && !byName[k]) byName[k] = p.id }
+  for (const r of rows || []) { const s = stats.get(r.user_id); if (s) s.times = Math.max(s.times, r.times_played || 0) }
+  for (const m of matches || []) {
+    const seen = new Set()
+    for (const mp of m.match_players || []) {
+      const id = mp.user_id ? (stats.has(mp.user_id) ? mp.user_id : null) : byName[key(mp.guest_name)]
+      if (id && !seen.has(id)) { seen.add(id); stats.get(id).plays++ }
+    }
+  }
+  return [...stats.values()]
+    .filter(s => s.times > 0 || s.plays > 0)
+    .sort((a, b) => Math.max(b.times, b.plays) - Math.max(a.times, a.plays) || personName(a.profile).localeCompare(personName(b.profile)))
+}

@@ -1914,4 +1914,14 @@ export default {
   "Hai 1 dúbida de regras sen resposta nos xogos da próxima quedada.": "Hay 1 duda de reglas sin respuesta en los juegos de la próxima quedada.",
   "Hai {0} dúbidas de regras sen resposta nos xogos das próximas quedadas.": "Hay {0} dudas de reglas sin respuesta en los juegos de las próximas quedadas.",
   "e {0} máis": "y {0} más",
+  // Plan 39
+  "Tamén o saben xogar": "También saben jugarlo",
+  "Quen cho pode explicar": "Quién te lo puede explicar",
+  "Xa o xogaron: pídelles que cho expliquen na próxima quedada.": "Ya lo jugaron: pídeles que te lo expliquen en la próxima quedada.",
+  "1 vez": "1 vez",
+  "{0} veces": "{0} veces",
+  "Ten o xogo": "Tiene el juego",
+  "Ninguén o xogou: ten explicación curta para lela antes": "Nadie lo ha jugado: tiene explicación corta para leerla antes",
+  "Ver como se xoga {0}": "Ver cómo se juega {0}",
+  "Que alguén o saiba explicar": "Que alguien sepa explicarlo",
 }
