@@ -18,6 +18,7 @@ import { useToast } from '../contexts/ToastContext'
 import { exportCollectionToCSV } from '../lib/exportMatches'
 import useEscapeKey from '../hooks/useEscapeKey'
 import { tx } from '../i18n'
+import { supabase } from '../lib/supabase'
 import lazyPage from '../lib/lazyPage'
 import { groupExpansions } from '../lib/expansions'
 
@@ -45,6 +46,22 @@ export default function GamesPage() {
     setStatusFilter(estado === 'prestados' ? 'loaned'
       : COLLECTION_STATUSES.some(s => s.id === estado) ? estado : 'all')
     setParams({}, { replace: true })
+  }, [user, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Plan 40.1: /catalogo?editar=<id> abre o formulario da ficha na sección «Como se xoga»
+  const [focusGuide, setFocusGuide] = useState(false)
+  useEffect(() => {
+    const id = params.get('editar')
+    if (!user || !id) return
+    setParams({}, { replace: true })
+    let alive = true
+    supabase.from('games').select('*').eq('id', id).maybeSingle().then(({ data, error }) => {
+      if (!alive) return
+      if (error || !data) { toast.error(tx("Non se atopou o xogo")); return }
+      setFocusGuide(true)
+      setEditGame(data)
+      setShowForm(true)
+    })
+    return () => { alive = false }
   }, [user, params]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('xogun.sort') || 'name' } catch { return 'name' } })
   useEffect(() => { try { localStorage.setItem('xogun.sort', sortBy) } catch { /* nada */ } }, [sortBy])
@@ -457,8 +474,9 @@ export default function GamesPage() {
       {showForm && (
         <GameForm
           game={editGame}
-          onClose={() => { setShowForm(false); setEditGame(null) }}
+          onClose={() => { setShowForm(false); setEditGame(null); setFocusGuide(false) }}
           onSaved={refetch}
+          focusGuide={focusGuide}
         />
       )}
       {showQuick && (

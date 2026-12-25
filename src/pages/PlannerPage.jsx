@@ -22,10 +22,12 @@ import SurprisePick from '../components/planner/SurprisePick'
 import { setNight, loadNight } from '../lib/nightPlan'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { buildPlayedBy, fetchFinishedWithPlayers } from '../lib/explainers'
+import { fetchGuideIds, hasVideo } from '../lib/missingGuides'
 import { isFullGame, fetchFullGame } from '../hooks/useGames'
 import { hasExplainer, localizeGuide } from '../components/collection/explainer'
 import lazyPage from '../lib/lazyPage'
 const ExplainerPlayer = lazyPage(() => import('../components/collection/ExplainerPlayer'))
+const GameForm = lazyPage(() => import('../components/collection/GameForm'))
 
 // ── Opcións do plan ──────────────────────────────────────────────────────────
 const TIME_OPTIONS = [
@@ -257,6 +259,9 @@ export default function PlannerPage() {
   const [guideIds, setGuideIds] = useState(() => new Set())
   const guideCache = useRef(new Map())
   const [player, setPlayer] = useState(null)
+  // Plan 40.1: escollidos sen explicación nin vídeo → escribila alí mesmo (formulario da ficha)
+  const [, setGuideTick] = useState(0)
+  const [writing, setWriting] = useState(null)
   const [tagFilter, setTagFilter] = useState(() => new Set(Array.isArray(saved.tags) ? saved.tags : []))
   const [showAllTags, setShowAllTags] = useState(false)
   const [sending, setSending] = useState(false)
@@ -496,6 +501,42 @@ export default function PlannerPage() {
     return () => { cancel = true }
   }, [freshKey, games])
 
+  // Plan 40.1: explicación dos escollidos (mesma caché ca 39.2)
+  const selKey = useMemo(() => [...selected].sort().join(','), [selected])
+  useEffect(() => {
+    if (!selKey) return
+    const cache = guideCache.current
+    const byId = new Map(games.map(g => [g.id, g]))
+    const ask = []
+    for (const id of selKey.split(',')) {
+      if (cache.has(id)) continue
+      const g = byId.get(id)
+      if (g && isFullGame(g)) cache.set(id, hasExplainer(g))
+      else ask.push(id)
+    }
+    if (!ask.length) { setGuideTick(t => t + 1); return }
+    let cancel = false
+    fetchGuideIds(ask).then(yes => {
+      if (cancel || !yes) return
+      for (const id of ask) cache.set(id, yes.has(id))
+      setGuideTick(t => t + 1)
+    }).catch(() => {})
+    return () => { cancel = true }
+  }, [selKey, games])
+
+  // Tras gardar o formulario (un admin publica; os demais mandan suxestión) volve preguntar por ese xogo
+  function guideSaved(id) {
+    fetchGuideIds([id]).then(yes => {
+      if (!yes) return
+      guideCache.current.set(id, yes.has(id))
+      setGuideIds(prev => {
+        if (yes.has(id) === prev.has(id)) return prev
+        const n = new Set(prev); yes.has(id) ? n.add(id) : n.delete(id); return n
+      })
+      setGuideTick(t => t + 1)
+    }).catch(() => {})
+  }
+
   async function openExplainer(g) {
     const { data, error } = await fetchFullGame(g)
     const full = localizeGuide(data)
@@ -559,6 +600,7 @@ export default function PlannerPage() {
   }, [selectedItems.map(it => it.game.id).join(','), myPlaces]) // eslint-disable-line react-hooks/exhaustive-deps
   // Plan 38.1: escollidos que ninguén dos que van xogou aínda (haberá que lelo antes)
   const unexplained = selectedItems.filter(it => !it.explainers?.length).map(it => it.game.name)
+  const noGuide = selectedItems.filter(it => guideCache.current.get(it.game.id) === false && !hasVideo(it.game))
   const planLabel = `${TIME_OPTIONS.find(t => t.mins === mins)?.label || fmtMins(mins)} · ${tx("{0} persoas", n)}`
 
   async function saveAsList() {
@@ -861,6 +903,19 @@ export default function PlannerPage() {
               🗣️ {tx("Ninguén de vós xogou aínda: {0} · mirade «Como se xoga» na ficha", unexplained.join(', '))}
             </p>
           )}
+          {noGuide.length > 0 && (
+            <p className="max-w-7xl mx-auto px-4 pt-2 text-[11px] text-xogun-muted line-clamp-2">
+              📖 {tx("Sen explicación nin vídeo:")}{' '}
+              {noGuide.map((it, i) => (
+                <span key={it.game.id}>{i > 0 && ', '}
+                  <button type="button" onClick={() => setWriting(it.game)}
+                    className="underline decoration-dotted underline-offset-2 text-xogun-text hover:text-xogun-accent"
+                    aria-label={tx("Escribir a explicación de {0}", it.game.name)}>{it.game.name}</button>
+                </span>
+              ))}
+              {' · '}{tx("tócao para escribila")}
+            </p>
+          )}
           <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
             <span className="text-sm flex-1 min-w-[120px]">{selectedItems.length === 1 ? tx("1 escollido") : tx("{0} escollidos", selectedItems.length)}</span>
             <button onClick={() => setSelected(new Set())} className="btn-ghost text-xs">{tx("Limpar")}</button>
@@ -891,6 +946,11 @@ export default function PlannerPage() {
       {player && (
         <Suspense fallback={null}>
           <ExplainerPlayer game={player} onClose={() => setPlayer(null)} />
+        </Suspense>
+      )}
+      {writing && (
+        <Suspense fallback={null}>
+          <GameForm game={writing} focusGuide onClose={() => setWriting(null)} onSaved={() => guideSaved(writing.id)} />
         </Suspense>
       )}
     </div>

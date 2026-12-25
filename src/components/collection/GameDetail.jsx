@@ -9,6 +9,8 @@ import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
 import LastTimePlayed, { findMyLastPlay } from '../matches/LastTimePlayed'
 import WhoCanExplain from './WhoCanExplain'
+import { hasExplainer } from './explainer'
+import { hasVideo } from '../../lib/missingGuides'
 import HouseRules from './HouseRules'
 import RuleQuestions from './RuleQuestions'
 import { useCollection, COLLECTION_STATUSES } from '../../hooks/useCollection'
@@ -332,6 +334,8 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       )}
       {user && (
         <WhoCanExplain gameId={game.id} userId={user.id} onClose={onClose}
+          game={game} myName={profile?.display_name || profile?.email?.replace('@xogun.app', '')}
+          missingGuide={!loadingFull && !hasExplainer(game) && !hasVideo(game)}
           ownerIds={new Set(owners.filter(o => ['owned', 'favorite'].includes(o.status)).map(o => o.profiles.id))}
           iPlayed={(entry?.times_played > 0) || !!findMyLastPlay(stats?.plays, user.id, profile?.display_name)} />
       )}

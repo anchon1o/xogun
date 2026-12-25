@@ -17,6 +17,7 @@ const TYPE_EMOJI = {
   social_game: '🐺',
   group_proposal: '🗳️',
   wish_available: '🎯',
+  guide_request: '📖',
   loan_request: '📦',
   loan_accepted: '🤝',
   loan_return: '📦',

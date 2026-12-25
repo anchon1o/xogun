@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { X, Plus, Trash2, Search, Play } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
@@ -14,6 +14,7 @@ import GuidePreview from './GuidePreview'
 import ExplainerPlayer from './ExplainerPlayer'
 import { parseSleeves, sleevesToText, sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { tx, lang } from '../../i18n'
+import { scrollBehavior } from '../../lib/motion'
 
 // Plan 2.4: campos da explicación que teñen versión en castelán (games.guide_*_es)
 const GUIDE_FIELDS = [...GUIDE_SECTIONS.map(g => g.field), 'guide_layout']
@@ -52,7 +53,7 @@ export default function GameForm(props) {
   return <GameFormInner {...props} />
 }
 
-function GameFormInner({ game, onClose, onSaved }) {
+function GameFormInner({ game, onClose, onSaved, focusGuide = false }) {
   const { user, profile } = useAuth()
   const { isFieldVisible } = useAppConfig()
   const { categories, mechanics } = useCatalogMeta()
@@ -89,6 +90,13 @@ function GameFormInner({ game, onClose, onSaved }) {
   const [playFrom, setPlayFrom] = useState(null)
   // Plan 2.4: idioma da explicación que se edita (GL/ES). Cada pestana ten os seus textos.
   const [guideLang, setGuideLang] = useState(lang === 'es' ? 'es' : 'gl')
+  // Plan 40.1: abrir directamente na sección «Como se xoga» (desde «Explicacións que faltan»)
+  const guideRef = useRef(null)
+  useEffect(() => {
+    if (!focusGuide) return
+    const t = setTimeout(() => guideRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 150)
+    return () => clearTimeout(t)
+  }, [focusGuide])
   const gk = f => guideLang === 'es' ? `${f}_es` : f
   // O que se ve na vista previa e no reprodutor: os textos da pestana activa, tal cal (sen mesturar idiomas)
   const guideView = guideLang === 'es'
@@ -341,7 +349,7 @@ function GameFormInner({ game, onClose, onSaved }) {
           <div><label className="label">{tx("Descrición")}</label>
             <textarea className="input" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder={tx("Breve descrición do xogo...")} /></div>
 
-          <div className="border-t border-xogun-border pt-4 space-y-3">
+          <div ref={guideRef} className="border-t border-xogun-border pt-4 space-y-3 scroll-mt-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="label mb-0.5">{tx("Como se xoga (explicación en pasos)")}</p>

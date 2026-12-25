@@ -3,6 +3,7 @@ import { HelpCircle, ChevronRight } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { GAME_LIST_COLUMNS } from '../../hooks/useGames'
 import { tx, locale } from '../../i18n'
+import { fetchUpcomingSessionGames } from '../../lib/upcomingSessions'
 
 /**
  * Plan 38.2 · Lembrete no Inicio das «Dúbidas de regras» (táboa rule_questions, sql/cousas-28)
@@ -28,35 +29,7 @@ export default function RuleQuestionsReminder({ userId, onOpen }) {
     let alive = true
     ;(async () => {
       try {
-        const now = Date.now()
-        const { data: ms, error } = await supabase.from('matches')
-          .select('id, planned_at, created_by, game_id, game_name, games(name)')
-          .eq('status', 'planned')
-          .gte('planned_at', new Date(now - 4 * 36e5).toISOString())
-          .lte('planned_at', new Date(now + AHEAD_DAYS * 864e5).toISOString())
-          .order('planned_at').limit(20)
-        if (error || !ms?.length) { if (alive) setItems([]); return }
-        const ids = ms.map(m => m.id)
-        const [{ data: inv }, { data: br }] = await Promise.all([
-          supabase.from('session_invites').select('match_id, rsvp').eq('user_id', userId).in('match_id', ids),
-          supabase.from('session_bring').select('match_id, game_id').in('match_id', ids),
-        ])
-        const rsvp = Object.fromEntries((inv || []).map(i => [i.match_id, i.rsvp]))
-        const mine = ms.filter(m => m.created_by === userId || (m.id in rsvp && rsvp[m.id] !== 'not_going'))
-        if (!mine.length) { if (alive) setItems([]); return }
-
-        // Xogos de cada quedada (a máis próxima primeiro, cada xogo só unha vez)
-        const names = [...new Set(mine.filter(m => !m.game_id && m.game_name).flatMap(m => m.game_name.split(' · ').map(x => x.trim()).filter(Boolean)))]
-        const { data: byName } = names.length ? await supabase.from('games').select('id, name').in('name', names) : { data: [] }
-        const sessionOf = {}
-        for (const m of mine) {
-          const gids = [
-            m.game_id,
-            ...(!m.game_id && m.game_name ? m.game_name.split(' · ').map(n => (byName || []).find(g => g.name === n.trim())?.id) : []),
-            ...(br || []).filter(r => r.match_id === m.id).map(r => r.game_id),
-          ].filter(Boolean)
-          for (const gid of gids) if (!sessionOf[gid]) sessionOf[gid] = m
-        }
+        const sessionOf = await fetchUpcomingSessionGames(userId, AHEAD_DAYS)
         const gameIds = Object.keys(sessionOf)
         if (!gameIds.length) { if (alive) setItems([]); return }
 
