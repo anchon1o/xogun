@@ -21,6 +21,8 @@ import { MatchPhotoPicker } from '../matches/MatchPhoto'
 import { ExpansionPicker } from '../matches/MatchExpansions'
 import ShareMatchButton from '../matches/ShareMatchButton'
 import { RateAfterMatch } from '../collection/RatePlayed'
+import FirstTimeFeedback from './FirstTimeFeedback'
+import { readFirstTimers, markFirstTimeDone } from '../../lib/firstTime'
 import { HouseRulesBanner, MatchHouseRulesPicker, composeMatchNotes } from '../collection/HouseRules'
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 import { useToolPresets } from '../../hooks/useToolPresets'
@@ -416,6 +418,9 @@ export default function ScoreWidget() {
   // Partida dun torneo: ao gardala anótase o resultado (gañador por nome; os dous ou ningún = empate)
   async function handleSaved(info) {
     setActiveMatchId(null)
+    // Plan 42.2: primeira partida para alguén (aviso da 42.1) → «Que tal se entendeu?»
+    const firstTime = readFirstTimers(session?.sessionId, info?.gameId || session?.game?.id)
+    if (info && firstTime) { info = { ...info, firstTime }; markFirstTimeDone(session?.sessionId) }
     // Plan 34.2: o xogo queda marcado como xogado na «Orde da noite»
     setNightDone(info?.gameId || session?.game?.id, true, { winners: info?.winners, mins: info?.durationMins, matchId: info?.id })
     const link = session?.tournament
@@ -542,6 +547,11 @@ export default function ScoreWidget() {
             <RateAfterMatch userId={user.id} gameId={lastSaved.gameId} gameName={lastSaved.gameName}
               rated={typeof lastSaved.rated === 'number' ? lastSaved.rated : null}
               onDone={v => setLastSaved(prev => prev ? { ...prev, rated: v } : prev)} />
+          )}
+          {lastSaved.gameId && user && lastSaved.firstTime?.length > 0 && (
+            <FirstTimeFeedback userId={user.id} gameId={lastSaved.gameId} gameName={lastSaved.gameName}
+              names={lastSaved.firstTime} value={lastSaved.understood || null}
+              onDone={v => setLastSaved(prev => prev ? { ...prev, understood: v } : prev)} />
           )}
         </div>
       )}

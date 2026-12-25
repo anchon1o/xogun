@@ -5,6 +5,7 @@ import { useGameSession } from '../contexts/GameSessionContext'
 import { useToolPresets } from '../hooks/useToolPresets'
 import SessionSetup from '../components/tools/SessionSetup'
 import NightPlan from '../components/tools/NightPlan'
+import FirstTimeBanner from '../components/tools/FirstTimeBanner'
 import FullscreenButton from '../components/shared/FullscreenButton'
 import WidgetErrorBoundary from '../components/shared/WidgetErrorBoundary'
 import { Gamepad2, X, ChevronDown, Users, Save, Bookmark, BookOpen } from 'lucide-react'
@@ -382,6 +383,7 @@ export default function ToolsPage() {
       </div>
 
       <NightPlan onStart={startFromNight} />
+      {user && session?.game?.id && <FirstTimeBanner onGuide={() => setShowGuide(true)} />}
 
       {layoutMode === 'desktop' ? (
         <GridView widgets={widgets} allWidgets={allWidgets} activeIds={activeIds} onToggle={toggle} />
