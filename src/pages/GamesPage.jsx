@@ -21,6 +21,8 @@ import { tx } from '../i18n'
 import { supabase } from '../lib/supabase'
 import lazyPage from '../lib/lazyPage'
 import { groupExpansions } from '../lib/expansions'
+import { missingOf, matchesMissing, useGuideIds, forgetGuideId } from '../lib/missingData'
+import MissingDataList from '../components/collection/MissingDataList'
 
 // Xanelas que só se usan ás veces: descárganse ao abrilas
 const GameForm = lazyPage(() => import('../components/collection/GameForm'))
@@ -37,6 +39,8 @@ export default function GamesPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   // Plan 29.2: filtro por ubicación ('' = todas, '__none' = sen ubicación)
   const [placeFilter, setPlaceFilter] = useState('')
+  // Plan 43.1: «Faltan datos» ('' = non, 'any' | 'cover' | 'info' | 'guide')
+  const [missingFilter, setMissingFilter] = useState('')
   // Ligazóns do Inicio: /catalogo?ver=coleccion (e &estado=prestados) abren a colección (Plan 14.4)
   const [params, setParams] = useSearchParams()
   useEffect(() => {
@@ -94,7 +98,7 @@ export default function GamesPage() {
   const { games: catalogGames, loading: catalogLoading, refetch } = useGames(serverFilters)
   const games = searchQ ? catalogGames.filter(matchesSearch) : catalogGames
   const {
-    collection, loading: collectionLoading,
+    collection, loading: collectionLoading, refetch: refetchCollection,
     addToCollection, removeFromCollection, setVisibility,
     incrementPlayed, decrementPlayed,
     hasGame, getEntry, updateMany, removeMany,
@@ -109,7 +113,7 @@ export default function GamesPage() {
   useEffect(() => { if (onlyWished && !wishedIds.size) setOnlyWished(false) }, [wishedIds.size]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // En modo colección, partimos das entradas propias e aplicamos os mesmos filtros de xogo + estado
-  const collectionGames = collection
+  const baseCollectionGames = collection
     .filter(entry => statusFilter === 'all' || (statusFilter === 'loaned' ? !!entry.loaned_to : entry.status === statusFilter))
     .filter(entry => !placeFilter || (placeFilter === '__none'
       ? ['owned', 'favorite'].includes(entry.status) && !entry.loaned_to && !locationOf(entry)
@@ -124,6 +128,13 @@ export default function GamesPage() {
       if (filters.mechanic && !g.mechanic_ids?.includes(Number(filters.mechanic))) return false
       return true
     })
+  // Plan 43.1: que lle falta a cada xogo (explicacións: só os ids, cando se está na colección)
+  const guideIds = useGuideIds(collection.map(e => e.game_id || e.games?.id), mode === 'collection')
+  const missingByGame = new Map(baseCollectionGames.map(g => [g.id, missingOf(g, guideIds)]))
+  const missingCount = f => baseCollectionGames.filter(g => matchesMissing(missingByGame.get(g.id), f)).length
+  const collectionGames = missingFilter
+    ? baseCollectionGames.filter(g => matchesMissing(missingByGame.get(g.id), missingFilter))
+    : baseCollectionGames
 
   // Ubicacións dos xogos que están na casa (non prestados)
   const places = usedLocations(collection.filter(locationOf).map(e => ({ location: locationOf(e) })))
@@ -154,7 +165,7 @@ export default function GamesPage() {
   // Ao buscar ou seleccionar vense soltas, para atopalas e poder escollelas.
   const [looseExp, setLooseExp] = useState(() => { try { return localStorage.getItem('xogun.looseExpansions') === '1' } catch { return false } })
   const toggleLooseExp = () => setLooseExp(v => { try { localStorage.setItem('xogun.looseExpansions', v ? '0' : '1') } catch { /* nada */ } return !v })
-  const canGroupExp = mode === 'collection' && !searchQ && !selecting
+  const canGroupExp = mode === 'collection' && !searchQ && !selecting && !missingFilter
   const grouped = canGroupExp ? groupExpansions(sortedGames) : null
   const hiddenExp = grouped ? sortedGames.length - grouped.list.length : 0
   const displayedGames = grouped && !looseExp ? grouped.list : sortedGames
@@ -164,7 +175,7 @@ export default function GamesPage() {
   // Reinicia a paxinación cando cambia o que se está a ver
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [mode, statusFilter, placeFilter, filters, view, sortBy, onlyWished])
+  }, [mode, statusFilter, placeFilter, missingFilter, filters, view, sortBy, onlyWished])
 
   const visibleGames = displayedGames.slice(0, visibleCount)
   // Só contan os escollidos que seguen á vista (se cambia o filtro, os ocultos non se tocan)
@@ -220,8 +231,9 @@ export default function GamesPage() {
     if (error) toast.error(tx("Non se puido actualizar o contador"))
   }
 
-  function handleEdit(game) {
+  function handleEdit(game, toGuide = false) {
     setDetailGame(null)
+    setFocusGuide(!!toGuide)
     setEditGame(game)
     setShowForm(true)
   }
@@ -345,6 +357,30 @@ export default function GamesPage() {
             </div>
           )}
 
+          {mode === 'collection' && (missingFilter || missingCount('any') > 0) && (
+            <div className="flex gap-2 flex-wrap mb-4 items-center" role="group" aria-label={tx("Faltan datos")}>
+              <button onClick={() => setMissingFilter(missingFilter ? '' : 'any')} aria-pressed={!!missingFilter}
+                className={`badge transition-colors ${missingFilter ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                🛠️ {tx("Faltan datos")} ({missingCount('any')})
+              </button>
+              {missingFilter && [
+                ['cover', tx("Sen portada")],
+                ['info', tx("Sen xogadores ou duración")],
+                ...(guideIds ? [['guide', tx("Sen explicación nin vídeo")]] : []),
+              ].map(([k, label]) => {
+                const n = missingCount(k)
+                if (!n && missingFilter !== k) return null
+                const on = missingFilter === k
+                return (
+                  <button key={k} onClick={() => setMissingFilter(on ? 'any' : k)} aria-pressed={on}
+                    className={`badge transition-colors ${on ? 'border-xogun-accent text-xogun-accent bg-xogun-accent/10' : 'border-xogun-border text-xogun-muted hover:border-xogun-accent'}`}>
+                    {label} ({n})
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
           {mode === 'catalog' && wishedIds.size > 0 && (
             <div className="flex gap-2 flex-wrap mb-4">
               <button onClick={() => setOnlyWished(v => !v)} aria-pressed={onlyWished}
@@ -395,6 +431,18 @@ export default function GamesPage() {
                 <button onClick={() => setShowQuick(true)} className="btn-primary">{tx("Engadir o primeiro xogo")}</button>
               )}
             </div>
+          ) : mode === 'collection' && missingFilter && !selecting ? (
+            <>
+              <MissingDataList games={visibleGames} guideIds={guideIds} filter={missingFilter}
+                isAdmin={!!profile?.is_admin} onOpen={setDetailGame} onComplete={handleEdit} />
+              {hasMore && (
+                <div className="flex justify-center mt-6">
+                  <button onClick={() => setVisibleCount(c => c + PAGE_SIZE)} className="btn-secondary flex items-center gap-1.5 text-xs">
+                    <ChevronDown size={13} /> {tx("Cargar máis (")}{displayedGames.length - visibleCount} {tx("restantes)")}
+                  </button>
+                </div>
+              )}
+            </>
           ) : view === 'grid' || view === 'dense' ? (
             <>
               <div className={view === 'dense'
@@ -475,7 +523,7 @@ export default function GamesPage() {
         <GameForm
           game={editGame}
           onClose={() => { setShowForm(false); setEditGame(null); setFocusGuide(false) }}
-          onSaved={refetch}
+          onSaved={() => { forgetGuideId(editGame?.id); refetch(); if (mode === 'collection') refetchCollection() }}
           focusGuide={focusGuide}
         />
       )}

@@ -8,6 +8,7 @@ import { exportStatsToCSV } from '../lib/exportMatches'
 import { Trophy, Swords, TrendingUp, Flame, Gamepad2, Lock, Download } from 'lucide-react'
 import { tx, locale } from '../i18n'
 import CollectionStats from '../components/collection/CollectionStats'
+import GuidelessPlayed from '../components/collection/GuidelessPlayed'
 import GameDetail from '../components/collection/GameDetail'
 import Rivals from '../components/matches/Rivals'
 
@@ -79,6 +80,9 @@ export default function StatsPage() {
 
       {/* Plan 23.1: a colección en números */}
       <CollectionStats collection={collection} onOpen={setDetail} />
+
+      {/* Plan 43.2: os teus xogos sen explicación, primeiro os máis xogados */}
+      <GuidelessPlayed collection={collection} isAdmin={!!profile?.is_admin} onOpen={setDetail} />
 
       {/* Most played game */}
       {stats.mostPlayedGame && (
