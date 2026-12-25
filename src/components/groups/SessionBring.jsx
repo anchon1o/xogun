@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Package, Check, AlertTriangle } from 'lucide-react'
+import { Package, Check, AlertTriangle, BookOpen, Loader2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../contexts/ToastContext'
 import { tx } from '../../i18n'
 import { fetchPlayedBy } from '../../lib/explainers'
+import { fetchGuideIds } from '../../lib/missingGuides'
+import { useExplainerLauncher } from '../collection/useExplainerLauncher'
 
 // Quen leva cada xogo á quedada (Plan 17.2, táboa `session_bring`, sql/cousas-19).
 // Autónomo: só precisa o id da sesión planificada (matches). Le a sesión, os convidados,
@@ -17,6 +19,10 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
   const [owners, setOwners] = useState({})  // { game_id: [user_id] }
   const [played, setPlayed] = useState(null)  // Plan 38.1: { game_id: [user_id] } quen dos que van xa o xogou
   const [busy, setBusy] = useState(null)
+  const [guideIds, setGuideIds] = useState(() => new Set()) // Plan 41.2: xogos con explicación «Como se xoga»
+  const { open: openGuide, opening, player } = useExplainerLauncher({
+    onFallback: () => toast.info(tx("Este xogo aínda non ten explicación")),
+  })
   const givenKey = givenGames ? givenGames.map(g => g.id).join(',') : ''
 
   const loadRows = useCallback(async () => {
@@ -68,6 +74,7 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
         for (const r of owned || []) (byGame[r.game_id] ||= []).push(r.user_id)
 
         if (alive) { setOwners(byGame); setState({ games, people, canMark }) }
+        fetchGuideIds(games.map(g => g.id)).then(set => { if (alive && set) setGuideIds(set) }, () => {})
         const playedBy = await fetchPlayedBy(games.map(g => g.id), ids.map(id => ({ id, name: people[id] })))
         if (alive) setPlayed(playedBy)
       } catch {
@@ -112,7 +119,17 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
           return (
             <li key={g.id} className="flex items-center gap-2 min-w-0">
               <span className="flex-1 min-w-0">
-                <span className="text-sm block truncate">{g.name}</span>
+                <span className="text-sm flex items-center gap-1.5 min-w-0">
+                  <span className="truncate">{g.name}</span>
+                  {guideIds.has(g.id) && (
+                    <button type="button" onClick={() => openGuide({ id: g.id, name: g.name })} disabled={!!opening}
+                      aria-label={tx("Como se xoga {0}", g.name)}
+                      className="flex items-center gap-0.5 text-[11px] text-xogun-accent px-1.5 -my-1 min-h-[28px] rounded hover:bg-xogun-accent/10 flex-shrink-0">
+                      {opening === g.id ? <Loader2 size={11} className="animate-spin" aria-hidden="true" /> : <BookOpen size={11} aria-hidden="true" />}
+                      {tx("Como se xoga")}
+                    </button>
+                  )}
+                </span>
                 <span className="text-[11px] block">
                   {bringers.length > 0
                     ? <span className={bringers.length > 1 ? 'text-xogun-red' : 'text-xogun-accent'}>
@@ -125,7 +142,7 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
                 {played && <span className="text-[11px] block">
                   {(played[g.id] || []).length > 0
                     ? <span className="text-xogun-text/80">🗣️ {tx("Pode explicalo: {0}", played[g.id].map(nameOf).join(', '))}</span>
-                    : <span className="text-xogun-muted">🗣️ {tx("Ninguén o xogou aínda: lede «Como se xoga» antes")}</span>}
+                    : <span className="text-xogun-muted">🗣️ {guideIds.has(g.id) ? tx("Ninguén o xogou aínda: lede «Como se xoga» antes") : tx("Ninguén o xogou aínda")}</span>}
                 </span>}
               </span>
               {canMark && (
@@ -145,6 +162,7 @@ export default function SessionBring({ matchId, userId, games: givenGames = null
             : nobody.length === 1 ? tx("Falta quen leve 1 xogo") : tx("Falta quen leve {0} xogos", nobody.length)}
         </p>
       )}
+      {player}
     </div>
   )
 }
