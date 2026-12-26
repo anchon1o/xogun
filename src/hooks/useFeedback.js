@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
 import { tx } from '../i18n'
+import { feedbackLink } from '../lib/links'
 
 export const FEEDBACK_KINDS = [
   { id: 'bug',  label: tx("Fallo"),    emoji: '🐛', hint: tx("Algo non funciona como debería") },
@@ -100,7 +101,7 @@ export function useAdminFeedback() {
           type: 'feedback_update',
           title: tx("O teu envío: {0}", meta.label),
           body: tx("\"{0}\" está agora en estado {1}", item.title, meta.label.toLowerCase()),
-          link: '/perfil',
+          link: feedbackLink(item.id),
         })
       }
     }

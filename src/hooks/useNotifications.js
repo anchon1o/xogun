@@ -40,9 +40,24 @@ export function useNotifications(userId) {
     setNotifications(n => n.filter(x => x.id !== id))
   }
 
+  // Plan 46.2: varios dunha vez (avisos agrupados na campá, «Borrar os lidos»)
+  async function markManyAsRead(ids) {
+    const unread = notifications.filter(n => ids.includes(n.id) && !n.read).map(n => n.id)
+    if (!unread.length) return
+    setNotifications(n => n.map(x => unread.includes(x.id) ? { ...x, read: true } : x))
+    await supabase.from('notifications').update({ read: true }).in('id', unread)
+  }
+
+  async function removeMany(ids) {
+    if (!ids.length) return { error: null }
+    const { error } = await supabase.from('notifications').delete().in('id', ids)
+    if (!error) setNotifications(n => n.filter(x => !ids.includes(x.id)))
+    return { error }
+  }
+
   const unreadCount = notifications.filter(n => !n.read).length
 
-  return { notifications, unreadCount, loading, markAsRead, markAllAsRead, remove, refetch: fetch }
+  return { notifications, unreadCount, loading, markAsRead, markAllAsRead, markManyAsRead, remove, removeMany, refetch: fetch }
 }
 
 export async function notifyUser(userId, { type, title, body, link }) {

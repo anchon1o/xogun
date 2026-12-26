@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
 import { logLoanStart, logLoanEnd } from './useLoanHistory'
 import { tx } from '../i18n'
+import { gameLink } from '../lib/links'
 
 // Plan 20.1–20.2: pedir un xogo prestado (táboa loan_requests, sql/cousas-20).
 // pending → accepted (o dono o marca como prestado na súa colección) → returned (o dono
@@ -104,7 +105,8 @@ export async function declineLoanRequest(req, ownerName) {
       type: 'loan_declined',
       title: tx("{0} non pode prestarche {1} agora", ownerName || tx("Alguén"), req.games?.name || ''),
       body: tx("Proba noutro momento ou pídeo a outra persoa que o teña."),
-      link: req.game_id ? `/coleccion/${req.owner_id}` : '/',
+      // A ficha: alí está «Pedirllo prestado» co resto de persoas que o teñen
+      link: req.game_id ? gameLink(req.game_id) : '/',
     })
   } catch { /* sen aviso */ }
   return { error: null }

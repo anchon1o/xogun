@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import { notifyUser } from '../hooks/useNotifications'
 import { tx } from '../i18n'
+import { gameLink, collectionLink } from './links'
 
 // Plan 19.2: cando un xogo entra como «Teño» na colección de alguén, avísase ás persoas que o
 // teñen en «Quero xogar» (play_wishes) e poden ver esa colección (amizades e compañeiros de grupo,
@@ -62,7 +63,8 @@ async function notifyWishers(ownerId, gameIds) {
   const who = me?.display_name || tx("Alguén")
 
   for (const uid of users) {
-    const names = byUser[uid].map(id => nameOf[id]).filter(Boolean)
+    const ids = byUser[uid].filter(id => nameOf[id])
+    const names = ids.map(id => nameOf[id])
     if (!names.length) continue
     const shown = names.slice(0, 3).join(', ') + (names.length > 3 ? tx(" e {0} máis", names.length - 3) : '')
     await notifyUser(uid, {
@@ -71,7 +73,8 @@ async function notifyWishers(ownerId, gameIds) {
         ? tx("{0} xa ten {1}", who, names[0])
         : tx("{0} xa ten {1} xogos que queres xogar", who, names.length),
       body: names.length === 1 ? tx("Está na túa lista «Quero xogar». Pídello para a próxima quedada.") : shown,
-      link: `/coleccion/${ownerId}`,
+      // Un só xogo → a súa ficha (quen o ten, «Pedirllo prestado»); varios → a colección de quen os ten
+      link: names.length === 1 ? gameLink(ids[0]) : collectionLink(ownerId),
     })
   }
   saveSeen(seen)

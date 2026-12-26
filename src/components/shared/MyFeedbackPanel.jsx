@@ -1,4 +1,7 @@
+import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Trash2, Clock } from 'lucide-react'
+import { scrollBehavior } from '../../lib/motion'
 import { useAuth } from '../../contexts/AuthContext'
 import { useFeedback, statusMeta, kindMeta } from '../../hooks/useFeedback'
 import { tx, locale } from '../../i18n'
@@ -7,6 +10,15 @@ import { confirmDialog } from './ConfirmHost'
 export default function MyFeedbackPanel() {
   const { user } = useAuth()
   const { items, loading, deleteFeedback } = useFeedback(user?.id)
+  // Plan 46.1: o aviso «O teu envío: …» abre /perfil?envio=<id>: resaltalo e baixar ata el
+  const [params] = useSearchParams()
+  const highlightId = params.get('envio')
+
+  useEffect(() => {
+    if (!highlightId || loading) return
+    const t = setTimeout(() => document.getElementById(`envio-${highlightId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }), 150)
+    return () => clearTimeout(t)
+  }, [highlightId, loading])
 
   if (!user) return null
 
@@ -31,7 +43,7 @@ export default function MyFeedbackPanel() {
             const st = statusMeta(f.status)
             const kd = kindMeta(f.kind)
             return (
-              <div key={f.id} className="card space-y-2 py-3">
+              <div key={f.id} id={`envio-${f.id}`} className={`card space-y-2 py-3 ${f.id === highlightId ? 'border-xogun-accent ring-1 ring-xogun-accent/40' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-xogun-text break-words">

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { notifyUser } from './useNotifications'
 import { tx } from '../i18n'
+import { collectionLink } from '../lib/links'
 
 export function useFriendships(userId) {
   const [friends, setFriends]   = useState([])
@@ -61,7 +62,7 @@ export function useFriendships(userId) {
           type: 'friend_accepted',
           title: tx("Solicitude aceptada"),
           body: tx("{0} aceptou a túa solicitude de amizade", me?.display_name || tx("Alguén")),
-          link: '/amigos',
+          link: collectionLink(userId),
         })
       }
     }

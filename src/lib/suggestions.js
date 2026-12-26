@@ -5,6 +5,7 @@ import { notifyUser } from '../hooks/useNotifications'
 import { logActivity } from '../hooks/useActivityLog'
 import { tx } from '../i18n'
 import { GAME_LIST_COLUMNS } from '../hooks/useGames'
+import { gameLink } from './links'
 
 export const SUGGESTIONS_EVENT = 'xogun:suggestions-changed'
 
@@ -102,9 +103,7 @@ export async function resolveSuggestion(suggestion, status, reviewerId, { gameNa
 }
 
 // Plan 45.2: o aviso abre a ficha do xogo (/catalogo?xogo=<id>)
-export function gameLink(gameId) {
-  return gameId ? `/catalogo?xogo=${gameId}` : '/catalogo'
-}
+export { gameLink } from './links'
 
 export function notifySuggestionAuthor(author, status, name, reviewerId, gameId, reviewNote) {
   if (!author || author === reviewerId) return

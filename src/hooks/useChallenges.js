@@ -61,11 +61,11 @@ export function useChallenges(userId) {
       fetch()
       if (challenge) {
         const otherUser = challenge.from_user === userId ? challenge.to_user : challenge.from_user
-        const statusLabel = { accepted: 'aceptado', completed: 'completado', failed: 'fallado', declined: 'rexeitado' }[status] || status
+        const statusLabel = { accepted: tx("aceptado"), completed: tx("completado"), failed: tx("fallado"), declined: tx("rexeitado") }[status] || status
         notifyUser(otherUser, {
           type: 'challenge_received',
           title: tx("Reto actualizado"),
-          body: `O reto "${challenge.title}" foi ${statusLabel}`,
+          body: tx("O reto \"{0}\" foi {1}", challenge.title, statusLabel),
           link: '/retos',
         })
       }
