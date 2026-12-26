@@ -20,6 +20,7 @@ import RatePlayedGames from '../components/collection/RatePlayed'
 import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
 import NewInCircle from '../components/groups/NewInCircle'
+import ChallengeReminder from '../components/groups/ChallengeReminder'
 import AdminReview from '../components/admin/AdminReview'
 import RecentGames from '../components/collection/RecentGames'
 import HomeCustomize from '../components/home/HomeCustomize'
@@ -129,6 +130,7 @@ function Dashboard({ user, username, isAdmin }) {
     valorar: <RatePlayedGames userId={user.id} onOpen={setDetail} />,
     esquecidos: <ForgottenGames collection={collection} onOpen={setDetail} />,
     novo: <NewInCircle userId={user.id} groups={groups} collection={collection} onOpen={setDetail} />,
+    reto: <ChallengeReminder groups={groups} />,
     grupos: (
       <section>
         <div className="flex items-center justify-between mb-2">

@@ -19,6 +19,7 @@ export function sectionLabel(id) {
     case 'valorar': return tx("Valora o que xogaches")
     case 'esquecidos': return tx("Xogos esquecidos")
     case 'novo': return tx("Novo entre os teus")
+    case 'reto': return tx("Retos do mes")
     case 'grupos': return tx("Os meus grupos")
     case 'instalar': return tx("Instalar Xōgun")
     case 'ultimos': return tx("Últimos na colección")

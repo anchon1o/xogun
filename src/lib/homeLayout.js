@@ -24,6 +24,7 @@ export const HOME_SECTIONS = [
   { id: 'valorar' },
   { id: 'esquecidos' },
   { id: 'novo' },
+  { id: 'reto' },
   { id: 'grupos' },
   { id: 'instalar' },
   { id: 'ultimos' },

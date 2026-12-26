@@ -18,6 +18,7 @@ import GroupTopRated from '../components/groups/GroupTopRated'
 import GroupSessionHistory from '../components/groups/GroupSessionHistory'
 import GroupUnplayed from '../components/groups/GroupUnplayed'
 import GroupYear from '../components/groups/GroupYear'
+import GroupChallenge from '../components/groups/GroupChallenge'
 import { tx } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import SearchInput from '../components/shared/SearchInput'
@@ -209,6 +210,9 @@ function GroupDetail({ group, userId, actions }) {
 
       {/* Propostas de «Que xogamos?» e votos */}
       <GroupProposals group={group} userId={userId} highlightId={params.get('proposta')} onOpenGame={setDetail} />
+
+      {/* Plan 50.1: reto do mes */}
+      <GroupChallenge group={group} />
 
       {/* Plan 49.2: o ano do grupo */}
       <GroupYear group={group} />

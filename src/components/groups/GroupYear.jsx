@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarHeart, Share2, Copy } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { groupMatchesOf, groupYears, groupYearSummary, fmtHours } from '../../lib/yearInGames'
+import { fetchVisibleFinished } from '../../lib/groupChallenge'
 import { shareOrCopy, canNativeShare } from '../../lib/share'
 import { useToast } from '../../contexts/ToastContext'
 import { tx } from '../../i18n'
@@ -38,11 +39,7 @@ export default function GroupYear({ group }) {
 
   useEffect(() => {
     let cancel = false
-    supabase.from('matches')
-      .select('id, status, game_id, game_name, duration_mins, finished_at, started_at, created_at, games(name), match_players(user_id, guest_name, winner, profiles(display_name))')
-      .eq('status', 'finished')
-      .order('created_at', { ascending: false }).limit(1000)
-      .then(({ data, error }) => { if (!cancel) setMatches(error ? [] : data || []) })
+    fetchVisibleFinished().then(data => { if (!cancel) setMatches(data) })
     ;(async () => {
       const { data: props, error } = await supabase.from('group_proposals')
         .select('match_id').eq('group_id', group.id).not('match_id', 'is', null).limit(300)
