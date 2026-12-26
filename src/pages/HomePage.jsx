@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useCollection } from '../hooks/useCollection'
 import { useGroups } from '../hooks/useGroups'
 import { useGameSession } from '../contexts/GameSessionContext'
-import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Camera } from 'lucide-react'
+import { Library, Wrench, Sparkles, Play, UsersRound, ChevronRight, Package, Camera, SlidersHorizontal } from 'lucide-react'
 import Logo from '../components/shared/Logo'
 import InstallHint from '../components/shared/InstallHint'
 import { tx } from '../i18n'
@@ -22,6 +22,9 @@ import GameDetail from '../components/collection/GameDetail'
 import NewInCircle from '../components/groups/NewInCircle'
 import AdminReview from '../components/admin/AdminReview'
 import RecentGames from '../components/collection/RecentGames'
+import HomeCustomize from '../components/home/HomeCustomize'
+import { HOME_SECTIONS, useHomeLayout } from '../lib/homeLayout'
+import { useMonthMatches, newThisMonth } from '../hooks/useMonthActivity'
 
 const MAX_LOANS = 3 // prestados á vista no Inicio; o resto con «Ver todos»
 
@@ -33,6 +36,11 @@ function Dashboard({ user, username, isAdmin }) {
   const session = useGameSession()
   const [detail, setDetail] = useState(null)
   const [showAllLoans, setShowAllLoans] = useState(false)
+  const [customizing, setCustomizing] = useState(false)
+  const layout = useHomeLayout()
+  // Plan 48.2: actividade deste mes debaixo das cifras
+  const monthMatches = useMonthMatches(user.id)
+  const monthNew = newThisMonth(collection)
   // Prestados: os que levan máis tempo fóra primeiro
   const loaned = collection.filter(x => x.loaned_to)
     .sort((a, b) => (a.loaned_at || '').localeCompare(b.loaned_at || ''))
@@ -44,44 +52,26 @@ function Dashboard({ user, username, isAdmin }) {
     .slice(0, 8)
 
   const shownLoans = showAllLoans ? loaned : loaned.slice(0, MAX_LOANS)
+  // [etiqueta, número, ligazón, liña de debaixo, en vermello]
   const statLinks = [
-    [tx("Teño"), stats.owned + stats.favorite, '/catalogo?ver=coleccion'],
-    [tx("Partidas"), stats.timesPlayed, '/partidas'],
-    [tx("Prestados"), stats.loaned, stats.loaned ? '/catalogo?ver=coleccion&estado=prestados' : '/catalogo?ver=coleccion'],
+    [tx("Teño"), stats.owned + stats.favorite, '/catalogo?ver=coleccion',
+      monthNew > 0 ? tx("+{0} este mes", monthNew) : null],
+    [tx("Partidas"), stats.timesPlayed, '/partidas',
+      monthMatches == null ? null : monthMatches === 1 ? tx("1 este mes") : tx("{0} este mes", monthMatches)],
+    [tx("Prestados"), stats.loaned, stats.loaned ? '/catalogo?ver=coleccion&estado=prestados' : '/catalogo?ver=coleccion',
+      longLoans > 0 ? (longLoans === 1 ? tx("1 atrasado") : tx("{0} atrasados", longLoans)) : null, true],
   ]
 
-  // Orde no móbil (Plan 14.4): primeiro o que ten data ou está a medias (partida, quedadas, o que levas — 18.1),
-  // despois «Que xogamos?», as cifras, o que hai que facer coa colección e o resto.
-  return (
-    <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
-      <div>
-        <p className="text-xogun-muted text-sm">{tx("Ola,")}</p>
-        <h1 className="font-display text-3xl text-xogun-accent truncate">{username}</h1>
-      </div>
-
-      {session?.hasActiveSession && (
-        <button onClick={() => navigate('/ferramentas')}
-          className="card w-full p-4 flex items-center gap-3 text-left border-xogun-green/40 hover:border-xogun-green transition-colors">
-          <div className="w-10 h-10 rounded-full bg-xogun-green/20 text-xogun-green flex items-center justify-center flex-shrink-0"><Play size={18} /></div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium">{tx("Continuar partida")}</p>
-            <p className="text-xs text-xogun-muted truncate">
-              {session.game?.name || tx("Sen xogo")} · {session.players.map(p => p.name).join(', ')}
-            </p>
-          </div>
-          <ChevronRight size={16} className="text-xogun-muted" />
-        </button>
-      )}
-
-      <GroupReminders groups={groups} userId={user.id} />
-
-      <BringReminder userId={user.id} collection={collection} />
-      <RuleQuestionsReminder userId={user.id} onOpen={setDetail} />
-      <MissingGuidesReminder userId={user.id} isAdmin={isAdmin} />
-      <ReadBeforeSession userId={user.id} myName={username} onOpen={setDetail} />
-
-      <LoanRequests userId={user.id} myName={username} onOpen={setDetail} />
-
+  // Seccións do Inicio (orde por defecto P100 en src/lib/homeLayout.js; cada persoa pode
+  // agochalas ou cambialas de orde con «Personalizar», Plan 48.1). null = non sae.
+  const blocks = {
+    quedadas: <GroupReminders groups={groups} userId={user.id} />,
+    levar: <BringReminder userId={user.id} collection={collection} />,
+    dubidas: <RuleQuestionsReminder userId={user.id} onOpen={setDetail} />,
+    explicacions: <MissingGuidesReminder userId={user.id} isAdmin={isAdmin} />,
+    ler: <ReadBeforeSession userId={user.id} myName={username} onOpen={setDetail} />,
+    prestamos: <LoanRequests userId={user.id} myName={username} onOpen={setDetail} />,
+    planner: (
       <button onClick={() => navigate('/que-xogamos')}
         className="w-full rounded-2xl p-4 sm:p-5 text-left bg-gradient-to-br from-xogun-accent/25 to-xogun-accent/5 border border-xogun-accent/40 hover:border-xogun-accent transition-colors flex sm:block items-center gap-3">
         <Sparkles size={26} className="text-xogun-accent sm:mb-2 flex-shrink-0" />
@@ -90,58 +80,56 @@ function Dashboard({ user, username, isAdmin }) {
           <span className="block text-xs sm:text-sm text-xogun-muted mt-0.5 sm:mt-1">{tx("Dime cantos sodes e canto tempo tedes, e propóñovos xogos das vosas coleccións.")}</span>
         </span>
       </button>
-
+    ),
+    cifras: (
       <div className="grid grid-cols-3 gap-2">
-        {statLinks.map(([label, n, to]) => (
+        {statLinks.map(([label, n, to, sub, subRed]) => (
           <Link key={label} to={to} className="card p-3 text-center hover:border-xogun-accent transition-colors">
             <p className="font-display text-2xl text-xogun-accent">{n}</p>
             <p className="text-[11px] text-xogun-muted">{label}</p>
+            {sub && <p className={`text-[10px] mt-0.5 leading-tight ${subRed ? 'text-xogun-red' : 'text-xogun-accent/80'}`}>{sub}</p>}
           </Link>
         ))}
       </div>
-
-      <RecentGames onOpen={setDetail} />
-
-      {loaned.length > 0 && (
-        <section className="card p-4">
-          <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> {tx("Prestados")}</h2>
-          {longLoans > 0 && (
-            <p className="text-xs text-xogun-red mb-2">
-              {longLoans === 1 ? tx("1 leva máis dun mes fóra. Quizais toque pedilo.") : tx("{0} levan máis dun mes fóra. Quizais toque pedilos.", longLoans)}
-            </p>
-          )}
-          <ul className="space-y-0.5">
-            {shownLoans.map(x => {
-              const late = daysSince(x.loaned_at) > LONG_LOAN_DAYS
-              return (
-                <li key={x.id}>
-                  <button type="button" onClick={() => x.games && setDetail(x.games)}
-                    className="w-[calc(100%+1rem)] text-sm flex justify-between items-baseline gap-2 -mx-2 px-2 py-1.5 rounded-lg text-left hover:bg-xogun-surface transition-colors">
-                    <span className="truncate">{x.games?.name}</span>
-                    <span className="text-xs whitespace-nowrap text-right">
-                      <span className="text-xogun-muted">{x.loaned_to}</span>
-                      {x.loaned_at && <span className={late ? 'text-xogun-red' : 'text-xogun-muted'}> · {loanAge(x.loaned_at)}</span>}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {loaned.length > MAX_LOANS && (
-            <button type="button" onClick={() => setShowAllLoans(v => !v)}
-              className="text-xs text-xogun-accent mt-1 py-1.5 -my-0.5">
-              {showAllLoans ? tx("Ver menos") : tx("Ver todos ({0})", loaned.length)}
-            </button>
-          )}
-        </section>
-      )}
-
-      <RatePlayedGames userId={user.id} onOpen={setDetail} />
-
-      <ForgottenGames collection={collection} onOpen={setDetail} />
-
-      <NewInCircle userId={user.id} groups={groups} collection={collection} onOpen={setDetail} />
-
+    ),
+    vistos: <RecentGames onOpen={setDetail} />,
+    prestados: loaned.length > 0 ? (
+      <section className="card p-4">
+        <h2 className="text-sm font-medium mb-2 flex items-center gap-2"><Package size={14} className="text-xogun-accent" /> {tx("Prestados")}</h2>
+        {longLoans > 0 && (
+          <p className="text-xs text-xogun-red mb-2">
+            {longLoans === 1 ? tx("1 leva máis dun mes fóra. Quizais toque pedilo.") : tx("{0} levan máis dun mes fóra. Quizais toque pedilos.", longLoans)}
+          </p>
+        )}
+        <ul className="space-y-0.5">
+          {shownLoans.map(x => {
+            const late = daysSince(x.loaned_at) > LONG_LOAN_DAYS
+            return (
+              <li key={x.id}>
+                <button type="button" onClick={() => x.games && setDetail(x.games)}
+                  className="w-[calc(100%+1rem)] text-sm flex justify-between items-baseline gap-2 -mx-2 px-2 py-1.5 rounded-lg text-left hover:bg-xogun-surface transition-colors">
+                  <span className="truncate">{x.games?.name}</span>
+                  <span className="text-xs whitespace-nowrap text-right">
+                    <span className="text-xogun-muted">{x.loaned_to}</span>
+                    {x.loaned_at && <span className={late ? 'text-xogun-red' : 'text-xogun-muted'}> · {loanAge(x.loaned_at)}</span>}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {loaned.length > MAX_LOANS && (
+          <button type="button" onClick={() => setShowAllLoans(v => !v)}
+            className="text-xs text-xogun-accent mt-1 py-1.5 -my-0.5">
+            {showAllLoans ? tx("Ver menos") : tx("Ver todos ({0})", loaned.length)}
+          </button>
+        )}
+      </section>
+    ) : null,
+    valorar: <RatePlayedGames userId={user.id} onOpen={setDetail} />,
+    esquecidos: <ForgottenGames collection={collection} onOpen={setDetail} />,
+    novo: <NewInCircle userId={user.id} groups={groups} collection={collection} onOpen={setDetail} />,
+    grupos: (
       <section>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-medium flex items-center gap-2"><UsersRound size={14} className="text-xogun-accent" /> {tx("Os meus grupos")}</h2>
@@ -164,9 +152,9 @@ function Dashboard({ user, username, isAdmin }) {
           </div>
         )}
       </section>
-
-      <InstallHint />
-
+    ),
+    instalar: <InstallHint />,
+    ultimos: (
       <section>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-medium flex items-center gap-2"><Library size={14} className="text-xogun-accent" /> {tx("Últimos na colección")}</h2>
@@ -190,23 +178,68 @@ function Dashboard({ user, username, isAdmin }) {
           </div>
         )}
       </section>
-
-      {/* Plan 44.2: xogos e suxestións pendentes de aprobar */}
-      {isAdmin && <AdminReview userId={user.id} onOpen={setDetail} />}
-
-      {isAdmin && noCover > 0 && (
-        <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
-          <Camera size={18} className="text-xogun-accent flex-shrink-0" />
-          <span className="text-sm flex-1"><b>{noCover}</b> {tx("xogos da túa colección sen portada. Complétaas en ráfaga.")}</span>
-          <ChevronRight size={16} className="text-xogun-muted" />
-        </Link>
-      )}
-
+    ),
+    // Plan 44.2: xogos e suxestións pendentes de aprobar
+    revisar: isAdmin ? <AdminReview userId={user.id} onOpen={setDetail} /> : null,
+    portadas: isAdmin && noCover > 0 ? (
+      <Link to="/admin/imaxes" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
+        <Camera size={18} className="text-xogun-accent flex-shrink-0" />
+        <span className="text-sm flex-1"><b>{noCover}</b> {tx("xogos da túa colección sen portada. Complétaas en ráfaga.")}</span>
+        <ChevronRight size={16} className="text-xogun-muted" />
+      </Link>
+    ) : null,
+    ferramentas: (
       <Link to="/ferramentas" className="card p-4 flex items-center gap-3 hover:border-xogun-accent transition-colors">
         <Wrench size={18} className="text-xogun-accent flex-shrink-0" />
         <span className="text-sm flex-1">{tx("Ferramentas: dados, marcadores, temporizador e quendas")}</span>
         <ChevronRight size={16} className="text-xogun-muted" />
       </Link>
+    ),
+  }
+  // Seccións que pode ter esta persoa (as de admin só para admins)
+  const available = new Set(HOME_SECTIONS.filter(s => !s.admin || isAdmin).map(s => s.id))
+  const visibleIds = layout.order.filter(id => available.has(id) && !layout.hidden.has(id))
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xogun-muted text-sm">{tx("Ola,")}</p>
+          <h1 className="font-display text-3xl text-xogun-accent truncate">{username}</h1>
+        </div>
+        <button type="button" onClick={() => setCustomizing(true)}
+          className="flex items-center gap-1.5 text-xs text-xogun-muted hover:text-xogun-accent py-2 px-1 -mr-1 flex-shrink-0"
+          aria-label={tx("Personalizar o Inicio")}>
+          <SlidersHorizontal size={14} />
+          <span>{tx("Personalizar")}</span>
+          {layout.customized && <span className="w-1.5 h-1.5 rounded-full bg-xogun-accent" aria-hidden="true" />}
+        </button>
+      </div>
+
+      {session?.hasActiveSession && (
+        <button onClick={() => navigate('/ferramentas')}
+          className="card w-full p-4 flex items-center gap-3 text-left border-xogun-green/40 hover:border-xogun-green transition-colors">
+          <div className="w-10 h-10 rounded-full bg-xogun-green/20 text-xogun-green flex items-center justify-center flex-shrink-0"><Play size={18} /></div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">{tx("Continuar partida")}</p>
+            <p className="text-xs text-xogun-muted truncate">
+              {session.game?.name || tx("Sen xogo")} · {session.players.map(p => p.name).join(', ')}
+            </p>
+          </div>
+          <ChevronRight size={16} className="text-xogun-muted" />
+        </button>
+      )}
+
+      {visibleIds.map(id => <Fragment key={id}>{blocks[id]}</Fragment>)}
+
+      {visibleIds.length === 0 && (
+        <button type="button" onClick={() => setCustomizing(true)}
+          className="card w-full p-4 text-sm text-xogun-muted text-left hover:border-xogun-accent transition-colors">
+          {tx("Agochaches todas as seccións do Inicio. Toca aquí para volver amosar algunha.")}
+        </button>
+      )}
+
+      {customizing && <HomeCustomize layout={layout} available={available} onClose={() => setCustomizing(false)} />}
 
       {detail && <GameDetail game={detail} onClose={() => setDetail(null)} canEdit={false} />}
     </div>
