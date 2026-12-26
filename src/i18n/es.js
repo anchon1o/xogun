@@ -2032,4 +2032,16 @@ export default {
   "Campo:": "Campo:",
   "· Por:": "· Por:",
   "Valor actual:": "Valor actual:",
+  // Plan 45
+  "Aprobada": "Aprobada",
+  "Rexeitada": "Rechazada",
+  "Todos": "Todos",
+  "Filtrar por estado": "Filtrar por estado",
+  "Os meus cambios ás fichas": "Mis cambios a las fichas",
+  "Os cambios que suxeriches nas fichas dos xogos e o que dixo quen os revisou.": "Los cambios que sugeriste en las fichas de los juegos y lo que dijo quien los revisó.",
+  "Xogo eliminado": "Juego eliminado",
+  "revisada o {0}": "revisada el {0}",
+  "Quen a revisou:": "Quien la revisó:",
+  "Por que? (opcional; verao quen a mandou)": "¿Por qué? (opcional; lo verá quien la envió)",
+  "Ex.: O ano correcto é o da primeira edición": "Ej.: El año correcto es el de la primera edición",
 }

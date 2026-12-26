@@ -67,6 +67,19 @@ export default function GamesPage() {
     })
     return () => { alive = false }
   }, [user, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Plan 45.2: /catalogo?xogo=<id> (avisos de suxestión ou xogo aprobado) abre a ficha dese xogo
+  useEffect(() => {
+    const id = params.get('xogo')
+    if (!id) return
+    setParams({}, { replace: true })
+    let alive = true
+    supabase.from('games').select('*').eq('id', id).maybeSingle().then(({ data, error }) => {
+      if (!alive) return
+      if (error || !data) { toast.error(tx("Non se atopou o xogo")); return }
+      setDetailGame(data)
+    })
+    return () => { alive = false }
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('xogun.sort') || 'name' } catch { return 'name' } })
   useEffect(() => { try { localStorage.setItem('xogun.sort', sortBy) } catch { /* nada */ } }, [sortBy])
   const [filters, setFilters] = useState({ search: '', players: '', maxDuration: '', category: '', mechanic: '' })

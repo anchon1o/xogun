@@ -14,6 +14,9 @@ export default function PendingSuggestions({ game, userId, isAdmin, toast, onApp
   const [items, setItems] = useState([])
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(null) // id | 'all'
+  // Plan 45.1: ao rexeitar, motivo opcional (vese no Perfil de quen a mandou)
+  const [rejecting, setRejecting] = useState(null) // id
+  const [reason, setReason] = useState('')
   const { categories, mechanics } = useCatalogMeta()
   const gameId = game?.id
 
@@ -45,11 +48,12 @@ export default function PendingSuggestions({ game, userId, isAdmin, toast, onApp
 
   const meta = { categories, mechanics }
 
-  async function resolve(s, status) {
+  async function resolve(s, status, reviewNote) {
     setBusy(s.id)
-    const { error } = await resolveSuggestion(s, status, userId, { gameName: game.name })
+    const { error } = await resolveSuggestion(s, status, userId, { gameName: game.name, reviewNote })
     setBusy(null)
     if (error) return toast?.error(tx("Non se puido gardar"))
+    setRejecting(null); setReason('')
     if (status === 'approved') { onApplied?.(s.field, s.new_value); toast?.success(tx("Cambio aplicado: {0}", fieldLabel(s.field))) }
     else toast?.info(tx("Suxestión rexeitada"))
     setItems(list => list.filter(x => x.id !== s.id))
@@ -67,7 +71,7 @@ export default function PendingSuggestions({ game, userId, isAdmin, toast, onApp
       onApplied?.(s.field, s.new_value)
       if (s.suggested_by) authors.add(s.suggested_by)
     }
-    authors.forEach(a => notifySuggestionAuthor(a, 'approved', game.name, userId))
+    authors.forEach(a => notifySuggestionAuthor(a, 'approved', game.name, userId, game.id))
     setBusy(null)
     if (failed) toast?.error(tx("Non se puideron aplicar {0}", failed))
     else toast?.success(tx("Ficha ao día"))
@@ -104,16 +108,35 @@ export default function PendingSuggestions({ game, userId, isAdmin, toast, onApp
                 {stale && (
                   <p className="flex items-center gap-1 text-xogun-accent"><AlertTriangle size={12} aria-hidden="true" /> {tx("A ficha cambiou despois desta suxestión")}</p>
                 )}
-                <div className="flex gap-2 pt-0.5">
-                  <button onClick={() => resolve(s, 'approved')} disabled={!!busy}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-green-500/30 text-green-400 hover:bg-green-500/10 disabled:opacity-50">
-                    <CheckCircle size={13} /> {tx("Aprobar")}
-                  </button>
-                  <button onClick={() => resolve(s, 'rejected')} disabled={!!busy}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-xogun-red/30 text-xogun-red hover:bg-xogun-red/10 disabled:opacity-50">
-                    <XCircle size={13} /> {tx("Rexeitar")}
-                  </button>
-                </div>
+                {rejecting === s.id ? (
+                  <div className="space-y-1.5 pt-0.5">
+                    <label htmlFor={`reject-${s.id}`} className="text-xogun-muted">{tx("Por que? (opcional; verao quen a mandou)")}</label>
+                    <input id={`reject-${s.id}`} className="input text-xs py-1.5" value={reason} maxLength={300} autoFocus
+                      enterKeyHint="send" placeholder={tx("Ex.: O ano correcto é o da primeira edición")}
+                      onChange={e => setReason(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); resolve(s, 'rejected', reason) } }} />
+                    <div className="flex gap-2">
+                      <button onClick={() => resolve(s, 'rejected', reason)} disabled={!!busy}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-xogun-red/30 text-xogun-red hover:bg-xogun-red/10 disabled:opacity-50">
+                        <XCircle size={13} /> {tx("Rexeitar")}
+                      </button>
+                      <button onClick={() => { setRejecting(null); setReason('') }} disabled={!!busy} className="px-3 py-1.5 rounded-lg text-xogun-muted hover:text-xogun-text">
+                        {tx("Cancelar")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 pt-0.5">
+                    <button onClick={() => resolve(s, 'approved')} disabled={!!busy}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-green-500/30 text-green-400 hover:bg-green-500/10 disabled:opacity-50">
+                      <CheckCircle size={13} /> {tx("Aprobar")}
+                    </button>
+                    <button onClick={() => { setRejecting(s.id); setReason('') }} disabled={!!busy}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-xogun-red/30 text-xogun-red hover:bg-xogun-red/10 disabled:opacity-50">
+                      <XCircle size={13} /> {tx("Rexeitar")}
+                    </button>
+                  </div>
+                )}
               </div>
             )
           })}

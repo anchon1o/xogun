@@ -7,6 +7,7 @@ import { useFriendships } from '../hooks/useFriendships'
 import { useAppConfig } from '../contexts/AppConfigContext'
 import { UserAvatar } from '../hooks/useAvatars'
 import MyFeedbackPanel from '../components/shared/MyFeedbackPanel'
+import MySuggestions from '../components/collection/MySuggestions'
 import { Save, Users, BookOpen, Swords } from 'lucide-react'
 import { useToast } from '../contexts/ToastContext'
 import { tx } from '../i18n'
@@ -203,6 +204,8 @@ export default function ProfilePage() {
       </button>
 
       {/* Fallos e propostas enviados polo usuario */}
+      <MySuggestions userId={user?.id} />
+
       <div className="card">
         <MyFeedbackPanel />
       </div>

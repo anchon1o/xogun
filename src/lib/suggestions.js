@@ -4,6 +4,7 @@ import { supabase } from './supabase'
 import { notifyUser } from '../hooks/useNotifications'
 import { logActivity } from '../hooks/useActivityLog'
 import { tx } from '../i18n'
+import { GAME_LIST_COLUMNS } from '../hooks/useGames'
 
 export const SUGGESTIONS_EVENT = 'xogun:suggestions-changed'
 
@@ -59,10 +60,22 @@ export async function fetchGameSuggestions(gameId) {
   return { data: data || [], error }
 }
 
+// Plan 45.1: as miñas suxestións (calquera estado), as máis novas primeiro, co xogo para abrir a ficha
+export async function fetchMySuggestions(userId, limit = 100) {
+  const { data, error } = await supabase
+    .from('game_edit_suggestions')
+    .select(`id, game_id, field, new_value, note, status, review_note, created_at, reviewed_at, games(${GAME_LIST_COLUMNS})`)
+    .eq('suggested_by', userId)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return { data: data || [], error }
+}
+
 // Aprobar ('approved') ou rexeitar ('rejected'). Ao aprobar, primeiro cámbiase o xogo:
 // se falla, a suxestión queda pendente. `notify: false` non avisa a quen a fixo (para avisar unha
 // soa vez ao aprobar varias con `notifySuggestionAuthor`). Devolve { error }.
-export async function resolveSuggestion(suggestion, status, reviewerId, { gameName, notify = true } = {}) {
+// `reviewNote` (opcional, ao rexeitar): por que; vese en Perfil → «Os meus cambios ás fichas».
+export async function resolveSuggestion(suggestion, status, reviewerId, { gameName, notify = true, reviewNote } = {}) {
   const { id, game_id: gameId, field, new_value: newValue, suggested_by: author } = suggestion
   const name = gameName || suggestion.games?.name || tx("xogo")
   if (status === 'approved') {
@@ -71,7 +84,10 @@ export async function resolveSuggestion(suggestion, status, reviewerId, { gameNa
     if (!data?.length) return { error: new Error('no row') }
   }
   const { data, error } = await supabase.from('game_edit_suggestions')
-    .update({ status, reviewed_by: reviewerId, reviewed_at: new Date().toISOString() })
+    .update({
+      status, reviewed_by: reviewerId, reviewed_at: new Date().toISOString(),
+      ...(reviewNote?.trim() ? { review_note: reviewNote.trim().slice(0, 300) } : {}),
+    })
     .eq('id', id).select('id')
   if (error) return { error }
   if (!data?.length) return { error: new Error('no row') }
@@ -80,18 +96,24 @@ export async function resolveSuggestion(suggestion, status, reviewerId, { gameNa
     targetType: 'suggestion',
     targetName: `${name} · ${field}`,
   })
-  if (notify) notifySuggestionAuthor(author, status, name, reviewerId)
+  if (notify) notifySuggestionAuthor(author, status, name, reviewerId, gameId, reviewNote)
   announceSuggestions()
   return { error: null }
 }
 
-export function notifySuggestionAuthor(author, status, name, reviewerId) {
+// Plan 45.2: o aviso abre a ficha do xogo (/catalogo?xogo=<id>)
+export function gameLink(gameId) {
+  return gameId ? `/catalogo?xogo=${gameId}` : '/catalogo'
+}
+
+export function notifySuggestionAuthor(author, status, name, reviewerId, gameId, reviewNote) {
   if (!author || author === reviewerId) return
+  const why = reviewNote?.trim() ? ` · ${reviewNote.trim().slice(0, 120)}` : ''
   notifyUser(author, {
     type: 'suggestion_approved',
     title: status === 'approved' ? tx("Suxestión aprobada") : tx("Suxestión rexeitada"),
-    body: status === 'approved' ? tx("A túa suxestión para \"{0}\" foi aprobada", name) : tx("A túa suxestión para \"{0}\" foi rexeitada", name),
-    link: '/catalogo',
+    body: status === 'approved' ? tx("A túa suxestión para \"{0}\" foi aprobada", name) : tx("A túa suxestión para \"{0}\" foi rexeitada", name) + why,
+    link: gameLink(gameId),
   })
 }
 
@@ -108,7 +130,7 @@ export async function approveGame(game, reviewerId) {
       type: 'game_approved',
       title: tx("Xogo aprobado"),
       body: tx("\"{0}\" xa está dispoñible no catálogo", game.name),
-      link: '/catalogo',
+      link: gameLink(game.id),
     })
   }
   announceSuggestions()
