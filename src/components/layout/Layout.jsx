@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, Suspense } from 'react'
 import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAppConfig } from '../../contexts/AppConfigContext'
-import { Library, Wrench, Shield, LogOut, LogIn, Swords, Sparkles, User, UsersRound, TrendingUp, Layers, Calendar as CalendarIcon, Menu, X, ChevronDown } from 'lucide-react'
+import { Library, Wrench, Shield, LogOut, LogIn, Swords, Sparkles, User, UsersRound, TrendingUp, Layers, Calendar as CalendarIcon, Menu, X, ChevronDown, Search } from 'lucide-react'
 import MusicPlayer from '../shared/MusicPlayer'
 import { UserAvatar } from '../../hooks/useAvatars'
 import Logo from '../shared/Logo'
@@ -13,7 +13,10 @@ import PendingMatchesSync from './PendingMatchesSync'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import LangSelector from '../shared/LangSelector'
 import { tx } from '../../i18n'
-import { PageLoading } from '../../lib/lazyPage.jsx'
+import lazyPage, { PageLoading } from '../../lib/lazyPage.jsx'
+
+// Plan 47.1: a busca global descárgase ao abrila
+const GlobalSearch = lazyPage(() => import('./GlobalSearch'))
 
 export default function Layout() {
   const { user, profile, signOut } = useAuth()
@@ -22,6 +25,22 @@ export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  // Tecla «/» (teclado de tablet/ordenador) abre a busca, se non se está escribindo
+  useEffect(() => {
+    if (!user) return
+    const onKey = e => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const el = document.activeElement
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      if (document.querySelector('[aria-modal="true"], .modal-backdrop')) return
+      e.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [user])
 
   // O menú de usuario péchase ao tocar fóra del ou con Escape
   // (antes quedaba aberto por riba da páxina ata volver tocar o avatar)
@@ -80,6 +99,12 @@ export default function Layout() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            {user && (
+              <button type="button" onClick={() => setSearchOpen(true)} aria-label={tx("Buscar en Xōgun")} title={tx("Buscar (/)")}
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-accent transition-colors">
+                <Search size={18} />
+              </button>
+            )}
             <LangSelector />
             {user && profile?.notifications_enabled !== false && (
               <NotificationBell userId={user.id} />
@@ -167,6 +192,10 @@ export default function Layout() {
       </main>
 
       {user && <MusicPlayer />}
+
+      {searchOpen && (
+        <Suspense fallback={null}><GlobalSearch onClose={() => setSearchOpen(false)} /></Suspense>
+      )}
 
       {/* Barra inferior no móbil: as catro seccións principais a man do polgar */}
       {user && (

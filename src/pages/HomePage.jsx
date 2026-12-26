@@ -21,6 +21,7 @@ import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
 import NewInCircle from '../components/groups/NewInCircle'
 import AdminReview from '../components/admin/AdminReview'
+import RecentGames from '../components/collection/RecentGames'
 
 const MAX_LOANS = 3 // prestados á vista no Inicio; o resto con «Ver todos»
 
@@ -98,6 +99,8 @@ function Dashboard({ user, username, isAdmin }) {
           </Link>
         ))}
       </div>
+
+      <RecentGames onOpen={setDetail} />
 
       {loaned.length > 0 && (
         <section className="card p-4">

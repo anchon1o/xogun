@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { rememberRecentGame } from '../../lib/recentGames'
 import { sizeLabel, sleeveName, sleeveLabel } from '../../lib/sleeves'
 import { Link, useNavigate } from 'react-router-dom'
 import { X, ChevronLeft, ChevronRight, Users, Clock, Star, Edit2, Gauge, Baby, ThumbsUp, Globe, Link as LinkIcon, Palette, Trophy, CalendarDays, Timer, Medal, Repeat } from 'lucide-react'
@@ -110,6 +111,8 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
     return () => { document.body.style.overflow = prev }
   }, [])
   useEscapeKey(() => onClose?.())
+  // Plan 47.2: lembrar a ficha para os atallos «Vistos hai pouco»
+  useEffect(() => { rememberRecentGame(listGame) }, [listGame?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!game) return null
 

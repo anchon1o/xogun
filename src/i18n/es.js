@@ -2057,4 +2057,18 @@ export default {
   "+1 aviso parecido": "+1 aviso parecido",
   "+{0} avisos parecidos": "+{0} avisos parecidos",
   "Eliminar estes {0} avisos": "Eliminar estos {0} avisos",
+  // Plan 47: busca global e vistos hai pouco
+  "As miñas partidas": "Mis partidas",
+  "Buscar (/)": "Buscar (/)",
+  "Buscar en Xōgun": "Buscar en Xōgun",
+  "Catálogo de xogos": "Catálogo de juegos",
+  "Ir a": "Ir a",
+  "Non hai nada con «{0}»": "No hay nada con «{0}»",
+  "Páxinas": "Páginas",
+  "Ver todas en Partidas (+{0})": "Ver todas en Partidas (+{0})",
+  "Vistos hai pouco": "Vistos hace poco",
+  "Xogos, persoas, grupos, partidas…": "Juegos, personas, grupos, partidas…",
+  "e 1 máis: escribe algo máis do nome": "y 1 más: escribe algo más del nombre",
+  "e {0} máis: escribe algo máis do nome": "y {0} más: escribe algo más del nombre",
+  "{0}–{1} xog.": "{0}–{1} jug.",
 }
