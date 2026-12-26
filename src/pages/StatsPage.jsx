@@ -11,6 +11,7 @@ import CollectionStats from '../components/collection/CollectionStats'
 import GuidelessPlayed from '../components/collection/GuidelessPlayed'
 import GameDetail from '../components/collection/GameDetail'
 import Rivals from '../components/matches/Rivals'
+import YearInGames from '../components/matches/YearInGames'
 
 // Nome curto do mes no idioma da app («xan», «ene»…); o ano só se cambia respecto do actual
 function monthLabel(month) {
@@ -77,6 +78,9 @@ export default function StatsPage() {
         <StatCard icon={<Flame size={15} />} label={tx("Racha actual")} value={stats.winStreak}
           sub={stats.longestWinStreak > stats.winStreak ? tx("Máx.: {0}", stats.longestWinStreak) : null} />
       </div>
+
+      {/* Plan 49.1: o teu ano en xogos */}
+      <YearInGames matches={matches} collection={collection} userId={user?.id} userName={userName} onOpen={setDetail} />
 
       {/* Plan 23.1: a colección en números */}
       <CollectionStats collection={collection} onOpen={setDetail} />
