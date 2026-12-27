@@ -11,6 +11,7 @@ import { useRatingStats } from '../hooks/useGameRating'
 import { useCatalogMeta } from '../hooks/useCatalogMeta'
 import { fetchPlayWishes } from '../hooks/usePlayWishes'
 import { sendProposal } from '../hooks/useGroupProposals'
+import { nextDays, fetchAvailability, summarizeDays, bestDays, dayLong } from '../lib/availability'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import useEscapeKey from '../hooks/useEscapeKey'
@@ -172,6 +173,36 @@ function GameRow({ item, selected, onToggle, onOpen, extra, tagInfo, activeTags,
   )
 }
 
+// Plan 55.2: días nos que pode máis xente do grupo (group_availability), para escoller cun toque
+function BestDaysHint({ group, value, onPick }) {
+  const [best, setBest] = useState(null)
+  useEffect(() => {
+    let cancel = false
+    setBest(null)
+    if (!group) return
+    const days = nextDays()
+    fetchAvailability(group.id, days).then(res => {
+      if (cancel || !res.available) return
+      setBest(bestDays(summarizeDays(res.rows, days, group.members.map(m => m.id))))
+    })
+    return () => { cancel = true }
+  }, [group?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!best?.length) return null
+  return (
+    <div className="mt-2 space-y-1">
+      <p className="text-xs text-xogun-muted">{tx("Días nos que pode máis xente («Cando quedamos?»):")}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {best.map(s => (
+          <button type="button" key={s.day} onClick={() => onPick(value === s.day ? '' : s.day)} aria-pressed={value === s.day}
+            className={`px-2.5 py-1 rounded-lg border text-xs ${value === s.day ? 'border-xogun-accent bg-xogun-accent/15 text-xogun-text' : 'border-xogun-border text-xogun-muted'}`}>
+            <span className="first-letter:uppercase inline-block">{dayLong(s.day)}</span> · {s.yes.length === group.members.length ? tx("todos") : `${s.yes.length}/${group.members.length}`}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // Mandar os xogos escollidos a un grupo para que voten (táboa group_proposals, sql/cousas-15)
 function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose, onSend }) {
   const [groupId, setGroupId] = useState(defaultGroupId || groups[0]?.id)
@@ -210,6 +241,7 @@ function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose
           <div>
             <label className="label" htmlFor="prop-day">{tx("Día da quedada (opcional)")}</label>
             <input id="prop-day" className="input" type="date" value={playOn} onChange={e => setPlayOn(e.target.value)} />
+            <BestDaysHint group={group} value={playOn} onPick={setPlayOn} />
           </div>
           <div>
             <p className="label">{items.length === 1 ? tx("1 xogo") : tx("{0} xogos", items.length)}</p>

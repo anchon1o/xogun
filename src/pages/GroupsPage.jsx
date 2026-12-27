@@ -19,6 +19,7 @@ import GroupSessionHistory from '../components/groups/GroupSessionHistory'
 import GroupUnplayed from '../components/groups/GroupUnplayed'
 import GroupYear from '../components/groups/GroupYear'
 import GroupChallenge from '../components/groups/GroupChallenge'
+import GroupAvailability from '../components/groups/GroupAvailability'
 import { tx } from '../i18n'
 import { shareOrCopy, canNativeShare } from '../lib/share'
 import SearchInput from '../components/shared/SearchInput'
@@ -207,6 +208,9 @@ function GroupDetail({ group, userId, actions }) {
           }} className="btn-ghost text-xs flex items-center gap-1.5"><RefreshCw size={13} /> {tx("Novo código")}</button>
         )}
       </div>
+
+      {/* Plan 55.1: días que pode cada un */}
+      <GroupAvailability group={group} userId={userId} />
 
       {/* Propostas de «Que xogamos?» e votos */}
       <GroupProposals group={group} userId={userId} highlightId={params.get('proposta')} onOpenGame={setDetail} />
