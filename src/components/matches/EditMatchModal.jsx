@@ -10,6 +10,7 @@ import { ExpansionPicker } from './MatchExpansions'
 import { useAuth } from '../../contexts/AuthContext'
 import { fetchLinkablePeople, nameIndex } from '../../lib/linkPlayers'
 import { isDefaultPlayerName } from '../../lib/frequentPlayers'
+import { queueMatchNotify } from '../../lib/matchNotify'
 
 // Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
 // gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
@@ -121,6 +122,9 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
     setSaving(false)
     if (error) { toast.error(tx("Non se puido gardar a partida — téntao de novo")); return }
     toast.success(tx("Partida actualizada"))
+    // 54.1: aviso ás contas que se acaban de ligar
+    const newly = scored.filter(p => p.linkable && p.account && p.account !== p.origAccount).map(p => p.account)
+    if (newly.length) queueMatchNotify(user?.id, match.id, newly, gameName)
     if (expLost) toast.error(tx("As expansións non se puideron gardar coa partida"))
     onSaved?.()
     onClose()

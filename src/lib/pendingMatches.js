@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { linkPlayersToAccounts } from './linkPlayers'
+import { queueMatchNotify } from './matchNotify'
 
 // Partidas do Marcador gardadas sen rede (17.1).
 // Cola en localStorage (`xogun.pendingMatches`), por usuario. Cada entrada leva a fila de
@@ -93,15 +94,25 @@ async function upsertPlayersByName(matchId, players) {
 // Os xogadores lígaos ás contas polo nome (`linkPlayersToAccounts`, 53.1).
 // Devolve { id, error, playersPending } — `playersPending`: a partida xa existe pero faltan os xogadores.
 const OPTIONAL_COLS = ['photo_url', 'expansion_ids']
-export async function saveFinishedMatch(userId, { row, players: rawPlayers, matchId }) {
+export async function saveFinishedMatch(userId, entry) {
+  const res = await saveFinishedMatchRaw(userId, entry)
+  // 54.1: aviso na campá ás contas ligadas (non se espera por el)
+  if (res.id && !res.error && res.linkedIds?.length) {
+    try { queueMatchNotify(userId, res.id, res.linkedIds, entry.row?.game_name) } catch { /* nada */ }
+  }
+  return res
+}
+
+async function saveFinishedMatchRaw(userId, { row, players: rawPlayers, matchId }) {
   // 53.1: os nomes da miña xente (e o meu) gárdanse tamén coa súa conta
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
   const players = offline ? rawPlayers : await linkPlayersToAccounts(userId, rawPlayers)
+  const linkedIds = (players || []).map(p => p.user_id).filter(id => id && id !== userId)
   const withoutOptional = r => { const rest = { ...r }; for (const c of OPTIONAL_COLS) delete rest[c]; return rest }
   const optional = Object.fromEntries(OPTIONAL_COLS.filter(c => row[c] != null && !(Array.isArray(row[c]) && !row[c].length)).map(c => [c, row[c]]))
   const hasOptional = Object.keys(optional).length > 0
   let lost = false
-  const flags = () => ({ photoLost: lost && !!optional.photo_url, expansionsLost: lost && !!optional.expansion_ids })
+  const flags = () => ({ linkedIds, photoLost: lost && !!optional.photo_url, expansionsLost: lost && !!optional.expansion_ids })
   if (matchId) {
     const closing = withoutOptional({ ...row })
     delete closing.id

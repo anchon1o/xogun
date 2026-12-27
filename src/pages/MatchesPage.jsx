@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useMatches } from '../hooks/useMatches'
 import { exportMatchesToCSV, csvFilename } from '../lib/exportMatches'
 import { scrollBehavior } from '../lib/motion'
-import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices, LineChart, RotateCcw } from 'lucide-react'
+import { Plus, Calendar, Clock, Trophy, Users, Download, Pencil, StickyNote, X, Dices, LineChart, RotateCcw, UserX } from 'lucide-react'
 import ScoreChart from '../components/matches/ScoreChart'
 import { roundsFromMatchPlayers, hasRoundHistory } from '../lib/scoreRounds'
 import EditMatchModal from '../components/matches/EditMatchModal'
@@ -24,6 +24,8 @@ import { useGameSession } from '../contexts/GameSessionContext'
 import { confirmDialog } from '../components/shared/ConfirmHost'
 import { useToast } from '../contexts/ToastContext'
 import { tx, locale } from '../i18n'
+import { unlinkMeFromMatch, matchLink } from '../lib/matchNotify'
+import { notifyUser } from '../hooks/useNotifications'
 
 // Claves para os filtros: o xogo polo seu id (ou o nome se non está no catálogo)
 // e a persoa polo nome amosado (igual ca nas estatísticas da ficha).
@@ -33,7 +35,7 @@ const playerName = p => p.profiles?.display_name || p.guest_name || tx("Convidad
 const personKey = p => playerName(p).trim().toLowerCase()
 
 export default function MatchesPage() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const navigate = useNavigate()
   const { matches, loading, refetch } = useMatches(user?.id)
   const [activeTab, setActiveTab] = useState('finished')
@@ -151,6 +153,31 @@ export default function MatchesPage() {
       .sort((a, b) => b.wins - a.wins || a.played - b.played)
     return { total: done.length, minutes, top, ranking }
   }, [filtered])
+
+  // 54.2: «Non era eu» — desligarme dunha partida que gardou outra persoa
+  const [unlinking, setUnlinking] = useState(null)
+  async function notMe(m) {
+    const ok = await confirmDialog(
+      tx("Quitarte da partida de {0}? O teu nome queda como convidado e a partida xa non contará nas túas partidas nin estatísticas.", gameLabel(m)),
+      { confirmLabel: tx("Non era eu"), cancelLabel: tx("Cancelar") })
+    if (!ok) return
+    setUnlinking(m.id)
+    const res = await unlinkMeFromMatch(m.id)
+    setUnlinking(null)
+    if (!res.ok) {
+      toast.error(res.missing ? tx("Isto aínda non está dispoñible") : tx("Non se puido quitar — téntao de novo"))
+      return
+    }
+    toast.success(tx("Xa non estás nesta partida"))
+    const myName = profile?.display_name || user?.email?.replace('@xogun.app', '') || tx("Alguén")
+    notifyUser(m.created_by, {
+      type: 'match_unlinked',
+      title: tx("{0} di que non estaba na partida de {1}", myName, gameLabel(m)),
+      body: tx("Quedou como convidado. Se te equivocaches de persoa, lígaa noutra conta en Editar partida."),
+      link: matchLink(m.id),
+    }).catch(() => {})
+    refetch()
+  }
 
   async function openGame(m) {
     if (!m.game_id) return
@@ -411,6 +438,14 @@ export default function MatchesPage() {
                     title={tx("Xogar outra vez")}
                     className="w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-accent">
                     <RotateCcw size={14} />
+                  </button>
+                )}
+                {match.status === 'finished' && match.created_by !== user?.id
+                  && (match.match_players || []).some(p => p.user_id === user?.id) && (
+                  <button onClick={() => notMe(match)} disabled={unlinking === match.id}
+                    aria-label={tx("Non era eu: quitarme da partida")} title={tx("Non era eu")}
+                    className="w-9 h-9 -mr-2 flex items-center justify-center rounded-lg text-xogun-muted hover:text-xogun-red disabled:opacity-40">
+                    <UserX size={14} />
                   </button>
                 )}
                 {match.created_by === user?.id && (

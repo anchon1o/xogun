@@ -26,6 +26,8 @@ const TYPE_EMOJI = {
   loan_return: '📦',
   loan_declined: '📦',
   feedback_update: '💬',
+  match_linked: '🏆',
+  match_unlinked: '🙅',
 }
 
 function timeAgo(dateStr) {
