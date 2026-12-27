@@ -30,12 +30,23 @@ export function AuthProvider({ children }) {
     await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', userId)
   }
 
+  // Conta única de Cagando (as contas de Xōgun seguen valendo; as unidas entran na súa de sempre)
+  async function enterWithTokens({ access_token, refresh_token }) {
+    const { data, error } = await supabase.auth.setSession({ access_token, refresh_token })
+    if (error) return { error }
+    return checkActive(data.user.id)
+  }
+
   async function signIn(username, password) {
     const email = username.trim().toLowerCase() + '@xogun.app'
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { error }
-    // Só entran usuarios con perfil de Xōgun activo
-    const { data: prof } = await supabase.from('profiles').select('is_active').eq('id', data.user.id).single()
+    return checkActive(data.user.id)
+  }
+
+  // Só entran usuarios con perfil de Xōgun activo
+  async function checkActive(id) {
+    const { data: prof } = await supabase.from('profiles').select('is_active').eq('id', id).single()
     if (!prof || prof.is_active === false) {
       await supabase.auth.signOut()
       return { error: { message: 'inactive', xogun: tx("Esta conta está desactivada. Fala co administrador.") } }
@@ -53,7 +64,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signOut, updateProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, signIn, enterWithTokens, signOut, updateProfile }}>
       {children}
     </AuthContext.Provider>
   )

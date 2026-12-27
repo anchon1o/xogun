@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import Logo from '../components/shared/Logo'
 import { tx } from '../i18n'
+import { cagandoLib } from '../lib/cagando'
 
 // Sen rede o erro de Supabase non é «contrasinal incorrecto»: dicilo claro.
 function loginMessage(error) {
@@ -22,8 +23,28 @@ export default function LoginPage() {
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [showPass, setShowPass] = useState(false)
-  const { signIn } = useAuth()
+  const { signIn, enterWithTokens } = useAuth()
   const navigate = useNavigate()
+  const back = useRef(false)
+
+  // Volta da páxina de conta de Cagando: cambia o código dun só uso pola sesión
+  useEffect(() => {
+    if (back.current || !window.location.hash.includes('cag_codigo=')) return
+    back.current = true
+    setLoading(true)
+    const fail = msg => { setError(msg || tx("Non puidemos entrar con Cagando. Próbao outra vez.")); setLoading(false) }
+    cagandoLib().then(C => C.volta('xogun', async r => {
+      if (!r?.access_token) return fail()
+      const { error } = await enterWithTokens(r)
+      if (error) fail(error.xogun)
+      else navigate('/')
+    })).catch(() => fail())
+  }, [])
+
+  function handleCagando() {
+    setError('')
+    cagandoLib().then(C => C.entrar('xogun')).catch(() => setError(tx("Non hai conexión. Comproba a rede e volve tentalo.")))
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -69,10 +90,13 @@ export default function LoginPage() {
             <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
               {loading ? tx("Entrando...") : tx("Entrar")}
             </button>
+            <button type="button" onClick={handleCagando} disabled={loading} className="btn-secondary w-full disabled:opacity-50">
+              {tx("Entrar con Cagando")}
+            </button>
           </form>
         </div>
         <p className="text-center text-xogun-muted text-xs mt-4">
-          {tx("Non tes conta? Fala co administrador da aplicación.")}
+          {tx("Non tes conta? Entra co teu carné de Cagando.")}
         </p>
         <div className="text-center mt-2">
           <Link to="/" className="text-xogun-muted text-xs hover:text-xogun-accent transition-colors">
