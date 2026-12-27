@@ -27,6 +27,7 @@ import { HouseRulesBanner, MatchHouseRulesPicker, composeMatchNotes } from '../c
 import { hasRoundHistory, roundLeaders } from '../../lib/scoreRounds'
 import { useToolPresets } from '../../hooks/useToolPresets'
 import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
+import { announceMatchSaved } from '../../lib/frequentPlayers'
 import { saveFinishedMatch, bumpTimesPlayed, queueMatch, isNetworkError, newMatchId, getPendingMatches, PENDING_EVENT } from '../../lib/pendingMatches'
 
 const COLORS = ['#c8a96e','#6e8dc8','#6ec87e','#c86e6e','#c86ec8','#6ec8c8','#c8b46e','#8e6ec8']
@@ -111,6 +112,7 @@ function FinishMatchModal({ totals, sorted, gameId, gameName, matchId, startedAt
       return
     }
     const bumped = await bumpTimesPlayed(user?.id, gameId)
+    announceMatchSaved(gameId || null)
     setSaving(false)
     toast.success(bumped ? tx("Partida gardada · +1 xogada na túa colección") : tx("Partida gardada"))
     if (res.photoLost) toast.error(tx("A foto non se puido gardar coa partida"))

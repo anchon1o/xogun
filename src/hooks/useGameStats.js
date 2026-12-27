@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { MATCHES_EVENT } from '../lib/frequentPlayers'
 
 // Puntos totais dun xogador nunha partida (rondas + seccións da plantilla)
 function totalScore(score) {
@@ -14,6 +15,14 @@ function totalScore(score) {
 export function useGameStats(gameId) {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
+  // Partida nova apuntada desde a ficha (52.1): volver calcular
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    if (!gameId) return
+    const onSaved = e => { if (!e.detail?.gameId || e.detail.gameId === gameId) setVersion(v => v + 1) }
+    window.addEventListener(MATCHES_EVENT, onSaved)
+    return () => window.removeEventListener(MATCHES_EVENT, onSaved)
+  }, [gameId])
 
   useEffect(() => {
     let cancel = false
@@ -124,7 +133,7 @@ export function useGameStats(gameId) {
         setLoading(false)
       })
     return () => { cancel = true }
-  }, [gameId])
+  }, [gameId, version])
 
   return { stats, loading }
 }

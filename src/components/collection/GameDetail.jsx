@@ -9,6 +9,7 @@ import { useGameRating } from '../../hooks/useGameRating'
 import { useGameOwners } from '../../hooks/useGameOwners'
 import { useGameStats } from '../../hooks/useGameStats'
 import LastTimePlayed, { findMyLastPlay } from '../matches/LastTimePlayed'
+import QuickLogMatch from '../matches/QuickLogMatch'
 import WhoCanExplain from './WhoCanExplain'
 import { hasExplainer } from './explainer'
 import { hasVideo } from '../../lib/missingGuides'
@@ -346,6 +347,12 @@ function GameDetailView({ game: listGame, onClose, onEdit, canEdit, onOpenGame }
       )}
       {user && stats?.plays && (
         <LastTimePlayed plays={stats.plays} userId={user.id} myName={profile?.display_name} gameId={game.id} onClose={onClose} />
+      )}
+      {/* Plan 52.1: apuntar unha partida xa rematada sen pasar polo Marcador */}
+      {user && (
+        <QuickLogMatch game={game} userId={user.id} onClose={onClose}
+          myName={profile?.display_name || profile?.email?.replace('@xogun.app', '')}
+          avgDuration={stats?.avgDuration} />
       )}
       {user && (
         <WhoCanExplain gameId={game.id} userId={user.id} onClose={onClose}

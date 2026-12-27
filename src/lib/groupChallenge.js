@@ -138,6 +138,7 @@ export function challengeHint(type) {
 // (cache en memoria 2 min para non pedilas dúas veces na mesma páxina).
 const CACHE_MS = 2 * 60 * 1000
 let cache = null
+export function forgetVisibleFinished() { cache = null }
 export function fetchVisibleFinished() {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.promise
   const promise = supabase.from('matches')

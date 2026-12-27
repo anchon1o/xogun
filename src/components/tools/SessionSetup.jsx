@@ -7,6 +7,7 @@ import { tx } from '../../i18n'
 import SearchInput from '../shared/SearchInput'
 import { useAuth } from '../../contexts/AuthContext'
 import { scoreTemplatesOf, pickTemplate, rememberTemplate } from '../../lib/scoreTemplatePick'
+import { useFrequentPlayers } from '../../lib/frequentPlayers'
 
 export default function SessionSetup({ onDone, onSkip }) {
   const { startSession } = useGameSession()
@@ -24,8 +25,23 @@ export default function SessionSetup({ onDone, onSkip }) {
     found.sort((a, b) => (normalizeText(b.name).startsWith(q) ? 1 : 0) - (normalizeText(a.name).startsWith(q) ? 1 : 0))
     return found.slice(0, 6)
   }, [games, search])
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { presets, loading: presetsLoading } = useToolPresets(selectedGame?.id, user?.id)
+
+  // Plan 52.2: ti e as persoas coas que máis xogas (primeiro as que xogaron este xogo), cun toque
+  const myName = (profile?.display_name || profile?.email?.replace('@xogun.app', '') || '').trim()
+  const frequent = useFrequentPlayers(user?.id, myName, selectedGame?.id || null, 12)
+  const quickPlayers = useMemo(() => {
+    const taken = new Set(names.map(n => n.trim().toLowerCase()).filter(Boolean))
+    const list = [...(myName ? [{ key: '__me', name: myName, me: true }] : []), ...frequent]
+    return list.filter(p => !taken.has(p.name.toLowerCase())).slice(0, 8)
+  }, [names, frequent, myName])
+  function quickAdd(name) {
+    setNames(n => {
+      const i = n.findIndex(x => !x.trim())
+      return i >= 0 ? n.map((x, j) => (j === i ? name : x)) : [...n, name]
+    })
+  }
 
   const scoreTemplates = useMemo(() => scoreTemplatesOf(presets), [presets])
   // Plantilla suxerida (25.1): a última usada con este xogo ou a primeira aprobada
@@ -151,6 +167,20 @@ export default function SessionSetup({ onDone, onSkip }) {
         <button onClick={addSlot} className="btn-ghost flex items-center gap-1 text-xs mt-2">
           <Plus size={12} /> {tx("Engadir xogador")}
         </button>
+        {quickPlayers.length > 0 && (
+          <div className="mt-3">
+            <p className="text-[11px] text-xogun-muted mb-1.5">{tx("Engadir cun toque:")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {quickPlayers.map(p => (
+                <button key={p.key} onClick={() => quickAdd(p.name)}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-xogun-border text-xs text-xogun-muted hover:border-xogun-accent hover:text-xogun-text">
+                  <Plus size={11} aria-hidden="true" /> {p.name}{p.me && <span className="opacity-70"> ({tx("ti")})</span>}
+                  {p.withGame > 0 && <span className="text-[10px] text-xogun-accent" title={tx("Xogou este xogo")}>· {p.withGame}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex gap-2">
