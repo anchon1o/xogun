@@ -2179,4 +2179,9 @@ export default {
   "Engadir cun toque:": "Añadir con un toque:",
   "Engade polo menos un xogador": "Añade al menos un jugador",
   "Eu": "Yo",
+  "Conta": "Cuenta",
+  "Conta de {0}": "Cuenta de {0}",
+  "Sen conta (convidado)": "Sin cuenta (invitado)",
+  "{0} (ti)": "{0} (tú)",
+  "Ligar": "Vincular",
 }

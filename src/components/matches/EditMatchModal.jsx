@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { X, Trophy, Trash2, Save } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useToast } from '../../contexts/ToastContext'
@@ -7,9 +7,14 @@ import { tx } from '../../i18n'
 import useEscapeKey from '../../hooks/useEscapeKey'
 import { MatchPhotoPicker } from './MatchPhoto'
 import { ExpansionPicker } from './MatchExpansions'
+import { useAuth } from '../../contexts/AuthContext'
+import { fetchLinkablePeople, nameIndex } from '../../lib/linkPlayers'
+import { isDefaultPlayerName } from '../../lib/frequentPlayers'
 
 // Editar unha partida gardada (só quen a creou, RLS): data, duración, puntos,
 // gañadores, nomes dos convidados e notas. Tamén eliminala con confirmDialog.
+// 53.2: un xogador gardado polo nome (`guest_name`) pódese ligar á conta dunha persoa
+// da miña xente (ou á miña), ou desligar; o `guest_name` consérvase.
 function toDateInput(iso) {
   if (!iso) return ''
   const d = new Date(iso)
@@ -30,6 +35,11 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
       .map(p => ({
         id: p.id,
         isGuest: !p.user_id,
+        // Ligable: ten nome gardado (Marcador, «Apuntar») ou é convidado
+        linkable: !!p.guest_name || !p.user_id,
+        guestName: p.guest_name || '',
+        account: p.user_id || '',
+        origAccount: p.user_id || '',
         name: p.profiles?.display_name || p.guest_name || '',
         total: typeof p.score?.total === 'number' ? String(p.score.total) : '',
         winner: !!p.winner,
@@ -44,6 +54,18 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
   const initialExp = Array.isArray(match.expansion_ids) ? match.expansion_ids : []
   const [expansions, setExpansions] = useState(initialExp)
   useEscapeKey(() => { if (!saving && !uploading) onClose() })
+  // Contas ás que se pode ligar (53.2): eu + a miña xente
+  const { user } = useAuth()
+  const [people, setPeople] = useState([])
+  const anyLinkable = players.some(p => p.linkable)
+  useEffect(() => {
+    if (!anyLinkable || !user?.id) return
+    let alive = true
+    fetchLinkablePeople(user.id).then(list => { if (alive) setPeople(list) }).catch(() => {})
+    return () => { alive = false }
+  }, [anyLinkable, user?.id])
+  const peopleById = useMemo(() => new Map(people.map(p => [p.id, p])), [people])
+  const byName = useMemo(() => nameIndex(people), [people])
 
   function setPlayer(id, patch) {
     setPlayers(ps => ps.map(p => p.id === id ? { ...p, ...patch } : p))
@@ -86,7 +108,12 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
           winner: p.winner,
           score: p.totalNum === null ? (() => { const { total, ...rest } = p.score; return rest })() : { ...p.score, total: p.totalNum },
         }
-        if (p.isGuest) row.guest_name = p.name
+        if (p.linkable) {
+          if (p.account !== p.origAccount) row.user_id = p.account || null
+          // Sen conta, o nome escrito; con conta, consérvase o nome gardado
+          if (!p.account) row.guest_name = p.name
+          else if (!p.guestName) row.guest_name = p.name
+        } else if (p.isGuest) row.guest_name = p.name
         const res = await supabase.from('match_players').update(row).eq('id', p.id)
         if (res.error) { error = res.error; break }
       }
@@ -141,14 +168,19 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
             <div>
               <p className="label mb-1">{tx("Xogadores e puntos")} <span className="text-xogun-muted font-normal">· {tx("toca a copa para o gañador")}</span></p>
               <div className="space-y-1.5">
-                {players.map(p => (
-                  <div key={p.id} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${p.winner ? 'border-xogun-accent/50 bg-xogun-accent/10' : 'border-xogun-border'}`}>
+                {players.map(p => {
+                  const editable = p.linkable ? !p.account : p.isGuest
+                  const shownName = p.linkable && p.account && p.account !== p.origAccount
+                    ? (peopleById.get(p.account)?.name || p.name) : p.name
+                  return (
+                  <div key={p.id} className={`px-2 py-1.5 rounded-lg border ${p.winner ? 'border-xogun-accent/50 bg-xogun-accent/10' : 'border-xogun-border'}`}>
+                  <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
-                    {p.isGuest ? (
+                    {editable ? (
                       <input className="input py-1 text-sm flex-1 min-w-0" value={p.name} aria-label={tx("Nome")}
                         onChange={e => setPlayer(p.id, { name: e.target.value })} />
                     ) : (
-                      <span className="flex-1 min-w-0 text-sm truncate">{p.name}</span>
+                      <span className="flex-1 min-w-0 text-sm truncate">{shownName}</span>
                     )}
                     <input type="text" inputMode="decimal" className="input py-1 text-sm text-center w-16 flex-shrink-0"
                       value={p.total} placeholder="—" aria-label={tx("Puntos de {0}", p.name)}
@@ -159,7 +191,13 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
                       <Trophy size={16} />
                     </button>
                   </div>
-                ))}
+                  {p.linkable && people.length > 0 && (
+                    <AccountSelect player={p} players={players} people={people} byName={byName}
+                      onChange={account => setPlayer(p.id, { account })} />
+                  )}
+                  </div>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -194,6 +232,42 @@ export default function EditMatchModal({ match, onClose, onSaved, onDeleted }) {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Selector «Conta» dun xogador (53.2). Primeiro a persoa co mesmo nome, se a hai.
+function AccountSelect({ player, players, people, byName, onChange }) {
+  const taken = new Set(players.filter(o => o.id !== player.id && o.account).map(o => o.account))
+  const sameName = !isDefaultPlayerName(player.name) ? byName.get(player.name.trim().toLowerCase()) : null
+  const options = people
+    .filter(p => !taken.has(p.id) || p.id === player.account)
+    .sort((a, b) => (b.id === sameName) - (a.id === sameName) || (b.me - a.me) || a.name.localeCompare(b.name))
+  // A conta actual pode non estar na miña xente (p. ex. xa non somos amizades)
+  const unknown = player.account && !options.some(o => o.id === player.account)
+  const suggest = !player.account && sameName && !taken.has(sameName)
+  return (
+    <div className="flex items-center gap-2 mt-1.5 pl-[18px]">
+      <label className="flex-1 min-w-0 flex items-center gap-1.5">
+        <span className="text-[11px] text-xogun-muted flex-shrink-0">{tx("Conta")}</span>
+        <select className="input py-1 text-xs flex-1 min-w-0" value={player.account}
+          aria-label={tx("Conta de {0}", player.name)}
+          onChange={e => onChange(e.target.value)}>
+          <option value="">{tx("Sen conta (convidado)")}</option>
+          {unknown && <option value={player.account}>{player.name}</option>}
+          {options.map(o => (
+            <option key={o.id} value={o.id}>
+              {o.me ? tx("{0} (ti)", o.name) : o.name}{o.id === sameName ? ' ✓' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {suggest && (
+        <button type="button" onClick={() => onChange(sameName)}
+          className="text-[11px] text-xogun-accent hover:underline flex-shrink-0 py-1">
+          {tx("Ligar")}
+        </button>
+      )}
     </div>
   )
 }

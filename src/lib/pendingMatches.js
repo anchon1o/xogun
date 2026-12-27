@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { linkPlayersToAccounts } from './linkPlayers'
 
 // Partidas do Marcador gardadas sen rede (17.1).
 // Cola en localStorage (`xogun.pendingMatches`), por usuario. Cada entrada leva a fila de
@@ -89,9 +90,13 @@ async function upsertPlayersByName(matchId, players) {
 // - se non, insírese `row` (co seu id) e os xogadores
 // Se a base non tivese `photo_url` ou `expansion_ids` (columnas opcionais), repite sen elas
 // (`photoLost`, `expansionsLost`).
+// Os xogadores lígaos ás contas polo nome (`linkPlayersToAccounts`, 53.1).
 // Devolve { id, error, playersPending } — `playersPending`: a partida xa existe pero faltan os xogadores.
 const OPTIONAL_COLS = ['photo_url', 'expansion_ids']
-export async function saveFinishedMatch(userId, { row, players, matchId }) {
+export async function saveFinishedMatch(userId, { row, players: rawPlayers, matchId }) {
+  // 53.1: os nomes da miña xente (e o meu) gárdanse tamén coa súa conta
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  const players = offline ? rawPlayers : await linkPlayersToAccounts(userId, rawPlayers)
   const withoutOptional = r => { const rest = { ...r }; for (const c of OPTIONAL_COLS) delete rest[c]; return rest }
   const optional = Object.fromEntries(OPTIONAL_COLS.filter(c => row[c] != null && !(Array.isArray(row[c]) && !row[c].length)).map(c => [c, row[c]]))
   const hasOptional = Object.keys(optional).length > 0
