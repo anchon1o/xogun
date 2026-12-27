@@ -13,6 +13,7 @@ export function sectionLabel(id) {
     case 'ler': return tx("Para ler antes da quedada")
     case 'prestamos': return tx("Préstamos entre nós")
     case 'planner': return tx("Que xogamos?")
+    case 'estanoite': return tx("Para esta noite")
     case 'cifras': return tx("Cifras")
     case 'vistos': return tx("Vistos hai pouco")
     case 'prestados': return tx("Prestados")

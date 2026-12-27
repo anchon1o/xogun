@@ -18,6 +18,7 @@ export const HOME_SECTIONS = [
   { id: 'ler' },
   { id: 'prestamos' },
   { id: 'planner' },
+  { id: 'estanoite' },
   { id: 'cifras' },
   { id: 'vistos' },
   { id: 'prestados' },

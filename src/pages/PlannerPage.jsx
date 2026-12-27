@@ -26,6 +26,7 @@ import { fetchGuideIds, hasVideo } from '../lib/missingGuides'
 import { isFullGame, fetchFullGame } from '../hooks/useGames'
 import { hasExplainer, localizeGuide } from '../components/collection/explainer'
 import lazyPage from '../lib/lazyPage'
+import { loadRecentPlans, rememberPlan, forgetRecentPlans, onRecentPlansChanged, planKey } from '../lib/plannerRecent'
 const ExplainerPlayer = lazyPage(() => import('../components/collection/ExplainerPlayer'))
 const GameForm = lazyPage(() => import('../components/collection/GameForm'))
 
@@ -288,6 +289,14 @@ export default function PlannerPage() {
   const [sessionId, setSessionId] = useState(null)
   const [bring, setBring] = useState({})       // { match_id: { game_id: [user_id] } }
   const navigate = useNavigate()
+  // Plan 51.1: últimos plans (atallos dun toque), gardados neste dispositivo
+  const [recentPlans, setRecentPlans] = useState(() => (user ? loadRecentPlans(user.id) : []))
+  const [planNames, setPlanNames] = useState({}) // nomes do plan aplicado (persoas que xa non están no círculo)
+  useEffect(() => {
+    if (!user) return
+    setRecentPlans(loadRecentPlans(user.id))
+    return onRecentPlansChanged(() => setRecentPlans(loadRecentPlans(user.id)))
+  }, [user?.id])
 
   useEffect(() => {
     if (!user) return
@@ -359,8 +368,10 @@ export default function PlannerPage() {
     // Quen vai á quedada escollida, aínda que non sexa amizade nin do grupo (Plan 18.2)
     for (const p of activeSession?.going || []) add(p.id, p.name)
     for (const p of activePast?.going || []) add(p.id, p.name)
+    // Persoas dun plan recente que xa non están no círculo (Plan 51.1)
+    for (const [id, name] of Object.entries(planNames)) add(id, name)
     return list
-  }, [friends, groups, user, profile, activeSession, activePast])
+  }, [friends, groups, user, profile, activeSession, activePast, planNames])
 
   function selectGroup(g) { setOwnerIds(new Set(g.members.map(m => m.id))) }
   const groupSelected = g => g.members.length > 0 && g.members.every(m => ownerIds.has(m.id)) && ownerIds.size === g.members.length
@@ -585,6 +596,37 @@ export default function PlannerPage() {
   }
   function selectProgram() { setSelected(new Set(program.map(it => it.game.id))) }
 
+  // Plan 51.1: cando hai xogos escollidos e o plan leva 3 s sen cambiar, apúntase como recente
+  const currentPlanKey = planKey({ people: n, mins, weight, ownerIds: [...ownerIds], tags: [...tagFilter] })
+  useEffect(() => {
+    if (!user || !selected.size || !ownerIds.size) return
+    const t = setTimeout(() => {
+      const names = {}
+      for (const id of ownerIds) { const m = members.find(x => x.id === id); if (m && !m.me) names[id] = m.name }
+      rememberPlan(user.id, { people: n, mins, weight, ownerIds: [...ownerIds], tags: [...tagFilter], names })
+    }, 3000)
+    return () => clearTimeout(t)
+  }, [selected.size > 0, currentPlanKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  function applyPlan(p) {
+    setSessionId(null)
+    setPastId(null)
+    setPlanNames(p.names || {})
+    setPeople(p.people)
+    setMins(p.mins)
+    setWeight(p.weight || 'any')
+    setOwnerIds(new Set(p.ownerIds))
+    setTagFilter(new Set(p.tags || []))
+    setSelected(new Set())
+  }
+  function planOwnersLabel(p) {
+    const g = groups.find(g => g.members.length > 0 && g.members.length === p.ownerIds.length && g.members.every(m => p.ownerIds.includes(m.id)))
+    if (g) return `${g.emoji || '👥'} ${g.name}`
+    const names = p.ownerIds.map(id => id === user?.id ? tx("ti") : (members.find(m => m.id === id)?.name || p.names?.[id] || '?'))
+    if (names.length <= 2) return names.join(tx(" e "))
+    return tx("{0}, {1} e {2} máis", names[0], names[1], names.length - 2)
+  }
+  const showRecent = recentPlans.length > 1 || (recentPlans.length === 1 && planKey(recentPlans[0]) !== currentPlanKey)
+
   const selectedItems = available.filter(it => selected.has(it.game.id))
   // Onde están os xogos escollidos que levo eu, agrupados por ubicación
   const selectedPlaces = useMemo(() => {
@@ -661,6 +703,38 @@ export default function PlannerPage() {
 
       {/* ── O plan ── */}
       <div className="card space-y-5">
+        {showRecent && (
+          <div>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="label">{tx("Como as últimas veces")}</p>
+              <button type="button" className="text-[11px] text-xogun-muted hover:text-xogun-text underline-offset-2 hover:underline py-1 px-2 -my-1 -mr-2"
+                onClick={async () => { if (await confirmDialog(tx("Esquecer os últimos plans deste móbil?"), { confirmLabel: tx("Esquecer"), cancelLabel: tx("Cancelar") })) forgetRecentPlans(user.id) }}>
+                {tx("Esquecer")}
+              </button>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {recentPlans.map(p => {
+                const on = planKey(p) === currentPlanKey && !sessionId && !pastId
+                const time = TIME_OPTIONS.find(t => t.mins === p.mins)?.label || fmtMins(p.mins)
+                const w = p.weight && p.weight !== 'any' ? WEIGHT_OPTIONS.find(x => x.id === p.weight)?.label : null
+                const tagNames = (p.tags || []).map(k => tagInfo[k]?.name).filter(Boolean)
+                return (
+                  <button key={planKey(p)} type="button" onClick={() => applyPlan(p)} aria-pressed={on}
+                    className={`flex-shrink-0 max-w-[230px] rounded-lg border px-3 py-2 text-left transition-colors ${on ? 'border-xogun-accent bg-xogun-accent/10' : 'border-xogun-border hover:border-xogun-accent/50'}`}>
+                    <span className="block text-sm truncate">
+                      {p.people === 1 ? tx("1 persoa") : tx("{0} persoas", p.people)} · {time}
+                    </span>
+                    <span className="block text-[11px] text-xogun-muted truncate">{planOwnersLabel(p)}</span>
+                    {(w || tagNames.length > 0) && (
+                      <span className="block text-[11px] text-xogun-accent truncate">{[w, ...tagNames].filter(Boolean).join(' · ')}</span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {sessions.length > 0 && (
           <div>
             <p className="label">{tx("Para unha quedada")}</p>

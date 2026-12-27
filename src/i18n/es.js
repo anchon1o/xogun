@@ -2149,4 +2149,15 @@ export default {
   "Reto do mes": "Reto del mes",
   "Retos do mes": "Retos del mes",
   "conseguido": "conseguido",
+  // Plan 51.1
+  " e ": " y ",
+  "{0}, {1} e {2} máis": "{0}, {1} y {2} más",
+  "Como as últimas veces": "Como las últimas veces",
+  "Esquecer": "Olvidar",
+  "Esquecer os últimos plans deste móbil?": "¿Olvidar los últimos planes de este móvil?",
+  // Plan 51.2
+  "Para esta noite": "Para esta noche",
+  "Un xogo da túa colección para {0} persoas en menos dunha hora.": "Un juego de tu colección para {0} personas en menos de una hora.",
+  "Ver a ficha de {0}": "Ver la ficha de {0}",
+  "{0} min": "{0} min",
 }

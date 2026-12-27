@@ -24,6 +24,7 @@ import ChallengeReminder from '../components/groups/ChallengeReminder'
 import AdminReview from '../components/admin/AdminReview'
 import RecentGames from '../components/collection/RecentGames'
 import HomeCustomize from '../components/home/HomeCustomize'
+import TonightPick from '../components/home/TonightPick'
 import { HOME_SECTIONS, useHomeLayout } from '../lib/homeLayout'
 import { useMonthMatches, newThisMonth } from '../hooks/useMonthActivity'
 
@@ -82,6 +83,7 @@ function Dashboard({ user, username, isAdmin }) {
         </span>
       </button>
     ),
+    estanoite: <TonightPick collection={collection} myName={username} onOpen={setDetail} />,
     cifras: (
       <div className="grid grid-cols-3 gap-2">
         {statLinks.map(([label, n, to, sub, subRed]) => (
