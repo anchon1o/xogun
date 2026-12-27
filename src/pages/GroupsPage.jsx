@@ -210,7 +210,7 @@ function GroupDetail({ group, userId, actions }) {
       </div>
 
       {/* Plan 55.1: días que pode cada un */}
-      <GroupAvailability group={group} userId={userId} />
+      <GroupAvailability group={group} userId={userId} focus={params.get('cando') === '1'} />
 
       {/* Propostas de «Que xogamos?» e votos */}
       <GroupProposals group={group} userId={userId} highlightId={params.get('proposta')} onOpenGame={setDetail} />

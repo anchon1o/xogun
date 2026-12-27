@@ -11,7 +11,7 @@ import { useRatingStats } from '../hooks/useGameRating'
 import { useCatalogMeta } from '../hooks/useCatalogMeta'
 import { fetchPlayWishes } from '../hooks/usePlayWishes'
 import { sendProposal } from '../hooks/useGroupProposals'
-import { nextDays, fetchAvailability, summarizeDays, bestDays, dayLong } from '../lib/availability'
+import { nextDays, fetchAvailability, summarizeDays, bestDays, dayLong, isDayKey } from '../lib/availability'
 import ImagePreview from '../components/shared/ImagePreview'
 import GameDetail from '../components/collection/GameDetail'
 import useEscapeKey from '../hooks/useEscapeKey'
@@ -204,10 +204,10 @@ function BestDaysHint({ group, value, onPick }) {
 }
 
 // Mandar os xogos escollidos a un grupo para que voten (táboa group_proposals, sql/cousas-15)
-function SendToGroupModal({ groups, defaultGroupId, defaultTitle, items, onClose, onSend }) {
+function SendToGroupModal({ groups, defaultGroupId, defaultTitle, defaultPlayOn = '', items, onClose, onSend }) {
   const [groupId, setGroupId] = useState(defaultGroupId || groups[0]?.id)
   const [title, setTitle] = useState(defaultTitle)
-  const [playOn, setPlayOn] = useState('')
+  const [playOn, setPlayOn] = useState(defaultPlayOn)
   const [busy, setBusy] = useState(false)
   useEscapeKey(() => { if (!busy) onClose() })
   const group = groups.find(g => g.id === groupId)
@@ -408,12 +408,20 @@ export default function PlannerPage() {
   function selectGroup(g) { setOwnerIds(new Set(g.members.map(m => m.id))) }
   const groupSelected = g => g.members.length > 0 && g.members.every(m => ownerIds.has(m.id)) && ownerIds.size === g.members.length
 
-  // Chegar desde un grupo (/que-xogamos?grupo=…): usar os seus membros
+  // Chegar desde un grupo (/que-xogamos?grupo=…): usar os seus membros.
+  // Plan 56.1: desde «Os mellores días» (&dia=AAAA-MM-DD&xente=id,id) só a xente que pode e o día xa posto.
   const fromGroup = params.get('grupo')
+  const xenteParam = params.get('xente') || ''
+  const [proposeDay, setProposeDay] = useState(() => (isDayKey(params.get('dia')) ? params.get('dia') : null))
   useEffect(() => {
     const g = groups.find(x => x.id === fromGroup)
-    if (g) { setOwnerIds(new Set(g.members.map(m => m.id))); setPeople(g.members.length) }
-  }, [fromGroup, groups.length]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!g) return
+    const wanted = xenteParam.split(',').filter(Boolean)
+    const ids = wanted.length ? g.members.map(m => m.id).filter(id => wanted.includes(id)) : []
+    const list = ids.length ? ids : g.members.map(m => m.id)
+    setOwnerIds(new Set(list)); setPeople(list.length)
+  }, [fromGroup, xenteParam, groups.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const proposeGroup = proposeDay ? groups.find(x => x.id === fromGroup) : null
 
   useEffect(() => {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify({ people, mins, weight, ownerIds: [...ownerIds], tags: [...tagFilter] })) } catch { /* nada */ }
@@ -733,6 +741,27 @@ export default function PlannerPage() {
         <p className="section-subtitle">{tx("Di cantos sodes, canto tempo tedes e quen leva xogos. Xōgun propón.")}</p>
       </div>
 
+      {/* Plan 56.1: proposta para un día de «Cando quedamos?» */}
+      {proposeGroup && (
+        <div className="rounded-xl border border-green-500/40 bg-green-500/5 px-3 py-2.5 flex items-start gap-2">
+          <span aria-hidden="true" className="text-lg leading-none mt-0.5">📅</span>
+          <div className="min-w-0 flex-1 text-sm">
+            <p>
+              <span className="first-letter:uppercase inline-block font-medium">{dayLong(proposeDay)}</span>
+              <span className="text-xogun-muted"> · {proposeGroup.emoji} {proposeGroup.name}</span>
+            </p>
+            <p className="text-xs text-xogun-muted mt-0.5">
+              {ownerIds.size === 1 ? tx("Contando con 1 persoa: {0}", members.filter(m => ownerIds.has(m.id)).map(m => m.me ? tx("ti") : m.name).join(', '))
+                : tx("Contando con {0} persoas: {1}", ownerIds.size, members.filter(m => ownerIds.has(m.id)).map(m => m.me ? tx("ti") : m.name).join(', '))}
+            </p>
+            <p className="text-xs text-xogun-muted mt-0.5">{tx("Escolle xogos e toca «Mandar ao grupo»: o día xa vai posto.")}</p>
+          </div>
+          <button type="button" onClick={() => setProposeDay(null)} className="btn-ghost p-1.5 -m-1 flex-shrink-0" aria-label={tx("Quitar o día")}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       {/* ── O plan ── */}
       <div className="card space-y-5">
         {showRecent && (
@@ -1039,6 +1068,7 @@ export default function PlannerPage() {
 
       {sending && (
         <SendToGroupModal groups={groups} defaultGroupId={defaultGroupId} defaultTitle={planLabel}
+          defaultPlayOn={proposeGroup && (!defaultGroupId || defaultGroupId === proposeGroup.id) ? proposeDay : ''}
           items={selectedItems} onClose={() => setSending(false)} onSend={sendToGroup} />
       )}
 

@@ -21,6 +21,7 @@ import LoanRequests from '../components/collection/LoanRequests'
 import GameDetail from '../components/collection/GameDetail'
 import NewInCircle from '../components/groups/NewInCircle'
 import ChallengeReminder from '../components/groups/ChallengeReminder'
+import AvailabilityReminder from '../components/groups/AvailabilityReminder'
 import AdminReview from '../components/admin/AdminReview'
 import RecentGames from '../components/collection/RecentGames'
 import HomeCustomize from '../components/home/HomeCustomize'
@@ -68,6 +69,7 @@ function Dashboard({ user, username, isAdmin }) {
   // agochalas ou cambialas de orde con «Personalizar», Plan 48.1). null = non sae.
   const blocks = {
     quedadas: <GroupReminders groups={groups} userId={user.id} />,
+    cando: <AvailabilityReminder groups={groups} userId={user.id} />,
     levar: <BringReminder userId={user.id} collection={collection} />,
     dubidas: <RuleQuestionsReminder userId={user.id} onOpen={setDetail} />,
     explicacions: <MissingGuidesReminder userId={user.id} isAdmin={isAdmin} />,

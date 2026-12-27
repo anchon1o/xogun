@@ -64,3 +64,50 @@ export function bestDays(summary, max = 3) {
 
 // Cantos membros (agás quen mira) marcaron algo nos próximos días
 export const respondedIds = rows => [...new Set(rows.map(r => r.user_id))]
+
+// Plan 56.1 · «Propoñer este día»: abre «Que xogamos?» co grupo, o día e a xente que pode
+export const isDayKey = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
+export function proposeDayLink(groupId, day, userIds = []) {
+  const p = new URLSearchParams({ grupo: groupId, dia: day })
+  if (userIds.length) p.set('xente', userIds.join(','))
+  return `/que-xogamos?${p.toString()}`
+}
+
+// Plan 56.2 · «Marca cando podes» (Inicio): grupos nos que outros xa marcaron días e eu non.
+// Unha consulta para todos os meus grupos; sen a táboa devolve [].
+export async function fetchPendingAvailability(groups, userId, days = nextDays()) {
+  const list = (groups || []).filter(g => g.members?.length >= 2)
+  if (!list.length || !userId) return []
+  const { data, error } = await supabase.from('group_availability')
+    .select('group_id, user_id, day, status').in('group_id', list.map(g => g.id))
+    .gte('day', days[0]).lte('day', days[days.length - 1])
+  if (error || !data) return []
+  return list.map(g => {
+    const memberIds = g.members.map(m => m.id)
+    const rows = data.filter(r => r.group_id === g.id && memberIds.includes(r.user_id))
+    if (rows.some(r => r.user_id === userId)) return null
+    const others = respondedIds(rows)
+    if (!others.length) return null
+    return { group: g, responded: others, best: bestDays(summarizeDays(rows, days, memberIds), 1)[0] || null }
+  }).filter(Boolean)
+}
+
+// «Agora non» por grupo neste dispositivo (3 días)
+const HINT_KEY = 'xogun.availabilityHint'
+export const HINT_DAYS = 3
+export function hiddenAvailabilityHints() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HINT_KEY) || '{}')
+    const now = Date.now()
+    return new Set(Object.entries(raw || {}).filter(([, until]) => Number(until) > now).map(([id]) => id))
+  } catch { return new Set() }
+}
+export function hideAvailabilityHint(groupId) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HINT_KEY) || '{}') || {}
+    const now = Date.now()
+    for (const [id, until] of Object.entries(raw)) if (!(Number(until) > now)) delete raw[id]
+    raw[groupId] = now + HINT_DAYS * 864e5
+    localStorage.setItem(HINT_KEY, JSON.stringify(raw))
+  } catch { /* sen almacenamento */ }
+}

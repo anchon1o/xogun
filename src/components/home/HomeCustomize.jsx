@@ -7,6 +7,7 @@ import { confirmDialog } from '../shared/ConfirmHost'
 export function sectionLabel(id) {
   switch (id) {
     case 'quedadas': return tx("Quedadas do grupo")
+    case 'cando': return tx("Marca cando podes")
     case 'levar': return tx("Para levar á quedada")
     case 'dubidas': return tx("Dúbidas antes da quedada")
     case 'explicacions': return tx("Explicacións que faltan")

@@ -12,6 +12,7 @@ const EVENT = 'xogun:home-layout-changed'
 // Orde por defecto (P100). `admin`: só para admins.
 export const HOME_SECTIONS = [
   { id: 'quedadas' },
+  { id: 'cando' },
   { id: 'levar' },
   { id: 'dubidas' },
   { id: 'explicacions' },

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
-import { CalendarCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarCheck, Sparkles } from 'lucide-react'
 import { useToast } from '../../contexts/ToastContext'
 import { displayName } from '../../hooks/useGroups'
 import {
   nextDays, fetchAvailability, setAvailability, summarizeDays, bestDays, respondedIds,
-  weekdayShort, dayNumber, dayLong, AVAILABILITY_EVENT,
+  weekdayShort, dayNumber, dayLong, AVAILABILITY_EVENT, proposeDayLink,
 } from '../../lib/availability'
 import { tx } from '../../i18n'
+import { scrollBehavior } from '../../lib/motion'
 
 const NEXT = { none: 'yes', yes: 'maybe', maybe: null }
 
@@ -16,7 +18,7 @@ const NEXT = { none: 'yes', yes: 'maybe', maybe: null }
  * poden e, abaixo, os mellores días con quen pode. Táboa group_availability (sql/cousas-30);
  * sen ela non sae. Grupos dunha persoa: non sae.
  */
-export default function GroupAvailability({ group, userId }) {
+export default function GroupAvailability({ group, userId, focus = false }) {
   const toast = useToast()
   const days = useMemo(() => nextDays(), [])
   const [state, setState] = useState({ loading: true, available: false, rows: [] })
@@ -33,6 +35,14 @@ export default function GroupAvailability({ group, userId }) {
     window.addEventListener(AVAILABILITY_EVENT, onChange)
     return () => window.removeEventListener(AVAILABILITY_EVENT, onChange)
   }, [load, group.id])
+
+  // Plan 56.2: desde o aviso do Inicio (?cando=1) baixar ata aquí
+  const ready = !state.loading && state.available
+  useEffect(() => {
+    if (!focus || !ready) return
+    const t = setTimeout(() => document.getElementById('cando-quedamos')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 150)
+    return () => clearTimeout(t)
+  }, [focus, ready])
 
   const memberIds = useMemo(() => group.members.map(m => m.id), [group.members])
   const summary = useMemo(() => summarizeDays(state.rows, days, memberIds), [state.rows, days, memberIds])
@@ -65,7 +75,7 @@ export default function GroupAvailability({ group, userId }) {
   const statusLabel = s => (s === 'yes' ? tx("podes") : s === 'maybe' ? tx("quizais") : tx("sen dicir"))
 
   return (
-    <section className="space-y-2" aria-labelledby="group-availability">
+    <section id="cando-quedamos" className="space-y-2 scroll-mt-20" aria-labelledby="group-availability">
       <h2 id="group-availability" className="font-display text-lg text-xogun-accent flex items-center gap-2">
         <CalendarCheck size={16} aria-hidden="true" /> {tx("Cando quedamos?")}
       </h2>
@@ -112,6 +122,11 @@ export default function GroupAvailability({ group, userId }) {
                 <span className="block text-xs text-xogun-muted">
                   {names(s.yes)}{s.maybe.length ? ` · ${tx("quizais")}: ${names(s.maybe)}` : ''}
                 </span>
+                {/* Plan 56.1: escoller xogos para ese día coa xente que pode (e quen propón) */}
+                <Link to={proposeDayLink(group.id, s.day, s.yes.includes(userId) ? s.yes : [userId, ...s.yes])}
+                  className="mt-1.5 inline-flex items-center gap-1 text-xs text-xogun-accent py-1 hover:underline underline-offset-2">
+                  <Sparkles size={12} aria-hidden="true" /> {tx("Propoñer este día")}
+                </Link>
               </div>
             ))}
           </div>
@@ -120,7 +135,7 @@ export default function GroupAvailability({ group, userId }) {
         )}
 
         <p className="text-[11px] text-xogun-muted">
-          {tx("Ao mandar unha proposta desde «Que xogamos?» suxírese o día no que pode máis xente.")}
+          {tx("«Propoñer este día» abre «Que xogamos?» coa xente que pode; ao mandar a proposta o día xa vai posto.")}
         </p>
       </div>
     </section>
