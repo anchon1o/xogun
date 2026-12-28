@@ -39,6 +39,11 @@ function baseGameFor(g, catalog) {
 async function saveFromBgg(g, { catalog, user, isAdmin }) {
   const existing = catalog.find(x => x.bgg_id && x.bgg_id === g.bgg_id)
   if (existing) return { id: existing.id, existed: true }
+  // Pode existir sen aprobar (engadido por outra persoa): non se duplica
+  if (g.bgg_id) {
+    const { data: xa } = await supabase.rpc('xogos_por_bgg', { ids: [Number(g.bgg_id)] })
+    if (xa?.[0]) return { id: xa[0].id, existed: true }
+  }
   const payload = {
     name: g.name, bgg_id: g.bgg_id, year_published: g.year_published,
     min_players: g.min_players, max_players: g.max_players,

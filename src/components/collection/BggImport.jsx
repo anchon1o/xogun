@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { X, Upload, CheckCircle } from 'lucide-react'
 import { tx } from '../../i18n'
 
-export default function BggImport({ onClose, onImported, userId }) {
+export default function BggImport({ onClose, onImported, userId, isAdmin }) {
   const [step, setStep]     = useState('upload')
   const [games, setGames]   = useState([])
   const [selected, setSelected] = useState(new Set())
@@ -53,12 +53,13 @@ export default function BggImport({ onClose, onImported, userId }) {
   async function handleImport() {
     setImporting(true)
     const toImport = games.filter((_, i) => selected.has(i))
-    const { error } = await supabase.from('games').upsert(toImport, { onConflict: 'bgg_id', ignoreDuplicates: false })
+    // Quen non administra non toca as fichas que xa están no catálogo: só as suma á súa colección
+    const { error } = await supabase.from('games').upsert(toImport, { onConflict: 'bgg_id', ignoreDuplicates: !isAdmin })
     if (error) { setError(error.message); setImporting(false) }
     else {
       if (userId) {
         // auto-add to user collection
-        const { data: inserted } = await supabase.from('games').select('id,bgg_id').in('bgg_id', toImport.map(g => g.bgg_id).filter(Boolean))
+        const { data: inserted } = await supabase.rpc('xogos_por_bgg', { ids: toImport.map(g => g.bgg_id).filter(Boolean) })
         if (inserted?.length) {
           await supabase.from('user_games').upsert(inserted.map(g => ({ user_id: userId, game_id: g.id, status: 'owned' })), { onConflict: 'user_id,game_id', ignoreDuplicates: true })
         }

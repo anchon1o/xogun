@@ -549,7 +549,7 @@ export default function GamesPage() {
           addToCollection={addToCollection} hasGame={hasGame} toast={toast} />
       )}
       {showCompare && <GameCompareModal onClose={() => setShowCompare(false)} />}
-      {showImport && <BggImport onClose={() => setShowImport(false)} onImported={refetch} userId={user?.id} />}
+      {showImport && <BggImport onClose={() => setShowImport(false)} onImported={refetch} userId={user?.id} isAdmin={!!profile?.is_admin} />}
       </Suspense>
     </div>
   )
